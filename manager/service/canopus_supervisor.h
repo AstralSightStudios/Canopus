@@ -300,6 +300,8 @@ struct canopus_supervisor_v1 {
     uint32_t flags;
     uint32_t error_code;
     uint32_t scan_summary;     /* see CANOPUS_SUP_STATUS_SCAN_OFF */
+    uint8_t registry_write_blocked; /* restore in progress or existing record could not be read */
+    uint8_t scan_registry_retry_result; /* committed files awaiting a durable registry save */
     struct canopus_sup_module_v1 modules[CANOPUS_SUP_MODULE_SLOTS];
     int32_t  selected;         /* arg0 from the last command */
     int32_t  loading_slot;     /* slot allowed to self-register during insmod */

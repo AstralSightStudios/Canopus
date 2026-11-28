@@ -1240,6 +1240,15 @@ static int sup_stage_package(void *cookie, const char *token, uint32_t stage)
 #endif
     return staged;
 #endif
+#if defined(CANOPUS_SUP_SKIP_INSTALL_NOTIFY)
+    /* v8 (Band 10) bring-up: lvx_notification_insert_message starts the app-loop
+     * timer and publishes event 31 synchronously, and the stock watchface
+     * manager mutates UI-owner state; both require the UI owner thread. The
+     * INSTALL request arrives on the Lua watchface thread, so notification and
+     * watchface cleanup are skipped. The install itself is already committed
+     * and the caller persists the registry. */
+    return staged;
+#endif
     if (canopus_manager_native_notify_module_installed() < 0) {
         /* Registration has already committed a verified, disabled module.
          * Notification is a delivery side effect: preserve the installer page
@@ -1269,19 +1278,21 @@ static int sup_list_packages(void *cookie, uint32_t index, char *id)
     typedef const uint8_t *(*readdir_fn)(void *);
     typedef int (*closedir_fn)(void *);
     uint32_t seen = 0u;
+    const uint32_t suffix_len = sizeof(".cmi.next") - 1u;
     const uint8_t *entry;
     void *dir;
     (void)cookie;
     dir = ((opendir_fn)(uintptr_t)CANOPUS_SUP_NUTTX_OPENDIR)(CANOPUS_SUP_INBOX_ROOT);
-    if (dir == 0) return 1;
+    if (dir == 0) return sup_registry_errno() == 2 ? 1 : -1;
     while ((entry = ((readdir_fn)(uintptr_t)CANOPUS_SUP_NUTTX_READDIR)(dir)) != 0) {
         const char *name = (const char *)(entry + 1);
         uint32_t n = (uint32_t)canopus_strnlen(name, 48u);
         uint32_t i;
-        if (n <= 9u || n > 25u || canopus_strcmp(name + n - 9u, ".cmi.next") != 0)
+        if (n <= suffix_len || n >= CANOPUS_SUP_MODULE_ID_MAX + suffix_len ||
+            canopus_strcmp(name + n - suffix_len, ".cmi.next") != 0)
             continue;
         canopus_memset(id, 0, CANOPUS_SUP_MODULE_ID_MAX);
-        for (i = 0u; i < n - 9u; i++) id[i] = name[i];
+        for (i = 0u; i < n - suffix_len; i++) id[i] = name[i];
         id[i] = '\0';
         if (!canopus_install_module_id_valid((const uint8_t *)id)) continue;
         if (seen++ == index) {

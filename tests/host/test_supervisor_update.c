@@ -226,6 +226,27 @@ TEST(update_same_or_lower_version_is_rejected)
     CHECK_EQ((int32_t)sup.error_code, CANOPUS_SUP_ERR_STAGE_DOWNGRADE);
 }
 
+TEST(pending_update_is_preserved_until_reboot)
+{
+    struct canopus_supervisor_v1 sup, boot;
+    install_v1(&sup);
+    put_next(3, 1);
+    CHECK_EQ(install(&sup, "mod.hello"), CANOPUS_RESULT_REBOOT_REQUIRED);
+    put_next(2, 1);
+    CHECK_EQ(install(&sup, "mod.hello"), CANOPUS_RESULT_FAILED);
+    CHECK_EQ((int32_t)sup.error_code, CANOPUS_SUP_ERR_BUSY);
+    CHECK_EQ(g_gen[1].version, 3u);
+    g_persist_fail = 1;
+    put_next(4, 1);
+    CHECK_EQ(install(&sup, "mod.hello"), CANOPUS_RESULT_FAILED);
+    CHECK_EQ(g_gen[1].version, 3u);
+    g_persist_fail = 0;
+    CHECK_EQ(canopus_supervisor_init(&boot, 7, &update_platform, 0), 0);
+    g_sup = &boot;
+    CHECK_EQ(canopus_supervisor_restore_registry(&boot), 0);
+    CHECK_EQ(boot.modules[0].version, 3u);
+}
+
 TEST(update_with_bad_artifact_is_rejected_and_keeps_current)
 {
     struct canopus_supervisor_v1 sup;
@@ -557,13 +578,18 @@ TEST(an_unreadable_registry_is_store_corruption)
 TEST(an_older_registry_format_is_ignored_not_treated_as_corruption)
 {
     struct canopus_supervisor_v1 sup, boot;
+    uint8_t previous_registry[CANOPUS_SUP_REGISTRY_SIZE];
     install_enabled_v1(&sup);
     g_registry[4] ^= 0xffu; /* version */
+    memcpy(previous_registry, g_registry, sizeof(previous_registry));
     canopus_supervisor_init(&boot, 7, &update_platform, 0);
     g_sup = &boot;
     CHECK(canopus_supervisor_restore_registry(&boot) != 0);
     CHECK(!boot.safe_mode);
     CHECK_EQ(g_loads, 0);
+    CHECK_EQ(canopus_supervisor_save_registry(&boot), CANOPUS_SUP_ERR_REGISTRY);
+    CHECK_EQ(canopus_supervisor_activate_restored_modules(&boot), -1);
+    CHECK(memcmp(previous_registry, g_registry, sizeof(g_registry)) == 0);
 }
 
 TEST(user_requested_safe_mode_survives_a_reset)
@@ -701,6 +727,8 @@ static struct test_registry supervisor_update_tests[] = {
       update_newer_version_is_staged_into_inactive_generation_wrapper },
     { "update_same_or_lower_version_is_rejected",
       update_same_or_lower_version_is_rejected_wrapper },
+    { "pending_update_is_preserved_until_reboot",
+      pending_update_is_preserved_until_reboot_wrapper },
     { "update_with_bad_artifact_is_rejected_and_keeps_current",
       update_with_bad_artifact_is_rejected_and_keeps_current_wrapper },
     { "update_persist_failure_restores_slot",

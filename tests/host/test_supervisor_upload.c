@@ -183,6 +183,7 @@ TEST(native_upload_orders_chunks_and_publishes_only_on_finish)
     uint8_t chunk[512];
     setup(&sup, &receipt);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_BEGIN, &receipt, sizeof(receipt)), CANOPUS_RESULT_COMPLETED);
+    CHECK(strcmp(dirs[0], "/data/canopus/inbox") == 0);
     memset(chunk, 0x5a, sizeof(chunk)); memset(chunk, 0, 4);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_FINISH, 0, 0), CANOPUS_RESULT_DISALLOWED);
     chunk[0] = 1u;

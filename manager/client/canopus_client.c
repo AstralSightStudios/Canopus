@@ -180,6 +180,7 @@ int32_t canopus_client_query_device(
     snapshot->safe_mode_reason = read_u32(payload + 20u);
     snapshot->error_code = (int32_t)read_u32(payload + 24u);
     snapshot->flags = read_u32(payload + 28u);
+    snapshot->scan_summary = read_u32(payload + 32u);
     return CANOPUS_CLIENT_OK;
 }
 

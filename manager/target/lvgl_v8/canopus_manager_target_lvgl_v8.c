@@ -54,23 +54,33 @@
 #ifndef CANOPUS_MGR_SCREEN_WIDTH
 #define CANOPUS_MGR_SCREEN_WIDTH 336
 #endif
-/* Look of the stock Settings / About pages, measured on 3.1.28 (212x520):
- * big dark cards with ~28 px corners, 26 px titles, grey 20 px captions above
- * 26 px white values. Cards and info blocks are one column, centred with a
- * small margin; text sits CANOPUS_UI_INSET px inside it. */
+/* Band 11's narrow list geometry on the 212 px Band 10 panel. */
+#if defined(CANOPUS_MGR_APPINFO_1028)
+#define CANOPUS_UI_MARGIN 4
+#define CANOPUS_UI_INSET 12
+#define CANOPUS_UI_FONT_BODY 24
+#define CANOPUS_UI_FONT_TITLE 24
+#define CANOPUS_UI_LINE_BODY 30
+#define CANOPUS_UI_CARD_HEIGHT 96
+#define CANOPUS_UI_CARD_GAP 8
+#define CANOPUS_UI_SUBTITLE_GAP 4
+#define CANOPUS_UI_SWITCH_WIDTH 44
+#else
 #define CANOPUS_UI_MARGIN 8
-#define CANOPUS_UI_WIDTH (CANOPUS_MGR_SCREEN_WIDTH - 2 * CANOPUS_UI_MARGIN)
 #define CANOPUS_UI_INSET 14
-#define CANOPUS_UI_TEXT_WIDTH (CANOPUS_UI_WIDTH - 2 * CANOPUS_UI_INSET)
 #define CANOPUS_UI_FONT_BODY 26
-#define CANOPUS_UI_FONT_SMALL 20
 #define CANOPUS_UI_FONT_TITLE 22
 #define CANOPUS_UI_LINE_BODY 32
-#define CANOPUS_UI_LINE_SMALL 24
 #define CANOPUS_UI_CARD_HEIGHT 84
+#define CANOPUS_UI_CARD_GAP 6
+#define CANOPUS_UI_SWITCH_WIDTH 96
+#endif
+#define CANOPUS_UI_WIDTH (CANOPUS_MGR_SCREEN_WIDTH - 2 * CANOPUS_UI_MARGIN)
+#define CANOPUS_UI_TEXT_WIDTH (CANOPUS_UI_WIDTH - 2 * CANOPUS_UI_INSET)
+#define CANOPUS_UI_FONT_SMALL 20
+#define CANOPUS_UI_LINE_SMALL 24
 #define CANOPUS_UI_CARD_RADIUS 28
 #define CANOPUS_UI_BLOCK_PAD 8
-#define CANOPUS_UI_SWITCH_WIDTH 96
 /* Colour values are the firmware's own lv_color_t: 32-bit on 3.1.28 and
  * 3.1.190, RGB565 on 3.1.32 (#8E8E93 caption grey, white text). */
 #if defined(CANOPUS_MGR_APPINFO_1028) || defined(CANOPUS_MGR_APPINFO_190)
@@ -533,6 +543,7 @@ static int target_refresh_model(void)
     manager_model.error_code = device.error_code;
     manager_model.supervisor_flags = device.flags;
     manager_model.reported_module_count = device.module_count;
+    manager_model.scan_summary = device.scan_summary;
     manager_model.module_query_error = 0;
     manager_model.module_query_error_slot = 0u;
     manager_model.module_count = 0u;
@@ -809,6 +820,35 @@ CANOPUS_TARGET_ROW_CALLBACK(14)
 #if CANOPUS_TARGET_UI_MAX_ROWS > 15
 CANOPUS_TARGET_ROW_CALLBACK(15)
 #endif
+#if defined(CANOPUS_MGR_APPINFO_1028)
+#if CANOPUS_TARGET_UI_MAX_ROWS > 16
+CANOPUS_TARGET_ROW_CALLBACK(16)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 17
+CANOPUS_TARGET_ROW_CALLBACK(17)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 18
+CANOPUS_TARGET_ROW_CALLBACK(18)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 19
+CANOPUS_TARGET_ROW_CALLBACK(19)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 20
+CANOPUS_TARGET_ROW_CALLBACK(20)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 21
+CANOPUS_TARGET_ROW_CALLBACK(21)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 22
+CANOPUS_TARGET_ROW_CALLBACK(22)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 23
+CANOPUS_TARGET_ROW_CALLBACK(23)
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 24
+CANOPUS_TARGET_ROW_CALLBACK(24)
+#endif
+#endif
 
 static void (*const target_row_events[CANOPUS_TARGET_UI_MAX_ROWS])(void *) = {
 #if CANOPUS_TARGET_UI_MAX_ROWS > 0
@@ -858,6 +898,35 @@ static void (*const target_row_events[CANOPUS_TARGET_UI_MAX_ROWS])(void *) = {
 #endif
 #if CANOPUS_TARGET_UI_MAX_ROWS > 15
     target_row_event_15,
+#endif
+#if defined(CANOPUS_MGR_APPINFO_1028)
+#if CANOPUS_TARGET_UI_MAX_ROWS > 16
+    target_row_event_16,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 17
+    target_row_event_17,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 18
+    target_row_event_18,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 19
+    target_row_event_19,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 20
+    target_row_event_20,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 21
+    target_row_event_21,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 22
+    target_row_event_22,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 23
+    target_row_event_23,
+#endif
+#if CANOPUS_TARGET_UI_MAX_ROWS > 24
+    target_row_event_24,
+#endif
 #endif
 };
 
@@ -1445,7 +1514,11 @@ static int32_t target_ui_apply(
                 object, kind == CANOPUS_TARGET_ROW_STATUS
                             ? CANOPUS_LABEL_SMALL : CANOPUS_LABEL_BODY);
             diag_mark('L', label != NULL ? '1' : '0');
-            value = manager_label_create(object, CANOPUS_LABEL_BODY);
+            value = manager_label_create(object,
+#if defined(CANOPUS_MGR_APPINFO_1028)
+                kind == CANOPUS_TARGET_ROW_ACTION ? CANOPUS_LABEL_SMALL :
+#endif
+                CANOPUS_LABEL_BODY);
             diag_mark('V', value != NULL ? '1' : '0');
             if (label == NULL || value == NULL) {
                 return -1;
@@ -1462,6 +1535,12 @@ static int32_t target_ui_apply(
                     target_style(value, CANOPUS_STYLE_TEXT_ALIGN,
                                  CANOPUS_UI_ALIGN_RIGHT);
                 }
+#if defined(CANOPUS_MGR_APPINFO_1028)
+                if (kind == CANOPUS_TARGET_ROW_ACTION) {
+                    target_style(value, CANOPUS_STYLE_TEXT_COLOR,
+                                 CANOPUS_UI_COLOR_CAPTION);
+                }
+#endif
                 target_set_flag(object, CANOPUS_TARGET_FLAG_CLICKABLE, 1u);
                 add_event(object, target_row_events[slot],
                           CANOPUS_TARGET_EVENT_ALL, NULL);
@@ -1501,10 +1580,55 @@ static int32_t target_ui_apply(
                      CANOPUS_TARGET_ALIGN_TOP_LEFT, CANOPUS_UI_INSET,
                      CANOPUS_UI_BLOCK_PAD + CANOPUS_UI_LINE_SMALL);
             gap = 0;
+#if defined(CANOPUS_MGR_APPINFO_1028)
+        } else if (kind == CANOPUS_TARGET_ROW_ACTION) {
+            void *label = backend->row_labels[slot];
+            void *subtitle = backend->row_values[slot];
+            int32_t title_height;
+            int32_t subtitle_height = 0;
+            int32_t text_height;
+            int32_t height = CANOPUS_UI_CARD_HEIGHT;
+            int32_t top;
+
+            /* Keep the 96 px list rhythm and grow a card for long module
+             * names or a wrapped explanation. */
+            title_height = CANOPUS_UI_LINE_BODY *
+                (int32_t)ui_wrap(primary, node->primary_len,
+                                 CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH,
+                                                  CANOPUS_UI_FONT_BODY), 3u);
+            set_label_text(label, ui_text);
+            if (node->secondary_len != 0u) {
+                subtitle_height = CANOPUS_UI_LINE_SMALL *
+                    (int32_t)ui_wrap(snapshot->strings + node->secondary_off,
+                                     node->secondary_len,
+                                     CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH,
+                                                      CANOPUS_UI_FONT_SMALL), 3u);
+                set_label_text(subtitle, ui_text);
+            }
+            text_height = title_height;
+            if (subtitle_height != 0) {
+                text_height += CANOPUS_UI_SUBTITLE_GAP + subtitle_height;
+            }
+            if (height < text_height + 2 * CANOPUS_UI_BLOCK_PAD) {
+                height = text_height + 2 * CANOPUS_UI_BLOCK_PAD;
+            }
+            top = (height - text_height) / 2;
+            set_size(object, CANOPUS_UI_WIDTH, height);
+            set_size(label, CANOPUS_UI_TEXT_WIDTH, title_height);
+            align_to(label, object, CANOPUS_TARGET_ALIGN_TOP_LEFT,
+                     CANOPUS_UI_INSET, top);
+            if (subtitle_height != 0) {
+                set_size(subtitle, CANOPUS_UI_TEXT_WIDTH, subtitle_height);
+                align_to(subtitle, object, CANOPUS_TARGET_ALIGN_TOP_LEFT,
+                         CANOPUS_UI_INSET,
+                         top + title_height + CANOPUS_UI_SUBTITLE_GAP);
+            }
+            target_set_hidden(subtitle, subtitle_height == 0);
+            gap = CANOPUS_UI_CARD_GAP;
+#endif
         } else {
-            /* Stock cards carry only their title; a row's secondary text is a
-             * hint too long for one and is dropped. A switch row shows its
-             * state on the right. */
+            /* Switch state occupies a trailing column. Older backends use
+             * the same title-only card for ordinary actions. */
             uint32_t side = kind == CANOPUS_TARGET_ROW_SWITCH
                                 ? CANOPUS_UI_SWITCH_WIDTH : 0u;
             uint32_t lines;
@@ -1530,7 +1654,7 @@ static int32_t target_ui_apply(
                      CANOPUS_TARGET_ALIGN_LEFT_MID, CANOPUS_UI_INSET, 0);
             align_to(backend->row_values[slot], object,
                      CANOPUS_TARGET_ALIGN_RIGHT_MID, -CANOPUS_UI_INSET, 0);
-            gap = 6;
+            gap = CANOPUS_UI_CARD_GAP;
         }
         diag_mark('S', '1');
 #if defined(CANOPUS_TARGET_UI_DIAG)

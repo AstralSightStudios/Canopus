@@ -73,6 +73,7 @@ static void canopus_sup_ctor(void)
         canopus_sup_publish_ctor_status(CANOPUS_SUP_CTOR_INIT_FAILED);
         return;
     }
+    g_sup.registry_write_blocked = 1u;
     if (canopus_sup_platform.register_device == 0) {
         canopus_sup_publish_ctor_status(
             CANOPUS_SUP_CTOR_REGISTER_HOOK_MISSING);
