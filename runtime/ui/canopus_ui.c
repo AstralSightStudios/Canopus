@@ -455,13 +455,19 @@ int32_t canopus_ui_component(
     if (!ui_tree_active(tree)) {
         return CANOPUS_UI_ERR_ARGUMENT;
     }
-    if (!ui_tree_supports(tree, CANOPUS_UI_CAP_EXTENDED_COMPONENTS) ||
+    /* A read-only bar needs its own range and value, without support for
+     * the other extended components or their generic values. */
+    if (type == CANOPUS_UI_NODE_PROGRESS) {
+        if (!ui_tree_supports(tree, CANOPUS_UI_CAP_PROGRESS) ||
+            (props->resource_id != 0u &&
+             !ui_tree_supports(tree, CANOPUS_UI_CAP_VALUES))) {
+            return CANOPUS_UI_ERR_UNSUPPORTED;
+        }
+    } else if (!ui_tree_supports(tree, CANOPUS_UI_CAP_EXTENDED_COMPONENTS) ||
         (type == CANOPUS_UI_NODE_NAVIGATION_HEADER &&
          !ui_tree_supports(tree, CANOPUS_UI_CAP_NAVIGATION_HEADER)) ||
         (type == CANOPUS_UI_NODE_IMAGE &&
          !ui_tree_supports(tree, CANOPUS_UI_CAP_IMAGE)) ||
-        (type == CANOPUS_UI_NODE_PROGRESS &&
-         !ui_tree_supports(tree, CANOPUS_UI_CAP_PROGRESS)) ||
         ((props->value != 0 || props->minimum != 0 || props->maximum != 0 ||
           props->step != 0 || props->resource_id != 0u) &&
          !ui_tree_supports(tree, CANOPUS_UI_CAP_VALUES))) {

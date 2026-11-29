@@ -50,6 +50,7 @@ struct canopus_client_device_snapshot_v1 {
     uint32_t safe_mode_reason;
     int32_t error_code;
     uint32_t flags;
+    uint32_t scan_summary;
 };
 
 struct canopus_client_module_snapshot_v1 {

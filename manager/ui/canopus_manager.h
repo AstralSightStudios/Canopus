@@ -78,6 +78,7 @@ struct canopus_manager_model_v1 {
     int32_t module_query_error;
     uint32_t module_query_error_slot;
     uint32_t reported_module_count;
+    uint32_t scan_summary;
 
     uint32_t pending_op;      /* last canopus_command issued, 0 = none */
     uint32_t pending_state;   /* CANOPUS_RESULT_* of pending_op */

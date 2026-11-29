@@ -342,6 +342,40 @@ TEST(manager_native_dispatches_real_model_operations)
     CHECK(backend.applies == 3);
 }
 
+TEST(manager_native_band10_install_scans_and_displays_result)
+{
+    struct canopus_manager_model_v1 model;
+    struct canopus_manager_native_v1 native;
+    struct manager_native_backend backend = {0};
+    const struct canopus_ui_snapshot_v1 *snapshot;
+    const struct canopus_ui_node_v1 *node;
+
+    native_transport_calls = 0u;
+    canopus_manager_init(&model, native_transport, 0);
+    canopus_manager_set_identity(&model, "xiaomi-band-10-3.1.28", "3.1.28", "", 1u);
+    CHECK_EQ(canopus_manager_native_init(&native, &model, &native_backend_api,
+                                        &backend), CANOPUS_UI_OK);
+    snapshot = canopus_ui_current(&native.ui);
+    node = find_primary(snapshot, "安装软件包");
+    CHECK(node != 0);
+    CHECK_EQ(node->event_id, CANOPUS_MANAGER_EVENT_SCAN);
+    CHECK_EQ(dispatch_activation(&native.ui, snapshot->generation,
+                                 node->key, node->event_id), CANOPUS_UI_OK);
+    CHECK_EQ(native_transport_calls, 0u);
+    snapshot = canopus_ui_current(&native.ui);
+    node = find_event(snapshot, CANOPUS_MANAGER_EVENT_CONFIRM);
+    CHECK(node != 0);
+    CHECK_EQ(dispatch_activation(&native.ui, snapshot->generation,
+                                 node->key, node->event_id), CANOPUS_UI_OK);
+    CHECK_EQ(native_transport_command, CANOPUS_CMD_SCAN);
+    model.pending_state = CANOPUS_RESULT_COMPLETED;
+    CHECK_EQ(canopus_manager_native_render(&native), CANOPUS_UI_OK);
+    snapshot = canopus_ui_current(&native.ui);
+    node = find_primary(snapshot, "安装结果");
+    CHECK(node != 0);
+    CHECK(strcmp(snapshot->strings + node->secondary_off, "没有待安装包") == 0);
+}
+
 TEST(manager_native_stage_token_is_bounded_and_installable)
 {
     struct canopus_manager_model_v1 model;
@@ -735,6 +769,8 @@ static const struct test_registry manager_native_tests[] = {
       manager_native_refreshes_model_after_operation_wrapper },
     { "manager_native_stage_token_is_bounded_and_installable",
       manager_native_stage_token_is_bounded_and_installable_wrapper },
+    { "manager_native_band10_install_scans_and_displays_result",
+      manager_native_band10_install_scans_and_displays_result_wrapper },
     { "manager_native_shows_safe_mode_state_without_a_way_in_and_enforces_it",
       manager_native_shows_safe_mode_state_without_a_way_in_and_enforces_it_wrapper },
     { "manager_native_router_receives_navigation_routes",

@@ -1,0 +1,16 @@
+schema = 1
+
+[module]
+id = "probe"
+version = "0.1.2"
+version_code = 3
+kind = "target"
+language = "c"
+lifecycle = "removable"
+canopus_abi = "2"
+
+[build]
+sources = ["src/probe.c"]
+
+[targets]
+include = ["xiaomi-band-10-3.1.28"]

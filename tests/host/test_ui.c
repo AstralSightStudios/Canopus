@@ -522,6 +522,19 @@ TEST(ui_requires_explicit_backend_capabilities)
     CHECK(CANOPUS_UI_PROGRESS(tree, 2, 25, 0, 100) == CANOPUS_UI_ERR_UNSUPPORTED);
     canopus_ui_tree_abort(tree);
 
+    backend.capabilities = CANOPUS_UI_CAP_PROGRESS;
+    CHECK(canopus_ui_context_init(&context, &backend, &state, 0, 0) == CANOPUS_UI_OK);
+    tree = begin_page(&context, "Progress only");
+    CHECK(CANOPUS_UI_DIVIDER(tree, 2) == CANOPUS_UI_ERR_UNSUPPORTED);
+    CHECK(CANOPUS_UI_PROGRESS(tree, 2, -2, -1, 99) == CANOPUS_UI_ERR_ARGUMENT);
+    CHECK(CANOPUS_UI_PROGRESS(tree, 2, 25, 0, 100) == CANOPUS_UI_OK);
+    CHECK(canopus_ui_end(tree) == CANOPUS_UI_OK);
+    CHECK(canopus_ui_tree_commit(tree) == CANOPUS_UI_OK);
+    CHECK(state.applied.nodes[1].type == CANOPUS_UI_NODE_PROGRESS);
+    CHECK(state.applied.values[1].minimum == 0 &&
+          state.applied.values[1].maximum == 100 &&
+          state.applied.values[1].value == 25);
+
     init_context(&context, &state, 0);
     CHECK(canopus_ui_context_capabilities(&context) == FAKE_CAPABILITIES);
 }

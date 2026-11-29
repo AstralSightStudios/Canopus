@@ -49,8 +49,8 @@ local clear_armed = false
 
 local function run(command)
     print("[canopus-installer-prod:band9] exec: " .. command)
-    local ok = os.execute(command)
-    return ok == true or ok == 0
+    local ok, _, code = os.execute(command)
+    return ok == true or ok == 0, code or ok
 end
 
 local function read_all(path, mode)
@@ -780,9 +780,10 @@ local function run_all_steps()
     return true
 end
 
+local screen_width, screen_height = lvgl.HOR_RES(), lvgl.VER_RES()
 local rootbase = lvgl.Object(nil, {
-    w = lvgl.HOR_RES(),
-    h = lvgl.VER_RES(),
+    w = screen_width,
+    h = screen_height,
     bg_color = 0,
     bg_opa = lvgl.OPA(100),
     border_width = 0,
@@ -797,29 +798,64 @@ local root = lvgl.Object(rootbase, {
     bg_opa = 0,
     bg_color = 0,
     align = lvgl.ALIGN.CENTER,
-    w = lvgl.HOR_RES(),
-    h = lvgl.VER_RES(),
-    flex = {
-        flex_direction = "row",
-        flex_wrap = "wrap",
-        justify_content = "center",
-        align_items = "center",
-        align_content = "center",
-    },
+    w = screen_width,
+    h = screen_height,
 })
 root:clear_flag(lvgl.FLAG.SCROLLABLE)
 if lvgl.FLAG.EVENT_BUBBLE then root:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
 
-local title = lvgl.Label(root, {
-    text_font = lvgl.Font("MiSans-Regular", 18),
-    text = "Canopus Installer",
-    text_color = '#eee',
-    w = 196,
-    h = 40,
-    align = lvgl.ALIGN.CENTER,
-})
-if lvgl.FLAG.EVENT_BUBBLE then title:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
+do
+    local title_panel = lvgl.Object(root, {
+        w = 192,
+        h = 58,
+        align = lvgl.ALIGN.TOP_MID,
+        radius = 29,
+        bg_color = '#262b33',
+        bg_opa = lvgl.OPA(100),
+        border_width = 0,
+    })
+    title_panel:clear_flag(lvgl.FLAG.SCROLLABLE)
+    title_panel:clear_flag(lvgl.FLAG.CLICKABLE)
+    if lvgl.FLAG.EVENT_BUBBLE then title_panel:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
 
+    local title = "Canopus Installer R9"
+    local font = lvgl.Font("MiSans-Regular", 16)
+    -- Bring the text close to the curved edge while keeping the glyphs inside it.
+    local radius, crown_y = 98, 11
+    local glyph_width, glyph_height = 18, 22
+    -- Approximate MiSans advances at 16 px, including one pixel of tracking.
+    local advances = { [" "] = 6, C = 12, I = 5, R = 12, l = 5, r = 7, s = 9, t = 7 }
+    local title_width = 0
+    for glyph in title:gmatch(".") do
+        title_width = title_width + (advances[glyph] or 10)
+    end
+    local arc_distance = -title_width / 2
+    for glyph in title:gmatch(".") do
+        local advance = advances[glyph] or 10
+        if glyph ~= " " then
+            local angle = (arc_distance + advance / 2) / radius
+            local x = screen_width / 2 + radius * math.sin(angle)
+            local y = crown_y + radius * (1 - math.cos(angle))
+            local label = lvgl.Label(root, {
+                w = glyph_width,
+                h = glyph_height,
+                x = math.floor(x - glyph_width / 2 + 0.5),
+                y = math.floor(y - glyph_height / 2 + 0.5),
+                text_font = font,
+                text = glyph,
+                text_color = '#eee',
+                text_align = 2, -- LV_TEXT_ALIGN_CENTER
+                transform_angle = math.floor(math.deg(angle) * 10 + 0.5),
+                transform_pivot_x = glyph_width / 2,
+                transform_pivot_y = glyph_height / 2,
+            })
+            if lvgl.FLAG.EVENT_BUBBLE then label:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
+        end
+        arc_distance = arc_distance + advance
+    end
+end
+
+local status_top, first_button_top = 60, 314
 status = lvgl.Label(root, {
     text_font = lvgl.Font("MiSans-Regular", 14),
     text = "Loading installer...",
@@ -828,7 +864,8 @@ status = lvgl.Label(root, {
     bg_opa = 0,
     pad_all = 4,
     w = 196,
-    h = 246,
+    h = first_button_top - status_top,
+    align = { type = lvgl.ALIGN.TOP_MID, x_ofs = 0, y_ofs = status_top },
 })
 if lvgl.FLAG.EVENT_BUBBLE then status:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
 
@@ -838,13 +875,17 @@ if not resources_available then
     return
 end
 
+local button_top = first_button_top
+local button_height = 44
 local function make_button(text, color, on_clicked)
     local button = lvgl.Object(root, {
         w = 184,
-        h = 48,
+        h = button_height,
+        align = { type = lvgl.ALIGN.TOP_MID, x_ofs = 0, y_ofs = button_top },
         bg_color = color,
         bg_opa = lvgl.OPA(100),
     })
+    button_top = button_top + button_height + 2
     button:clear_flag(lvgl.FLAG.SCROLLABLE)
     button:add_flag(lvgl.FLAG.CLICKABLE)
     if lvgl.FLAG.EVENT_BUBBLE then button:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
@@ -922,6 +963,78 @@ end
 
 run_button = make_button("Run", '#14508a', run_installer)
 
+local function clear_env_listing(command)
+    local path = "/data/canopus-ls.txt"
+    -- Distinguish a fresh empty listing from a redirect that never ran.
+    local pending = "Clear Env listing pending"
+    local ready = write_all(path, pending)
+    local ok = run(command .. " > " .. path)
+    local listing = ready and read_all(path, "r")
+    run("rm " .. path)
+    if not listing or listing == pending then return nil, ok end
+    return listing, ok
+end
+
+local function clear_file_present(path)
+    local file = io.open(path, "rb")
+    if not file then return false end
+    file:close()
+    return true
+end
+
+local function inspect_clear_env()
+    local listing, ls_ok = clear_env_listing("ls -l /data/canopus")
+    local entries = {}
+    local listed_elf = false
+    local important = { ["registry.bin"] = true, ["registry.tmp"] = true,
+        ["inbox"] = true, ["inbox/"] = true, ["supervisor.elf"] = true }
+    for line in (listing or ""):gmatch("[^\r\n]+") do
+        local entry = line:match("^%s*(.-)%s*$")
+        if entry ~= "" and entry ~= "/data/canopus:" and entry ~= "." and entry ~= ".."
+            and not entry:match("^d[rwxSsTt%-]+%s+%d+%s+%.%.?$") then
+            local name = entry:match("^[%a?%-][rwxSsTt%-]+%s+%d+%s+(.+)$") or entry
+            listed_elf = listed_elf or name == "supervisor.elf"
+            if important[name] then
+                table.insert(entries, 1, name)
+            else
+                entries[#entries + 1] = name
+            end
+        end
+    end
+
+    -- A successful fresh listing may be blank or contain just the heading.
+    local empty = ls_ok and listing ~= nil and #entries == 0
+    local missing = false
+    if listing and (not ls_ok or not listing:find("%S")) then
+        -- A missing directory can make ls fail with no stdout. Verify against
+        -- the parent listing, with our capture file as a known entry.
+        local parent, parent_ok = clear_env_listing("ls /data")
+        local saw_capture, saw_env = false, false
+        for line in (parent or ""):gmatch("[^\r\n]+") do
+            local name = line:match("^%s*(.-)%s*$"):gsub("%s+%->.*$", "")
+                :gsub("^/data/", ""):gsub("/$", "")
+            saw_capture = saw_capture or name == "canopus-ls.txt"
+            saw_env = saw_env or name == "canopus"
+        end
+        missing = parent_ok and saw_capture and not saw_env
+    end
+    local elf = listed_elf or clear_file_present(SUPERVISOR_PATH)
+    local registry = clear_file_present("/data/canopus/registry.bin")
+    local temporary = clear_file_present("/data/canopus/registry.tmp")
+    if #entries == 0 and (elf or registry or temporary) then
+        if elf then entries[#entries + 1] = "supervisor.elf" end
+        if registry then entries[#entries + 1] = "registry.bin" end
+        if temporary then entries[#entries + 1] = "registry.tmp" end
+    end
+    local summary = table.concat(entries, ", ")
+    if summary == "" then
+        summary = not listing and "unavailable"
+            or (ls_ok and "no directory listing" or "command failed")
+    end
+    if #summary > 120 then summary = summary:sub(1, 120):gsub("[\128-\255]+$", "") .. "..." end
+    return (missing or empty) and not (elf or registry or temporary), missing, elf, summary
+end
+
 make_button("Clear Env", '#8a1f14', function()
     if run_active then
         clear_armed = false
@@ -934,11 +1047,76 @@ make_button("Clear Env", '#8a1f14', function()
         return
     end
     clear_armed = false
-    if run("rm -rf /data/canopus") then
-        set_status("Environment cleared; reboot before Run", '#8ff0a4')
-    else
-        set_status("Clear Env failed", '#ff9a9a')
+    local dev = supervisor_present()
+    if dev or run_attempted then
+        set_status("请先重启手环。\n重启后直接双击 Clear Env。\n"
+            .. "清理前请勿点 Run。\ndev=" .. (dev and 1 or 0), '#ffd27a')
+        return
     end
+    -- This firmware's rm recognizes only a standalone -r.
+    local _, rm_result = run("rm -r /data/canopus")
+    local cleared, missing, elf, summary = inspect_clear_env()
+    local unlink_result, retry_result = "-", "-"
+    if not cleared then
+        if elf then
+            local removed = false
+            if type(os.remove) == "function" then
+                local called, ok, _, errno = pcall(os.remove, SUPERVISOR_PATH)
+                removed = called and (ok == true or ok == 0)
+                unlink_result = tostring(errno or (called and ok or "error"))
+            end
+            if not removed then
+                local _, result = run("rm /data/canopus/supervisor.elf")
+                unlink_result = unlink_result .. "/" .. tostring(result)
+            end
+        end
+        local _, retry = run("rm -r /data/canopus")
+        retry_result = tostring(retry)
+        cleared, missing, elf, summary = inspect_clear_env()
+    end
+    if cleared then
+        set_status((missing and "已删除 " or "已清空 ") .. "/data/canopus\n"
+            .. "已加载的 Supervisor 会留在内核内存中。\n"
+            .. "必须重启手环才生效，\n重启后再 Run。\ndev=0", '#8ff0a4')
+        return
+    end
+    local w = write_all("/data/canopus/_wtest", "1")
+    run("rm /data/canopus/_wtest")
+    set_status(string.format("Clear Env failed\ndev=0 w=%d rm=%s e1=%d\nelf=%s retry=%s\nls=%s",
+        w and 1 or 0, tostring(rm_result), elf and 1 or 0, unlink_result, retry_result, summary), '#ff9a9a')
+end)
+
+make_button("L2 诊断", '#0f5132', function()
+    clear_armed = false
+    local probe = read_all("/data/canopus/m.probe/probe.log", "r")
+    if type(probe) ~= "string" or #probe == 0 then
+        probe = read_all("/data/canopus/probe.log", "r")
+    end
+    if type(probe) == "string" and #probe > 0 then
+        set_status("探针报告\n" .. tostring(probe):gsub("\n", "  "), '#BFD9FF')
+        return
+    end
+    local function mark(name)
+        local file = io.open("/data/canopus/l2-" .. name, "rb")
+        if file then pcall(file.close, file); return "1" end
+        return "0"
+    end
+    local function dump(name)
+        local text = read_all("/data/canopus/l2-" .. name .. ".txt", "r")
+        if type(text) ~= "string" then return "-" end
+        return text:sub(1, 48)
+    end
+    local endpoint = io.open("/dev/canopus", "rb")
+    local dev = "0"
+    if endpoint then pcall(endpoint.close, endpoint); dev = "1" end
+    set_status("L2 诊断\ndev=" .. dev
+        .. " owner=" .. mark("owner")
+        .. " rx=" .. mark("rx") .. " dec=" .. mark("dec")
+        .. " res=" .. mark("res") .. " rej=" .. mark("rej")
+        .. " txok=" .. mark("txok")
+        .. " txfail=" .. (mark("txfail") == "1" and "1" or mark("txfai"))
+        .. "\nreq:" .. dump("req")
+        .. "\nres:" .. dump("res"), '#BFD9FF')
 end)
 
 -- 3.1.28 builds the launcher's icon list from the apps that are running and from

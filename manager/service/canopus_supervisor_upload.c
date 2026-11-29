@@ -2,6 +2,9 @@
 #include "canopus_supervisor_platform.h"
 #include "canopus_installer_bundle.h"
 #include "canopus_memory.h"
+#include "canopus_runtime.h"
+
+#define SUP_UPLOAD_INBOX "/data/canopus/inbox"
 #include "canopus_services.h"
 #include "sha256.h"
 
@@ -13,7 +16,7 @@ static uint32_t upload_u32(const uint8_t *p)
 
 static void upload_path(char *out, const char *id, const char *suffix)
 {
-    const char *root = "/data/canopus/inbox/";
+    const char *root = SUP_UPLOAD_INBOX "/";
     while (*root) *out++ = *root++;
     while (*id) *out++ = *id++;
     while ((*out++ = *suffix++) != '\0') {}
@@ -200,15 +203,43 @@ uint32_t canopus_supervisor_upload(struct canopus_supervisor_v1 *sup,
         upload_abort(sup);
         return CANOPUS_RESULT_COMPLETED;
     }
+    if (sup->registry_write_blocked) {
+        sup->error_code = (uint32_t)CANOPUS_SUP_ERR_REGISTRY;
+        return CANOPUS_RESULT_FAILED;
+    }
     if (command >= CANOPUS_CMD_STAGE_RES_BEGIN &&
         command <= CANOPUS_CMD_STAGE_RES_FINISH)
         return resource_upload(sup, command, payload, len);
     if (command == CANOPUS_CMD_STAGE_BEGIN) {
         struct canopus_install_receipt_v1 receipt;
+        uint32_t i;
         if (len != sizeof(receipt)) return CANOPUS_RESULT_DISALLOWED;
         canopus_memcpy(&receipt, payload, sizeof(receipt));
         if (pf->validate_receipt(sup->platform_cookie, &receipt) != 0)
             return CANOPUS_RESULT_DISALLOWED;
+        for (i = 0u; i < CANOPUS_SUP_MODULE_SLOTS; i++) {
+            const struct canopus_sup_module_v1 *module = &sup->modules[i];
+            if (module->state == 0u ||
+                canopus_strcmp((const char *)module->module_id,
+                               (const char *)receipt.module_id) != 0) continue;
+            if (module->pending_switch || module->state == CANOPUS_STATE_REMOVE_PENDING) {
+                sup->error_code = (uint32_t)CANOPUS_SUP_ERR_BUSY;
+                return CANOPUS_RESULT_FAILED;
+            }
+            if (receipt.module_version <= module->version) {
+                sup->error_code = receipt.module_version == module->version
+                    ? CANOPUS_SUP_ERR_STAGE_DUPLICATE : CANOPUS_SUP_ERR_STAGE_DOWNGRADE;
+                return CANOPUS_RESULT_FAILED;
+            }
+            break;
+        }
+        if (pf->dir_mkdir != 0) {
+            int rc = pf->dir_mkdir(sup->platform_cookie, SUP_UPLOAD_INBOX);
+            if (rc != 0 && rc != CANOPUS_SVC_ERR_EXIST) {
+                sup->error_code = CANOPUS_SUP_ERR_STAGE;
+                return CANOPUS_RESULT_FAILED;
+            }
+        }
         upload_abort(sup);
         canopus_memcpy(sup->upload.id, receipt.module_id, sizeof(sup->upload.id));
         canopus_memcpy(sup->upload.receipt, payload, sizeof(receipt));

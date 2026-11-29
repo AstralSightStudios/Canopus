@@ -423,6 +423,28 @@ static int32_t render_device(struct canopus_manager_native_v1 *native,
                            operation, sizeof(operation));
         if (rc != CANOPUS_UI_OK) return rc;
     }
+    if (canopus_strcmp(model->target_id, "xiaomi-band-10-3.1.28") == 0 &&
+        model->pending_op == CANOPUS_CMD_SCAN &&
+        (model->pending_state == CANOPUS_RESULT_COMPLETED ||
+         model->pending_state == CANOPUS_RESULT_REBOOT_REQUIRED)) {
+        char summary[64];
+        uint32_t used = 0u;
+        summary[0] = '\0';
+        if ((model->scan_summary >> 24) == 0u) {
+            (void)append_string(summary, used, sizeof(summary), "没有待安装包",
+                                sizeof("没有待安装包") - 1u);
+        } else {
+            used = append_string(summary, used, sizeof(summary), "新增 ", sizeof("新增 ") - 1u);
+            used = append_u32(summary, used, sizeof(summary), model->scan_summary & 255u);
+            used = append_string(summary, used, sizeof(summary), " 更新 ", sizeof(" 更新 ") - 1u);
+            used = append_u32(summary, used, sizeof(summary), (model->scan_summary >> 8) & 255u);
+            used = append_string(summary, used, sizeof(summary), " 失败 ", sizeof(" 失败 ") - 1u);
+            (void)append_u32(summary, used, sizeof(summary), (model->scan_summary >> 16) & 255u);
+        }
+        rc = append_status(tree, UI_KEY_LAST_OPERATION, "安装结果", sizeof("安装结果") - 1u,
+                           summary, sizeof(summary));
+        if (rc != CANOPUS_UI_OK) return rc;
+    }
     if (model->module_query_error != 0) {
         char query_error[48];
         uint32_t used = 0u;
@@ -449,16 +471,22 @@ static int32_t render_device(struct canopus_manager_native_v1 *native,
                        modules, sizeof(modules),
                        CANOPUS_MANAGER_EVENT_SHOW_MODULES, 1);
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_action(tree, UI_KEY_INSTALL, "安装软件包", sizeof("安装软件包") - 1u,
-                       native->stage_token[0] != '\0' ?
-                           "已验证待安装包" : "没有待安装包",
-                       sizeof("已验证待安装包") - 1u, CANOPUS_MANAGER_EVENT_INSTALL,
-                       native->stage_token[0] != '\0' && !model->safe_mode);
-    if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_action(tree, UI_KEY_SCAN, "导入手机推送的模块",
-                       sizeof("导入手机推送的模块") - 1u,
-                       "新模块默认禁用，需手动启用", sizeof("新模块默认禁用，需手动启用") - 1u,
-                       CANOPUS_MANAGER_EVENT_SCAN, !model->safe_mode);
+    if (canopus_strcmp(model->target_id, "xiaomi-band-10-3.1.28") == 0) {
+        rc = append_action(tree, UI_KEY_SCAN, "安装软件包", sizeof("安装软件包") - 1u,
+                           "查找并安装已暂存的模块", sizeof("查找并安装已暂存的模块") - 1u,
+                           CANOPUS_MANAGER_EVENT_SCAN, !model->safe_mode);
+    } else {
+        rc = append_action(tree, UI_KEY_INSTALL, "安装软件包", sizeof("安装软件包") - 1u,
+                           native->stage_token[0] != '\0' ?
+                               "已验证待安装包" : "没有待安装包",
+                           sizeof("已验证待安装包") - 1u, CANOPUS_MANAGER_EVENT_INSTALL,
+                           native->stage_token[0] != '\0' && !model->safe_mode);
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = append_action(tree, UI_KEY_SCAN, "导入手机推送的模块",
+                           sizeof("导入手机推送的模块") - 1u,
+                           "新模块默认禁用，需手动启用", sizeof("新模块默认禁用，需手动启用") - 1u,
+                           CANOPUS_MANAGER_EVENT_SCAN, !model->safe_mode);
+    }
     if (rc != CANOPUS_UI_OK) return rc;
     return CANOPUS_UI_END(tree);
 }
