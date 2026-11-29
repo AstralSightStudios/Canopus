@@ -584,17 +584,27 @@ function M.create(lvgl, opts)
     end
 
     -- Subscribe to firmware dataman clock feeds so the top status bar stays in sync.
+    -- Firmware dataman_update_cb delivers float feeds as Q24.8 fixed-point integers
+    -- ((int_part << 8) | round(frac * 256)) and 0x7fffffff when invalid.
+    local function decode_dataman_clock(val, max_val)
+        local n = tonumber(val)
+        if not n or n < 0 or n == 0x7fffffff then return nil end
+        local decoded = math.floor(n / 256)
+        if decoded > max_val then return nil end
+        return decoded
+    end
+
     local ok_dm, dataman = pcall(require, "dataman")
     if ok_dm and type(dataman) == "table" and type(dataman.subscribe) == "function" then
         pcall(dataman.subscribe, "timeHour", rootbase, function(_, val)
-            local h = tonumber(val)
+            local h = decode_dataman_clock(val, 23)
             if h then
                 clock_hour = h
                 refresh_clocks()
             end
         end)
         pcall(dataman.subscribe, "timeMinute", rootbase, function(_, val)
-            local m = tonumber(val)
+            local m = decode_dataman_clock(val, 59)
             if m then
                 clock_min = m
                 refresh_clocks()
