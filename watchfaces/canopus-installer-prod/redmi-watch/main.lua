@@ -678,6 +678,9 @@ local function stage_manager_icon()
     if read_all(MANAGER_ICON_PATH, "rb") ~= content then
         return false, "Manager icon verification failed"
     end
+    -- Module uploads open /data/canopus/inbox/<id>.upload. NSH mkdir is not
+    -- recursive and reports failure when the directory already exists.
+    run("mkdir /data/canopus/inbox")
     return true
 end
 

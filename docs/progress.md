@@ -81,6 +81,8 @@ Toast API 已按用户要求移除，原节点编号 11 与能力位 16 停用�
 
 - 2026-11-20（第六次，**真机**）：上述 `NULL` 修复装上之后，用户确认管理器可以打开（「好像能用了」），没有再报复位。仍不提升任何批准状态。
 
+- 2026-11-20（安装器）：Watch 6 的 Run 只 `mkdir /data/canopus`，没有 `/data/canopus/inbox`。模块 `STAGE_BEGIN` 要打开 `/data/canopus/inbox/<id>.upload`，目录不存在就直接 Failed，包体还没开始传。Band 9 / 10 Pro / 11 都会建这个目录。已在 `stage_manager_icon` 末尾补上（父目录刚写过图标）。尚未真机复测，不提升批准状态。
+
 - 2026-11-01 当前组合复跑（仅 emulator，`EVID-EMU-65043-005`；本地截图／日志见 `docs/evidence/p65-rerun-2026-11-01/`，该目录按仓库规则不提交）：Supervisor **126,088 B / 175,134 resident**，Corona 0.3.1 / versionCode 4 **181,224 B / 202,813 resident**，两者 verifier PASS。独立 Mirage P65 上生产安装器 `Run completed`、Manager 中文页面、inbox 导入与启用意图落盘通过；**Corona 立即激活失败，`err -38`**。当前 P65 配置缺少 `CANOPUS_SUP_CLOCK_GETTIME`，Time 服务不暴露，首先被 Corona `bind_context()` 拒绝；另缺模块定时器泵和 Mem 的宏接线。重启后的 Run 恢复也未通过：重试期间出现 REDMI 开机画面，新启动日志含 8 次固件启动横幅，复位根因尚未确定。未跑到 Corona UI 或图片／字体／日历／背景／模糊验收。手机桥默认选 RFCOMM 6 后认证断开，隔离实验优先通道 5 后表盘安装成功；P65 原生加密 L2 后端仍缺失。未修改地址、符号批准或真机状态。
 
 - 2026-11-02 循环复位根因与修复（`EVID-EMU-65043-006`，仅 emulator）：GDB 捕获 Corona 构造器 `0x3d56b98a` 的 `IACCVIOL`；Supervisor MPU `[0x3d540000,0x3d57ffff]` 与模块 RX `[0x3d56ac80,0x3d587f1f]` 重叠。stage2 原先申请 **175,134 B**、映射 **262,144 B**，堆分配器将模块放入未预留的窗口尾部。改为预留完整 lease（额外约 85 KiB），保留模块 RX/RW 权限；两轮独立冷启动都恢复故障前原始启用注册表、Run 后连续触摸 30 轮，启动日志均只有 1 次启动，MPU 回读无重叠，Corona intent 仍为 1。现正常返回缺失服务 `-38`（安装器 `result=6 / error=-20`），没有完成 Corona 功能验收。P65 stage1/2 已重建并更新本地生产资源；旧安装器须重装／更新，只换 Supervisor ELF 不足。本地截图／寄存器证据见 `docs/evidence/p65-reboot-fix-2026-11-02/`。不提升任何批准或真机状态。
