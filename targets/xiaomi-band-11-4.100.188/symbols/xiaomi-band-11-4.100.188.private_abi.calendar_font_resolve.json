@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.calendar_font_resolve",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "calendar_font_resolve",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc505bf0",
+  "callable_address": "0xc505bf1",
+  "prototype": "void *(const void *native_style)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private-ui-owner"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Borrowed native style holder, NOT a widget; reads property90.",
+    "return_value": "Borrowed native default font pointer or NULL; never destroy this returned default wrapper."
+  },
+  "side_effects": [
+    "Default day/week style holders are 0x200c45dc/0x200c5af0. Does not transfer ownership."
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

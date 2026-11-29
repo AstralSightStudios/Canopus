@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.private_abi.legacy_effect_manager",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "legacy_effect_manager",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3e4d50",
+  "callable_address": "0xc3e4d51",
+  "prototype": "void *(void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "contract": "Context global getter then class opaque, manager context+112; core init writes app+108 before ext-init"
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ],
+    "source": "Exact xiaomi-band-10-3.1.33 image/IDB compared with xiaomi-band-10-3.1.28: unique-body."
+  },
+  "notes": "unique-body. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Exact-image local recovery; no device approval."
+}

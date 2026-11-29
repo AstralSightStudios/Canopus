@@ -1,0 +1,19 @@
+# Lua bootstrap metadata only. This is NOT an executable-memory loader profile.
+schema = 1
+target_id = "xiaomi-band-11-4.100.188"
+firmware_sha256 = "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325"
+status = "STATIC_RECOVERED"
+device_status = "NOT_PROBED"
+loader_status = "STATIC_TEST_CANDIDATE"
+evidence_id = "EVID-PORT-4188-001"
+lua_version = "Lua 5.4"
+identity_path = "/etc/build.prop"
+firmware_version = "4.100.188"
+firmware_build = "user-4.100.188-cn-202610212330"
+pmain = 0xc6d8988
+pmain_error_handler = 0xc6d34b4
+os_execute = 0xc71d8f0
+luaopen_os = 0xc719fcc
+system = 0xc371670
+reentry_unwind_leaks_path = true
+io_open = 0xc71d518

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.lv_obj_scroll_to_y",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "lv_obj_scroll_to_y",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc385688",
+  "prototype": "void(void *, int32_t, uint32_t)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner",
+      "target-private-ui-owner"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "borrows a live LVGL object; absolute vertical scroll",
+    "return_value": "none"
+  },
+  "side_effects": [
+    "scrolls_page_owned_widget"
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Static recovery only; Mirage is emulator evidence. UI owner thread only. The object must be a live LVGL object created on this page.",
+  "approval_state": "PENDING",
+  "callable_address": "0xc385689"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "target_id": "xiaomi-band-11-4.100.188",
+  "symbol_id": "xiaomi-band-11-4.100.188.native.mpu_region_bitmap",
+  "name": "mpu_region_bitmap",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x200f4428",
+  "prototype": "void *",
+  "status": "STATIC_RECOVERED",
+  "policy": "restricted",
+  "approval_state": "PENDING",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: global ownership by access: the same accessor functions reference it (3 matched owners)."
+  },
+  "notes": "global ownership by access: the same accessor functions reference it (3 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. global ownership by access: the same accessor functions reference it (3 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. ordered reference correspondence in matching complete function bodies. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending."
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.insmod",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "insmod",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void *(const char *, const char *)",
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "forbidden",
+  "status": "FORBIDDEN",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: source has no address."
+  },
+  "notes": "source has no address. Source semantic status was FORBIDDEN; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. source has no address. Source semantic status was FORBIDDEN; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Baseline semantic rejection retained; address correspondence cannot reverse that rejection. no executable address. Source semantic status was FORBIDDEN; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending.",
+  "approval_state": "REJECTED"
+}

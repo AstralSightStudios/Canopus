@@ -1,0 +1,10 @@
+{
+  "projectName": "canopus-installer-xiaomi-band-10",
+  "watchfaceId": "491552740",
+  "resourceBin": {
+    "width": 212,
+    "height": 520,
+    "colorFormat": "ARGB8888",
+    "input": "watchface/fprj/images/preview.png"
+  }
+}

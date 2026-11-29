@@ -53,7 +53,11 @@ static int l2_native_timer_start(uintptr_t loop_addr, void *timer,
  * per tick, so the tick period stops being the throughput ceiling. */
 #define L2_POLL_BATCH L2_QUEUE_SIZE
 
+#ifdef L2_PROBE_RX_PACKET_DATA_OFFSET
+typedef void (*l2_rx_fn)(uint16_t, uint8_t, uint8_t, void *, uint16_t, uint16_t);
+#else
 typedef void (*l2_rx_fn)(uint16_t, uint8_t, uint8_t, void *, uint16_t);
+#endif
 typedef void *(*session_fn)(uint16_t);
 typedef int (*crypto_fn)(void *, int, uint16_t, const void *, void *);
 
@@ -115,8 +119,13 @@ static void l2_unlock(uint32_t mask)
     __asm__ volatile("msr primask, %0" :: "r"(mask) : "memory");
 }
 
+#ifdef L2_PROBE_RX_PACKET_DATA_OFFSET
 static void l2_rx(uint16_t handle, uint8_t channel, uint8_t opcode,
-                   void *payload, uint16_t len)
+                  void *packet_owner, uint16_t offset, uint16_t len)
+#else
+static void l2_rx(uint16_t handle, uint8_t channel, uint8_t opcode,
+                  void *payload, uint16_t len)
+#endif
 {
     uint32_t slot, mask;
     void *session;
@@ -124,9 +133,17 @@ static void l2_rx(uint16_t handle, uint8_t channel, uint8_t opcode,
      * consumed here, decrypted the same way as the control channel; every
      * other channel keeps going to the stock handler. */
     if (channel != CANOPUS_L2_CHANNEL && !canopus_supervisor_l2_rx_registered(channel)) {
+        #ifdef L2_PROBE_RX_PACKET_DATA_OFFSET
+        ((l2_rx_fn)(uintptr_t)L2_PROBE_RX)(handle, channel, opcode, packet_owner, offset, len);
+#else
         ((l2_rx_fn)(uintptr_t)L2_PROBE_RX)(handle, channel, opcode, payload, len);
+#endif
         return;
     }
+#ifdef L2_PROBE_RX_PACKET_DATA_OFFSET
+    /* .188 SAR lends its packet owner and a payload-relative offset. */
+    const void *payload = (const uint8_t *)packet_owner + L2_PROBE_RX_PACKET_DATA_OFFSET + offset;
+#endif
     /* Control mutations require the paired session's encrypted transport. */
     if (opcode != CANOPUS_L2_OPCODE_WRITE_ENC || len > L2_FRAME_MAX || len == 0u ||
         (channel == CANOPUS_L2_CHANNEL && len < CANOPUS_TRANSPORT_V2_HEADER_SIZE)) return;
@@ -329,9 +346,19 @@ static int l2_serve_one(void)
     return 1;
 }
 
+static int l2_peer_live(void)
+{
+    if (s_connected &&
+        ((session_fn)(uintptr_t)L2_PROBE_SESSION)(s_last_handle) != s_last_session) {
+        s_connected = 0;
+    }
+    return s_connected;
+}
+
 void canopus_sup_l2_poll(void)
 {
     uint32_t served;
+    (void)l2_peer_live();
     l2_ring_init();
     l2_attach();
     for (served = 0u; served < L2_POLL_BATCH; served++) {
@@ -385,7 +412,7 @@ int canopus_sup_l2_start(void)
 int sup_l2_send(void *cookie, uint8_t channel, const void *payload, uint16_t len)
 {
     (void)cookie;
-    if (!s_connected) return CANOPUS_SVC_ERR_STATE;
+    if (!l2_peer_live()) return CANOPUS_SVC_ERR_STATE;
     if (payload == 0 || len == 0u || len > L2_FRAME_MAX) return CANOPUS_SVC_ERR_IO;
     return l2_queue_send(s_last_handle, s_last_session, channel, payload, len);
 }
@@ -393,7 +420,7 @@ int sup_l2_send(void *cookie, uint8_t channel, const void *payload, uint16_t len
 int sup_l2_event(void *cookie, const void *frame, uint16_t len)
 {
     (void)cookie;
-    if (!s_connected) return CANOPUS_SVC_ERR_STATE;
+    if (!l2_peer_live()) return CANOPUS_SVC_ERR_STATE;
     if (frame == 0 || len == 0u || len > L2_FRAME_MAX) return CANOPUS_SVC_ERR_IO;
     /* The bluetooth timer is started by the first encrypted request, which also
      * makes s_connected true, so it is already running here. */
@@ -404,7 +431,7 @@ int sup_l2_event(void *cookie, const void *frame, uint16_t len)
 uint32_t sup_l2_peer(void *cookie)
 {
     (void)cookie;
-    return s_connected ? s_peer_epoch : 0u;
+    return l2_peer_live() ? s_peer_epoch : 0u;
 }
 
 uint32_t sup_l2_request_slots(void *cookie)

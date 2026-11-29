@@ -66,6 +66,10 @@ static struct canopus_ui_obj s_ui_obj;
 static struct svc_log_entry s_log[SVC_LOG_ENTRIES];
 static uint32_t s_log_total;
 static int s_fd[CANOPUS_SUP_MODULE_SLOTS][CANOPUS_FS_MAX_OPEN];
+static struct {
+    void *handle;
+    uint32_t slot;
+} s_dirs[16];
 
 struct svc_mem_block {
     struct svc_mem_block *next;
@@ -143,6 +147,7 @@ static struct {
     uint8_t started;
     uint32_t next; /* scheduled start of `step` */
     uint16_t pattern[CANOPUS_HAPTIC_PATTERN_MAX];
+    uint8_t preset_active;
 } s_haptic;
 
 /* System event sampling (screen, battery, Bluetooth) for the bus topics. */
@@ -380,6 +385,29 @@ static int32_t svc_fs_resolve(const struct canopus_context_v1 *ctx, const char *
     return CANOPUS_SVC_OK;
 }
 
+/* For reads, a bundled basename shadows the legacy copy in private data.
+ * Use the scratch path in `ensure`; mutations still use the writable path. */
+static int svc_fs_bundled_path(const struct canopus_context_v1 *ctx,
+                              struct svc_fs_path *p)
+{
+    uint32_t n;
+    const char *name;
+    const struct canopus_sup_module_v1 *m = &s_sup->modules[ctx->slot];
+    if (!svc_path_under(p->path, "/data/canopus")) return 0;
+    n = svc_private_dir(ctx, p->ensure);
+    for (uint32_t i = 0u; i < n; i++) if (p->path[i] != p->ensure[i]) return 0;
+    if (p->path[n] != '/') return 0;
+    name = p->path + n + 1u;
+    for (n = 0u; name[n]; n++) if (name[n] == '/') return 0;
+    if (!n || n > CANOPUS_FS_NAME_MAX || name[0] == '.') return 0;
+    n = canopus_supervisor_resource_dir(p->ensure, (const char *)m->module_id,
+                                        m->active_gen);
+    p->ensure[n++] = '/';
+    n = svc_append(p->ensure, n, name);
+    p->ensure[n] = '\0';
+    return 1;
+}
+
 /* Platform results are 0/positive or a negated errno (a bare -1 is an
  * unattributed failure). Codes the service ABI names pass through. */
 static int32_t svc_errno(int32_t rc)
@@ -447,7 +475,10 @@ static int32_t svc_fs_open_flags(const struct canopus_context_v1 *ctx,
     }
     if (i == CANOPUS_FS_MAX_OPEN) return CANOPUS_SVC_ERR_STATE;
     if (write) svc_fs_ensure(&p);
-    fd = s_sup->platform->file_open(s_sup->platform_cookie, p.path, flags);
+    fd = -2;
+    if (!write && svc_fs_bundled_path(ctx, &p))
+        fd = s_sup->platform->file_open(s_sup->platform_cookie, p.ensure, flags);
+    if (fd == -2) fd = s_sup->platform->file_open(s_sup->platform_cookie, p.path, flags);
     if (fd < 0) return svc_errno(fd);
     s_fd[ctx->slot][i] = fd + 1;
     return (int32_t)i;
@@ -530,8 +561,7 @@ static int32_t svc_fs_close(const struct canopus_context_v1 *ctx, int32_t handle
     if (!svc_handle_ok(ctx, handle)) return CANOPUS_SVC_ERR_STATE;
     fd = s_fd[ctx->slot][handle] - 1;
     s_fd[ctx->slot][handle] = 0;
-    return s_sup->platform->file_close(s_sup->platform_cookie, fd) < 0
-               ? CANOPUS_SVC_ERR_IO : CANOPUS_SVC_OK;
+    return svc_errno(s_sup->platform->file_close(s_sup->platform_cookie, fd));
 }
 
 static int32_t svc_fs_remove(const struct canopus_context_v1 *ctx, const char *name)
@@ -562,6 +592,30 @@ static int32_t svc_fs_rename(const struct canopus_context_v1 *ctx,
     return rc < 0 ? svc_errno(rc) : CANOPUS_SVC_OK;
 }
 
+static int32_t svc_fs_stat_path(const struct canopus_context_v1 *ctx,
+                                struct svc_fs_path *p, struct canopus_fs_stat *st)
+{
+    const struct canopus_sup_platform_v1 *pf = s_sup->platform;
+    void *cookie = s_sup->platform_cookie;
+    if (pf->file_stat != 0) {
+        if (svc_fs_bundled_path(ctx, p)) {
+            int rc = pf->file_stat(cookie, p->ensure, st);
+            if (rc == 0) canopus_memcpy(p->path, p->ensure, svc_str_len(p->ensure) + 1u);
+            if (rc != -2) return svc_errno(rc);
+        }
+        return svc_errno(pf->file_stat(cookie, p->path, st));
+    }
+    int fd = pf->file_open(cookie, p->path, CANOPUS_FS_READ);
+    if (fd < 0) return svc_errno(fd);
+    canopus_memset(st, 0, sizeof(*st));
+    if (pf->file_seek != 0) {
+        int64_t sz = pf->file_seek(cookie, fd, 0, CANOPUS_FS_SEEK_END);
+        st->size = sz >= 0 ? (uint32_t)sz : 0u;
+    }
+    (void)pf->file_close(cookie, fd);
+    return CANOPUS_SVC_OK;
+}
+
 static int32_t svc_fs_stat(const struct canopus_context_v1 *ctx, const char *path,
                            struct canopus_fs_stat *out_stat)
 {
@@ -569,22 +623,7 @@ static int32_t svc_fs_stat(const struct canopus_context_v1 *ctx, const char *pat
     int32_t rc;
     if (!svc_fs_ready(ctx) || out_stat == 0) return CANOPUS_SVC_ERR_ARGUMENT;
     rc = svc_fs_resolve(ctx, path, &p);
-    if (rc != CANOPUS_SVC_OK) return rc;
-    if (s_sup->platform->file_stat != 0) {
-        rc = s_sup->platform->file_stat(s_sup->platform_cookie, p.path, out_stat);
-        return rc < 0 ? svc_errno(rc) : CANOPUS_SVC_OK;
-    }
-    {
-        int fd = s_sup->platform->file_open(s_sup->platform_cookie, p.path, CANOPUS_FS_READ);
-        if (fd < 0) return svc_errno(fd);
-        canopus_memset(out_stat, 0, sizeof(*out_stat));
-        if (s_sup->platform->file_seek != 0) {
-            int64_t sz = s_sup->platform->file_seek(s_sup->platform_cookie, fd, 0, CANOPUS_FS_SEEK_END);
-            out_stat->size = sz >= 0 ? (uint32_t)sz : 0u;
-        }
-        (void)s_sup->platform->file_close(s_sup->platform_cookie, fd);
-        return CANOPUS_SVC_OK;
-    }
+    return rc == 0 ? svc_fs_stat_path(ctx, &p, out_stat) : rc;
 }
 
 static int32_t svc_fs_exists(const struct canopus_context_v1 *ctx, const char *path)
@@ -618,17 +657,31 @@ static int32_t svc_fs_rmdir(const struct canopus_context_v1 *ctx, const char *pa
     return rc < 0 ? svc_errno(rc) : CANOPUS_SVC_OK;
 }
 
+static unsigned svc_find_dir(const struct canopus_context_v1 *ctx, void *dir)
+{
+    for (unsigned i = 0u; i < sizeof(s_dirs) / sizeof(s_dirs[0]); i++) {
+        if (s_dirs[i].handle == dir && (dir == 0 || s_dirs[i].slot == ctx->slot)) return i;
+    }
+    return sizeof(s_dirs) / sizeof(s_dirs[0]);
+}
+
 /* "" and "." name the module's private directory. */
 static void *svc_fs_opendir(const struct canopus_context_v1 *ctx, const char *path)
 {
     struct svc_fs_path p;
-    if (!svc_fs_ready(ctx) || s_sup->platform->dir_open == 0 || path == 0) return 0;
+    unsigned i;
+    if (!svc_fs_ready(ctx) || s_sup->platform->dir_open == 0 ||
+        s_sup->platform->dir_close == 0 || path == 0) return 0;
+    i = svc_find_dir(ctx, 0);
+    if (i == sizeof(s_dirs) / sizeof(s_dirs[0])) return 0;
     if (path[0] == '\0' || (path[0] == '.' && path[1] == '\0')) {
         (void)svc_private_dir(ctx, p.path);
     } else if (svc_fs_resolve(ctx, path, &p) != CANOPUS_SVC_OK) {
         return 0;
     }
-    return s_sup->platform->dir_open(s_sup->platform_cookie, p.path);
+    s_dirs[i].slot = ctx->slot;
+    s_dirs[i].handle = s_sup->platform->dir_open(s_sup->platform_cookie, p.path);
+    return s_dirs[i].handle;
 }
 
 static int32_t svc_fs_readdir(const struct canopus_context_v1 *ctx, void *dir,
@@ -637,37 +690,61 @@ static int32_t svc_fs_readdir(const struct canopus_context_v1 *ctx, void *dir,
     if (!svc_fs_ready(ctx) || s_sup->platform->dir_read == 0 || dir == 0 || out_entry == 0) {
         return CANOPUS_SVC_ERR_ARGUMENT;
     }
+    if (svc_find_dir(ctx, dir) == sizeof(s_dirs) / sizeof(s_dirs[0])) return CANOPUS_SVC_ERR_STATE;
     return s_sup->platform->dir_read(s_sup->platform_cookie, dir, out_entry);
 }
 
 static int32_t svc_fs_closedir(const struct canopus_context_v1 *ctx, void *dir)
 {
+    unsigned i;
     if (!svc_fs_ready(ctx) || s_sup->platform->dir_close == 0 || dir == 0) {
         return CANOPUS_SVC_ERR_ARGUMENT;
     }
+    i = svc_find_dir(ctx, dir);
+    if (i == sizeof(s_dirs) / sizeof(s_dirs[0])) return CANOPUS_SVC_ERR_STATE;
+    s_dirs[i].handle = 0;
     return s_sup->platform->dir_close(s_sup->platform_cookie, dir);
 }
 
 static int32_t svc_fs_read_all(const struct canopus_context_v1 *ctx, const char *path,
                                void *buffer, uint32_t max_size)
 {
-    int32_t fd = svc_fs_open(ctx, path, CANOPUS_FS_READ);
-    int32_t rd;
+    uint32_t used = 0u;
+    int32_t rd = 0;
+    int32_t close_rc;
+    int32_t fd;
+    if (buffer == 0 || max_size > INT32_MAX) return CANOPUS_SVC_ERR_ARGUMENT;
+    fd = svc_fs_open(ctx, path, CANOPUS_FS_READ);
     if (fd < 0) return fd;
-    rd = svc_fs_read(ctx, fd, buffer, max_size);
-    svc_fs_close(ctx, fd);
-    return rd;
+    while (used < max_size) {
+        rd = svc_fs_read(ctx, fd, (uint8_t *)buffer + used, max_size - used);
+        if (rd <= 0) break;
+        used += (uint32_t)rd;
+    }
+    close_rc = svc_fs_close(ctx, fd);
+    if (rd < 0) return rd;
+    return close_rc < 0 ? close_rc : (int32_t)used;
 }
 
 static int32_t svc_fs_write_all(const struct canopus_context_v1 *ctx, const char *path,
                                 const void *buffer, uint32_t size)
 {
-    int32_t fd = svc_fs_open(ctx, path, CANOPUS_FS_WRITE);
-    int32_t wr;
+    uint32_t used = 0u;
+    int32_t wr = 0;
+    int32_t close_rc;
+    int32_t fd;
+    if (buffer == 0 || size > INT32_MAX) return CANOPUS_SVC_ERR_ARGUMENT;
+    fd = svc_fs_open(ctx, path, CANOPUS_FS_WRITE);
     if (fd < 0) return fd;
-    wr = svc_fs_write(ctx, fd, buffer, size);
-    svc_fs_close(ctx, fd);
-    return wr;
+    while (used < size) {
+        wr = svc_fs_write(ctx, fd, (const uint8_t *)buffer + used, size - used);
+        if (wr <= 0) break;
+        used += (uint32_t)wr;
+    }
+    close_rc = svc_fs_close(ctx, fd);
+    if (wr < 0) return wr;
+    if (used != size) return CANOPUS_SVC_ERR_IO;
+    return close_rc < 0 ? close_rc : (int32_t)used;
 }
 
 static int32_t svc_fs_get_data_path(const struct canopus_context_v1 *ctx,
@@ -1187,7 +1264,7 @@ static void svc_timers_poll(struct canopus_supervisor_v1 *sup, int foreground)
     now = svc_now(sup);
 
     canopus_supervisor_stability_poll(sup, now);
-    svc_launcher_poll();
+    if (foreground) svc_launcher_poll();
     if (publish_app && !s_launcher_pending) canopus_supervisor_native_apps_poll(sup);
     svc_haptic_poll(now);
     svc_events_poll(now);
@@ -1399,11 +1476,12 @@ static int svc_haptics_ready(const struct canopus_context_v1 *ctx)
 
 static void svc_haptic_stop(void)
 {
-    if (s_haptic.active) {
+    if (s_haptic.active || s_haptic.preset_active) {
         if (s_sup->platform->vibrate_cancel != 0) {
             (void)s_sup->platform->vibrate_cancel(s_sup->platform_cookie);
         }
         s_haptic.active = 0u;
+        s_haptic.preset_active = 0u;
     }
 }
 
@@ -1494,6 +1572,18 @@ static int32_t svc_haptics_vibrate_preset(const struct canopus_context_v1 *ctx, 
     static const uint16_t heavy[] = {100u};
     static const uint16_t alert[] = {250u};
     static const uint16_t tick[] = {10u};
+
+    if (!svc_slot_valid(ctx)) return CANOPUS_SVC_ERR_STATE;
+    if (s_sup->platform != 0 && s_sup->platform->vibrate_preset != 0 &&
+        preset >= CANOPUS_HAPTIC_CLICK && preset <= CANOPUS_HAPTIC_TICK) {
+        int32_t rc = svc_errno(s_sup->platform->vibrate_preset(s_sup->platform_cookie, preset));
+        if (rc == CANOPUS_SVC_OK) {
+            s_haptic.active = 0u;
+            s_haptic.preset_active = 1u;
+            s_haptic.slot = (uint8_t)ctx->slot;
+        }
+        return rc;
+    }
     switch (preset) {
     case CANOPUS_HAPTIC_CLICK: return svc_haptic_play(ctx, click, 1u);
     case CANOPUS_HAPTIC_DOUBLE_CLICK: return svc_haptic_play(ctx, double_click, 3u);
@@ -1507,10 +1597,11 @@ static int32_t svc_haptics_vibrate_preset(const struct canopus_context_v1 *ctx, 
 /* Stops the caller's own vibration; there is nothing to stop otherwise. */
 static int32_t svc_haptics_cancel(const struct canopus_context_v1 *ctx)
 {
-    if (!svc_haptics_ready(ctx)) {
-        return svc_slot_valid(ctx) ? CANOPUS_SVC_ERR_UNSUPPORTED : CANOPUS_SVC_ERR_STATE;
-    }
-    if (s_haptic.active && s_haptic.slot == ctx->slot) svc_haptic_stop();
+    if (!svc_slot_valid(ctx)) return CANOPUS_SVC_ERR_STATE;
+    if (s_sup->platform == 0 ||
+        (s_sup->platform->vibrate == 0 && s_sup->platform->vibrate_preset == 0))
+        return CANOPUS_SVC_ERR_UNSUPPORTED;
+    if (s_haptic.slot == ctx->slot) svc_haptic_stop();
     return CANOPUS_SVC_OK;
 }
 
@@ -1920,11 +2011,11 @@ static int32_t svc_notify_post_with_icon(const struct canopus_context_v1 *ctx,
     int32_t rc;
     if (!svc_slot_valid(ctx)) return CANOPUS_SVC_ERR_STATE;
     if (icon_path != 0 && icon_path[0] != '\0') {
-        if (icon_path[0] != '/') return CANOPUS_SVC_ERR_ARGUMENT;
-        rc = svc_fs_stat(ctx, icon_path, &st);
+        if (icon_path[0] != '/' || !svc_fs_ready(ctx)) return CANOPUS_SVC_ERR_ARGUMENT;
+        rc = svc_fs_resolve(ctx, icon_path, &icon);
+        if (rc == 0) rc = svc_fs_stat_path(ctx, &icon, &st);
         if (rc != CANOPUS_SVC_OK) return rc;
         if (st.is_dir) return CANOPUS_SVC_ERR_ISDIR;
-        (void)svc_fs_resolve(ctx, icon_path, &icon);
     } else {
         icon.path[0] = '\0';
     }
@@ -2310,6 +2401,7 @@ void canopus_supervisor_services_bind(struct canopus_supervisor_v1 *sup)
     s_sup = sup;
     s_log_total = 0u;
     canopus_memset(s_fd, 0, sizeof(s_fd));
+    canopus_memset(s_dirs, 0, sizeof(s_dirs));
     canopus_memset(s_mem_head, 0, sizeof(s_mem_head));
     canopus_memset(s_notify_posts, 0, sizeof(s_notify_posts));
     canopus_memset(s_notify_window, 0, sizeof(s_notify_window));
@@ -2616,7 +2708,7 @@ void canopus_supervisor_release_services(struct canopus_supervisor_v1 *sup,
     /* Hardware the module still holds: vibration, wake locks, brightness,
      * L2 receive registrations and its CanopusConnect receiver. */
     canopus_supervisor_connect_release(slot);
-    if (s_haptic.active && s_haptic.slot == slot) svc_haptic_stop();
+    if (s_haptic.slot == slot) svc_haptic_stop();
     svc_wakelocks_release(slot);
     svc_brightness_release(slot);
     for (i = 0u; i < sizeof(s_l2_rx) / sizeof(s_l2_rx[0]); i++) {
@@ -2632,6 +2724,14 @@ void canopus_supervisor_release_services(struct canopus_supervisor_v1 *sup,
                 (void)sup->platform->file_close(sup->platform_cookie,
                                                 s_fd[slot][i] - 1);
                 s_fd[slot][i] = 0;
+            }
+        }
+    }
+    if (sup->platform != 0 && sup->platform->dir_close != 0) {
+        for (i = 0u; i < sizeof(s_dirs) / sizeof(s_dirs[0]); i++) {
+            if (s_dirs[i].handle != 0 && s_dirs[i].slot == slot) {
+                (void)sup->platform->dir_close(sup->platform_cookie, s_dirs[i].handle);
+                s_dirs[i].handle = 0;
             }
         }
     }

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-UI-4188-LAYOUT-INPUT-001",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "device": "not_probed",
+  "observations": [
+    "Mutually unique complete-body anchors .179 event_get_indev 0xc37fc70 -> .188 0xc3804f4, indev_get_point 0xc399b90 -> 0xc39a710, update_layout 0xc383f00 -> 0xc385564, align_to 0xc383f3c -> 0xc3880f4. Raw .188 align_to reads signed coordinate words at object+28,+36; event reads uint16 code+8 and parameter+16. Native style IDs and event constants preserved by normalized full-body anchors and reviewed port. No physical-device approval.",
+    "Native style initialization 0xc50366c is a mutually unique complete-body anchor of .179 0xc4fe910. Exact .188 instructions at 0xc5037b0 and 0xc5037bc supply property95 to style helper 0xc3a9250. The private object style dispatcher is 0xc387bf8."
+  ],
+  "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+  "style_properties": {
+    "opacity": 95
+  }
+}

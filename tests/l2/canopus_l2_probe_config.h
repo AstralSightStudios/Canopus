@@ -3,7 +3,12 @@
 #define CANOPUS_SUP_HAS_L2 1
 #define CANOPUS_SUP_HAS_OWNER_PUMP 1
 
+#ifdef TEST_L2_PACKET_RX
+#define L2_PROBE_RX_PACKET_DATA_OFFSET 17u
+void test_l2_rx(uint16_t, uint8_t, uint8_t, void *, uint16_t, uint16_t);
+#else
 void test_l2_rx(uint16_t, uint8_t, uint8_t, void *, uint16_t);
+#endif
 void *test_l2_session(uint16_t);
 int test_l2_crypto(void *, int, uint16_t, const void *, void *);
 int test_l2_send(void *, const void *);

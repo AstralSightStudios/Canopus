@@ -17,7 +17,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "xiaomi-band-11-4.100.139"
-TARGETS = (TARGET, "xiaomi-band-11-4.100.155", "xiaomi-band-11-4.100.179")
+TARGETS = (TARGET, "xiaomi-band-11-4.100.155", "xiaomi-band-11-4.100.179", "xiaomi-band-11-4.100.188")
 FAMILY = ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-11"
 
 
@@ -228,6 +228,8 @@ def main():
         "--targets-dir", ROOT / "targets")
     stage1, stage2 = build_stages(work, supervisor, args.target)
     fingerprints = [(int(a, 16), int(w, 16)) for a, w in bindings["fingerprint_words"].items()]
+    if any(address % 4 for address, _ in fingerprints):
+        raise ValueError("firmware fingerprints require word-aligned addresses")
     native_profile = dict(target_id=args.target, loader_family="lua-owned-stage1-stage2",
                           status="STATIC_RECOVERED", device_status="NOT_PROBED")
     native_profile.update({key: addresses[macro] for key, macro in {

@@ -121,6 +121,7 @@ pub fn render(pack: &TargetPack, config: &NativeConfig) -> String {
     let layout_input_evidence = match pack.target_id.as_str() {
         "xiaomi-band-11-4.100.155" => Some("EVID-UI-4155-LAYOUT-INPUT-001"),
         "xiaomi-band-11-4.100.179" => Some("EVID-UI-4179-LAYOUT-INPUT-001"),
+        "xiaomi-band-11-4.100.188" => Some("EVID-UI-4188-LAYOUT-INPUT-001"),
         "redmi-watch-6-3.100.043" => Some("EVID-STATIC-P65-002"),
         _ => None,
     };
@@ -138,7 +139,7 @@ pub fn render(pack: &TargetPack, config: &NativeConfig) -> String {
         );
         if matches!(
             pack.target_id.as_str(),
-            "xiaomi-band-11-4.100.155" | "xiaomi-band-11-4.100.179"
+            "xiaomi-band-11-4.100.155" | "xiaomi-band-11-4.100.179" | "xiaomi-band-11-4.100.188"
         ) {
             out.push_str("#define FW_UI_STYLE_OPA 95u\n");
         }

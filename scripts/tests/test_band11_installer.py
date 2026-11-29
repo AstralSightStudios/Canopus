@@ -31,7 +31,7 @@ class Band11InstallerTests(unittest.TestCase):
         for target in builder.TARGETS:
             _, _, addresses = builder.native_metadata(target)
             self.assertEqual(addresses['FW_NOTIFICATION_INSERT'] & 1, 1)
-            self.assertEqual(len(builder.TARGETS), 3)
+            self.assertEqual(len(builder.TARGETS), 4)
             resources = builder.resource_directory(target)
             if not (resources / 'main.lua').exists():
                 continue

@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.native_font_create",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "native_font_create",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc494cc0",
+  "callable_address": "0xc494cc1",
+  "prototype": "void *(void *manager, const void *key)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner",
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Borrowed initialized native manager and packed8-byte key: family pointer+0, uint16 pixel_size+4, uint16 style+6. UI owner only, nonzero pixel size.",
+    "return_value": "Owned managed40-byte native font wrapper with backing record at+36. NULL on checked ordinary failure; no high-level static-default return and no fallback-chain creation. Native internal allocations include unchecked paths; comprehensive OOM safety is not established."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. New native UI font integration identity only. No device verification. Owned managed40-byte native font wrapper with backing record at+36. NULL on checked ordinary failure; no high-level static-default return and no fallback-chain creation. Native internal allocations include unchecked paths; comprehensive OOM safety is not established."
+}

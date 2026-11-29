@@ -115,7 +115,7 @@ enum canopus_sup_error {
     CANOPUS_SUP_ERR_DESCRIPTOR_INVALID = -19,
     CANOPUS_SUP_ERR_ACTIVATE = -20,
     CANOPUS_SUP_ERR_NOMEM = -21,       /* no heap domain could hold the image */
-    CANOPUS_SUP_ERR_UPDATE_FALLBACK = -22, /* new generation failed to load; previous one restored */
+    CANOPUS_SUP_ERR_UPDATE_FALLBACK = -22, /* new generation failed; previous one selected */
     CANOPUS_SUP_ERR_NO_PREV = -23,     /* rollback requested but no other generation exists */
     CANOPUS_SUP_ERR_UPDATE_ABANDONED = -24, /* pending generation failed verification at switch */
     CANOPUS_SUP_ERR_UNSTABLE = -25,    /* module never stayed up through consecutive boots; disabled */
@@ -220,11 +220,9 @@ enum canopus_sup_native_app_status {
 /* Public slot flag bits (CPS1 / v2 query). */
 #define CANOPUS_SUP_FLAG_HAS_PREV       (1u << 0) /* the other generation holds a package */
 #define CANOPUS_SUP_FLAG_UPDATE_PENDING (1u << 1) /* generation switch applies at next load */
-/* Registry slot flags (version 2, same 784-byte shape): bit0 = active
- * generation (0 = A, 1 = B), bit1 = pending generation switch, bits 2..31 =
- * zigzag-encoded activation error. Each module keeps two package generations
- * (A/B); an update is written to the inactive one and activated by flipping
- * the registry bit, so the running generation is never modified in place. */
+/* Registry slot flags: bit 0 is the legacy A/B selector, bit 1 is the
+ * next-boot switch, and bits 2..31 encode the activation error. The high
+ * byte of the intent word carries the three-generation selectors. */
 #define CANOPUS_SUP_REG_FLAG_ACTIVE_B   (1u << 0)
 #define CANOPUS_SUP_REG_FLAG_PENDING    (1u << 1)
 #define CANOPUS_SUP_REGISTRY_ERROR_SHIFT 2u
@@ -244,13 +242,13 @@ enum canopus_sup_intent {
  * mutation, read back at supervisor load. Format:
  *   header (16): u32 magic "CRD1", u32 version, u32 module_count, u32 rsvd
  *   16 slots x 48: module_id[32] + u32 class + u32 version + u32 flags/error +
- *                  u32 intent (bits 0..7) | starts << 8 | native_app_id << 16
+ *                  u32 intent (bits 0..7) | starts << 8 | native_app_id << 16 | generations << 24
  * Registry flags: see CANOPUS_SUP_REG_FLAG_*; bits 2..31 retain a zigzag-encoded
  * activation error. Old files used zero in those bits and remain valid.
  * The slot table is the in-memory source of truth; the registry is the
  * boot-time restore source. */
 #define CANOPUS_SUP_REGISTRY_MAGIC   0x31524443u /* "CRD1" */
-#define CANOPUS_SUP_REGISTRY_VERSION 2u
+#define CANOPUS_SUP_REGISTRY_VERSION 3u
 #define CANOPUS_SUP_REGISTRY_HEADER  16u
 #define CANOPUS_SUP_REGISTRY_SLOT_SIZE 48u
 #define CANOPUS_SUP_REGISTRY_SIZE \
@@ -287,6 +285,8 @@ struct canopus_sup_module_v1 {
     uint8_t native_app_id;
     uint8_t native_app_status;
     uint32_t started_ms;
+    uint8_t previous_gen; /* Registry selector: 0 = absent, 1..3 = A..C. */
+    uint8_t activation_failed; /* Loaded this session, but activate() did not succeed. */
 };
 
 /* Supervisor model. */
@@ -364,6 +364,16 @@ struct canopus_supervisor_v1 {
 uint32_t canopus_supervisor_upload(struct canopus_supervisor_v1 *sup,
                                   uint32_t command, const uint8_t *payload,
                                   uint32_t len);
+
+#define CANOPUS_SUP_GENERATIONS 3u
+uint32_t canopus_supervisor_resource_dir(char *out, const char *id, uint32_t gen);
+int canopus_supervisor_clear_resources(struct canopus_supervisor_v1 *sup,
+                                      const char *id, uint32_t gen);
+int canopus_supervisor_publish_resources(struct canopus_supervisor_v1 *sup,
+                                        const char *id, uint32_t gen, int uploaded);
+int canopus_supervisor_upload_matches(const struct canopus_supervisor_v1 *sup,
+                                    const char *id);
+void canopus_supervisor_discard_upload(struct canopus_supervisor_v1 *sup);
 
 /* Lifecycle helpers reused from the portable runtime. */
 int canopus_supervisor_init(struct canopus_supervisor_v1 *sup,

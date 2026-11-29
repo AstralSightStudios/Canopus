@@ -1,0 +1,5664 @@
+{
+  "schema": 1,
+  "id": "EVID-O66-3133-PORT-001",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "method": "Whole-body Thumb fingerprints, paired literal references, mapped callback tables and manual review of changed invalidation/timer functions",
+  "symbols": [
+    {
+      "name": "bt_adapter_register_hfp_ag_callbacks",
+      "source": "0xc1af6e8",
+      "target": "0xc1af18c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "sport_titlebar_dispatch",
+      "source": "0xc3959ec",
+      "target": "0xc39cf40",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "gap_scan_start_impl",
+      "source": "0xc4cc828",
+      "target": "0xc4cd7d0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "app_launcher_add",
+      "source": "0xc3a77a0",
+      "target": "0xc3ad138",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "ioctl",
+      "source": "0xc1bd6d4",
+      "target": "0xc1bd0cc",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lvx_notification_insert_message",
+      "source": "0x0c52dad0",
+      "target": "0xc52f1b8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_object_set_size",
+      "source": "0xc4e1140",
+      "target": "0xc4e11f0",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "service_manager_register",
+      "source": "0xc5a50ec",
+      "target": "0xc5a6234",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_image_create",
+      "source": "0xc11153c",
+      "target": "0xc11153c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "launcher_order_alloc",
+      "source": "0xc31f394",
+      "target": "0xc2da324",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "sdp_builder_create",
+      "source": "0xc45d84c",
+      "target": "0xc45e174",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lv_obj_set_style_bg_opa",
+      "source": "0xc468a8c",
+      "target": "0xc468c9c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_get_global_object",
+      "source": "0xc189a24",
+      "target": "0xc1894c4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_to_cstring_len2",
+      "source": "0xc188b48",
+      "target": "0xc1885e8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_create_bond_private",
+      "source": "0xc39602a",
+      "target": "0xc392302",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "uv_task_key",
+      "source": "0x2009cb4c",
+      "target": "0x2009cb9c",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "ble_advertising_start",
+      "source": "0xc4c6ddc",
+      "target": "0xc4c7d84",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "inode_lock",
+      "source": "0xc394910",
+      "target": "0xc39c584",
+      "basis": "paired-literal",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "l2cap_find_channel",
+      "source": "0xc3c068c",
+      "target": "0xc3c0bdc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "unlink",
+      "source": "0xc391818",
+      "target": "0xc395aa8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "power_battery_snapshot",
+      "source": "0x0c47224c",
+      "target": "0xc4729b4",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_disconnect_policy",
+      "source": "0xc3c32bc",
+      "target": "0xc3c6be4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_take_runtime_exception",
+      "source": "0xc531294",
+      "target": "0xc5325a8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "file_write",
+      "source": "0xc38c318",
+      "target": "0xc38fba0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "firmware_version_string",
+      "source": "0x0C64D7AD",
+      "target": "0xc64d8f9",
+      "basis": "exact-identity-bytes",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "rmdir",
+      "source": "0x0c3906e8",
+      "target": "0xc3958fc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_connect_handler",
+      "source": "0xc3c1e54",
+      "target": "0xc3c3b68",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "unregister_blockdriver",
+      "source": "0xc43cb24",
+      "target": "0xc43d9da",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_l2cap_connect",
+      "source": "0xc3c6448",
+      "target": "0xc3c49c8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "sem_wait",
+      "source": "0xc0a332c",
+      "target": "0xc0a332c",
+      "basis": "entry-only",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "service_manager_cleanup",
+      "source": "0xc34fcd4",
+      "target": "0xc309180",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "ferry_framework_vtable",
+      "source": "0x2c6f5a84",
+      "target": null,
+      "basis": "unresolved source candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "l2cap_credit_queue_flush",
+      "source": "0xc3c50bc",
+      "target": "0xc3c22e6",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_set_size",
+      "source": "0xc2bcc22",
+      "target": "0xc26cc76",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lseek",
+      "source": "0x0c38f272",
+      "target": "0xc395374",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "btsnoop_avdtp_recognizer",
+      "source": "0xc48c4f8",
+      "target": "0xc48d480",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "firmware_build_string",
+      "source": "0xc7cadd7",
+      "target": "0xc7cca47",
+      "basis": "exact-identity-bytes",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "app_launcher_del",
+      "source": "0xc32fda8",
+      "target": "0xc3419a0",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_alloc",
+      "source": "0xc3266c8",
+      "target": "0xc33a750",
+      "basis": "equal-body-with-mapped-references",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "sdp_unregister",
+      "source": "0xc16d15c",
+      "target": "0xc16d724",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "screen_session_stop",
+      "source": "0x0c4759e8",
+      "target": "0xc476124",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_new_c_function2",
+      "source": "0xc18e98c",
+      "target": "0xc18e42c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "screen_session_start",
+      "source": "0x0c47595c",
+      "target": "0xc476098",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "open",
+      "source": "0xc390e1c",
+      "target": "0xc39547c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "interconnect_connect",
+      "source": "0xc40f7d0",
+      "target": "0xc40d634",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_image_set_scale",
+      "source": "0xc23a240",
+      "target": "0xc246064",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "uv_mutex_unlock",
+      "source": "0xc1c1550",
+      "target": "0xc1c13d8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "clock_gettime",
+      "source": "0x0c0ea200",
+      "target": "0xc0ea200",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_free_value",
+      "source": "0xc1829cc",
+      "target": "0xc182b00",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "ferry_framework_instance",
+      "source": "0x200b4220",
+      "target": "0x200b4638",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_bar_set_range",
+      "source": "0xc341e18",
+      "target": "0xc3032c0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "interconnect_send",
+      "source": "0xc3e05b0",
+      "target": "0xc3e3744",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "gap_host_stock_receive",
+      "source": "0xc3b46f8",
+      "target": "0xc3b4ad4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_object_delete",
+      "source": "0xc4e1010",
+      "target": "0xc4e0f80",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "wakelock_create",
+      "source": "0x0c47617c",
+      "target": "0xc4768b8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "launcher_item_list",
+      "source": "0x200855f4",
+      "target": "0x200855f8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_unregister_psm_handler",
+      "source": "0xc3c332c",
+      "target": "0xc3c6c54",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "unregister_driver",
+      "source": "0x0c3938c0",
+      "target": "0xc391be2",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "opendir",
+      "source": "0xc112e18",
+      "target": "0xc112e18",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_buffer_new",
+      "source": "0xc22d6c4",
+      "target": "0xc238c2c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "fs_putfilep",
+      "source": "0xc38ed98",
+      "target": "0xc392774",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_bar_set_value",
+      "source": "0xc341da4",
+      "target": "0xc30324c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_adapter_register_a2dp_callbacks",
+      "source": "0xc1af80c",
+      "target": "0xc1af2b0",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "power_battery_ready",
+      "source": "0x0c472230",
+      "target": "0xc472998",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_adapter_set_scan_mode",
+      "source": "0xc416150",
+      "target": "0xc416450",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "heap_mallinfo",
+      "source": "0xc123e2e",
+      "target": "0xc123e2e",
+      "basis": "entry-only",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lv_obj_set_hidden",
+      "source": "0xc4e0f70",
+      "target": "0xc4e10a8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "readdir",
+      "source": "0xc112e78",
+      "target": "0xc112e78",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "driver_read_dispatch",
+      "source": "0xc471ab4",
+      "target": "0xc471e2c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lv_obj_get_display",
+      "source": "0xc2b9290",
+      "target": "0xc269ea4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "heap_free",
+      "source": "0x0c11eee8",
+      "target": "0xc11eee8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "launcher_page_insert_icon",
+      "source": "0xc29b21c",
+      "target": "0xc2bb8c0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_queue_external",
+      "source": "0xc3acdb0",
+      "target": "0xc3b3da0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "heap_zalloc",
+      "source": "0xc30dde8",
+      "target": "0xc4cea46",
+      "basis": "unreviewed ensemble candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "qjs_define_property_value_str",
+      "source": "0xc18d430",
+      "target": "0xc18ced0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_pair_request_reply",
+      "source": "0xc2da9a0",
+      "target": "0xc2f0320",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "screen_get_state",
+      "source": "0x0c4723b8",
+      "target": "0xc472b20",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "uv_mutex_lock",
+      "source": "0xc1c1534",
+      "target": "0xc1c13bc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "system_router_get_pages_wrapper",
+      "source": "0xc42be24",
+      "target": "0xc42c91c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lv_obj_create",
+      "source": "0xc2bc5b8",
+      "target": "0xc260edc",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "mpu_region_configure",
+      "source": "0xc559110",
+      "target": "0xc55a258",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "screen_session_set_auto_brightness",
+      "source": "0x0c476020",
+      "target": "0xc47675c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "driver_ioctl_dispatch",
+      "source": "0xc37cf0c",
+      "target": "0xc37c2d0",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "qjs_get_array_buffer",
+      "source": "0xc1bada0",
+      "target": "0xc1ba870",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "screen_turn_on",
+      "source": "0x0c478508",
+      "target": "0xc478e68",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_font_create",
+      "source": "0xc355d68",
+      "target": "0xc3159fc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_coc_credits_event",
+      "source": "0xc3c33d6",
+      "target": "0xc3c6cfe",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_scroll_to_y",
+      "source": "0xc2bd7f0",
+      "target": "0xc26d850",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "screen_session_restore_default",
+      "source": "0x0c47623c",
+      "target": "0xc476978",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_free_cstring",
+      "source": "0xc188cd4",
+      "target": "0xc188774",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_adapter_register",
+      "source": "0xc4c78aa",
+      "target": "0xc4c8852",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "pthread_create_internal",
+      "source": "0xc556798",
+      "target": "0xc5578e0",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "fsync",
+      "source": "0x0c38f958",
+      "target": "0xc395b0e",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_clear_flag",
+      "source": "0xc2bb8b2",
+      "target": "0xc261020",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "screen_session_set_brightness_value",
+      "source": "0x0c4760b0",
+      "target": "0xc4767ec",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "astrolink_alloc",
+      "source": "0xc121dc8",
+      "target": "0xc121dc8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_add_event_cb",
+      "source": "0xc2b7c40",
+      "target": "0xc268964",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_adapter_get_scan_mode",
+      "source": "0xc4c4ec0",
+      "target": "0xc4c5e68",
+      "basis": "paired-literal",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "fs_getfilep",
+      "source": "0xc38be90",
+      "target": "0xc38f688",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_l2cap_submit_cid",
+      "source": "0xc3c64f4",
+      "target": "0xc3c4a40",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "file_close",
+      "source": "0xc38ecb0",
+      "target": "0xc391104",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "screen_session_create",
+      "source": "0x0c4758ec",
+      "target": "0xc476028",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "sdp_commit",
+      "source": "0xc3b8a48",
+      "target": "0xc3bcc48",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "firmware_log",
+      "source": "0xc17a5c2",
+      "target": "0xc17a5ca",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_socket_server_receive",
+      "source": "0xc397270",
+      "target": "0xc39e3c8",
+      "basis": "entry-only",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "gap_client_instance",
+      "source": "0x2009cc08",
+      "target": "0x2009ceec",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_list_row_trailing",
+      "source": "0xc57cc44",
+      "target": "0xc57dd8c",
+      "basis": "entry-only",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "legacy_extension_list",
+      "source": "0x2008f8bc",
+      "target": "0x2008f918",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_label_set_text",
+      "source": "0xc4e0bf0",
+      "target": "0xc4e0e98",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "offload_property_apply",
+      "source": "0xc3a303c",
+      "target": "0xc3a1850",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_timer_add",
+      "source": "0xc404760",
+      "target": "0xc403b90",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "interconnect_close",
+      "source": "0xc3aa486",
+      "target": "0xc3b0c44",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_image_set_src",
+      "source": "0xc3a2788",
+      "target": "0xc3a1234",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "nxsched_foreach",
+      "source": "0xc0e877c",
+      "target": "0xc0e877c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_adapter_get_state",
+      "source": "0xc4c61cc",
+      "target": "0xc4c7174",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "ferry_application_vtable",
+      "source": "0x2c708908",
+      "target": null,
+      "basis": "unresolved source candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "errno_location",
+      "source": "0xc112e00",
+      "target": "0xc112e00",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "page_finish",
+      "source": "0xc44e154",
+      "target": "0xc44ed04",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "closedir",
+      "source": "0xc112e50",
+      "target": "0xc112e50",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "register_driver",
+      "source": "0xc5281d0",
+      "target": "0xc529320",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_call",
+      "source": "0xc19b308",
+      "target": "0xc19ada8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "system_router_app_wrapper",
+      "source": "0xc163b6c",
+      "target": "0xc15b918",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "mpu_region_release",
+      "source": "0xc5592e0",
+      "target": "0xc55a428",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "close",
+      "source": "0xc38de04",
+      "target": "0xc394d10",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_img_create",
+      "source": "0xc22d4f4",
+      "target": "0xc232078",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "modhandle",
+      "source": "0xc102be0",
+      "target": "0xc102be0",
+      "basis": "equal-body-with-mapped-references",
+      "status": "FORBIDDEN"
+    },
+    {
+      "name": "astrolink_free",
+      "source": "0xc11eee8",
+      "target": "0xc11eee8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "hfp_ag_disconnect",
+      "source": "0xc331550",
+      "target": "0xc343ae0",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "page_navigator_open_page",
+      "source": "0xc599c2c",
+      "target": "0xc59ad74",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lvx_msgbox_set_content",
+      "source": "0xc360954",
+      "target": "0xc365070",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lvx_page_content_create",
+      "source": "0xc43c818",
+      "target": "0xc43b29e",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "mkdir",
+      "source": "0x0c39034c",
+      "target": "0xc3953c0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "service_manager_startup",
+      "source": "0xc44e0c4",
+      "target": "0xc44ec74",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "qjs_set_module_export",
+      "source": "0xc1a0404",
+      "target": "0xc19fea4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_label_set_text",
+      "source": "0xc34db6c",
+      "target": "0xc30c730",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_remove_bond_private",
+      "source": "0xc1aa40c",
+      "target": "0xc1a9f3c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "wakelock_release",
+      "source": "0x0c47870c",
+      "target": "0xc47906c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_style_apply",
+      "source": "0xc288964",
+      "target": "0xc2b0db4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_set_text_font",
+      "source": "0xc2bce64",
+      "target": "0xc26ceb8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "thirdparty_submit_message_content",
+      "source": "0xc54c538",
+      "target": "0xc54d680",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "service_manager_get_profile",
+      "source": "0xc1b3f44",
+      "target": "0xc1b39ec",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "l2cap_receive_sdu",
+      "source": "0xc3c486c",
+      "target": "0xc3c21b4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "file_dup3",
+      "source": "0xc38fa60",
+      "target": "0xc3911f6",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_accept_handler",
+      "source": "0xc3c352a",
+      "target": "0xc3c6e52",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_timer_create",
+      "source": "0x0c327d6c",
+      "target": "0xc2da1e0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "insmod",
+      "source": "0xc1404d0",
+      "target": "0xc141224",
+      "basis": "equal-body-with-mapped-references",
+      "status": "FORBIDDEN"
+    },
+    {
+      "name": "lv_bar_create",
+      "source": "0xc341d04",
+      "target": "0xc3031ac",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_msgbox_create",
+      "source": "0xc12ff02",
+      "target": "0xc12f502",
+      "basis": "equal-body-with-mapped-references",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "legacy_effect_manager",
+      "source": "0xc3e0d28",
+      "target": "0xc3e4d50",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "launcher_reset_order_info",
+      "source": "0xc4fc508",
+      "target": "0xc4fc3d0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "quickapp_register_app",
+      "source": "0xc2d6e4c",
+      "target": "0xc2ebb9c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "firmware_version_string",
+      "source": "0xc64d7ad",
+      "target": "0xc64d8f9",
+      "basis": "exact-identity-bytes",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_event_get_code",
+      "source": "0xc4e0c38",
+      "target": "0xc4e0ed8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_find_le_psm",
+      "source": "0xc3c0964",
+      "target": "0xc3c0c38",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_label_create",
+      "source": "0xc347b8c",
+      "target": "0xc30901c",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_event_get_user_data",
+      "source": "0xc4e10b0",
+      "target": "0xc4e1240",
+      "basis": "paired-literal",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_adapter_unregister",
+      "source": "0xc360510",
+      "target": "0xc36491c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "uv_mutex_init",
+      "source": "0xc1c14cc",
+      "target": "0xc1c1354",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_timer_del",
+      "source": "0x0c327ecc",
+      "target": "0xc2d9df0",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "uv_async_init",
+      "source": "0xc1bc730",
+      "target": "0xc1bc0d4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_get_scroll_y",
+      "source": "0xc2b8052",
+      "target": "0xc268ccc",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_local_flow_event",
+      "source": "0xc3c09c4",
+      "target": "0xc3c17f8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_label_create",
+      "source": "0xc0d7fe0",
+      "target": "0xc0d7fe0",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "service_manager_shutdown",
+      "source": "0xc36c300",
+      "target": "0xc36eee0",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_adapter_enable",
+      "source": "0xc51ab2c",
+      "target": "0xc51bc7c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "screen_state_get",
+      "source": "0xc4723b8",
+      "target": "0xc472b20",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "mm_free_default",
+      "source": "0xc11eee8",
+      "target": "0xc11eee8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "pagemanager_show_app",
+      "source": "0xc44d504",
+      "target": "0xc44e0b4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_new_array_buffer_copy",
+      "source": "0xc1ba358",
+      "target": "0xc1b9e28",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "vibrator_run",
+      "source": "0x0c47bd9c",
+      "target": "0xc47cd20",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_page_title_set_text",
+      "source": "0xc372924",
+      "target": "0xc376bbc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "capability_finding_feature_runtime_absent",
+      "source": "",
+      "target": null,
+      "basis": "unresolved source candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "property_get",
+      "source": "0x0c4d2de8",
+      "target": "0xc4d3d90",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_get_pairing_state",
+      "source": "0xc1152b8",
+      "target": "0xc1152b8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "launcher_app_instance",
+      "source": "0x200ab2ec",
+      "target": "0x200ab2e4",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "mpu_region_allocate",
+      "source": "0xc559288",
+      "target": "0xc55a3d0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_register_psm_handler",
+      "source": "0xc3bb060",
+      "target": "0xc3c1adc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "core_bt_pair_request_callback",
+      "source": "0xc40bccc",
+      "target": "0xc40ad00",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "sdp_set_raw_attribute",
+      "source": "0xc4c76c4",
+      "target": "0xc4c866c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_queue_free",
+      "source": "0xc243354",
+      "target": "0xc248080",
+      "basis": "unreviewed ensemble candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_get_bond_state",
+      "source": "0xc12fe6c",
+      "target": "0xc12f46c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_l2cap_disconnect",
+      "source": "0xc3c64cc",
+      "target": "0xc3c4a18",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_shared_adapter",
+      "source": "0x2009cc08",
+      "target": "0x2009ceec",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "pagemanager_show_app_slot",
+      "source": "0x200813c4",
+      "target": "0x20081714",
+      "basis": "initialized-table-of-mapped-callbacks",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "watchface_manager_delete_watchface",
+      "source": "0xc495d00",
+      "target": "0xc496c88",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_l2cap_owner",
+      "source": "0x200b75a4",
+      "target": "0x200b7864",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_timer_cancel",
+      "source": "0xc3ac72c",
+      "target": "0xc3b3234",
+      "basis": "unreviewed ensemble candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lvx_object_align",
+      "source": "0xc4e0ca8",
+      "target": "0xc4e1208",
+      "basis": "paired-literal",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "inode_unlock",
+      "source": "0xc4c5474",
+      "target": "0xc4c641c",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "sem_trywait",
+      "source": "0xc356d50",
+      "target": "0xc3104e4",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "l2cap_queue_push",
+      "source": "0xc3aaeca",
+      "target": "0xc3b1846",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "launcher_load_app_info",
+      "source": "0xc29a1f8",
+      "target": "0xc2bafcc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "page_goto",
+      "source": "0xc4e0208",
+      "target": "0xc4e18bc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "pipe_file_operations",
+      "source": "0x2c75edfc",
+      "target": null,
+      "basis": "unresolved source candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lv_obj_add_flag",
+      "source": "0xc2bb826",
+      "target": "0xc260efc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_add_module_export",
+      "source": "0xc1a03b4",
+      "target": "0xc19fe54",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_new_string_len",
+      "source": "0xc18c098",
+      "target": "0xc18bb38",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_discovery_start",
+      "source": "0xc163c3a",
+      "target": "0xc15b9e6",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "files_getfilep",
+      "source": "0xc38be6e",
+      "target": "0xc38f664",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "app_install",
+      "source": "0x0c4737e8",
+      "target": "0xc47a508",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "heap_malloc",
+      "source": "0x0c121dc8",
+      "target": "0xc121dc8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "hidden_and_show_app_cb",
+      "source": "0xc29ebf8",
+      "target": "0xc2c010c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_free",
+      "source": "0xc3152ec",
+      "target": "0xc329bbc",
+      "basis": "unreviewed ensemble candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "property_get_int32",
+      "source": "0x0c4df244",
+      "target": "0xc4e01ec",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "system_state",
+      "source": "0x200b508c",
+      "target": "0x200b528c",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "hfp_ag_connect",
+      "source": "0xc32fd70",
+      "target": "0xc341968",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "firmware_build_string",
+      "source": "0x0C7CADD7",
+      "target": "0xc7cca47",
+      "basis": "exact-identity-bytes",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "ble_scan_stop",
+      "source": "0xc4c6ec2",
+      "target": "0xc4c7e6a",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "bt_adapter_get_instance",
+      "source": "0xc38150c",
+      "target": "0xc37d250",
+      "basis": "equal-body-with-mapped-references",
+      "status": "WITHDRAWN"
+    },
+    {
+      "name": "mm_memalign_default",
+      "source": "0xc12234c",
+      "target": "0xc12234c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_list_row_create",
+      "source": "0xc4224d4",
+      "target": "0xc422af0",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_pair_display_reply",
+      "source": "0xc510332",
+      "target": "0xc511482",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "rmmod",
+      "source": "0xc0f2524",
+      "target": "0xc0f2524",
+      "basis": "equal-body-with-mapped-references",
+      "status": "FORBIDDEN"
+    },
+    {
+      "name": "lv_obj_set_local_style_prop",
+      "source": "0xc2bc984",
+      "target": "0xc26c9d8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "sem_post",
+      "source": "0xc157bc4",
+      "target": "0xc157b50",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "register_blockdriver",
+      "source": "0xc167be0",
+      "target": "0xc166500",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_object_add_flag",
+      "source": "0xc4e0c00",
+      "target": "0xc4e1188",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_img_set_src",
+      "source": "0xc34ce10",
+      "target": "0xc30b8bc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "ble_advertising_stop",
+      "source": "0xc4c6e7c",
+      "target": "0xc4c7e24",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "inode_reserve",
+      "source": "0xc5280c8",
+      "target": "0xc529218",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "launcher_order_list",
+      "source": "0x20085cf0",
+      "target": "0x20085cf4",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "wakelock_acquire",
+      "source": "0x0c47862c",
+      "target": "0xc478f8c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_array_buffer_detached_error",
+      "source": "0xc1ba38c",
+      "target": "0xc1b9e5c",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_move_to_index",
+      "source": "0xc4e0e50",
+      "target": "0xc4e0fc8",
+      "basis": "paired-literal",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lv_obj_align_to",
+      "source": "0xc2bd39c",
+      "target": "0xc26d3fc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_new_object",
+      "source": "0xc18a94c",
+      "target": "0xc18a3ec",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "vendor_hci_transport_register",
+      "source": "0xc4576f4",
+      "target": "0xc4574d8",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "driver_open_dispatch",
+      "source": "0xc3ae0fc",
+      "target": "0xc3add1c",
+      "basis": "unreviewed ensemble candidate",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "bt_discovery_stop",
+      "source": "0xc31e128",
+      "target": "0xc332f40",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "lvx_page_title_create",
+      "source": "0xc4f9364",
+      "target": "0xc4fa844",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "lvx_list_item_update",
+      "source": "0xc1244b4",
+      "target": "0xc1244b4",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "vibrator_cancel",
+      "source": "0x0c47be5c",
+      "target": "0xc47cde0",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "write",
+      "source": "0xc38f910",
+      "target": "0xc395ac6",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "qjs_is_function",
+      "source": "0xc190588",
+      "target": "0xc190028",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "app_lookup",
+      "source": "0xc4713dc",
+      "target": "0xc4716ac",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "l2cap_send_handler",
+      "source": "0xc3c54c8",
+      "target": "0xc3c41a8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "read",
+      "source": "0xc38f8d0",
+      "target": "0xc3955dc",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "uv_close",
+      "source": "0xc1be754",
+      "target": "0xc1bdf64",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "rename",
+      "source": "0xc390408",
+      "target": "0xc39561c",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "app_launcher_data_init",
+      "source": "0xc537358",
+      "target": "0xc5385bc",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "protobuf_set_ordered_app_list",
+      "source": "0xc29e96c",
+      "target": "0xc2bfe80",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    },
+    {
+      "name": "controller_crash_dump",
+      "source": "0xc566480",
+      "target": "0xc5675c8",
+      "basis": "unique-body",
+      "status": "STATIC_RECOVERED"
+    },
+    {
+      "name": "driver_close_dispatch",
+      "source": "0xc38c270",
+      "target": "0xc38fa68",
+      "basis": "unique-body",
+      "status": "CANDIDATE"
+    }
+  ],
+  "bindings": {
+    "0xc0a332c": {
+      "names": [
+        "sem_wait"
+      ],
+      "target": "0xc0a332c",
+      "basis": "entry-only"
+    },
+    "0xc0a332d": {
+      "names": [
+        "sem_wait"
+      ],
+      "target": "0xc0a332d",
+      "basis": "entry-only"
+    },
+    "0xc0d7fe0": {
+      "names": [
+        "lvx_label_create"
+      ],
+      "target": "0xc0d7fe0",
+      "basis": "paired-literal",
+      "hits": 72,
+      "site": [
+        "0xc0d7200",
+        "0xc0d7200",
+        598
+      ]
+    },
+    "0xc0d7fe1": {
+      "names": [
+        "lvx_label_create"
+      ],
+      "target": "0xc0d7fe1",
+      "basis": "entry-only"
+    },
+    "0xc0e877c": {
+      "names": [
+        "nxsched_foreach"
+      ],
+      "target": "0xc0e877c",
+      "basis": "unique-body"
+    },
+    "0xc0e877d": {
+      "names": [
+        "nxsched_foreach"
+      ],
+      "target": "0xc0e877d",
+      "basis": "unique-body"
+    },
+    "0xc0e9631": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc0e9631",
+      "basis": "unique-body"
+    },
+    "0xc0ea200": {
+      "names": [
+        "clock_gettime"
+      ],
+      "target": "0xc0ea200",
+      "basis": "unique-body"
+    },
+    "0xc0ea201": {
+      "names": [
+        "clock_gettime",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc0ea201",
+      "basis": "unique-body"
+    },
+    "0xc0f2524": {
+      "names": [
+        "rmmod"
+      ],
+      "target": "0xc0f2524",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc0f2498",
+          "0xc0f2498",
+          "0xc0f2498"
+        ]
+      ]
+    },
+    "0xc102be0": {
+      "names": [
+        "modhandle"
+      ],
+      "target": "0xc102be0",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc0f16f4",
+          "0xc0f16f4",
+          "0xc0f16f4"
+        ]
+      ]
+    },
+    "0xc10cc1d": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0xc10cc1d",
+      "basis": "unique-body"
+    },
+    "0xc10cfc1": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0xc10cfc1",
+      "basis": "unique-body"
+    },
+    "0xc10d42d": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0xc10d42d",
+      "basis": "unique-body"
+    },
+    "0xc10f035": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0xc10f035",
+      "basis": "unique-body"
+    },
+    "0xc10fe69": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0xc10fe69",
+      "basis": "unique-body"
+    },
+    "0xc11153c": {
+      "names": [
+        "lv_image_create"
+      ],
+      "target": "0xc11153c",
+      "basis": "unique-body"
+    },
+    "0xc11153d": {
+      "names": [
+        "lv_image_create"
+      ],
+      "target": "0xc11153d",
+      "basis": "unique-body"
+    },
+    "0xc112e00": {
+      "names": [
+        "errno_location"
+      ],
+      "target": "0xc112e00",
+      "basis": "unique-body"
+    },
+    "0xc112e01": {
+      "names": [
+        "errno_location",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc112e01",
+      "basis": "unique-body"
+    },
+    "0xc112e18": {
+      "names": [
+        "opendir"
+      ],
+      "target": "0xc112e18",
+      "basis": "unique-body"
+    },
+    "0xc112e19": {
+      "names": [
+        "opendir",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc112e19",
+      "basis": "unique-body"
+    },
+    "0xc112e50": {
+      "names": [
+        "closedir"
+      ],
+      "target": "0xc112e50",
+      "basis": "unique-body"
+    },
+    "0xc112e51": {
+      "names": [
+        "closedir",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc112e51",
+      "basis": "unique-body"
+    },
+    "0xc112e78": {
+      "names": [
+        "readdir"
+      ],
+      "target": "0xc112e78",
+      "basis": "unique-body"
+    },
+    "0xc112e79": {
+      "names": [
+        "readdir",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc112e79",
+      "basis": "unique-body"
+    },
+    "0xc1152b8": {
+      "names": [
+        "bt_get_pairing_state"
+      ],
+      "target": "0xc1152b8",
+      "basis": "unique-body"
+    },
+    "0xc1152b9": {
+      "names": [
+        "bt_get_pairing_state"
+      ],
+      "target": "0xc1152b9",
+      "basis": "unique-body"
+    },
+    "0xc1153c1": {
+      "names": [
+        "o66-motor.c",
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc1153c1",
+      "basis": "unique-body"
+    },
+    "0xc1193a3": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc1193a3",
+      "basis": "paired-literal",
+      "hits": 2,
+      "site": [
+        "0xc1bde54",
+        "0xc1bd84c",
+        124
+      ]
+    },
+    "0xc11ed99": {
+      "names": [
+        "o66-motor.c",
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc11ed99",
+      "basis": "unique-body"
+    },
+    "0xc11eee8": {
+      "names": [
+        "heap_free",
+        "astrolink_free",
+        "mm_free_default",
+        "bootstrap.toml"
+      ],
+      "target": "0xc11eee8",
+      "basis": "paired-literal",
+      "hits": 2419,
+      "site": [
+        "0xc5559e8",
+        "0xc556b30",
+        162
+      ]
+    },
+    "0xc11eee9": {
+      "names": [
+        "heap_free",
+        "astrolink_free",
+        "mm_free_default",
+        "o66.c",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc11eee9",
+      "basis": "paired-literal",
+      "hits": 11,
+      "site": [
+        "0xc4c9a6c",
+        "0xc4caa14",
+        128
+      ]
+    },
+    "0xc11eefc": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc11eefc",
+      "basis": "unique-body"
+    },
+    "0xc121dc8": {
+      "names": [
+        "astrolink_alloc",
+        "heap_malloc"
+      ],
+      "target": "0xc121dc8",
+      "basis": "paired-literal",
+      "hits": 1002,
+      "site": [
+        "0xc5543e4",
+        "0xc55552c",
+        6
+      ]
+    },
+    "0xc121dc9": {
+      "names": [
+        "astrolink_alloc",
+        "heap_malloc",
+        "o66.c",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc121dc9",
+      "basis": "paired-literal",
+      "hits": 1,
+      "site": [
+        "0xc181aa8",
+        "0xc181bdc",
+        32
+      ]
+    },
+    "0xc121e5c": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc121e5c",
+      "basis": "paired-literal",
+      "hits": 163,
+      "site": [
+        "0xc53fb04",
+        "0xc540c48",
+        356
+      ]
+    },
+    "0xc1221fc": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc1221fc",
+      "basis": "unique-body"
+    },
+    "0xc12234c": {
+      "names": [
+        "mm_memalign_default",
+        "bootstrap.toml"
+      ],
+      "target": "0xc12234c",
+      "basis": "unique-body"
+    },
+    "0xc12234d": {
+      "names": [
+        "mm_memalign_default"
+      ],
+      "target": "0xc12234d",
+      "basis": "unique-body"
+    },
+    "0xc123e2e": {
+      "names": [
+        "heap_mallinfo"
+      ],
+      "target": "0xc123e2e",
+      "basis": "entry-only"
+    },
+    "0xc1244b4": {
+      "names": [
+        "lvx_list_item_update"
+      ],
+      "target": "0xc1244b4",
+      "basis": "unique-body"
+    },
+    "0xc1244b5": {
+      "names": [
+        "lvx_list_item_update"
+      ],
+      "target": "0xc1244b5",
+      "basis": "unique-body"
+    },
+    "0xc12fe6c": {
+      "names": [
+        "bt_get_bond_state"
+      ],
+      "target": "0xc12f46c",
+      "basis": "unique-body"
+    },
+    "0xc12fe6d": {
+      "names": [
+        "bt_get_bond_state"
+      ],
+      "target": "0xc12f46d",
+      "basis": "unique-body"
+    },
+    "0xc12ff02": {
+      "names": [
+        "lvx_msgbox_create"
+      ],
+      "target": "0xc12f502",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc12fe6c",
+          "0xc12f46c",
+          "0xc12f46c"
+        ]
+      ]
+    },
+    "0xc1404d0": {
+      "names": [
+        "insmod"
+      ],
+      "target": "0xc141224",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc50e188",
+          "0xc50f2d8",
+          "0xc50f2d8"
+        ]
+      ]
+    },
+    "0xc157bc4": {
+      "names": [
+        "sem_post"
+      ],
+      "target": "0xc157b50",
+      "basis": "unique-body"
+    },
+    "0xc157bc5": {
+      "names": [
+        "sem_post"
+      ],
+      "target": "0xc157b51",
+      "basis": "unique-body"
+    },
+    "0xc163b6c": {
+      "names": [
+        "system_router_app_wrapper"
+      ],
+      "target": "0xc15b918",
+      "basis": "unique-body"
+    },
+    "0xc163b6d": {
+      "names": [
+        "system_router_app_wrapper"
+      ],
+      "target": "0xc15b919",
+      "basis": "unique-body"
+    },
+    "0xc163c3a": {
+      "names": [
+        "bt_discovery_start"
+      ],
+      "target": "0xc15b9e6",
+      "basis": "unique-body"
+    },
+    "0xc167be0": {
+      "names": [
+        "register_blockdriver"
+      ],
+      "target": "0xc166500",
+      "basis": "unique-body"
+    },
+    "0xc167be1": {
+      "names": [
+        "register_blockdriver"
+      ],
+      "target": "0xc166501",
+      "basis": "unique-body"
+    },
+    "0xc16d15c": {
+      "names": [
+        "sdp_unregister"
+      ],
+      "target": "0xc16d724",
+      "basis": "unique-body"
+    },
+    "0xc17a5c2": {
+      "names": [
+        "firmware_log"
+      ],
+      "target": "0xc17a5ca",
+      "basis": "unique-body"
+    },
+    "0xc17f048": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc17f1a0",
+      "basis": "NSH mw command table, unique mw command name and adjacent handler pointer"
+    },
+    "0xc1829cc": {
+      "names": [
+        "qjs_free_value"
+      ],
+      "target": "0xc182b00",
+      "basis": "unique-body"
+    },
+    "0xc1829cd": {
+      "names": [
+        "qjs_free_value"
+      ],
+      "target": "0xc182b01",
+      "basis": "unique-body"
+    },
+    "0xc183e0c": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc184140",
+      "basis": "unique-body"
+    },
+    "0xc188b48": {
+      "names": [
+        "qjs_to_cstring_len2"
+      ],
+      "target": "0xc1885e8",
+      "basis": "unique-body"
+    },
+    "0xc188b49": {
+      "names": [
+        "qjs_to_cstring_len2"
+      ],
+      "target": "0xc1885e9",
+      "basis": "unique-body"
+    },
+    "0xc188cd4": {
+      "names": [
+        "qjs_free_cstring"
+      ],
+      "target": "0xc188774",
+      "basis": "unique-body"
+    },
+    "0xc188cd5": {
+      "names": [
+        "qjs_free_cstring"
+      ],
+      "target": "0xc188775",
+      "basis": "unique-body"
+    },
+    "0xc189a24": {
+      "names": [
+        "qjs_get_global_object"
+      ],
+      "target": "0xc1894c4",
+      "basis": "unique-body"
+    },
+    "0xc189a25": {
+      "names": [
+        "qjs_get_global_object"
+      ],
+      "target": "0xc1894c5",
+      "basis": "unique-body"
+    },
+    "0xc18a94c": {
+      "names": [
+        "qjs_new_object"
+      ],
+      "target": "0xc18a3ec",
+      "basis": "unique-body"
+    },
+    "0xc18a94d": {
+      "names": [
+        "qjs_new_object"
+      ],
+      "target": "0xc18a3ed",
+      "basis": "unique-body"
+    },
+    "0xc18c098": {
+      "names": [
+        "qjs_new_string_len"
+      ],
+      "target": "0xc18bb38",
+      "basis": "unique-body"
+    },
+    "0xc18c099": {
+      "names": [
+        "qjs_new_string_len"
+      ],
+      "target": "0xc18bb39",
+      "basis": "unique-body"
+    },
+    "0xc18d430": {
+      "names": [
+        "qjs_define_property_value_str"
+      ],
+      "target": "0xc18ced0",
+      "basis": "unique-body"
+    },
+    "0xc18d431": {
+      "names": [
+        "qjs_define_property_value_str"
+      ],
+      "target": "0xc18ced1",
+      "basis": "unique-body"
+    },
+    "0xc18e98c": {
+      "names": [
+        "qjs_new_c_function2"
+      ],
+      "target": "0xc18e42c",
+      "basis": "unique-body"
+    },
+    "0xc18e98d": {
+      "names": [
+        "qjs_new_c_function2"
+      ],
+      "target": "0xc18e42d",
+      "basis": "unique-body"
+    },
+    "0xc190588": {
+      "names": [
+        "qjs_is_function"
+      ],
+      "target": "0xc190028",
+      "basis": "unique-body"
+    },
+    "0xc190589": {
+      "names": [
+        "qjs_is_function"
+      ],
+      "target": "0xc190029",
+      "basis": "unique-body"
+    },
+    "0xc19b308": {
+      "names": [
+        "qjs_call"
+      ],
+      "target": "0xc19ada8",
+      "basis": "unique-body"
+    },
+    "0xc19b309": {
+      "names": [
+        "qjs_call"
+      ],
+      "target": "0xc19ada9",
+      "basis": "unique-body"
+    },
+    "0xc1a03b4": {
+      "names": [
+        "qjs_add_module_export"
+      ],
+      "target": "0xc19fe54",
+      "basis": "unique-body"
+    },
+    "0xc1a03b5": {
+      "names": [
+        "qjs_add_module_export"
+      ],
+      "target": "0xc19fe55",
+      "basis": "unique-body"
+    },
+    "0xc1a0404": {
+      "names": [
+        "qjs_set_module_export"
+      ],
+      "target": "0xc19fea4",
+      "basis": "unique-body"
+    },
+    "0xc1a0405": {
+      "names": [
+        "qjs_set_module_export"
+      ],
+      "target": "0xc19fea5",
+      "basis": "unique-body"
+    },
+    "0xc1aa40c": {
+      "names": [
+        "bt_remove_bond_private"
+      ],
+      "target": "0xc1a9f3c",
+      "basis": "unique-body"
+    },
+    "0xc1af6e8": {
+      "names": [
+        "bt_adapter_register_hfp_ag_callbacks"
+      ],
+      "target": "0xc1af18c",
+      "basis": "unique-body"
+    },
+    "0xc1af80c": {
+      "names": [
+        "bt_adapter_register_a2dp_callbacks"
+      ],
+      "target": "0xc1af2b0",
+      "basis": "unique-body"
+    },
+    "0xc1b3f44": {
+      "names": [
+        "service_manager_get_profile"
+      ],
+      "target": "0xc1b39ec",
+      "basis": "unique-body"
+    },
+    "0xc1ba358": {
+      "names": [
+        "qjs_new_array_buffer_copy"
+      ],
+      "target": "0xc1b9e28",
+      "basis": "unique-body"
+    },
+    "0xc1ba359": {
+      "names": [
+        "qjs_new_array_buffer_copy"
+      ],
+      "target": "0xc1b9e29",
+      "basis": "unique-body"
+    },
+    "0xc1ba38c": {
+      "names": [
+        "qjs_array_buffer_detached_error"
+      ],
+      "target": "0xc1b9e5c",
+      "basis": "paired-literal",
+      "hits": 1,
+      "site": [
+        "0xc3d5b34",
+        "0xc3d295c",
+        146
+      ]
+    },
+    "0xc1ba38d": {
+      "names": [
+        "qjs_array_buffer_detached_error"
+      ],
+      "target": "0xc1b9e5d",
+      "basis": "paired-literal",
+      "hits": 22,
+      "site": [
+        "0xc1bde54",
+        "0xc1bd84c",
+        80
+      ]
+    },
+    "0xc1bada0": {
+      "names": [
+        "qjs_get_array_buffer"
+      ],
+      "target": "0xc1ba870",
+      "basis": "unique-body"
+    },
+    "0xc1bada1": {
+      "names": [
+        "qjs_get_array_buffer"
+      ],
+      "target": "0xc1ba871",
+      "basis": "unique-body"
+    },
+    "0xc1bc730": {
+      "names": [
+        "uv_async_init"
+      ],
+      "target": "0xc1bc0d4",
+      "basis": "unique-body"
+    },
+    "0xc1bc731": {
+      "names": [
+        "uv_async_init"
+      ],
+      "target": "0xc1bc0d5",
+      "basis": "unique-body"
+    },
+    "0xc1bd6d4": {
+      "names": [
+        "ioctl"
+      ],
+      "target": "0xc1bd0cc",
+      "basis": "unique-body"
+    },
+    "0xc1be754": {
+      "names": [
+        "uv_close"
+      ],
+      "target": "0xc1bdf64",
+      "basis": "unique-body"
+    },
+    "0xc1be755": {
+      "names": [
+        "uv_close"
+      ],
+      "target": "0xc1bdf65",
+      "basis": "unique-body"
+    },
+    "0xc1c0009": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0xc1bf535",
+      "basis": "unique-body"
+    },
+    "0xc1c0143": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0xc1bf66f",
+      "basis": "unique-body"
+    },
+    "0xc1c14cc": {
+      "names": [
+        "uv_mutex_init"
+      ],
+      "target": "0xc1c1354",
+      "basis": "unique-body"
+    },
+    "0xc1c14cd": {
+      "names": [
+        "uv_mutex_init"
+      ],
+      "target": "0xc1c1355",
+      "basis": "unique-body"
+    },
+    "0xc1c1534": {
+      "names": [
+        "uv_mutex_lock"
+      ],
+      "target": "0xc1c13bc",
+      "basis": "unique-body"
+    },
+    "0xc1c1535": {
+      "names": [
+        "uv_mutex_lock"
+      ],
+      "target": "0xc1c13bd",
+      "basis": "unique-body"
+    },
+    "0xc1c1550": {
+      "names": [
+        "uv_mutex_unlock"
+      ],
+      "target": "0xc1c13d8",
+      "basis": "unique-body"
+    },
+    "0xc1c1551": {
+      "names": [
+        "uv_mutex_unlock"
+      ],
+      "target": "0xc1c13d9",
+      "basis": "unique-body"
+    },
+    "0xc1d14d5": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc1cf521",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc4c4f9c",
+          "0xc4c5f44",
+          "0xc4c5f44"
+        ],
+        [
+          "literal",
+          "0x2c6674aa",
+          "0x2c667984",
+          null
+        ],
+        [
+          "literal",
+          "0x2c71a181",
+          "0x2c71ba45",
+          "0x2c71ba45"
+        ],
+        [
+          "literal",
+          "0x2c663787",
+          "0x2c66347d",
+          null
+        ],
+        [
+          "control",
+          "0xc119ba0",
+          "0xc119ba0",
+          "0xc119ba0"
+        ],
+        [
+          "control",
+          "0xc1d1414",
+          "0xc1cf460",
+          null
+        ],
+        [
+          "literal",
+          "0x2009cc08",
+          "0x2009ceec",
+          "0x2009ceec"
+        ],
+        [
+          "control",
+          "0xc4c6466",
+          "0xc4c740e",
+          "0xc4c740e"
+        ]
+      ]
+    },
+    "0xc1d151d": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc1cf569",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc4c4f9c",
+          "0xc4c5f44",
+          "0xc4c5f44"
+        ],
+        [
+          "literal",
+          "0x2c6677d2",
+          "0x2c667ca5",
+          null
+        ],
+        [
+          "literal",
+          "0x2c71a181",
+          "0x2c71ba45",
+          "0x2c71ba45"
+        ],
+        [
+          "literal",
+          "0x2c6637b1",
+          "0x2c6634a7",
+          null
+        ],
+        [
+          "control",
+          "0xc119ba0",
+          "0xc119ba0",
+          "0xc119ba0"
+        ],
+        [
+          "control",
+          "0xc1d1414",
+          "0xc1cf460",
+          null
+        ],
+        [
+          "literal",
+          "0x2009cc08",
+          "0x2009ceec",
+          "0x2009ceec"
+        ],
+        [
+          "control",
+          "0xc51a944",
+          "0xc51ba94",
+          "0xc51ba94"
+        ]
+      ]
+    },
+    "0xc22d4f4": {
+      "names": [
+        "lv_img_create"
+      ],
+      "target": "0xc232078",
+      "basis": "paired-literal",
+      "hits": 582,
+      "site": [
+        "0xc53ceb0",
+        "0xc53db68",
+        106
+      ]
+    },
+    "0xc22d4f5": {
+      "names": [
+        "lv_img_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc232079",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc349b1c",
+          "0xc309de4",
+          "0xc309de4"
+        ]
+      ]
+    },
+    "0xc22d6c4": {
+      "names": [
+        "bt_buffer_new"
+      ],
+      "target": "0xc238c2c",
+      "basis": "unique-body"
+    },
+    "0xc23a240": {
+      "names": [
+        "lvx_image_set_scale"
+      ],
+      "target": "0xc246064",
+      "basis": "unique-body"
+    },
+    "0xc243354": {
+      "names": [
+        "bt_queue_free"
+      ]
+    },
+    "0xc288964": {
+      "names": [
+        "lvx_style_apply"
+      ],
+      "target": "0xc2b0db4",
+      "basis": "unique-body"
+    },
+    "0xc288965": {
+      "names": [
+        "lvx_style_apply"
+      ],
+      "target": "0xc2b0db5",
+      "basis": "unique-body"
+    },
+    "0xc29a1f8": {
+      "names": [
+        "launcher_load_app_info"
+      ],
+      "target": "0xc2bafcc",
+      "basis": "unique-body"
+    },
+    "0xc29a1f9": {
+      "names": [
+        "launcher_load_app_info",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc2bafcd",
+      "basis": "unique-body"
+    },
+    "0xc29b21c": {
+      "names": [
+        "launcher_page_insert_icon"
+      ],
+      "target": "0xc2bb8c0",
+      "basis": "unique-body"
+    },
+    "0xc29b21d": {
+      "names": [
+        "launcher_page_insert_icon",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc2bb8c1",
+      "basis": "unique-body"
+    },
+    "0xc29e96c": {
+      "names": [
+        "protobuf_set_ordered_app_list"
+      ],
+      "target": "0xc2bfe80",
+      "basis": "unique-body"
+    },
+    "0xc29ebf8": {
+      "names": [
+        "hidden_and_show_app_cb"
+      ],
+      "target": "0xc2c010c",
+      "basis": "unique-body"
+    },
+    "0xc29ebf9": {
+      "names": [
+        "hidden_and_show_app_cb"
+      ],
+      "target": "0xc2c010d",
+      "basis": "unique-body"
+    },
+    "0xc2b7c40": {
+      "names": [
+        "lv_obj_add_event_cb"
+      ],
+      "target": "0xc268964",
+      "basis": "unique-body"
+    },
+    "0xc2b7c41": {
+      "names": [
+        "lv_obj_add_event_cb",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc268965",
+      "basis": "unique-body"
+    },
+    "0xc2b7d31": {
+      "names": [
+        "native-ui.c"
+      ],
+      "target": "0xc268a55",
+      "basis": "unique-body"
+    },
+    "0xc2b8052": {
+      "names": [
+        "lv_obj_get_scroll_y"
+      ],
+      "target": "0xc268ccc",
+      "basis": "paired-literal",
+      "hits": 89,
+      "site": [
+        "0xc53e79c",
+        "0xc5401e0",
+        906
+      ]
+    },
+    "0xc2b8053": {
+      "names": [
+        "lv_obj_get_scroll_y",
+        "native-ui.c"
+      ],
+      "target": "0xc268ccd",
+      "basis": "entry-only"
+    },
+    "0xc2b9290": {
+      "names": [
+        "lv_obj_get_display"
+      ],
+      "target": "0xc269ea4",
+      "basis": "unique-body"
+    },
+    "0xc2b9291": {
+      "names": [
+        "lv_obj_get_display",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc269ea5",
+      "basis": "unique-body"
+    },
+    "0xc2b94f1": {
+      "names": [
+        "native-ui.c"
+      ],
+      "target": "0xc26a105",
+      "basis": "unique-body"
+    },
+    "0xc2bb65b": {
+      "names": [
+        "native-ui.c"
+      ],
+      "target": "0xc26bf99",
+      "basis": "Object invalidation retains object+8 display, area+28, expands all four coordinates then invalidates the expanded rectangle; register allocation differs"
+    },
+    "0xc2bb826": {
+      "names": [
+        "lv_obj_add_flag"
+      ],
+      "target": "0xc260efc",
+      "basis": "unique-body"
+    },
+    "0xc2bb827": {
+      "names": [
+        "lv_obj_add_flag",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc260efd",
+      "basis": "unique-body"
+    },
+    "0xc2bb8b2": {
+      "names": [
+        "lv_obj_clear_flag"
+      ],
+      "target": "0xc261020",
+      "basis": "unique-body"
+    },
+    "0xc2bb8b3": {
+      "names": [
+        "lv_obj_clear_flag",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc261021",
+      "basis": "unique-body"
+    },
+    "0xc2bc5b8": {
+      "names": [
+        "lv_obj_create"
+      ],
+      "target": "0xc260edc",
+      "basis": "paired-literal",
+      "hits": 13,
+      "site": [
+        "0xc441ea0",
+        "0xc441720",
+        136
+      ]
+    },
+    "0xc2bc5b9": {
+      "names": [
+        "lv_obj_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc260edd",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "literal",
+          "0x2c686a74",
+          "0x2c68bba0",
+          "0x2c68bba0"
+        ],
+        [
+          "control",
+          "0xc2b9734",
+          "0xc26a360",
+          "0xc26a360"
+        ],
+        [
+          "control",
+          "0xc2bc534",
+          "0xc26c614",
+          "0xc26c614"
+        ]
+      ]
+    },
+    "0xc2bc984": {
+      "names": [
+        "lv_obj_set_local_style_prop"
+      ],
+      "target": "0xc26c9d8",
+      "basis": "unique-body"
+    },
+    "0xc2bc985": {
+      "names": [
+        "lv_obj_set_local_style_prop",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc26c9d9",
+      "basis": "unique-body"
+    },
+    "0xc2bcc22": {
+      "names": [
+        "lv_obj_set_size"
+      ],
+      "target": "0xc26cc76",
+      "basis": "paired-literal",
+      "hits": 1572,
+      "site": [
+        "0xc53f59c",
+        "0xc5406e0",
+        712
+      ]
+    },
+    "0xc2bcc23": {
+      "names": [
+        "lv_obj_set_size",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc26cc77",
+      "basis": "entry-only"
+    },
+    "0xc2bce64": {
+      "names": [
+        "lv_obj_set_text_font"
+      ],
+      "target": "0xc26ceb8",
+      "basis": "unique-body"
+    },
+    "0xc2bce65": {
+      "names": [
+        "lv_obj_set_text_font",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc26ceb9",
+      "basis": "unique-body"
+    },
+    "0xc2bd39c": {
+      "names": [
+        "lv_obj_align_to"
+      ],
+      "target": "0xc26d3fc",
+      "basis": "unique-body"
+    },
+    "0xc2bd39d": {
+      "names": [
+        "lv_obj_align_to",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc26d3fd",
+      "basis": "unique-body"
+    },
+    "0xc2bd7f0": {
+      "names": [
+        "lv_obj_scroll_to_y"
+      ],
+      "target": "0xc26d850",
+      "basis": "unique-body"
+    },
+    "0xc2bd7f1": {
+      "names": [
+        "lv_obj_scroll_to_y",
+        "native-ui.c",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc26d851",
+      "basis": "unique-body"
+    },
+    "0xc2d6e4c": {
+      "names": [
+        "quickapp_register_app"
+      ],
+      "target": "0xc2ebb9c",
+      "basis": "unique-body"
+    },
+    "0xc2da9a0": {
+      "names": [
+        "bt_pair_request_reply"
+      ],
+      "target": "0xc2f0320",
+      "basis": "unique-body"
+    },
+    "0xc2f5531": {
+      "names": [
+        "native-ui.c"
+      ],
+      "target": "0xc2a3869",
+      "basis": "unique-body"
+    },
+    "0xc30dde8": {
+      "names": [
+        "heap_zalloc"
+      ]
+    },
+    "0xc3152ec": {
+      "names": [
+        "bt_free"
+      ]
+    },
+    "0xc31e128": {
+      "names": [
+        "bt_discovery_stop"
+      ],
+      "target": "0xc332f40",
+      "basis": "unique-body"
+    },
+    "0xc31f394": {
+      "names": [
+        "launcher_order_alloc"
+      ],
+      "target": "0xc2da324",
+      "basis": "unique-body"
+    },
+    "0xc31f395": {
+      "names": [
+        "launcher_order_alloc",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc2da325",
+      "basis": "unique-body"
+    },
+    "0xc3266c8": {
+      "names": [
+        "bt_alloc"
+      ],
+      "target": "0xc33a750",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc4eaddc",
+          "0xc4ebcfc",
+          "0xc4ebcfc"
+        ]
+      ]
+    },
+    "0xc327d6c": {
+      "names": [
+        "lv_timer_create"
+      ],
+      "target": "0xc2da1e0",
+      "basis": "unique-body"
+    },
+    "0xc327d6d": {
+      "names": [
+        "lv_timer_create",
+        "l2-sram-probe.json",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc2da1e1",
+      "basis": "unique-body"
+    },
+    "0xc327ecc": {
+      "names": [
+        "lv_timer_del"
+      ],
+      "target": "0xc2d9df0",
+      "basis": "paired-literal",
+      "hits": 277,
+      "site": [
+        "0xc51d34c",
+        "0xc51e49c",
+        432
+      ]
+    },
+    "0xc327ecd": {
+      "names": [
+        "lv_timer_del",
+        "l2-sram-probe.json",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc2d9df1",
+      "basis": "Timer deletion removes from timer list, marks list changed at +14 and calls timer free; 49/50 anchored callers, both callees map; same timer struct offsets"
+    },
+    "0xc32fd70": {
+      "names": [
+        "hfp_ag_connect"
+      ],
+      "target": "0xc341968",
+      "basis": "unique-body"
+    },
+    "0xc32fda8": {
+      "names": [
+        "app_launcher_del"
+      ],
+      "target": "0xc3419a0",
+      "basis": "unique-body"
+    },
+    "0xc331550": {
+      "names": [
+        "hfp_ag_disconnect"
+      ],
+      "target": "0xc343ae0",
+      "basis": "unique-body"
+    },
+    "0xc341d04": {
+      "names": [
+        "lv_bar_create"
+      ],
+      "target": "0xc3031ac",
+      "basis": "paired-literal",
+      "hits": 18,
+      "site": [
+        "0xc46f9c0",
+        "0xc47008c",
+        230
+      ]
+    },
+    "0xc341d05": {
+      "names": [
+        "lv_bar_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc3031ad",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "literal",
+          "0x2c6de644",
+          "0x2c6cbbb0",
+          "0x2c6cbbb0"
+        ],
+        [
+          "control",
+          "0xc2b9734",
+          "0xc26a360",
+          "0xc26a360"
+        ],
+        [
+          "control",
+          "0xc2bc534",
+          "0xc26c614",
+          "0xc26c614"
+        ]
+      ]
+    },
+    "0xc341da4": {
+      "names": [
+        "lv_bar_set_value"
+      ],
+      "target": "0xc30324c",
+      "basis": "unique-body"
+    },
+    "0xc341da5": {
+      "names": [
+        "lv_bar_set_value",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc30324d",
+      "basis": "unique-body"
+    },
+    "0xc341e18": {
+      "names": [
+        "lv_bar_set_range"
+      ],
+      "target": "0xc3032c0",
+      "basis": "unique-body"
+    },
+    "0xc341e19": {
+      "names": [
+        "lv_bar_set_range",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc3032c1",
+      "basis": "unique-body"
+    },
+    "0xc347b8c": {
+      "names": [
+        "lv_label_create"
+      ],
+      "target": "0xc30901c",
+      "basis": "paired-literal",
+      "hits": 1285,
+      "site": [
+        "0xc53f59c",
+        "0xc5406e0",
+        468
+      ]
+    },
+    "0xc347b8d": {
+      "names": [
+        "lv_label_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc30901d",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "literal",
+          "0x2c6d643c",
+          "0x2c6cbd3c",
+          "0x2c6cbd3c"
+        ],
+        [
+          "control",
+          "0xc2b9734",
+          "0xc26a360",
+          "0xc26a360"
+        ],
+        [
+          "control",
+          "0xc2bc534",
+          "0xc26c614",
+          "0xc26c614"
+        ]
+      ]
+    },
+    "0xc34ce10": {
+      "names": [
+        "lv_img_set_src"
+      ],
+      "target": "0xc30b8bc",
+      "basis": "unique-body"
+    },
+    "0xc34ce11": {
+      "names": [
+        "lv_img_set_src",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc30b8bd",
+      "basis": "unique-body"
+    },
+    "0xc34db6c": {
+      "names": [
+        "lv_label_set_text"
+      ],
+      "target": "0xc30c730",
+      "basis": "unique-body"
+    },
+    "0xc34db6d": {
+      "names": [
+        "lv_label_set_text",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc30c731",
+      "basis": "unique-body"
+    },
+    "0xc34e089": {
+      "names": [
+        "native-ui.c"
+      ],
+      "target": "0xc30d3d1",
+      "basis": "unique-body"
+    },
+    "0xc34fcd4": {
+      "names": [
+        "service_manager_cleanup"
+      ],
+      "target": "0xc309180",
+      "basis": "unique-body"
+    },
+    "0xc355d68": {
+      "names": [
+        "lvx_font_create"
+      ],
+      "target": "0xc3159fc",
+      "basis": "unique-body"
+    },
+    "0xc355d69": {
+      "names": [
+        "lvx_font_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc3159fd",
+      "basis": "unique-body"
+    },
+    "0xc356d50": {
+      "names": [
+        "sem_trywait"
+      ],
+      "target": "0xc3104e4",
+      "basis": "unique-body"
+    },
+    "0xc360510": {
+      "names": [
+        "bt_adapter_unregister"
+      ],
+      "target": "0xc36491c",
+      "basis": "unique-body"
+    },
+    "0xc360954": {
+      "names": [
+        "lvx_msgbox_set_content"
+      ],
+      "target": "0xc365070",
+      "basis": "unique-body"
+    },
+    "0xc36c300": {
+      "names": [
+        "service_manager_shutdown"
+      ],
+      "target": "0xc36eee0",
+      "basis": "unique-body"
+    },
+    "0xc372924": {
+      "names": [
+        "lvx_page_title_set_text"
+      ],
+      "target": "0xc376bbc",
+      "basis": "unique-body"
+    },
+    "0xc372925": {
+      "names": [
+        "lvx_page_title_set_text",
+        "native-ui.c"
+      ],
+      "target": "0xc376bbd",
+      "basis": "unique-body"
+    },
+    "0xc37cf0c": {
+      "names": [
+        "driver_ioctl_dispatch"
+      ],
+      "target": "0xc37c2d0",
+      "basis": "unique-body"
+    },
+    "0xc38150c": {
+      "names": [
+        "bt_adapter_get_instance"
+      ],
+      "target": "0xc37d250",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "literal",
+          "0x200b5094",
+          "0x200b4278",
+          "0x200b4278"
+        ]
+      ]
+    },
+    "0xc38be6e": {
+      "names": [
+        "files_getfilep"
+      ],
+      "target": "0xc38f664",
+      "basis": "unique-body"
+    },
+    "0xc38be6f": {
+      "names": [
+        "files_getfilep"
+      ],
+      "target": "0xc38f665",
+      "basis": "unique-body"
+    },
+    "0xc38be90": {
+      "names": [
+        "fs_getfilep"
+      ],
+      "target": "0xc38f688",
+      "basis": "unique-body"
+    },
+    "0xc38be91": {
+      "names": [
+        "fs_getfilep"
+      ],
+      "target": "0xc38f689",
+      "basis": "unique-body"
+    },
+    "0xc38c270": {
+      "names": [
+        "driver_close_dispatch"
+      ],
+      "target": "0xc38fa68",
+      "basis": "unique-body"
+    },
+    "0xc38c318": {
+      "names": [
+        "file_write"
+      ],
+      "target": "0xc38fba0",
+      "basis": "unique-body"
+    },
+    "0xc38c319": {
+      "names": [
+        "file_write"
+      ],
+      "target": "0xc38fba1",
+      "basis": "unique-body"
+    },
+    "0xc38de04": {
+      "names": [
+        "close",
+        "bootstrap.toml"
+      ],
+      "target": "0xc394d10",
+      "basis": "paired-literal",
+      "hits": 309,
+      "site": [
+        "0xc539720",
+        "0xc53a394",
+        1216
+      ]
+    },
+    "0xc38de05": {
+      "names": [
+        "close",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc394d11",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "control",
+          "0xc38bed4",
+          "0xc38f6cc",
+          "0xc38f6cc"
+        ],
+        [
+          "control",
+          "0xc112e00",
+          "0xc112e00",
+          "0xc112e00"
+        ]
+      ]
+    },
+    "0xc38e748": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc390b2c",
+      "basis": "unique-body"
+    },
+    "0xc38e940": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc390e10",
+      "basis": "unique-body"
+    },
+    "0xc38ecb0": {
+      "names": [
+        "file_close"
+      ],
+      "target": "0xc391104",
+      "basis": "unique-body"
+    },
+    "0xc38ecb1": {
+      "names": [
+        "file_close"
+      ],
+      "target": "0xc391105",
+      "basis": "unique-body"
+    },
+    "0xc38ed98": {
+      "names": [
+        "fs_putfilep"
+      ],
+      "target": "0xc392774",
+      "basis": "unique-body"
+    },
+    "0xc38ed99": {
+      "names": [
+        "fs_putfilep"
+      ],
+      "target": "0xc392775",
+      "basis": "unique-body"
+    },
+    "0xc38f22d": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0xc39532f",
+      "basis": "unique-body"
+    },
+    "0xc38f272": {
+      "names": [
+        "lseek"
+      ],
+      "target": "0xc395374",
+      "basis": "unique-body"
+    },
+    "0xc38f273": {
+      "names": [
+        "lseek",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc395375",
+      "basis": "unique-body"
+    },
+    "0xc38f8d0": {
+      "names": [
+        "read",
+        "bootstrap.toml"
+      ],
+      "target": "0xc3955dc",
+      "basis": "unique-body"
+    },
+    "0xc38f8d1": {
+      "names": [
+        "read",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc3955dd",
+      "basis": "unique-body"
+    },
+    "0xc38f910": {
+      "names": [
+        "write"
+      ],
+      "target": "0xc395ac6",
+      "basis": "unique-body"
+    },
+    "0xc38f911": {
+      "names": [
+        "write",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc395ac7",
+      "basis": "unique-body"
+    },
+    "0xc38f958": {
+      "names": [
+        "fsync"
+      ],
+      "target": "0xc395b0e",
+      "basis": "unique-body"
+    },
+    "0xc38f959": {
+      "names": [
+        "fsync",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc395b0f",
+      "basis": "unique-body"
+    },
+    "0xc38fa60": {
+      "names": [
+        "file_dup3"
+      ],
+      "target": "0xc3911f6",
+      "basis": "unique-body"
+    },
+    "0xc38fa61": {
+      "names": [
+        "file_dup3"
+      ],
+      "target": "0xc3911f7",
+      "basis": "unique-body"
+    },
+    "0xc39034c": {
+      "names": [
+        "mkdir"
+      ],
+      "target": "0xc3953c0",
+      "basis": "unique-body"
+    },
+    "0xc39034d": {
+      "names": [
+        "mkdir",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc3953c1",
+      "basis": "unique-body"
+    },
+    "0xc390408": {
+      "names": [
+        "rename"
+      ],
+      "target": "0xc39561c",
+      "basis": "unique-body"
+    },
+    "0xc390409": {
+      "names": [
+        "rename",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc39561d",
+      "basis": "unique-body"
+    },
+    "0xc3906e8": {
+      "names": [
+        "rmdir"
+      ],
+      "target": "0xc3958fc",
+      "basis": "unique-body"
+    },
+    "0xc3906e9": {
+      "names": [
+        "rmdir",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc3958fd",
+      "basis": "unique-body"
+    },
+    "0xc390e1c": {
+      "names": [
+        "open",
+        "bootstrap.toml"
+      ],
+      "target": "0xc39547c",
+      "basis": "unique-body"
+    },
+    "0xc390e1d": {
+      "names": [
+        "open",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc39547d",
+      "basis": "unique-body"
+    },
+    "0xc391818": {
+      "names": [
+        "unlink"
+      ],
+      "target": "0xc395aa8",
+      "basis": "unique-body"
+    },
+    "0xc391819": {
+      "names": [
+        "unlink",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc395aa9",
+      "basis": "unique-body"
+    },
+    "0xc3938c0": {
+      "names": [
+        "unregister_driver"
+      ],
+      "target": "0xc391be2",
+      "basis": "unique-body"
+    },
+    "0xc3938c1": {
+      "names": [
+        "unregister_driver"
+      ],
+      "target": "0xc391be3",
+      "basis": "unique-body"
+    },
+    "0xc394910": {
+      "names": [
+        "inode_lock"
+      ],
+      "target": "0xc39c584",
+      "basis": "paired-literal",
+      "hits": 34,
+      "site": [
+        "0xc4e48de",
+        "0xc4e5886",
+        138
+      ]
+    },
+    "0xc3959ec": {
+      "names": [
+        "sport_titlebar_dispatch"
+      ],
+      "target": "0xc39cf40",
+      "basis": "unique-body"
+    },
+    "0xc39602a": {
+      "names": [
+        "bt_create_bond_private"
+      ],
+      "target": "0xc392302",
+      "basis": "unique-body"
+    },
+    "0xc39602b": {
+      "names": [
+        "bt_create_bond_private"
+      ],
+      "target": "0xc392303",
+      "basis": "unique-body"
+    },
+    "0xc397270": {
+      "names": [
+        "bt_socket_server_receive"
+      ],
+      "target": "0xc39e3c8",
+      "basis": "entry-only"
+    },
+    "0xc3a2788": {
+      "names": [
+        "lv_image_set_src"
+      ],
+      "target": "0xc3a1234",
+      "basis": "unique-body"
+    },
+    "0xc3a2789": {
+      "names": [
+        "lv_image_set_src"
+      ],
+      "target": "0xc3a1235",
+      "basis": "unique-body"
+    },
+    "0xc3a303c": {
+      "names": [
+        "offload_property_apply"
+      ],
+      "target": "0xc3a1850",
+      "basis": "unique-body"
+    },
+    "0xc3a77a0": {
+      "names": [
+        "app_launcher_add"
+      ],
+      "target": "0xc3ad138",
+      "basis": "unique-body"
+    },
+    "0xc3aa47b": {
+      "names": [
+        "o66.c"
+      ],
+      "target": "0xc3b0c39",
+      "basis": "paired-literal",
+      "hits": 31,
+      "site": [
+        "0xc51ecfe",
+        "0xc51fe4e",
+        38
+      ]
+    },
+    "0xc3aa486": {
+      "names": [
+        "interconnect_close"
+      ],
+      "target": "0xc3b0c44",
+      "basis": "unique-body"
+    },
+    "0xc3aa487": {
+      "names": [
+        "interconnect_close"
+      ],
+      "target": "0xc3b0c45",
+      "basis": "unique-body"
+    },
+    "0xc3aaeca": {
+      "names": [
+        "l2cap_queue_push"
+      ],
+      "target": "0xc3b1846",
+      "basis": "unique-body"
+    },
+    "0xc3aaecb": {
+      "names": [
+        "l2cap_queue_push"
+      ],
+      "target": "0xc3b1847",
+      "basis": "unique-body"
+    },
+    "0xc3abcd1": {
+      "names": [
+        "o66.c"
+      ],
+      "target": "0xc3b2be5",
+      "basis": "unique-body"
+    },
+    "0xc3ac72c": {
+      "names": [
+        "bt_timer_cancel"
+      ]
+    },
+    "0xc3acdb0": {
+      "names": [
+        "bt_queue_external"
+      ],
+      "target": "0xc3b3da0",
+      "basis": "unique-body"
+    },
+    "0xc3acdb1": {
+      "names": [
+        "bt_queue_external",
+        "o66.c"
+      ],
+      "target": "0xc3b3da1",
+      "basis": "unique-body"
+    },
+    "0xc3ae0fc": {
+      "names": [
+        "driver_open_dispatch"
+      ]
+    },
+    "0xc3b46f8": {
+      "names": [
+        "gap_host_stock_receive"
+      ],
+      "target": "0xc3b4ad4",
+      "basis": "unique-body"
+    },
+    "0xc3b46f9": {
+      "names": [
+        "gap_host_stock_receive"
+      ],
+      "target": "0xc3b4ad5",
+      "basis": "unique-body"
+    },
+    "0xc3b8a48": {
+      "names": [
+        "sdp_commit"
+      ],
+      "target": "0xc3bcc48",
+      "basis": "unique-body"
+    },
+    "0xc3b8a49": {
+      "names": [
+        "sdp_commit"
+      ],
+      "target": "0xc3bcc49",
+      "basis": "unique-body"
+    },
+    "0xc3bb060": {
+      "names": [
+        "l2cap_register_psm_handler"
+      ],
+      "target": "0xc3c1adc",
+      "basis": "unique-body"
+    },
+    "0xc3bb061": {
+      "names": [
+        "l2cap_register_psm_handler"
+      ],
+      "target": "0xc3c1add",
+      "basis": "unique-body"
+    },
+    "0xc3c068c": {
+      "names": [
+        "l2cap_find_channel"
+      ],
+      "target": "0xc3c0bdc",
+      "basis": "unique-body"
+    },
+    "0xc3c068d": {
+      "names": [
+        "l2cap_find_channel",
+        "o66.c"
+      ],
+      "target": "0xc3c0bdd",
+      "basis": "unique-body"
+    },
+    "0xc3c0964": {
+      "names": [
+        "l2cap_find_le_psm"
+      ],
+      "target": "0xc3c0c38",
+      "basis": "unique-body"
+    },
+    "0xc3c0965": {
+      "names": [
+        "l2cap_find_le_psm"
+      ],
+      "target": "0xc3c0c39",
+      "basis": "unique-body"
+    },
+    "0xc3c09c4": {
+      "names": [
+        "l2cap_local_flow_event"
+      ],
+      "target": "0xc3c17f8",
+      "basis": "unique-body"
+    },
+    "0xc3c1e54": {
+      "names": [
+        "l2cap_connect_handler"
+      ],
+      "target": "0xc3c3b68",
+      "basis": "unique-body"
+    },
+    "0xc3c1e55": {
+      "names": [
+        "l2cap_connect_handler",
+        "o66.c"
+      ],
+      "target": "0xc3c3b69",
+      "basis": "unique-body"
+    },
+    "0xc3c32bc": {
+      "names": [
+        "l2cap_disconnect_policy"
+      ],
+      "target": "0xc3c6be4",
+      "basis": "unique-body"
+    },
+    "0xc3c32bd": {
+      "names": [
+        "l2cap_disconnect_policy"
+      ],
+      "target": "0xc3c6be5",
+      "basis": "unique-body"
+    },
+    "0xc3c332c": {
+      "names": [
+        "l2cap_unregister_psm_handler"
+      ],
+      "target": "0xc3c6c54",
+      "basis": "unique-body"
+    },
+    "0xc3c332d": {
+      "names": [
+        "l2cap_unregister_psm_handler"
+      ],
+      "target": "0xc3c6c55",
+      "basis": "unique-body"
+    },
+    "0xc3c33b9": {
+      "names": [
+        "o66.c"
+      ],
+      "target": "0xc3c6ce1",
+      "basis": "unique-body"
+    },
+    "0xc3c33d6": {
+      "names": [
+        "l2cap_coc_credits_event"
+      ],
+      "target": "0xc3c6cfe",
+      "basis": "unique-body"
+    },
+    "0xc3c352a": {
+      "names": [
+        "l2cap_accept_handler"
+      ],
+      "target": "0xc3c6e52",
+      "basis": "unique-body"
+    },
+    "0xc3c352b": {
+      "names": [
+        "l2cap_accept_handler"
+      ],
+      "target": "0xc3c6e53",
+      "basis": "unique-body"
+    },
+    "0xc3c486c": {
+      "names": [
+        "l2cap_receive_sdu"
+      ],
+      "target": "0xc3c21b4",
+      "basis": "unique-body"
+    },
+    "0xc3c50bc": {
+      "names": [
+        "l2cap_credit_queue_flush"
+      ],
+      "target": "0xc3c22e6",
+      "basis": "unique-body"
+    },
+    "0xc3c50bd": {
+      "names": [
+        "l2cap_credit_queue_flush"
+      ],
+      "target": "0xc3c22e7",
+      "basis": "unique-body"
+    },
+    "0xc3c54c8": {
+      "names": [
+        "l2cap_send_handler"
+      ],
+      "target": "0xc3c41a8",
+      "basis": "unique-body"
+    },
+    "0xc3c54c9": {
+      "names": [
+        "l2cap_send_handler",
+        "o66.c"
+      ],
+      "target": "0xc3c41a9",
+      "basis": "unique-body"
+    },
+    "0xc3c6448": {
+      "names": [
+        "bt_l2cap_connect"
+      ],
+      "target": "0xc3c49c8",
+      "basis": "paired-literal",
+      "hits": 4,
+      "site": [
+        "0xc3cb744",
+        "0xc3cde04",
+        82
+      ]
+    },
+    "0xc3c6449": {
+      "names": [
+        "bt_l2cap_connect"
+      ]
+    },
+    "0xc3c64cc": {
+      "names": [
+        "bt_l2cap_disconnect"
+      ],
+      "target": "0xc3c4a18",
+      "basis": "paired-literal",
+      "hits": 7,
+      "site": [
+        "0xc3cb80c",
+        "0xc3cdef0",
+        54
+      ]
+    },
+    "0xc3c64cd": {
+      "names": [
+        "bt_l2cap_disconnect"
+      ]
+    },
+    "0xc3c64f4": {
+      "names": [
+        "bt_l2cap_submit_cid"
+      ],
+      "target": "0xc3c4a40",
+      "basis": "unique-body"
+    },
+    "0xc3c64f5": {
+      "names": [
+        "bt_l2cap_submit_cid"
+      ],
+      "target": "0xc3c4a41",
+      "basis": "unique-body"
+    },
+    "0xc3e05b0": {
+      "names": [
+        "interconnect_send"
+      ],
+      "target": "0xc3e3744",
+      "basis": "unique-body"
+    },
+    "0xc3e0d28": {
+      "names": [
+        "legacy_effect_manager"
+      ],
+      "target": "0xc3e4d50",
+      "basis": "unique-body"
+    },
+    "0xc3e0d29": {
+      "names": [
+        "legacy_effect_manager"
+      ],
+      "target": "0xc3e4d51",
+      "basis": "unique-body"
+    },
+    "0xc404760": {
+      "names": [
+        "bt_timer_add"
+      ],
+      "target": "0xc403b90",
+      "basis": "unique-body"
+    },
+    "0xc40bccc": {
+      "names": [
+        "core_bt_pair_request_callback"
+      ],
+      "target": "0xc40ad00",
+      "basis": "unique-body"
+    },
+    "0xc40f7d0": {
+      "names": [
+        "interconnect_connect"
+      ],
+      "target": "0xc40d634",
+      "basis": "unique-body"
+    },
+    "0xc40f7d1": {
+      "names": [
+        "interconnect_connect"
+      ],
+      "target": "0xc40d635",
+      "basis": "unique-body"
+    },
+    "0xc416150": {
+      "names": [
+        "bt_adapter_set_scan_mode"
+      ],
+      "target": "0xc416450",
+      "basis": "unique-body"
+    },
+    "0xc4224d4": {
+      "names": [
+        "lvx_list_row_create"
+      ],
+      "target": "0xc422af0",
+      "basis": "unique-body"
+    },
+    "0xc42be24": {
+      "names": [
+        "system_router_get_pages_wrapper"
+      ],
+      "target": "0xc42c91c",
+      "basis": "unique-body"
+    },
+    "0xc43c818": {
+      "names": [
+        "lvx_page_content_create"
+      ],
+      "target": "0xc43b29e",
+      "basis": "unique-body"
+    },
+    "0xc43cb24": {
+      "names": [
+        "unregister_blockdriver"
+      ],
+      "target": "0xc43d9da",
+      "basis": "unique-body"
+    },
+    "0xc44d504": {
+      "names": [
+        "pagemanager_show_app"
+      ],
+      "target": "0xc44e0b4",
+      "basis": "unique-body"
+    },
+    "0xc44d505": {
+      "names": [
+        "pagemanager_show_app",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc44e0b5",
+      "basis": "unique-body"
+    },
+    "0xc44e0c4": {
+      "names": [
+        "service_manager_startup"
+      ],
+      "target": "0xc44ec74",
+      "basis": "unique-body"
+    },
+    "0xc44e154": {
+      "names": [
+        "page_finish"
+      ],
+      "target": "0xc44ed04",
+      "basis": "unique-body"
+    },
+    "0xc44e155": {
+      "names": [
+        "page_finish",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc44ed05",
+      "basis": "unique-body"
+    },
+    "0xc4576f4": {
+      "names": [
+        "vendor_hci_transport_register"
+      ],
+      "target": "0xc4574d8",
+      "basis": "unique-body"
+    },
+    "0xc45d84c": {
+      "names": [
+        "sdp_builder_create"
+      ],
+      "target": "0xc45e174",
+      "basis": "unique-body"
+    },
+    "0xc468a8c": {
+      "names": [
+        "lv_obj_set_style_bg_opa"
+      ],
+      "target": "0xc468c9c",
+      "basis": "unique-body"
+    },
+    "0xc468a8d": {
+      "names": [
+        "lv_obj_set_style_bg_opa"
+      ],
+      "target": "0xc468c9d",
+      "basis": "unique-body"
+    },
+    "0xc4713dc": {
+      "names": [
+        "app_lookup"
+      ],
+      "target": "0xc4716ac",
+      "basis": "unique-body"
+    },
+    "0xc4713dd": {
+      "names": [
+        "app_lookup",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4716ad",
+      "basis": "unique-body"
+    },
+    "0xc471ab4": {
+      "names": [
+        "driver_read_dispatch"
+      ],
+      "target": "0xc471e2c",
+      "basis": "unique-body"
+    },
+    "0xc472230": {
+      "names": [
+        "power_battery_ready"
+      ],
+      "target": "0xc472998",
+      "basis": "unique-body"
+    },
+    "0xc472231": {
+      "names": [
+        "power_battery_ready",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc472999",
+      "basis": "unique-body"
+    },
+    "0xc47224c": {
+      "names": [
+        "power_battery_snapshot"
+      ],
+      "target": "0xc4729b4",
+      "basis": "paired-literal",
+      "hits": 7,
+      "site": [
+        "0xc33de84",
+        "0xc3516c0",
+        216
+      ]
+    },
+    "0xc47224d": {
+      "names": [
+        "power_battery_snapshot",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4729b5",
+      "basis": "equal-body-with-mapped-references",
+      "references": [
+        [
+          "literal",
+          "0x200a22c4",
+          "0x200a2b1c",
+          "0x200a2b1c"
+        ]
+      ]
+    },
+    "0xc4723b8": {
+      "names": [
+        "screen_get_state",
+        "screen_state_get"
+      ],
+      "target": "0xc472b20",
+      "basis": "unique-body"
+    },
+    "0xc4723b9": {
+      "names": [
+        "screen_get_state",
+        "screen_state_get",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc472b21",
+      "basis": "unique-body"
+    },
+    "0xc4737e8": {
+      "names": [
+        "app_install"
+      ],
+      "target": "0xc47a508",
+      "basis": "unique-body"
+    },
+    "0xc4737e9": {
+      "names": [
+        "app_install",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc47a509",
+      "basis": "unique-body"
+    },
+    "0xc4758ec": {
+      "names": [
+        "screen_session_create"
+      ],
+      "target": "0xc476028",
+      "basis": "unique-body"
+    },
+    "0xc4758ed": {
+      "names": [
+        "screen_session_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc476029",
+      "basis": "unique-body"
+    },
+    "0xc47595c": {
+      "names": [
+        "screen_session_start"
+      ],
+      "target": "0xc476098",
+      "basis": "unique-body"
+    },
+    "0xc47595d": {
+      "names": [
+        "screen_session_start",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc476099",
+      "basis": "unique-body"
+    },
+    "0xc4759e8": {
+      "names": [
+        "screen_session_stop"
+      ],
+      "target": "0xc476124",
+      "basis": "unique-body"
+    },
+    "0xc4759e9": {
+      "names": [
+        "screen_session_stop",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc476125",
+      "basis": "unique-body"
+    },
+    "0xc476020": {
+      "names": [
+        "screen_session_set_auto_brightness"
+      ],
+      "target": "0xc47675c",
+      "basis": "unique-body"
+    },
+    "0xc476021": {
+      "names": [
+        "screen_session_set_auto_brightness",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc47675d",
+      "basis": "unique-body"
+    },
+    "0xc4760b0": {
+      "names": [
+        "screen_session_set_brightness_value"
+      ],
+      "target": "0xc4767ec",
+      "basis": "unique-body"
+    },
+    "0xc4760b1": {
+      "names": [
+        "screen_session_set_brightness_value",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4767ed",
+      "basis": "unique-body"
+    },
+    "0xc47617c": {
+      "names": [
+        "wakelock_create"
+      ],
+      "target": "0xc4768b8",
+      "basis": "unique-body"
+    },
+    "0xc47617d": {
+      "names": [
+        "wakelock_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4768b9",
+      "basis": "unique-body"
+    },
+    "0xc47623c": {
+      "names": [
+        "screen_session_restore_default"
+      ],
+      "target": "0xc476978",
+      "basis": "unique-body"
+    },
+    "0xc47623d": {
+      "names": [
+        "screen_session_restore_default",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc476979",
+      "basis": "unique-body"
+    },
+    "0xc478508": {
+      "names": [
+        "screen_turn_on"
+      ],
+      "target": "0xc478e68",
+      "basis": "unique-body"
+    },
+    "0xc478509": {
+      "names": [
+        "screen_turn_on",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc478e69",
+      "basis": "unique-body"
+    },
+    "0xc47862c": {
+      "names": [
+        "wakelock_acquire"
+      ],
+      "target": "0xc478f8c",
+      "basis": "unique-body"
+    },
+    "0xc47862d": {
+      "names": [
+        "wakelock_acquire",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc478f8d",
+      "basis": "unique-body"
+    },
+    "0xc47870c": {
+      "names": [
+        "wakelock_release"
+      ],
+      "target": "0xc47906c",
+      "basis": "unique-body"
+    },
+    "0xc47870d": {
+      "names": [
+        "wakelock_release",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc47906d",
+      "basis": "unique-body"
+    },
+    "0xc47bd9c": {
+      "names": [
+        "vibrator_run"
+      ],
+      "target": "0xc47cd20",
+      "basis": "unique-body"
+    },
+    "0xc47bd9d": {
+      "names": [
+        "vibrator_run",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc47cd21",
+      "basis": "unique-body"
+    },
+    "0xc47be5c": {
+      "names": [
+        "vibrator_cancel"
+      ],
+      "target": "0xc47cde0",
+      "basis": "unique-body"
+    },
+    "0xc47be5d": {
+      "names": [
+        "vibrator_cancel",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc47cde1",
+      "basis": "unique-body"
+    },
+    "0xc48c4f8": {
+      "names": [
+        "btsnoop_avdtp_recognizer"
+      ],
+      "target": "0xc48d480",
+      "basis": "unique-body"
+    },
+    "0xc495d00": {
+      "names": [
+        "watchface_manager_delete_watchface"
+      ],
+      "target": "0xc496c88",
+      "basis": "unique-body"
+    },
+    "0xc495d01": {
+      "names": [
+        "watchface_manager_delete_watchface",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc496c89",
+      "basis": "unique-body"
+    },
+    "0xc4c4ec0": {
+      "names": [
+        "bt_adapter_get_scan_mode"
+      ],
+      "target": "0xc4c5e68",
+      "basis": "paired-literal",
+      "hits": 20,
+      "site": [
+        "0xc50a63c",
+        "0xc50b78c",
+        64
+      ]
+    },
+    "0xc4c5474": {
+      "names": [
+        "inode_unlock"
+      ],
+      "target": "0xc4c641c",
+      "basis": "unique-body"
+    },
+    "0xc4c608d": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c7035",
+      "basis": "unique-body"
+    },
+    "0xc4c60b5": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c705d",
+      "basis": "unique-body"
+    },
+    "0xc4c61cc": {
+      "names": [
+        "bt_adapter_get_state"
+      ],
+      "target": "0xc4c7174",
+      "basis": "paired-literal",
+      "hits": 5,
+      "site": [
+        "0xc53b630",
+        "0xc53c2a4",
+        118
+      ]
+    },
+    "0xc4c61cd": {
+      "names": [
+        "bt_adapter_get_state",
+        "o66-bluetooth.c",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4c7175",
+      "basis": "entry-only"
+    },
+    "0xc4c6271": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c7219",
+      "basis": "unique-body"
+    },
+    "0xc4c6291": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c7239",
+      "basis": "unique-body"
+    },
+    "0xc4c62b7": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c725f",
+      "basis": "unique-body"
+    },
+    "0xc4c6373": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c731b",
+      "basis": "unique-body"
+    },
+    "0xc4c63bf": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c7367",
+      "basis": "unique-body"
+    },
+    "0xc4c6433": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c73db",
+      "basis": "unique-body"
+    },
+    "0xc4c6467": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c740f",
+      "basis": "unique-body"
+    },
+    "0xc4c64a1": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c7449",
+      "basis": "unique-body"
+    },
+    "0xc4c6ddc": {
+      "names": [
+        "ble_advertising_start"
+      ],
+      "target": "0xc4c7d84",
+      "basis": "unique-body"
+    },
+    "0xc4c6ddd": {
+      "names": [
+        "ble_advertising_start"
+      ],
+      "target": "0xc4c7d85",
+      "basis": "unique-body"
+    },
+    "0xc4c6e7c": {
+      "names": [
+        "ble_advertising_stop"
+      ],
+      "target": "0xc4c7e24",
+      "basis": "unique-body"
+    },
+    "0xc4c6e7d": {
+      "names": [
+        "ble_advertising_stop"
+      ],
+      "target": "0xc4c7e25",
+      "basis": "unique-body"
+    },
+    "0xc4c6ec2": {
+      "names": [
+        "ble_scan_stop"
+      ],
+      "target": "0xc4c7e6a",
+      "basis": "unique-body"
+    },
+    "0xc4c6ec3": {
+      "names": [
+        "ble_scan_stop"
+      ],
+      "target": "0xc4c7e6b",
+      "basis": "unique-body"
+    },
+    "0xc4c76c4": {
+      "names": [
+        "sdp_set_raw_attribute"
+      ],
+      "target": "0xc4c866c",
+      "basis": "unique-body"
+    },
+    "0xc4c78aa": {
+      "names": [
+        "bt_adapter_register"
+      ],
+      "target": "0xc4c8852",
+      "basis": "unique-body"
+    },
+    "0xc4c78ab": {
+      "names": [
+        "bt_adapter_register",
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c8853",
+      "basis": "unique-body"
+    },
+    "0xc4c7901": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc4c88a9",
+      "basis": "unique-body"
+    },
+    "0xc4cc828": {
+      "names": [
+        "gap_scan_start_impl"
+      ],
+      "target": "0xc4cd7d0",
+      "basis": "unique-body"
+    },
+    "0xc4cc829": {
+      "names": [
+        "gap_scan_start_impl"
+      ],
+      "target": "0xc4cd7d1",
+      "basis": "unique-body"
+    },
+    "0xc4d2de8": {
+      "names": [
+        "property_get"
+      ],
+      "target": "0xc4d3d90",
+      "basis": "unique-body"
+    },
+    "0xc4d2de9": {
+      "names": [
+        "property_get",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4d3d91",
+      "basis": "unique-body"
+    },
+    "0xc4df244": {
+      "names": [
+        "property_get_int32"
+      ],
+      "target": "0xc4e01ec",
+      "basis": "unique-body"
+    },
+    "0xc4df245": {
+      "names": [
+        "property_get_int32",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4e01ed",
+      "basis": "unique-body"
+    },
+    "0xc4e0208": {
+      "names": [
+        "page_goto"
+      ],
+      "target": "0xc4e18bc",
+      "basis": "unique-body"
+    },
+    "0xc4e0209": {
+      "names": [
+        "page_goto",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4e18bd",
+      "basis": "unique-body"
+    },
+    "0xc4e0bf0": {
+      "names": [
+        "lvx_label_set_text"
+      ],
+      "target": "0xc4e0e98",
+      "basis": "paired-literal",
+      "hits": 78,
+      "site": [
+        "0xc56fd8c",
+        "0xc570ed4",
+        94
+      ]
+    },
+    "0xc4e0bf1": {
+      "names": [
+        "lvx_label_set_text"
+      ]
+    },
+    "0xc4e0c00": {
+      "names": [
+        "lvx_object_add_flag"
+      ],
+      "target": "0xc4e1188",
+      "basis": "paired-literal",
+      "hits": 113,
+      "site": [
+        "0xc570380",
+        "0xc5714c8",
+        10
+      ]
+    },
+    "0xc4e0c01": {
+      "names": [
+        "lvx_object_add_flag"
+      ]
+    },
+    "0xc4e0c38": {
+      "names": [
+        "lv_event_get_code"
+      ],
+      "target": "0xc4e0ed8",
+      "basis": "paired-literal",
+      "hits": 24,
+      "site": [
+        "0xc570254",
+        "0xc57139c",
+        76
+      ]
+    },
+    "0xc4e0c39": {
+      "names": [
+        "lv_event_get_code"
+      ]
+    },
+    "0xc4e0ca8": {
+      "names": [
+        "lvx_object_align"
+      ],
+      "target": "0xc4e1208",
+      "basis": "paired-literal",
+      "hits": 2657,
+      "site": [
+        "0xc5e7380",
+        "0xc5e84c8",
+        64
+      ]
+    },
+    "0xc4e0e50": {
+      "names": [
+        "lv_obj_move_to_index"
+      ],
+      "target": "0xc4e0fc8",
+      "basis": "paired-literal",
+      "hits": 121,
+      "site": [
+        "0xc570380",
+        "0xc5714c8",
+        32
+      ]
+    },
+    "0xc4e0e51": {
+      "names": [
+        "lv_obj_move_to_index"
+      ]
+    },
+    "0xc4e0f70": {
+      "names": [
+        "lv_obj_set_hidden"
+      ],
+      "target": "0xc4e10a8",
+      "basis": "paired-literal",
+      "hits": 4547,
+      "site": [
+        "0xc5e5dac",
+        "0xc5e6ef4",
+        326
+      ]
+    },
+    "0xc4e0f71": {
+      "names": [
+        "lv_obj_set_hidden"
+      ]
+    },
+    "0xc4e1010": {
+      "names": [
+        "lvx_object_delete"
+      ],
+      "target": "0xc4e0f80",
+      "basis": "paired-literal",
+      "hits": 1321,
+      "site": [
+        "0xc5d4744",
+        "0xc5d588c",
+        108
+      ]
+    },
+    "0xc4e1011": {
+      "names": [
+        "lvx_object_delete"
+      ],
+      "target": "0xc4e0f81",
+      "basis": "equal-body-with-mapped-references",
+      "references": []
+    },
+    "0xc4e10b0": {
+      "names": [
+        "lv_event_get_user_data"
+      ],
+      "target": "0xc4e1240",
+      "basis": "paired-literal",
+      "hits": 449,
+      "site": [
+        "0xc570448",
+        "0xc571590",
+        10
+      ]
+    },
+    "0xc4e1140": {
+      "names": [
+        "lvx_object_set_size"
+      ],
+      "target": "0xc4e11f0",
+      "basis": "paired-literal",
+      "hits": 80,
+      "site": [
+        "0xc56b580",
+        "0xc56c6c8",
+        144
+      ]
+    },
+    "0xc4e1141": {
+      "names": [
+        "lvx_object_set_size"
+      ]
+    },
+    "0xc4f9364": {
+      "names": [
+        "lvx_page_title_create"
+      ],
+      "target": "0xc4fa844",
+      "basis": "unique-body"
+    },
+    "0xc4f9365": {
+      "names": [
+        "lvx_page_title_create",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4fa845",
+      "basis": "unique-body"
+    },
+    "0xc4fc508": {
+      "names": [
+        "launcher_reset_order_info"
+      ],
+      "target": "0xc4fc3d0",
+      "basis": "unique-body"
+    },
+    "0xc4fc509": {
+      "names": [
+        "launcher_reset_order_info",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc4fc3d1",
+      "basis": "unique-body"
+    },
+    "0xc510332": {
+      "names": [
+        "bt_pair_display_reply"
+      ],
+      "target": "0xc511482",
+      "basis": "unique-body"
+    },
+    "0xc51a945": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0xc51ba95",
+      "basis": "unique-body"
+    },
+    "0xc51ab2c": {
+      "names": [
+        "bt_adapter_enable"
+      ],
+      "target": "0xc51bc7c",
+      "basis": "unique-body"
+    },
+    "0xc51ab2d": {
+      "names": [
+        "bt_adapter_enable"
+      ],
+      "target": "0xc51bc7d",
+      "basis": "unique-body"
+    },
+    "0xc5280c8": {
+      "names": [
+        "inode_reserve",
+        "bootstrap.toml"
+      ],
+      "target": "0xc529218",
+      "basis": "unique-body"
+    },
+    "0xc5280c9": {
+      "names": [
+        "inode_reserve"
+      ],
+      "target": "0xc529219",
+      "basis": "unique-body"
+    },
+    "0xc5281d0": {
+      "names": [
+        "register_driver",
+        "bootstrap.toml"
+      ],
+      "target": "0xc529320",
+      "basis": "unique-body"
+    },
+    "0xc5281d1": {
+      "names": [
+        "register_driver"
+      ],
+      "target": "0xc529321",
+      "basis": "unique-body"
+    },
+    "0xc52dad0": {
+      "names": [
+        "lvx_notification_insert_message"
+      ],
+      "target": "0xc52f1b8",
+      "basis": "unique-body"
+    },
+    "0xc52dad1": {
+      "names": [
+        "lvx_notification_insert_message",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc52f1b9",
+      "basis": "unique-body"
+    },
+    "0xc531294": {
+      "names": [
+        "qjs_take_runtime_exception"
+      ],
+      "target": "0xc5325a8",
+      "basis": "unique-body"
+    },
+    "0xc531295": {
+      "names": [
+        "qjs_take_runtime_exception"
+      ],
+      "target": "0xc5325a9",
+      "basis": "unique-body"
+    },
+    "0xc537358": {
+      "names": [
+        "app_launcher_data_init"
+      ],
+      "target": "0xc5385bc",
+      "basis": "unique-body"
+    },
+    "0xc54c538": {
+      "names": [
+        "thirdparty_submit_message_content"
+      ],
+      "target": "0xc54d680",
+      "basis": "unique-body"
+    },
+    "0xc54c539": {
+      "names": [
+        "thirdparty_submit_message_content"
+      ],
+      "target": "0xc54d681",
+      "basis": "unique-body"
+    },
+    "0xc556798": {
+      "names": [
+        "pthread_create_internal"
+      ],
+      "target": "0xc5578e0",
+      "basis": "unique-body"
+    },
+    "0xc5590ac": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc55a1f4",
+      "basis": "unique-body"
+    },
+    "0xc5590be": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0xc55a206",
+      "basis": "body-interior",
+      "owner": "0xc5590ac",
+      "offset": 18
+    },
+    "0xc559110": {
+      "names": [
+        "mpu_region_configure",
+        "bootstrap.toml"
+      ],
+      "target": "0xc55a258",
+      "basis": "unique-body"
+    },
+    "0xc559111": {
+      "names": [
+        "mpu_region_configure"
+      ],
+      "target": "0xc55a259",
+      "basis": "unique-body"
+    },
+    "0xc559288": {
+      "names": [
+        "mpu_region_allocate",
+        "bootstrap.toml"
+      ],
+      "target": "0xc55a3d0",
+      "basis": "unique-body"
+    },
+    "0xc559289": {
+      "names": [
+        "mpu_region_allocate"
+      ],
+      "target": "0xc55a3d1",
+      "basis": "unique-body"
+    },
+    "0xc5592e0": {
+      "names": [
+        "mpu_region_release",
+        "bootstrap.toml"
+      ],
+      "target": "0xc55a428",
+      "basis": "unique-body"
+    },
+    "0xc5592e1": {
+      "names": [
+        "mpu_region_release"
+      ],
+      "target": "0xc55a429",
+      "basis": "unique-body"
+    },
+    "0xc566480": {
+      "names": [
+        "controller_crash_dump"
+      ],
+      "target": "0xc5675c8",
+      "basis": "unique-body"
+    },
+    "0xc566481": {
+      "names": [
+        "controller_crash_dump"
+      ],
+      "target": "0xc5675c9",
+      "basis": "unique-body"
+    },
+    "0xc57cc44": {
+      "names": [
+        "lvx_list_row_trailing"
+      ],
+      "target": "0xc57dd8c",
+      "basis": "entry-only"
+    },
+    "0xc57cc45": {
+      "names": [
+        "lvx_list_row_trailing"
+      ],
+      "target": "0xc57dd8d",
+      "basis": "paired-literal",
+      "hits": 1,
+      "site": [
+        "0xc57ddf8",
+        "0xc57ef40",
+        38
+      ]
+    },
+    "0xc597f29": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0xc599071",
+      "basis": "unique-body"
+    },
+    "0xc599c2c": {
+      "names": [
+        "page_navigator_open_page"
+      ],
+      "target": "0xc59ad74",
+      "basis": "unique-body"
+    },
+    "0xc59a6d9": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0xc59b821",
+      "basis": "unique-body"
+    },
+    "0xc59a9e5": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0xc59bb2d",
+      "basis": "unique-body"
+    },
+    "0xc59b6f5": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0xc59c83d",
+      "basis": "unique-body"
+    },
+    "0xc5a50ec": {
+      "names": [
+        "service_manager_register"
+      ],
+      "target": "0xc5a6234",
+      "basis": "unique-body"
+    },
+    "0xc5a50ed": {
+      "names": [
+        "service_manager_register"
+      ],
+      "target": "0xc5a6235",
+      "basis": "unique-body"
+    },
+    "0xc64d7ad": {
+      "names": [
+        "firmware_version_string",
+        "canopus_target_config.h"
+      ],
+      "target": "0xc64d8f9",
+      "basis": "exact-identity-bytes"
+    },
+    "0xc7cadd7": {
+      "names": [
+        "firmware_build_string"
+      ],
+      "target": "0xc7cca47",
+      "basis": "exact-identity-bytes"
+    },
+    "0x200007d1": {
+      "names": [
+        "native-ui.c"
+      ],
+      "target": "0x200007d1",
+      "basis": "paired-literal",
+      "hits": 442,
+      "site": [
+        "0xc53f59c",
+        "0xc5406e0",
+        92
+      ]
+    },
+    "0x2007eac8": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x2007eac8",
+      "basis": "paired-literal",
+      "hits": 1,
+      "site": [
+        "0xc0ed9a0",
+        "0xc0ed9a0",
+        1514
+      ]
+    },
+    "0x2007f914": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x2007f914",
+      "basis": "paired-literal",
+      "hits": 42,
+      "site": [
+        "0xc536cdc",
+        "0xc537f40",
+        6
+      ]
+    },
+    "0x2007f918": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x2007f918",
+      "basis": "AW-state-fields-of-mapped-0x2007f914-and-identical-initial-data"
+    },
+    "0x2007f954": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x2007f954",
+      "basis": "AW-state-fields-of-mapped-0x2007f914-and-identical-initial-data"
+    },
+    "0x200813c4": {
+      "names": [
+        "pagemanager_show_app_slot",
+        "canopus_target_config.h"
+      ],
+      "target": "0x20081714",
+      "basis": "initialized-table-of-mapped-callbacks",
+      "words": [
+        "0xc44e0b5",
+        "0xc44b821"
+      ]
+    },
+    "0x200855f4": {
+      "names": [
+        "launcher_item_list",
+        "canopus_target_config.h"
+      ],
+      "target": "0x200855f8",
+      "basis": "paired-literal",
+      "hits": 19,
+      "site": [
+        "0xc4fc508",
+        "0xc4fc3d0",
+        20
+      ]
+    },
+    "0x20085cf0": {
+      "names": [
+        "launcher_order_list",
+        "canopus_target_config.h"
+      ],
+      "target": "0x20085cf4",
+      "basis": "paired-literal",
+      "hits": 13,
+      "site": [
+        "0xc4fc508",
+        "0xc4fc3d0",
+        84
+      ]
+    },
+    "0x2008eaa4": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x2008eb04",
+      "basis": "initialized-table-of-mapped-callbacks",
+      "words": [
+        "0xc10a5dd",
+        "0xc11153d",
+        "0xc111201",
+        "0xc11131d"
+      ]
+    },
+    "0x2008ec04": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x2008f5c4",
+      "basis": "initialized-table-of-mapped-callbacks",
+      "words": [
+        "0xc10cf39",
+        "0xc10cf69",
+        "0xc111815",
+        "0xc111921"
+      ]
+    },
+    "0x2008f8bc": {
+      "names": [
+        "legacy_extension_list"
+      ],
+      "target": "0x2008f918",
+      "basis": "paired-literal",
+      "hits": 1,
+      "site": [
+        "0xc3ea108",
+        "0xc3ec610",
+        1688
+      ]
+    },
+    "0x20092620": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0x20092678",
+      "basis": "paired-literal",
+      "hits": 11,
+      "site": [
+        "0xc59a190",
+        "0xc59b2d8",
+        4
+      ]
+    },
+    "0x20092644": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0x2009269c",
+      "basis": "paired-literal",
+      "hits": 13,
+      "site": [
+        "0xc59bbbc",
+        "0xc59cd04",
+        156
+      ]
+    },
+    "0x20092e7c": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x20092ed4",
+      "basis": "startup-copy-and-BSS-layout"
+    },
+    "0x200936a8": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x20093708",
+      "basis": "paired-literal",
+      "hits": 44,
+      "site": [
+        "0xc53c87c",
+        "0xc53d534",
+        48
+      ]
+    },
+    "0x20096fc8": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x20097028",
+      "basis": "paired-literal",
+      "hits": 19,
+      "site": [
+        "0xc536c20",
+        "0xc537e84",
+        90
+      ]
+    },
+    "0x20096fd0": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x20097030",
+      "basis": "paired-literal",
+      "hits": 14,
+      "site": [
+        "0xc1113cc",
+        "0xc1113cc",
+        70
+      ]
+    },
+    "0x20097030": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x20097090",
+      "basis": "paired-literal",
+      "hits": 13,
+      "site": [
+        "0xc111920",
+        "0xc111920",
+        4
+      ]
+    },
+    "0x20098d3c": {
+      "names": [
+        "l2-sram-probe.json"
+      ]
+    },
+    "0x2009cb4c": {
+      "names": [
+        "uv_task_key"
+      ],
+      "target": "0x2009cb9c",
+      "basis": "paired-literal",
+      "hits": 2,
+      "site": [
+        "0xc1c15f8",
+        "0xc1c1480",
+        4
+      ]
+    },
+    "0x2009cc08": {
+      "names": [
+        "gap_client_instance",
+        "bt_shared_adapter",
+        "o66-bluetooth.c",
+        "canopus_target_config.h"
+      ],
+      "target": "0x2009ceec",
+      "basis": "paired-literal",
+      "hits": 34,
+      "site": [
+        "0xc53b630",
+        "0xc53c2a4",
+        4
+      ]
+    },
+    "0x2009cea0": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0x2009cd74",
+      "basis": "paired-literal",
+      "hits": 31,
+      "site": [
+        "0xc53b630",
+        "0xc53c2a4",
+        60
+      ]
+    },
+    "0x200a2b80": {
+      "names": [
+        "l2-sram-probe.json"
+      ],
+      "target": "0x200a2a98",
+      "basis": "paired-literal",
+      "hits": 72,
+      "site": [
+        "0xc52f684",
+        "0xc52a080",
+        16
+      ]
+    },
+    "0x200a4244": {
+      "names": [
+        "o66-bluetooth.c"
+      ],
+      "target": "0x200a4310",
+      "basis": "paired-literal",
+      "hits": 6,
+      "site": [
+        "0xc344630",
+        "0xc35056c",
+        60
+      ]
+    },
+    "0x200a47b9": {
+      "names": [
+        "o66-motor.c"
+      ],
+      "target": "0x200a4b70",
+      "basis": "paired-literal",
+      "hits": 17,
+      "site": [
+        "0xc5250cc",
+        "0xc52621c",
+        16
+      ]
+    },
+    "0x200ab2ec": {
+      "names": [
+        "launcher_app_instance",
+        "canopus_target_config.h"
+      ],
+      "target": "0x200ab2e4",
+      "basis": "paired-literal",
+      "hits": 3,
+      "site": [
+        "0xc29ebf8",
+        "0xc2c010c",
+        70
+      ]
+    },
+    "0x200b4220": {
+      "names": [
+        "ferry_framework_instance"
+      ],
+      "target": "0x200b4638",
+      "basis": "paired-literal",
+      "hits": 21,
+      "site": [
+        "0xc526170",
+        "0xc5272c0",
+        10
+      ]
+    },
+    "0x200b508c": {
+      "names": [
+        "system_state",
+        "canopus_target_config.h"
+      ],
+      "target": "0x200b528c",
+      "basis": "paired-literal",
+      "hits": 17,
+      "site": [
+        "0xc4898f0",
+        "0xc48a878",
+        760
+      ]
+    },
+    "0x200b75a4": {
+      "names": [
+        "bt_l2cap_owner",
+        "o66.c"
+      ],
+      "target": "0x200b7864",
+      "basis": "paired-literal",
+      "hits": 36,
+      "site": [
+        "0xc4e4700",
+        "0xc4e56a8",
+        36
+      ]
+    },
+    "0x200dab48": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x200dab48",
+      "basis": "startup-copy-and-BSS-layout"
+    },
+    "0x200e0000": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x200e0000",
+      "basis": "startup-copy-and-BSS-layout"
+    },
+    "0x200e0040": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x200e0040",
+      "basis": "startup-copy-and-BSS-layout"
+    },
+    "0x200eab80": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x200eab80",
+      "basis": "paired-literal",
+      "hits": 1,
+      "site": [
+        "0xc0ed9a0",
+        "0xc0ed9a0",
+        124
+      ]
+    },
+    "0x2015f27c": {
+      "names": [
+        "bootstrap.toml"
+      ],
+      "target": "0x2015f27c",
+      "basis": "paired-literal",
+      "hits": 1,
+      "site": [
+        "0xc0ed9a0",
+        "0xc0ed9a0",
+        126
+      ]
+    }
+  },
+  "startup": {
+    "xip": "0x0c0a0000",
+    "data_source": "0x2c7b84f0",
+    "data_start": "0x2007eac8",
+    "data_end": "0x20092ed4",
+    "bss_end": "0x200dab48",
+    "kmem_start": "0x200eab80"
+  },
+  "manual_review": [
+    "lv_obj_invalidate retains display, area, expansion and invalidation ABI with different registers",
+    "lv_timer_del retains list removal, dirty flag and free with the same timer layout",
+    "App dispatch slot matched by two adjacent callback pointers",
+    "AW and SIH tables matched by four callback pointers each",
+    "mw NSH handler matched by command name table",
+    "LVGL size setter and scroll accessor full bodies reviewed including both mapped dimension setters",
+    "Removed 3.1.28 inline title setter and scroll getter addresses from the v8 backend; calls now use generated target bindings"
+  ],
+  "emulator": {
+    "firmware": "o66-3.1.33",
+    "loader": "Production stage1/stage2 completed with return 0 and mailbox 0 from both debugger-owned Umem and the firmware Lua interpreter",
+    "manager": "CPC2 query, native stages, registry restore, Manager module list and module detail opened successfully",
+    "module": "NeoMusic 0.1.0(11) BOOT_RESIDENT, UI opened from Manager and by tapping the NeoMusic row in the stock launcher More list",
+    "physical_device": "not_probed",
+    "ui": "Player, main menu, local library and swipe-back exercised on the actual 3.1.33 AP firmware",
+    "screenshots": [
+      "build/mirage/screenshots/006-3133-neomusic-cleanup.png",
+      "build/mirage/screenshots/001-3133-neomusic-menu.png",
+      "build/mirage/screenshots/006-3133-launcher-click-neomusic.png"
+    ],
+    "audio_and_radio": "Not validated on physical 3.1.33 hardware in this migration"
+  },
+  "bootstrap": {
+    "active_profile": "loader/owned.toml",
+    "ownership": "Stage1 and mailbox held by a Lua closure, stage2 and Supervisor allocated from Umem, execution through PSRAM instruction alias",
+    "legacy_cave": "0x200e0000 is overwritten by RAMLOG and is never used by the owned loader",
+    "primitives": {
+      "heap": "mm_mallinfo 0x0c121f9c and mm_memalign 0x0c1221fc, seven-word sret mallinfo verified in the emulator",
+      "slots": "Umem 0x20093708 -> 0x3c336f00 and Kmem 0x200935f4 -> 0x200eab80",
+      "cache": "D-clean leaf 0x0c56b3f2 selects 0x07ffc000; DSB/ISB tail 0x0c55a206; I-invalidate leaf 0x0c0a181e selects 0x07ffa000; exact instructions executed in cache-publish regression. The former 0x0c56b3fc entry selected I-cache and left PSRAM data dirty",
+      "mpu": "CPU debug memory confirms CTRL 5, MAIR0 0x00447722 and bitmap 0x0f"
+    },
+    "configuration": "Only owned.toml is active; legacy stage0 and sram_text profile removed"
+  },
+  "installer_cache_regression": {
+    "device_log": "device-o66nfc-20261122-010724-23034_log.tar.gz",
+    "faults": [
+      {
+        "time": "2026-11-22 01:04:57",
+        "pc": "0x1c49e346",
+        "kind": "DACCVIOL",
+        "mmfar": "0x13"
+      },
+      {
+        "time": "2026-11-22 01:05:28",
+        "pc": "0x1c40a014",
+        "kind": "UNDEFINSTR"
+      }
+    ],
+    "cause": "Former D-clean entry 0x0c56b3fc loads the literal at 0x0c56b404, selecting I-cache 0x07ffa000. Correct D-clean entry 0x0c56b3f2 loads the literal at 0x0c56b400, selecting D-cache 0x07ffc000",
+    "regression": "tests/test-loader-cache-firmware.py executes exact firmware instructions with distinct data/backing/instruction views; old profile fails, corrected profile passes",
+    "emulator": "Two cold boots execute the unmodified packaged main.lua using stock miwear_lua_run on the UI owner, then actual touch dispatch to Run; both display Run completed. A second click on the first boot displays Manager opened",
+    "scope": "Mirage Bluetooth pairing refused installation, so files extracted from the final face were staged offline and stock miwear_lua_run was entered through GDB. Hardware caches are covered by the separate regression. Physical-device retest pending"
+  }
+}

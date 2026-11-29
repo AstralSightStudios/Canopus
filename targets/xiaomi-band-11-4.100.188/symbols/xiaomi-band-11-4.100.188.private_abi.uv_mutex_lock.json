@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.uv_mutex_lock",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "uv_mutex_lock",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3f5588",
+  "callable_address": "0xc3f5589",
+  "prototype": "void(void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private",
+      "audited-module-task"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Locks initialized firmware mutex; may block; do not call from interrupt context."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "approval_state": "PENDING",
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. no body match; identified as the uv thread.c:358 assertion wrapper calling the kernel mutex lock, same shape and position as .155. Source semantic status STATIC_RECOVERED; the port does not upgrade an uncertain name, prototype or ownership. ABI and ownership follow the .155 baseline within the audited port scope. Physical device validation pending."
+}

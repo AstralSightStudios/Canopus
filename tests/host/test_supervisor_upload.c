@@ -3,11 +3,14 @@
 #include "canopus_supervisor_platform.h"
 #include "canopus_installer_bundle.h"
 #include "canopus_services.h"
+#include "canopus_runtime.h"
 #include <stdint.h>
 #include <string.h>
 
 #define UPLOAD_FILES 16u
 #define UPLOAD_DIRS 8u
+#define STAGED "/data/canopus/r3.native_probe"
+#define PRIVATE "/data/canopus/m.native_probe"
 static struct {
     char path[160];
     uint8_t data[1024];
@@ -16,6 +19,11 @@ static struct {
 } files[UPLOAD_FILES];
 static char dirs[UPLOAD_DIRS][160];
 static uint8_t firmware_sha[32];
+static uint8_t registry[CANOPUS_SUP_REGISTRY_SIZE];
+static int registry_present, reject_save;
+static uint32_t versions[CANOPUS_SUP_GENERATIONS];
+static struct canopus_supervisor_v1 *current;
+static unsigned dir_offset;
 static int fail_open, fail_read, fail_write, fail_close, fail_rename, fail_stat, fail_mkdir;
 static int find_file(const char *path)
 {
@@ -85,10 +93,27 @@ static int upload_rename(void *cookie, const char *from, const char *to)
 {
     int fd = find_file(from), target = find_file(to);
     (void)cookie;
-    if (fail_rename || fd < 0) return -5;
-    if (target >= 0 && target != fd) files[target].path[0] = 0;
-    strcpy(files[fd].path, to);
-    return 0;
+    size_t len = strlen(from);
+    if (fail_rename) return -5;
+    if (fd >= 0) {
+        if (target >= 0 && target != fd) files[target].path[0] = 0;
+        strcpy(files[fd].path, to);
+        return 0;
+    }
+    for (unsigned i = 0; i < UPLOAD_DIRS; i++) {
+        if (strcmp(dirs[i], from) != 0) continue;
+        strcpy(dirs[i], to);
+        for (unsigned j = 0; j < UPLOAD_FILES; j++) {
+            char name[CANOPUS_FS_NAME_MAX + 1u];
+            if (strncmp(files[j].path, from, len) || files[j].path[len] != '/') continue;
+            strcpy(name, files[j].path + len + 1u);
+            strcpy(files[j].path, to);
+            strcat(files[j].path, "/");
+            strcat(files[j].path, name);
+        }
+        return 0;
+    }
+    return -2;
 }
 static int upload_stat(void *cookie, const char *path, void *out_stat)
 {
@@ -118,6 +143,44 @@ static int upload_mkdir(void *cookie, const char *path)
     }
     return -28;
 }
+static void *upload_dir_open(void *cookie, const char *path)
+{
+    (void)cookie;
+    for (unsigned i = 0; i < UPLOAD_DIRS; i++) if (!strcmp(dirs[i], path)) {
+        dir_offset = 0;
+        return dirs[i];
+    }
+    return 0;
+}
+static int upload_dir_read(void *cookie, void *dir, void *out)
+{
+    struct canopus_fs_dirent *entry = out;
+    size_t len = strlen(dir);
+    (void)cookie;
+    while (dir_offset < UPLOAD_FILES) {
+        const char *path = files[dir_offset++].path;
+        if (strncmp(path, dir, len) || path[len] != '/') continue;
+        memset(entry, 0, sizeof(*entry));
+        strcpy(entry->name, path + len + 1u);
+        return 0;
+    }
+    return 1;
+}
+static int upload_dir_close(void *cookie, void *dir)
+{
+    (void)cookie; (void)dir;
+    return 0;
+}
+static int upload_dir_remove(void *cookie, const char *path)
+{
+    (void)cookie;
+    char *dir = upload_dir_open(0, path);
+    if (!dir) return -2;
+    struct canopus_fs_dirent entry;
+    if (upload_dir_read(0, dir, &entry) == 0) return -39;
+    dir[0] = 0;
+    return 0;
+}
 static int upload_validate(void *cookie, const void *receipt)
 {
     (void)cookie;
@@ -125,19 +188,70 @@ static int upload_validate(void *cookie, const void *receipt)
 }
 static int upload_verify(void *cookie, const char *id, uint32_t *version, uint32_t *lifecycle)
 {
-    unsigned i;
+    int fd = find_file("/data/canopus/inbox/native_probe.ko.upload");
+    const struct canopus_install_receipt_v1 *receipt = (const void *)current->upload.receipt;
     (void)cookie; (void)id;
-    for (i = 0; i < UPLOAD_FILES; i++) if (strstr(files[i].path, ".ko.next") != 0) {
-        if (files[i].len != 600u || files[i].data[599] != 0x5a) return -1;
-        *version = 2u; *lifecycle = 0u; return 0;
-    }
-    return -1;
+    if (fd < 0 || files[fd].len != 600u || files[fd].data[599] != 0x5a) return -1;
+    *version = receipt->module_version;
+    *lifecycle = 0u;
+    return 0;
+}
+static int upload_commit(void *cookie, const char *id, uint32_t gen)
+{
+    uint32_t version, lifecycle;
+    if (upload_verify(cookie, id, &version, &lifecycle) != 0 ||
+        canopus_supervisor_publish_resources(current, id, gen, 1) != 0) return -1;
+    versions[gen] = version;
+    canopus_supervisor_discard_upload(current);
+    return 0;
+}
+static int upload_install(void *cookie, const char *id, uint32_t stage)
+{
+    (void)cookie; (void)stage;
+    return canopus_supervisor_stage_token(current, id);
+}
+static int upload_gen_exists(void *cookie, const char *id, uint32_t gen)
+{
+    (void)cookie; (void)id;
+    return versions[gen] != 0u;
+}
+static int upload_gen_verify(void *cookie, const char *id, uint32_t gen,
+                             uint32_t *version, uint32_t *lifecycle)
+{
+    if (!upload_gen_exists(cookie, id, gen)) return -1;
+    *version = versions[gen]; *lifecycle = 0;
+    return 0;
+}
+static int upload_persist(void *cookie, const uint8_t *data, uint32_t len)
+{
+    (void)cookie;
+    if (reject_save) return CANOPUS_SUP_ERR_REGISTRY_WRITE;
+    memcpy(registry, data, len);
+    registry_present = 1;
+    return 0;
+}
+static int upload_restore(void *cookie, uint8_t *data, uint32_t len)
+{
+    (void)cookie;
+    if (!registry_present) return 1;
+    memcpy(data, registry, len);
+    return 0;
+}
+static int upload_load(void *cookie, uint32_t slot, const char *id, uint32_t lifecycle)
+{
+    (void)cookie; (void)slot; (void)id; (void)lifecycle;
+    return CANOPUS_STATE_ACTIVE;
 }
 static const struct canopus_sup_platform_v1 upload_platform = {
     .target_id = "host-upload", .file_open = upload_open, .file_read = upload_read,
     .file_write = upload_write, .file_close = upload_close, .file_remove = upload_remove,
     .file_rename = upload_rename, .file_stat = upload_stat, .dir_mkdir = upload_mkdir,
+    .dir_open = upload_dir_open, .dir_read = upload_dir_read,
+    .dir_close = upload_dir_close, .dir_remove = upload_dir_remove,
     .validate_receipt = upload_validate, .stage_verify = upload_verify,
+    .stage_package = upload_install, .stage_commit = upload_commit,
+    .gen_exists = upload_gen_exists, .gen_verify = upload_gen_verify,
+    .persist = upload_persist, .restore = upload_restore, .load_module = upload_load,
 };
 /* The payload of the last answer: a stream position for chunk answers, UINT32_MAX for none. */
 static uint32_t answered_position;
@@ -168,6 +282,9 @@ static void setup(struct canopus_supervisor_v1 *sup, struct canopus_install_rece
 {
     memset(files, 0, sizeof(files)); memset(dirs, 0, sizeof(dirs));
     memset(receipt, 0, sizeof(*receipt));
+    memset(versions, 0, sizeof(versions));
+    registry_present = reject_save = 0;
+    current = sup;
     fail_open = fail_read = fail_write = fail_close = fail_rename = fail_stat = fail_mkdir = 0;
     canopus_supervisor_init(sup, 1u, &upload_platform, 0);
     receipt->magic = CANOPUS_INSTALL_RECEIPT_MAGIC;
@@ -195,7 +312,7 @@ TEST(native_upload_orders_chunks_and_publishes_only_on_finish)
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_WRITE, chunk, 96u), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(sup.upload.active, 0u);
-    CHECK(strcmp(files[0].path, "/data/canopus/inbox/native_probe.ko.next") == 0);
+    CHECK(strcmp(files[0].path, "/data/canopus/inbox/native_probe.ko.upload") == 0);
     CHECK_EQ(files[1].len, CANOPUS_INSTALL_RECEIPT_SIZE);
     CHECK_EQ(sup.module_count, 0u);
 }
@@ -292,7 +409,7 @@ static void check_no_partials(void)
 {
     unsigned i;
     for (i = 0; i < UPLOAD_FILES; i++) {
-        CHECK(strstr(files[i].path, ".upload") == 0);
+        CHECK(!strstr(files[i].path, "/.upload"));
         CHECK_EQ(files[i].opened, 0);
     }
 }
@@ -305,7 +422,7 @@ static void check_resource(const char *path, const void *data, uint32_t len)
     CHECK(memcmp(files[fd].data, data, len) == 0);
     CHECK_EQ(files[fd].opened, 0);
 }
-TEST(resource_upload_matches_sender_sequence_and_flat_data_contract)
+TEST(resource_upload_stages_sender_sequence)
 {
     struct canopus_supervisor_v1 sup;
     struct canopus_install_receipt_v1 receipt;
@@ -317,23 +434,23 @@ TEST(resource_upload_matches_sender_sequence_and_flat_data_contract)
     /* Exactly 15,16,16,16,17,26,27,27,28 for the first resource. */
     finish_artifact(&sup, &receipt);
     CHECK_EQ(resource_begin(&sup, "logo.bin", 3u, sha_abc), CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(upload_stat(0, "/data/canopus/m.native_probe", &st), 0);
+    CHECK_EQ(upload_stat(0, STAGED, &st), 0);
     CHECK_EQ(st.is_dir, 1u);
-    CHECK(find_file("/data/canopus/m.native_probe/logo.bin.upload") >= 0);
+    CHECK(find_file(STAGED "/.upload") >= 0);
     CHECK_EQ(resource_write(&sup, 0u, "a", 1u), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(resource_write(&sup, 1u, "bc", 2u), CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(find_file("/data/canopus/m.native_probe/logo.bin"), -1);
+    CHECK_EQ(find_file(STAGED "/logo.bin"), -1);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.native_probe/logo.bin", "abc", 3u);
+    check_resource(STAGED "/logo.bin", "abc", 3u);
     CHECK_EQ(resource_begin(&sup, "splash-2.bin", 11u, sha_hello), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(resource_write(&sup, 0u, "hello world", 11u), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.native_probe/splash-2.bin", "hello world", 11u);
-    check_resource("/data/canopus/m.native_probe/logo.bin", "abc", 3u);
+    check_resource(STAGED "/splash-2.bin", "hello world", 11u);
+    check_resource(STAGED "/logo.bin", "abc", 3u);
     CHECK_EQ(resource_begin(&sup, "binary.bin", sizeof(binary_data), sha_binary), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(resource_write(&sup, 0u, binary_data, sizeof(binary_data)), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.native_probe/binary.bin", binary_data, sizeof(binary_data));
+    check_resource(STAGED "/binary.bin", binary_data, sizeof(binary_data));
     CHECK_EQ(sup.module_count, 0u);
     check_no_partials();
 }
@@ -347,7 +464,7 @@ TEST(resource_upload_accepts_maximum_name_and_empty_resource)
     memset(name, 'a', CANOPUS_FS_NAME_MAX); name[CANOPUS_FS_NAME_MAX] = 0;
     CHECK_EQ(resource_begin(&sup, name, 0u, sha_empty), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    strcpy(path, "/data/canopus/m.native_probe/"); strcat(path, name);
+    strcpy(path, STAGED "/"); strcat(path, name);
     check_resource(path, "", 0u);
     check_no_partials();
 }
@@ -413,10 +530,10 @@ TEST(resource_upload_rejects_bad_writes_and_keeps_stream)
         else
             CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_WRITE, short_payload, i == 2u ? 4u : 3u), CANOPUS_RESULT_DISALLOWED);
         CHECK_EQ(answered_position, 1u);
-        CHECK_EQ(find_file("/data/canopus/m.native_probe/logo.bin"), -1);
+        CHECK_EQ(find_file(STAGED "/logo.bin"), -1);
         CHECK_EQ(resource_write(&sup, 1u, "bc", 2u), CANOPUS_RESULT_COMPLETED);
         CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-        check_resource("/data/canopus/m.native_probe/logo.bin", "abc", 3u);
+        check_resource(STAGED "/logo.bin", "abc", 3u);
         check_no_partials();
     }
 }
@@ -461,7 +578,7 @@ TEST(upload_answers_carry_position_for_windowed_sender)
     CHECK_EQ(resource_write(&sup, 1u, "bc", 2u), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(answered_position, 3u);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.native_probe/logo.bin", "abc", 3u);
+    check_resource(STAGED "/logo.bin", "abc", 3u);
     /* A stream that failed is closed: its answers carry no position. */
     CHECK_EQ(resource_begin(&sup, "splash-2.bin", 11u, sha_hello), CANOPUS_RESULT_COMPLETED);
     fail_write = 1;
@@ -484,7 +601,7 @@ TEST(resource_upload_rejects_short_or_malformed_finish)
     ready_resource(&sup, &receipt);
     CHECK_EQ(resource_write(&sup, 0u, "abc", 3u), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, &extra, 1u), CANOPUS_RESULT_DISALLOWED);
-    CHECK_EQ(find_file("/data/canopus/m.native_probe/logo.bin"), -1);
+    CHECK_EQ(find_file(STAGED "/logo.bin"), -1);
     check_no_partials();
 }
 TEST(resource_upload_verifies_staged_bytes_size_and_sha256)
@@ -496,14 +613,14 @@ TEST(resource_upload_verifies_staged_bytes_size_and_sha256)
     for (i = 0; i < 4u; i++) {
         ready_resource(&sup, &receipt);
         CHECK_EQ(resource_write(&sup, 0u, i == 0u ? "abd" : "abc", 3u), CANOPUS_RESULT_COMPLETED);
-        fd = find_file("/data/canopus/m.native_probe/logo.bin.upload");
+        fd = find_file(STAGED "/.upload");
         CHECK(fd >= 0);
         if (fd < 0) continue;
         if (i == 1u) files[fd].data[0] = 'z';
         if (i == 2u) files[fd].len = 2u;
         if (i == 3u) { files[fd].len = 4u; files[fd].data[3] = 'd'; }
         CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_FAILED);
-        CHECK_EQ(find_file("/data/canopus/m.native_probe/logo.bin"), -1);
+        CHECK_EQ(find_file(STAGED "/logo.bin"), -1);
         check_no_partials();
     }
 }
@@ -516,7 +633,7 @@ TEST(resource_upload_cleans_io_failures)
         setup(&sup, &receipt); finish_artifact(&sup, &receipt);
         if (i < 3u) {
             if (i == 0u) fail_open = 1;
-            if (i == 1u) { fail_stat = 1; (void)upload_mkdir(0, "/data/canopus/m.native_probe"); }
+            if (i == 1u) { fail_stat = 1; (void)upload_mkdir(0, STAGED); }
             if (i == 2u) fail_mkdir = 1;
             CHECK_EQ(resource_begin(&sup, "logo.bin", 3u, sha_abc), CANOPUS_RESULT_FAILED);
         } else {
@@ -528,46 +645,76 @@ TEST(resource_upload_cleans_io_failures)
             if (i == 6u) fail_rename = 1;
             if (i != 3u) CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_FAILED);
         }
-        CHECK_EQ(find_file("/data/canopus/m.native_probe/logo.bin"), -1);
+        CHECK_EQ(find_file(STAGED "/logo.bin"), -1);
         check_no_partials();
     }
 }
-TEST(resource_upload_overwrites_collisions)
+static void stage_logo(struct canopus_supervisor_v1 *sup, const char *bytes,
+                       uint32_t len, const uint8_t *sha)
+{
+    CHECK_EQ(resource_begin(sup, "logo.bin", len, sha), CANOPUS_RESULT_COMPLETED);
+    CHECK_EQ(resource_write(sup, 0u, bytes, len), CANOPUS_RESULT_COMPLETED);
+    CHECK_EQ(rpc(sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
+}
+static void logo_reads(struct canopus_supervisor_v1 *sup, const char *bytes, uint32_t len)
+{
+    const struct canopus_context_v1 *ctx = canopus_supervisor_context(sup, 0u);
+    char buffer[16];
+    struct canopus_fs_stat st;
+    CHECK_EQ(ctx->fs->stat(ctx, "logo.bin", &st), 0);
+    CHECK_EQ(st.size, len);
+    CHECK_EQ(ctx->fs->read_all(ctx, PRIVATE "/logo.bin", buffer, sizeof(buffer)), len);
+    CHECK_EQ(memcmp(buffer, bytes, len), 0);
+}
+static void restart(struct canopus_supervisor_v1 *sup)
+{
+    canopus_supervisor_init(sup, 1u, &upload_platform, 0);
+    current = sup;
+    CHECK_EQ(canopus_supervisor_restore_registry(sup), 0);
+}
+TEST(bundled_resources_activate_and_roll_back_with_their_elf)
 {
     struct canopus_supervisor_v1 sup;
     struct canopus_install_receipt_v1 receipt;
-    int fd;
-    /* An existing target is replaced on install (re-install/upgrade). */
-    setup(&sup, &receipt); finish_artifact(&sup, &receipt);
-    fd = upload_open(0, "/data/canopus/m.native_probe/logo.bin", CANOPUS_FS_WRITE);
-    CHECK(fd >= 0);
-    CHECK_EQ(upload_write(0, fd, "old", 3u), 3);
-    CHECK_EQ(upload_close(0, fd), 0);
-    CHECK_EQ(resource_begin(&sup, "logo.bin", 3u, sha_abc), CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(resource_write(&sup, 0u, "abc", 3u), CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.native_probe/logo.bin", "abc", 3u);
-    check_no_partials();
-    /* A stale temp from a crashed attempt is reused, not rejected. */
-    setup(&sup, &receipt); finish_artifact(&sup, &receipt);
-    fd = upload_open(0, "/data/canopus/m.native_probe/logo.bin.upload", CANOPUS_FS_WRITE);
-    CHECK(fd >= 0);
-    CHECK_EQ(upload_write(0, fd, "stale", 5u), 5);
-    CHECK_EQ(upload_close(0, fd), 0);
-    CHECK_EQ(resource_begin(&sup, "logo.bin", 3u, sha_abc), CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(resource_write(&sup, 0u, "abc", 3u), CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.native_probe/logo.bin", "abc", 3u);
-    check_no_partials();
-    /* A module path occupied by a plain file is still a hard failure. */
-    setup(&sup, &receipt); finish_artifact(&sup, &receipt);
-    fd = upload_open(0, "/data/canopus/m.native_probe", CANOPUS_FS_WRITE);
-    CHECK(fd >= 0);
-    CHECK_EQ(upload_write(0, fd, "old", 3u), 3);
-    CHECK_EQ(upload_close(0, fd), 0);
-    CHECK_EQ(resource_begin(&sup, "logo.bin", 3u, sha_abc), CANOPUS_RESULT_FAILED);
+    const char id[] = "native_probe";
+    const struct canopus_context_v1 *ctx;
+    setup(&sup, &receipt);
+    finish_artifact(&sup, &receipt);
+    stage_logo(&sup, "abc", 3u, sha_abc);
+    CHECK_EQ(rpc(&sup, CANOPUS_CMD_INSTALL, id, sizeof(id)), CANOPUS_RESULT_COMPLETED);
+    ctx = canopus_supervisor_context(&sup, 0u);
+    CHECK_EQ(ctx->fs->write_all(ctx, "logo.bin", "legacy", 6u), 6u);
+    check_resource(PRIVATE "/logo.bin", "legacy", 6u);
+    logo_reads(&sup, "abc", 3u);
+
+    finish_artifact(&sup, &receipt);
+    stage_logo(&sup, "hello world", 11u, sha_hello);
+    CHECK_EQ(rpc(&sup, CANOPUS_CMD_INSTALL, id, sizeof(id)), CANOPUS_RESULT_FAILED);
+    logo_reads(&sup, "abc", 3u);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_ABORT, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.native_probe", "old", 3u);
+    CHECK_EQ(find_file(STAGED "/logo.bin"), -1);
+
+    receipt.module_version++;
+    finish_artifact(&sup, &receipt);
+    stage_logo(&sup, "hello world", 11u, sha_hello);
+    CHECK_EQ(rpc(&sup, CANOPUS_CMD_INSTALL, id, sizeof(id)), CANOPUS_RESULT_REBOOT_REQUIRED);
+    logo_reads(&sup, "abc", 3u);
+    restart(&sup);
+    CHECK_EQ(sup.modules[0].version, 3u);
+    logo_reads(&sup, "hello world", 11u);
+
+    receipt.module_version++;
+    finish_artifact(&sup, &receipt);
+    stage_logo(&sup, "hello world", 11u, sha_hello);
+    reject_save = 1;
+    CHECK_EQ(rpc(&sup, CANOPUS_CMD_INSTALL, id, sizeof(id)), CANOPUS_RESULT_FAILED);
+    reject_save = 0;
+    restart(&sup);
+    CHECK_EQ(rpc(&sup, CANOPUS_CMD_ROLLBACK, id, sizeof(id)), CANOPUS_RESULT_REBOOT_REQUIRED);
+    restart(&sup);
+    CHECK_EQ(sup.modules[0].version, 2u);
+    logo_reads(&sup, "abc", 3u);
+    check_resource(PRIVATE "/logo.bin", "legacy", 6u);
 }
 TEST(resource_upload_abort_and_new_artifact_replace_context)
 {
@@ -585,7 +732,7 @@ TEST(resource_upload_abort_and_new_artifact_replace_context)
     memset(receipt.module_id, 0, sizeof(receipt.module_id));
     memcpy(receipt.module_id, "corona", 7u);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_BEGIN, &receipt, sizeof(receipt)), CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(find_file("/data/canopus/m.native_probe/logo.bin.upload"), -1);
+    CHECK_EQ(find_file(STAGED "/.upload"), -1);
     CHECK_EQ(resource_begin(&sup, "logo.bin", 3u, sha_abc), CANOPUS_RESULT_DISALLOWED);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_ABORT, 0, 0), CANOPUS_RESULT_COMPLETED);
     check_no_partials();
@@ -593,14 +740,14 @@ TEST(resource_upload_abort_and_new_artifact_replace_context)
     CHECK_EQ(resource_begin(&sup, "logo.bin", 3u, sha_abc), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(resource_write(&sup, 0u, "abc", 3u), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(rpc(&sup, CANOPUS_CMD_STAGE_RES_FINISH, 0, 0), CANOPUS_RESULT_COMPLETED);
-    check_resource("/data/canopus/m.corona/logo.bin", "abc", 3u);
-    CHECK_EQ(find_file("/data/canopus/m.native_probe/logo.bin"), -1);
+    check_resource("/data/canopus/r3.corona/logo.bin", "abc", 3u);
+    CHECK_EQ(find_file(STAGED "/logo.bin"), -1);
     check_no_partials();
 }
 static struct test_registry upload_tests[] = {
     {"native_upload_orders_chunks_and_publishes_only_on_finish", native_upload_orders_chunks_and_publishes_only_on_finish_wrapper},
     {"native_upload_rejects_wrong_target_and_cleans_failed_transfers", native_upload_rejects_wrong_target_and_cleans_failed_transfers_wrapper},
-    {"resource_upload_matches_sender_sequence_and_flat_data_contract", resource_upload_matches_sender_sequence_and_flat_data_contract_wrapper},
+    {"resource_upload_stages_sender_sequence", resource_upload_stages_sender_sequence_wrapper},
     {"resource_upload_accepts_maximum_name_and_empty_resource", resource_upload_accepts_maximum_name_and_empty_resource_wrapper},
     {"resource_upload_requires_staged_artifact_context", resource_upload_requires_staged_artifact_context_wrapper},
     {"resource_upload_rejects_unsafe_names_and_malformed_begin", resource_upload_rejects_unsafe_names_and_malformed_begin_wrapper},
@@ -609,7 +756,7 @@ static struct test_registry upload_tests[] = {
     {"resource_upload_rejects_short_or_malformed_finish", resource_upload_rejects_short_or_malformed_finish_wrapper},
     {"resource_upload_verifies_staged_bytes_size_and_sha256", resource_upload_verifies_staged_bytes_size_and_sha256_wrapper},
     {"resource_upload_cleans_io_failures", resource_upload_cleans_io_failures_wrapper},
-    {"resource_upload_overwrites_collisions", resource_upload_overwrites_collisions_wrapper},
+    {"bundled_resources_activate_and_roll_back_with_their_elf", bundled_resources_activate_and_roll_back_with_their_elf_wrapper},
     {"resource_upload_abort_and_new_artifact_replace_context", resource_upload_abort_and_new_artifact_replace_context_wrapper},
 };
 int run_supervisor_upload_tests(void) { RUN_TESTS(upload_tests, sizeof(upload_tests) / sizeof(upload_tests[0])); }

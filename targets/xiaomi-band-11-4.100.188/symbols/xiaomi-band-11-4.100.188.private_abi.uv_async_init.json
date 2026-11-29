@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.uv_async_init",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "uv_async_init",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3f4f84",
+  "callable_address": "0xc3f4f85",
+  "prototype": "int(void *, void *, void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private",
+      "audited-module-task"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Initializes a caller-owned 64-byte libuv async handle on the supplied client loop; callback pointer is stored at handle+48. The handle remains live through uv_close and may only be freed from its close callback; async callbacks must not free it directly."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "approval_state": "PENDING",
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. equal Thumb mnemonic sequence over the whole body with an identical structure-immediate set, anchored caller/callee correspondence and decompiler comparison of the surrounding consumers. Source semantic status STATIC_RECOVERED; the port does not upgrade an uncertain name, prototype or ownership. ABI and ownership follow the .155 baseline within the audited port scope. Physical device validation pending."
+}

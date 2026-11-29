@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.font_manager_generate_def_path",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "font_manager_generate_def_path",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "const char *(void *manager, const char *name)",
+  "entry_address": "0xc49181c",
+  "callable_address": "0xc49181d",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "calling_convention": "arm-aapcs",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Traverses the registry head at manager+28 with payload size at +24; returns the first matching node's path. Otherwise formats '%s/%s.ttf' from base at manager+36 into a 256-byte buffer at manager+292 and returns it. Returned storage is borrowed and may change on later calls. UI owner thread only, never under interrupt lock. Device probe pending."
+}

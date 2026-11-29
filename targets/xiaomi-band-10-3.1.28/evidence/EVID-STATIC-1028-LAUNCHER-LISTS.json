@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-STATIC-1028-LAUNCHER-LISTS",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "question": "How can the Supervisor detect an existing 3.1.28 Launcher tile and verify insertion?",
+  "candidate_symbols": [
+    "launcher_item_list",
+    "launcher_order_list"
+  ],
+  "prototype_hypothesis": "The two headers contain a link offset and a pointer to the first payload.",
+  "callsite_evidence": [
+    "launcher_page_more_update_layout (0xc29b070) and reset_order_info_list (0xc4fc508) traverse the launcher item list.",
+    "sort_apps (0xc29d320) traverses the saved order list and merges it with the launcher items."
+  ],
+  "control_flow_evidence": [
+    "The launcher reads each app ID at payload +0 and follows the next pointer at payload + link_offset + 4.",
+    "launcher_load_app_info (0xc29a1f8) allocates and links an item; it does not check for an existing app ID.",
+    "launcher_page_insert_icon (0xc29b21c) writes the tile at item +12 and returns a log call result.",
+    "reset_order_info_list rebuilds order records from the item list. A matching item and order record avoid a duplicate after Launcher reconstruction."
+  ],
+  "ownership_analysis": "Stock Launcher owns both lists. Read the headers and records on the foreground UI owner only.",
+  "unsafe_assumptions": [
+    "Exact image only. Device confirmation is pending."
+  ],
+  "recommended_probe": "Enable a managed module with the launcher closed. Open Launcher, verify one tile, open and close it, rebuild Launcher, and verify one tile again.",
+  "reviewers": [],
+  "verdict": "STATIC_RECOVERED",
+  "created": "2026-11-11T00:00:00Z",
+  "artifacts": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "EVID-UI-O66-CACHE-POLICY-006",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+  "status": "STATIC_RECOVERED",
+  "functions": {
+    "register": "0xc44dfb0",
+    "pause_with_cache": "0xc44e5fc",
+    "finish_lifecycle": "0xc44e578"
+  },
+  "page_cache_policy_offset": 41,
+  "default_policy": 4,
+  "module_policy": 6,
+  "semantics": {
+    "register": "Zero cache policy becomes 4 during registration.",
+    "push_policy_4": "pause, destroy, deferred UI destroy",
+    "push_policy_6": "pause only",
+    "finish_policy_6": "pause, destroy, deferred UI destroy"
+  },
+  "abi_review": "The three listed functions have unique identical thumb-full-v1 full-body fingerprints between .28 and .33. Module-owned views require retained pause/resume lifetime.",
+  "verification": {
+    "arm_test": "scripts/tests/test_o66_launcher.py::test_module_page_retains_paused_view executes exact .28 firmware lifecycle with modeled callback boundaries",
+    "emulator": ".28 final module version 54: three activation/contact round trips and two exit/reopen cycles passed. .33 final module installation pending pairing recovery."
+  },
+  "physical_device_verified": false,
+  "production_approval_changed": false
+}

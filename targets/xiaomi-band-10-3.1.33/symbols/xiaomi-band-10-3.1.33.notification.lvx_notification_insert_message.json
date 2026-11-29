@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.notification.lvx_notification_insert_message",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "lvx_notification_insert_message",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc52f1b8",
+  "callable_address": "0xc52f1b9",
+  "prototype": "void(const firmware_notification_message *message)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ],
+    "source": "Exact xiaomi-band-10-3.1.33 image/IDB compared with xiaomi-band-10-3.1.28: unique-body."
+  },
+  "notes": "unique-body. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target.",
+  "ownership": {
+    "message": "borrowed_for_call_firmware_copies_88_bytes",
+    "strings": "borrowed_for_call_firmware_strdups_all",
+    "return_value": "free_residue_not_a_status"
+  },
+  "side_effects": [
+    "allocates_and_inserts_notification_record",
+    "may_start_reminder_when_byte_0x50_set",
+    "publishes_event_31_synchronously",
+    "starts_uv_timer_on_app_loop"
+  ]
+}

@@ -18,7 +18,7 @@ struct widget {
     void *parent;
     int x, y;
     uint32_t props[128];
-    unsigned flags, checked;
+    unsigned flags, checked, trailing, secondary_present;
     int width, height, minimum, maximum, value, scroll_y;
     unsigned deleted, font_px, scale_x, scale_y, source_width, source_height;
     char text[256], secondary[256], source[256];
@@ -272,6 +272,7 @@ static void row_content(void *object, const char *primary, const char *secondary
 {
     struct widget *w = object;
     text_copy(w->text, primary); text_copy(w->secondary, secondary); w->checked = selected;
+    w->secondary_present=secondary!=NULL;
 }
 #ifdef CANOPUS_MGR_BAND11
 static struct widget row_labels[1024];
@@ -309,7 +310,7 @@ static void *create_title(void *root, const char *text, uint32_t mode,
 static void *create_row(void *root, const char *primary, const char *secondary, uint8_t trailing)
 {
     void *w = new_widget(root);
-    (void)trailing;
+    if(w != NULL) ((struct widget *)w)->trailing=trailing;
     if (w != NULL) row_content(w, primary, secondary, 0);
     return w;
 }
@@ -362,7 +363,8 @@ static void *create_title(void *root, const char *text, uint32_t mode, void (*ba
 static void *add_content(void *object, const void *icon, const char *primary,
                           const char *secondary, int32_t value, uint8_t selected, uint8_t trailing)
 {
-    (void)icon; (void)value; (void)trailing;
+    (void)icon; (void)value;
+    ((struct widget *)object)->trailing=trailing;
     row_content(object, primary, secondary, selected);
     /* The stock item keeps its content objects at +0x3c/+0x40 and the trailing
        element at +0x54; the labels are separate clickable objects. Keep them
@@ -1653,6 +1655,48 @@ static int mark_variant_page(uint16_t variant)
 /* VARIANT_PLAIN hands the selection mark to the caller: the firmware glyph is
  * hidden but its column stays reserved, so a page can paint its own icon in the
  * same place without reflowing the label. */
+static void test_row_subtitle_presence(void)
+{
+    reset();
+    const char *details[]={"","Bluetooth","","Motor"};
+    for(unsigned i=0;i<4;++i) {
+        struct canopus_ui_tree_v1 *tree=begin();
+        struct canopus_ui_action_row_props_v1 props={
+            sizeof(props),"Output",6,details[i],(uint32_t)strlen(details[i]),301,1};
+        assert(canopus_ui_action_row(tree,2,&props)==0);
+        assert(finish(tree)==0);
+        struct widget *row=host_node(&view,2)->object;
+        assert(row->secondary_present==(i%2!=0));
+        assert(!strcmp(row->secondary,details[i]));
+        unsigned count=event_calls;
+        emit_row((unsigned)(host_node(&view,2)-view.nodes),HOST_EVENT_CLICKED);
+        assert(event_calls==count+1 && last_event==301);
+    }
+}
+
+static void test_navigation_indicators(void)
+{
+    reset();
+    for(unsigned plain=0;plain<3;++plain) {
+        struct canopus_ui_tree_v1 *tree=begin();
+        row(tree,2,"Navigate",301);
+        if(plain==1) {
+            struct canopus_ui_style_v1 style=CANOPUS_UI_STYLE_DEFAULT;
+            style.variant=CANOPUS_UI_VARIANT_PLAIN;
+            assert(canopus_ui_node_set_style(tree,2,&style)==0);
+        }
+        struct canopus_ui_button_props_v1 button={sizeof(button),"Refresh",7,302,1};
+        assert(canopus_ui_button(tree,3,&button)==0);
+        assert(finish(tree)==0);
+        struct canopus_ui_host_node *action=host_node(&view,2);
+        assert(((struct widget *)action->object)->trailing==(plain==1?HOST_TRAILING_NONE:HOST_TRAILING_FORWARD));
+        assert(((struct widget *)host_node(&view,3)->object)->trailing==HOST_TRAILING_NONE);
+        unsigned count=event_calls;
+        emit_row((unsigned)(action-view.nodes),HOST_EVENT_CLICKED);
+        assert(event_calls==count+1 && last_event==301);
+    }
+}
+
 static void test_plain_variant_hides_mark_and_keeps_column(void)
 {
     struct widget *primary, *indicator;
@@ -2278,7 +2322,7 @@ int main(int argc, char **argv)
     test_section_heading_allocation_is_atomic();
     test_stretch_relayouts_descendants(); test_nested_stretch_constraints();
     test_generic_row_padding_and_stock_rejection();
-    test_plain_variant_hides_mark_and_keeps_column();
+    test_row_subtitle_presence(); test_navigation_indicators(); test_plain_variant_hides_mark_and_keeps_column();
     test_page_style_reset_preserves_scroll_and_capture();
     test_failed_candidates_preserve_captured_gesture(); test_host_capture_invalidation_and_detach();
     test_cancel_destroying_root_reclaims_staged_candidates();

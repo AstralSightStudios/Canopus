@@ -1,4 +1,3 @@
--- Exact q66cn .139 bootstrap. No firmware cave and no global MPU disable.
 local M = {}
 local retained_owner -- keep the closed upvalue reachable until NSH exec returns
 local function pointer(value)
@@ -86,9 +85,7 @@ function M.load(profile, stage1_path, stage2_path, supervisor_path, run, read_al
         check(read_word(mailbox) == 0x7ffffffe and read_word(code) == string.unpack("<I4", stage1), "owned payload mismatch")
         write_word(code + 4, mailbox)
         check(read_word(code + 4) == mailbox, "mailbox parameter write failed")
-        -- Startup 0x0c0c024c proves 3c... data <-> 1c... instruction alias.
-        -- MPU CTRL=5 preserves the privileged default Code map at 1c... .
-        -- No RNR/RBAR/RLAR writes occur from Lua. Native leases are atomic.
+        -- The privileged default map exposes the PSRAM instruction alias
         local executable = code - 0x20000000
         progress("同步缓存并启动原生加载器\n此步骤完成前请保持页面打开")
         check((read_word(0x07ffa000) & 1) == 1 and (read_word(0x07ffc000) & 1) == 1, "unexpected BES cache state")
@@ -115,7 +112,8 @@ function M.load(profile, stage1_path, stage2_path, supervisor_path, run, read_al
     end
     local ok, result = pcall(work)
     retained_owner = nil -- exec is synchronous; no native callback retains it
-    return ok and result == true, ok and nil or tostring(result)
+    if ok and result == true then return true end
+    return false, tostring(result)
 end
 M.crc32 = crc32
 -- Called only after cancelling a suspended UI task; synchronous exec cannot

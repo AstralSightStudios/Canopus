@@ -19,12 +19,16 @@
 #define CANOPUS_SUP_CTOR_INIT_FAILED -202
 #define CANOPUS_SUP_CTOR_REGISTER_HOOK_MISSING -203
 #define CANOPUS_SUP_CTOR_REGISTER_FAILED -204
-static volatile int32_t *s_ctor_mailbox;
+
 #else
 #define CANOPUS_SUP_CTOR_IDENTITY_FAILED 0
 #define CANOPUS_SUP_CTOR_INIT_FAILED 0
 #define CANOPUS_SUP_CTOR_REGISTER_HOOK_MISSING 0
 #define CANOPUS_SUP_CTOR_REGISTER_FAILED 0
+#endif
+
+#if defined(CANOPUS_SUP_BAND11_BOOTSTRAP) || defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
+static volatile int32_t *s_ctor_mailbox;
 #endif
 
 extern const struct canopus_sup_platform_v1 canopus_sup_platform;
@@ -35,7 +39,10 @@ static int g_module_activation_started;
 
 static void canopus_sup_publish_ctor_status(int32_t status)
 {
-#ifdef CANOPUS_SUP_BAND9_BOOTSTRAP
+#if defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
+    if (s_ctor_mailbox) *s_ctor_mailbox = status;
+    __asm__ volatile("dsb sy" ::: "memory");
+#elif defined(CANOPUS_SUP_BAND9_BOOTSTRAP)
     *(volatile int32_t *)(uintptr_t)CANOPUS_BAND9_CAVE_RESULT = status;
     __asm__ volatile("dsb sy\n" ::: "memory");
 #elif defined(CANOPUS_SUP_BAND11_BOOTSTRAP)
@@ -60,7 +67,7 @@ int canopus_supervisor_restore_after_boot(void)
     return canopus_supervisor_activate_restored_modules(&g_sup);
 }
 
-#if !defined(CANOPUS_SUP_BAND11_BOOTSTRAP)
+#if !defined(CANOPUS_SUP_BAND11_BOOTSTRAP) && !defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
 __attribute__((constructor))
 #endif
 static void canopus_sup_ctor(void)
@@ -109,7 +116,7 @@ static void canopus_sup_ctor(void)
     }
 }
 
-#ifdef CANOPUS_SUP_BAND11_BOOTSTRAP
+#if defined(CANOPUS_SUP_BAND11_BOOTSTRAP) || defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
 /* The private staged loader supplies r0 to init-array entries. Standard
  * no-argument constructors ignore it; this wrapper publishes a checked result. */
 static void canopus_sup_ctor_mailbox(volatile int32_t *mailbox)

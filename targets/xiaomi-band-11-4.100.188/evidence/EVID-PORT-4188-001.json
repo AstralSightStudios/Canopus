@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-PORT-4188-001",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "question": "Exact .188 host and private ABI port from .179",
+  "candidate_symbols": [],
+  "prototype_hypothesis": "Only ABI-audited source prototypes retained. Changed MiWear RX takes packet owner, offset and length.",
+  "callsite_evidence": [
+    "26,185 mutually unique complete-body anchors; independent decompiler comparisons and caller/callee checks.",
+    "Cache leaves verified directly from raw .188 instructions and literals.",
+    "Boot Umem initialisation confirms heap slots and unchanged 0x3c356b40 start.",
+    "Bootstrap Lua functions are mutually unique complete-body anchors."
+  ],
+  "control_flow_evidence": [
+    "No global address delta. Changed or uncertain functions remain CANDIDATE."
+  ],
+  "ownership_analysis": "RX packet owner is borrowed, payload at owner+17+offset, copied/decrypted before callback returns.",
+  "unsafe_assumptions": [
+    "Physical hardware unverified, restricted/PENDING retained."
+  ],
+  "recommended_probe": "Install isolated Mirage host and module, exercise native UI and both playback outputs.",
+  "reviewers": [],
+  "verdict": "STATIC_RECOVERED",
+  "created": "2026-11-27T00:00:00Z"
+}

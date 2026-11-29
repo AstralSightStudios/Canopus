@@ -4,7 +4,7 @@
 // firmware : 3.1.28 (9d8f394:nx_bestbsp_ap)
 // sha256   : fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845
 // revision : 1
-// input_digest: a19f738d98e13c89
+// input_digest: d5e8fd574bdad912
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -80,6 +80,9 @@ pub const CANOPUS_FW_SERVICE_MANAGER_REGISTER_CALLABLE: usize = canopus_thumb_ca
 
 /// Recovered `lv_image_create` at 0xc11153c. Thumb callable address 0xc11153d.
 pub const CANOPUS_FW_LV_IMAGE_CREATE_CALLABLE: usize = canopus_thumb_callable(0xc11153dusize);
+
+/// Recovered `launcher_order_alloc` at 0xc31f394. Thumb callable address 0xc31f395.
+pub const CANOPUS_FW_LAUNCHER_ORDER_ALLOC_CALLABLE: usize = canopus_thumb_callable(0xc31f395usize);
 
 /// Recovered `lv_obj_set_style_bg_opa` at 0xc468a8c. Thumb callable address 0xc468a8d.
 pub const CANOPUS_FW_LV_OBJ_SET_STYLE_BG_OPA_CALLABLE: usize = canopus_thumb_callable(0xc468a8dusize);
@@ -179,6 +182,9 @@ pub const CANOPUS_FW_LVX_OBJECT_DELETE_CALLABLE: usize = canopus_thumb_callable(
 
 /// Recovered `wakelock_create` at 0x0c47617c. Thumb callable address 0x0c47617d.
 pub const CANOPUS_FW_WAKELOCK_CREATE_CALLABLE: usize = canopus_thumb_callable(0x0c47617dusize);
+
+/// Recovered global `launcher_item_list` at 0x200855f4.
+pub const canopus_fw_launcher_item_list: usize = 0x200855f4usize;
 
 /// Recovered `l2cap_unregister_psm_handler` at 0xc3c332c. Thumb callable address 0xc3c332d.
 pub const CANOPUS_FW_L2CAP_UNREGISTER_PSM_HANDLER_CALLABLE: usize = canopus_thumb_callable(0xc3c332dusize);
@@ -399,6 +405,9 @@ pub const CANOPUS_FW_LV_TIMER_DEL_CALLABLE: usize = canopus_thumb_callable(0x0c3
 /// Recovered `uv_async_init` at 0xc1bc730. Thumb callable address 0xc1bc731.
 pub const CANOPUS_FW_UV_ASYNC_INIT_CALLABLE: usize = canopus_thumb_callable(0xc1bc731usize);
 
+/// Recovered `lv_obj_get_scroll_y` at 0xc2b8052. Thumb callable address 0xc2b8053.
+pub const CANOPUS_FW_LV_OBJ_GET_SCROLL_Y_CALLABLE: usize = canopus_thumb_callable(0xc2b8053usize);
+
 /// Recovered `lvx_label_create` at 0xc0d7fe0. Thumb callable address 0xc0d7fe1.
 pub const CANOPUS_FW_LVX_LABEL_CREATE_CALLABLE: usize = canopus_thumb_callable(0xc0d7fe1usize);
 
@@ -411,8 +420,17 @@ pub const CANOPUS_FW_SCREEN_STATE_GET_CALLABLE: usize = canopus_thumb_callable(0
 /// Recovered `mm_free_default` at 0xc11eee8. Thumb callable address 0xc11eee9.
 pub const CANOPUS_FW_MM_FREE_DEFAULT_CALLABLE: usize = canopus_thumb_callable(0xc11eee9usize);
 
+/// Recovered `pagemanager_show_app` at 0xc44d504. Thumb callable address 0xc44d505.
+pub const CANOPUS_FW_PAGEMANAGER_SHOW_APP_CALLABLE: usize = canopus_thumb_callable(0xc44d505usize);
+
 /// Recovered `qjs_new_array_buffer_copy` at 0xc1ba358. Thumb callable address 0xc1ba359.
 pub const CANOPUS_FW_QJS_NEW_ARRAY_BUFFER_COPY_CALLABLE: usize = canopus_thumb_callable(0xc1ba359usize);
+
+/// Recovered `vibrator_run` at 0x0c47bd9c. Thumb callable address 0x0c47bd9d.
+pub const CANOPUS_FW_VIBRATOR_RUN_CALLABLE: usize = canopus_thumb_callable(0x0c47bd9dusize);
+
+/// Recovered `lvx_page_title_set_text` at 0xc372924. Thumb callable address 0xc372925.
+pub const CANOPUS_FW_LVX_PAGE_TITLE_SET_TEXT_CALLABLE: usize = canopus_thumb_callable(0xc372925usize);
 
 /// Recovered `property_get` at 0x0c4d2de8. Thumb callable address 0x0c4d2de9.
 pub const CANOPUS_FW_PROPERTY_GET_CALLABLE: usize = canopus_thumb_callable(0x0c4d2de9usize);
@@ -437,6 +455,9 @@ pub const CANOPUS_FW_BT_L2CAP_DISCONNECT_CALLABLE: usize = canopus_thumb_callabl
 
 /// Recovered global `bt_shared_adapter` at 0x2009cc08.
 pub const canopus_fw_bt_shared_adapter: usize = 0x2009cc08usize;
+
+/// Recovered global `pagemanager_show_app_slot` at 0x200813c4.
+pub const canopus_fw_pagemanager_show_app_slot: usize = 0x200813c4usize;
 
 /// Recovered `watchface_manager_delete_watchface` at 0xc495d00. Thumb callable address 0xc495d01.
 pub const CANOPUS_FW_WATCHFACE_MANAGER_DELETE_WATCHFACE_CALLABLE: usize = canopus_thumb_callable(0xc495d01usize);
@@ -510,6 +531,9 @@ pub const CANOPUS_FW_BLE_ADVERTISING_STOP_CALLABLE: usize = canopus_thumb_callab
 /// Recovered `inode_reserve` at 0xc5280c8. Thumb callable address 0xc5280c9.
 pub const CANOPUS_FW_INODE_RESERVE_CALLABLE: usize = canopus_thumb_callable(0xc5280c9usize);
 
+/// Recovered global `launcher_order_list` at 0x20085cf0.
+pub const canopus_fw_launcher_order_list: usize = 0x20085cf0usize;
+
 /// Recovered `wakelock_acquire` at 0x0c47862c. Thumb callable address 0x0c47862d.
 pub const CANOPUS_FW_WAKELOCK_ACQUIRE_CALLABLE: usize = canopus_thumb_callable(0x0c47862dusize);
 
@@ -530,6 +554,9 @@ pub const CANOPUS_FW_LVX_PAGE_TITLE_CREATE_CALLABLE: usize = canopus_thumb_calla
 
 /// Recovered `lvx_list_item_update` at 0xc1244b4. Thumb callable address 0xc1244b5.
 pub const CANOPUS_FW_LVX_LIST_ITEM_UPDATE_CALLABLE: usize = canopus_thumb_callable(0xc1244b5usize);
+
+/// Recovered `vibrator_cancel` at 0x0c47be5c. Thumb callable address 0x0c47be5d.
+pub const CANOPUS_FW_VIBRATOR_CANCEL_CALLABLE: usize = canopus_thumb_callable(0x0c47be5dusize);
 
 /// Recovered `write` at 0xc38f910. Thumb callable address 0xc38f911.
 pub const CANOPUS_FW_WRITE_CALLABLE: usize = canopus_thumb_callable(0xc38f911usize);
@@ -644,6 +671,7 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 // l2cap_send_handler: restricted - not exported until context/ownership approved
 // l2cap_unregister_psm_handler: restricted - not exported until context/ownership approved
 // launcher_load_app_info: restricted - not exported until context/ownership approved
+// launcher_order_alloc: restricted - not exported until context/ownership approved
 // launcher_page_insert_icon: restricted - not exported until context/ownership approved
 // launcher_reset_order_info: restricted - not exported until context/ownership approved
 // legacy_effect_manager: restricted - not exported until context/ownership approved
@@ -665,6 +693,7 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 // lv_obj_clear_flag: restricted - not exported until context/ownership approved
 // lv_obj_create: restricted - not exported until context/ownership approved
 // lv_obj_get_display: restricted - not exported until context/ownership approved
+// lv_obj_get_scroll_y: restricted - not exported until context/ownership approved
 // lv_obj_move_to_index: restricted - not exported until context/ownership approved
 // lv_obj_scroll_to_y: restricted - not exported until context/ownership approved
 // lv_obj_set_hidden: restricted - not exported until context/ownership approved
@@ -690,6 +719,7 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 // lvx_object_set_size: restricted - not exported until context/ownership approved
 // lvx_page_content_create: restricted - not exported until context/ownership approved
 // lvx_page_title_create: restricted - not exported until context/ownership approved
+// lvx_page_title_set_text: restricted - not exported until context/ownership approved
 // lvx_style_apply: restricted - not exported until context/ownership approved
 // mkdir: restricted - not exported until context/ownership approved
 // mm_free_default: restricted - not exported until context/ownership approved
@@ -705,6 +735,7 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 // page_finish: restricted - not exported until context/ownership approved
 // page_goto: restricted - not exported until context/ownership approved
 // page_navigator_open_page: restricted - not exported until context/ownership approved
+// pagemanager_show_app: restricted - not exported until context/ownership approved
 // power_battery_ready: restricted - not exported until context/ownership approved
 // power_battery_snapshot: restricted - not exported until context/ownership approved
 // property_get: restricted - not exported until context/ownership approved
@@ -769,6 +800,8 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 // uv_mutex_lock: restricted - not exported until context/ownership approved
 // uv_mutex_unlock: restricted - not exported until context/ownership approved
 // vendor_hci_transport_register: restricted - not exported until context/ownership approved
+// vibrator_cancel: restricted - not exported until context/ownership approved
+// vibrator_run: restricted - not exported until context/ownership approved
 // wakelock_acquire: restricted - not exported until context/ownership approved
 // wakelock_create: restricted - not exported until context/ownership approved
 // wakelock_release: restricted - not exported until context/ownership approved

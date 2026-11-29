@@ -272,3 +272,11 @@ Toast API 已按用户要求移除，原节点编号 11 与能力位 16 停用�
 
 2026-09-16：Band 11 框架 prod 合并为一个目录/入口，同时携带 139/155 的四件 native 资源，根层共1个Lua+9个bin。两个版本的真实Lua C帧选择、错误build/重复身份拒绝、ARM启动及通知回归通过。Bluetooth Audio、Lyra Player 增加155 feature/profile，原生页面销毁槽位与Lyra屏幕布局/释放事件分支覆盖155；两模块prod同目录支持139/155，真实155签名产物过verifier、安装通知和ARM模块加载测试。RF/音频/真实显示仍DEVICE-PENDING。
 
+## 2026-11-30 Band 10 `3.1.33` 与 Band 11 `4.100.188` 适配
+
+- 新增 `xiaomi-band-10-3.1.33`（o66，SHA `f8d5e314…9df7`）：从 `xiaomi-band-10-3.1.28` 移植并对照 `3.1.33` 固件核对（`EVID-O66-3133-PORT-001`、`EVID-O66-3133-RUNTIME-001`），生成 C/Rust target 绑定；全部记录保持 `restricted / PENDING / not_probed`。
+- 更新 `xiaomi-band-10-3.1.28`：补充 launcher / UI 精确符号与静态证据；Band 10 安装器入口（`watchfaces/canopus-installer-prod/xiaomi-band-10/`、`scripts/build_o66_installer.py`）改为读取 `ro.build.version` 选择 `3.1.28` / `3.1.33` 目标资源。
+- 新增 `xiaomi-band-11-4.100.188`（q66cn，SHA `d8c517e3…e325`）：新增 target、符号、生成 C/Rust 绑定与 staged loader profile；全部记录保持 `restricted / PENDING / not_probed`。
+- 验证：`canopus target generate --all --check`（11 targets）与全量 `./scripts/ci.sh`（`gate_0`–`gate_8`）通过；Mirage 模拟器上完成 `3.1.33` 与 `4.100.188` 安装器加载及第三方模块安装（仅 host / emulator 证据，真机验证仍 pending）。
+
+

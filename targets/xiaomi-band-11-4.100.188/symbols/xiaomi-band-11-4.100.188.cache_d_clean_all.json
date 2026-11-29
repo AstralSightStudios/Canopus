@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "target_id": "xiaomi-band-11-4.100.188",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "calling_convention": "arm-aapcs",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: Verified raw leaf suffix of hal_cache_sync: load literal 0x07ffc000, store 1 at +0x34, return zero. Source and target 12-byte suffix identical; literal target independently checked.."
+  },
+  "prototype": "int(void)",
+  "status": "STATIC_RECOVERED",
+  "policy": "restricted",
+  "approval_state": "PENDING",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "symbol_id": "xiaomi-band-11-4.100.188.cache_d_clean_all",
+  "name": "cache_d_clean_all",
+  "entry_address": "0xc9393da",
+  "notes": "Verified raw leaf suffix of hal_cache_sync: load literal 0x07ffc000, store 1 at +0x34, return zero. Source and target 12-byte suffix identical; literal target independently checked.. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. same instruction offset (+0x6) inside the matching complete 20-byte function body; bytes equal (interior leaf). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. same instruction offset inside a matching complete function body (interior leaf). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending.",
+  "callable_address": "0xc9393db"
+}

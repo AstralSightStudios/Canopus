@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.lv_image_decoder_get_info",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "lv_image_decoder_get_info",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc38ee2c",
+  "callable_address": "0xc38ee2d",
+  "prototype": "int(const void *source, void *header_out)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Source is borrowed for this synchronous call; header_out is caller-owned writable storage of at least 12 bytes.",
+    "return_value": "Integer result in r0: 1 on success, 0 on failure; no returned ownership."
+  },
+  "side_effects": [
+    "may_open_and_close_file",
+    "may_allocate_or_acquire_header_cache_entry",
+    "writes_12_byte_header",
+    "may_invoke_decoder_callbacks"
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

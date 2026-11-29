@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "target_id": "xiaomi-band-11-4.100.188",
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+  "addresses": {
+    "RX": "0x0c99873d",
+    "SEND": "0x0c998a9d",
+    "SESSION": "0x0c999635",
+    "CRYPTO": "0x0c995c71",
+    "CONNECTIONS": "0x200a5238",
+    "TIMER": "0x0c3ac7b9",
+    "TIMER_DELETE": "0x0c3ac909",
+    "OWNER_LOOP": "0x200c3920",
+    "BT_LOOP": "0x200da578",
+    "OWNER_TIMER_INIT": "0x0c3f12c5",
+    "OWNER_TIMER_START": "0x0c3f13ff",
+    "OWNER_TIMER_SIZE": "0x58",
+    "RX_PACKET_DATA_OFFSET": "0x11"
+  },
+  "abi": {
+    "rx": "void(uint16_t handle, uint8_t channel, uint8_t opcode, void *packet_owner, uint16_t offset, uint16_t len). Payload = packet_owner + 17 + offset.",
+    "crypto": "int(void *session, int encrypt, uint16_t len, const void *in, void *out)",
+    "send": "int(void *session, const struct l2_packet *), packet 28 bytes"
+  },
+  "evidence": [
+    "Exact .188 RX 0xc99873c raw code loads offset and len from stack, calls 0xc996064 which returns owner+17, and decrypts owner+17+offset. Crypto 0xc995c70 uses all five arguments, including stack output.",
+    "SESSION, timer wrappers and uv init/start are mutually unique complete-body anchors. Exact .188 timer init/start use flags+44, callback+48, timeout+64, repeat+72, id+80, requiring 88 bytes and 8-byte alignment.",
+    "Matched complete-body literal references independently vote CONNECTIONS 0x200a5238 (2 owners), OWNER_LOOP 0x200c3920 (71), BT_LOOP 0x200da578 (38).",
+    "Packet-owner ARM regression with a nonzero payload offset fails old backend (result5) and passes corrected backend, including original-channel forwarding and existing dual-owner queue tests."
+  ],
+  "constraints": [
+    "Static and modeled ARM evidence only. Mirage validation pending. No physical-device or production approval."
+  ],
+  "emulator_validation": {
+    "date": "2026-11-27",
+    "result": "PASSED",
+    "scope": "Real .188 firmware on isolated Mirage, standard AstroBox encrypted native package transfer and activation",
+    "module_version": 54,
+    "module_state": 13,
+    "activation_error": 0,
+    "observations": [
+      "Lua-owned Supervisor loaded after explicit Run.",
+      "Native package installation selected xiaomi-band-11-4.100.188 and completed encrypted transfer/commit in 32.329 seconds.",
+      "Query module returned version54, state13, activationError0."
+    ],
+    "physical_device": "not_probed"
+  }
+}

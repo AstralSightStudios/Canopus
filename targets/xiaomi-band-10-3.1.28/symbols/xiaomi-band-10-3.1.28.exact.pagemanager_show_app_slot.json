@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "kind": "global",
+  "instruction_set": "thumb",
+  "prototype": "int32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-1028-NATIVE-DISPATCH"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.pagemanager_show_app_slot",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "pagemanager_show_app_slot",
+  "entry_address": "0x200813c4",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-STATIC-1028-NATIVE-DISPATCH"
+    ],
+    "source": "navigator (0xc44eb9c) invokes off_20081354[6]. Initial table at 0x200813ac contains 0xc44d505 at +24."
+  },
+  "notes": "Exact 3.1.28 firmware only. show_app routes IDs >0x5c through QuickApp prelaunch. ARM firmware regression reproduces this path and verifies managed-native dispatch plus stock forwarding. Device validation pending.",
+  "approval_state": "PENDING"
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "EVID-O66-3133-RUNTIME-001",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "method": "Initialized dispatch table and original Thumb execution in Unicorn",
+  "findings": [
+    "Activity dispatch pointer 0x20081750 initializes to 0x2c68acd8",
+    "Dispatch table contains 34 Thumb function pointers, followed by string data at 0x2c68ad60",
+    "Classifier at index 13 calls 0x0c471615 and returns app_id > 0x5c",
+    "Transition 0x0c44e848 disables animation when the destination is classified as QuickApp and a source page exists",
+    "Managed-native classification selects stock enter and exit animations, ordinary QuickApp classification remains unchanged",
+    "pm_stay at 0x0c0f245d and pm_relax at 0x0c0f2531 balance global domain/state wakelocks",
+    "Original worker 0x0c562798 uses pm_stay(0,0) and pm_relax(0,0)",
+    "Original power instructions increment and decrement count at 0x20093b78 under the domain lock"
+  ],
+  "tests": [
+    "tests/test-runtime-firmware.py"
+  ]
+}
