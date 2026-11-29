@@ -259,6 +259,9 @@ elif [ "$IS_STAGED_LOADER" = 1 ]; then
     echo "staged canopus-installer-prod/$PROD_FAMILY/ (main.lua + stage1/stage2/profile/supervisor)"
 else
     mkdir -p "$PROD_FAMILY_STAGE"
+    if [ "$PROD_FAMILY" = xiaomi-band-10-pro ]; then
+        python3 "$ROOT/scripts/build_band10_pro_installer.py" --output-dir "$PROD_FAMILY_STAGE"
+    fi
     PROD_TARGET_STAGE="$PROD_FAMILY_STAGE/canopus_supervisor-$TARGET_ID.bin"
     cp "$OUT/canopus_supervisor.elf" "$PROD_TARGET_STAGE"
     python3 "$ROOT/scripts/generate_boot_config.py" "$TARGET_ID" "$PROD_FAMILY_STAGE/canopus_boot-$TARGET_ID.bin" --payload

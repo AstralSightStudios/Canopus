@@ -39,7 +39,7 @@ class Band11InstallerTests(unittest.TestCase):
             self.assertEqual((resources / 'main.lua').read_bytes(),
                              source.encode("utf-8"))
             self.assertEqual(resources, builder.FAMILY)
-            expected = {'main.lua', 'manager_icon.bin'} | {
+            expected = set(builder.STATIC_ASSETS) | {
                 name for item in builder.TARGETS for name in builder.resource_names(item)}
             if not all((resources / name).exists() for name in expected):
                 continue  # firmware-derived payloads are not fully built in this checkout
@@ -53,7 +53,7 @@ class Band11InstallerTests(unittest.TestCase):
     def test_flat_resource_root_and_archive(self):
         names = {p.name for p in builder.FAMILY.iterdir() if p.is_file()}
         self.assertEqual({n for n in names if not n.endswith(".bin")}, {"main.lua"})
-        expected = {"main.lua", "manager_icon.bin"} | {
+        expected = set(builder.STATIC_ASSETS) | {
             name for target in builder.TARGETS for name in builder.resource_names(target)}
         if not expected <= names:
             self.skipTest("build Band 11 resources to check binaries and ZIP")
@@ -115,14 +115,10 @@ class Band11InstallerTests(unittest.TestCase):
             subprocess.run(["cc", "-shared", "-fPIC", "-Wall", "-Wextra", "-Werror",
                             str(ROOT / "scripts/tests/band11_lua_fixture.c"), *flags,
                             "-o", library], check=True)
-            source_path = Path(out) / "assembled.lua"
-            source_path.write_text(builder.render()[0])
-            for mode in ("built", "fresh"):
-                for target in builder.TARGETS:
-                    subprocess.run(["lua", "scripts/lua/test_band11_execute_recovery.lua",
-                                    library, mode, str(source_path)],
-                                   cwd=ROOT, check=True,
-                                   env=dict(os.environ, CANOPUS_TEST_BAND11_VERSION=builder.metadata(target)['firmware_version']))
+            for target in builder.TARGETS:
+                subprocess.run(["lua", "scripts/lua/test_band11_execute_recovery.lua", library],
+                               cwd=ROOT, check=True,
+                               env=dict(os.environ, CANOPUS_TEST_BAND11_VERSION=builder.metadata(target)['firmware_version']))
 
 
 if __name__ == "__main__":

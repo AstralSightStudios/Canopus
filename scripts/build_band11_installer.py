@@ -15,10 +15,14 @@ import tomllib
 import zipfile
 import zlib
 
+import generate_installer_ui_assets
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "xiaomi-band-11-4.100.139"
 TARGETS = (TARGET, "xiaomi-band-11-4.100.155", "xiaomi-band-11-4.100.179")
 FAMILY = ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-11"
+COMMON = ROOT / "watchfaces/canopus-installer-prod/common"
+STATIC_ASSETS = ("main.lua", "manager_icon.bin") + generate_installer_ui_assets.ASSET_NAMES
 
 
 def native_metadata(target_id):
@@ -74,6 +78,7 @@ def render(target_id=TARGET):
         "-- @CANOPUS_PROFILE@": lua_profile,
         "-- @CANOPUS_NATIVE_LOADER@": "local native_loader = (function()\n" + (FAMILY / "src/native_loader.lua").read_text() + "\nend)()",
         "-- @CANOPUS_PROGRESS@": "local progress = (function()\n" + (FAMILY / "src/progress.lua").read_text() + "\nend)()",
+        "-- @CANOPUS_UI@": "local installer_ui = (function()\n" + (COMMON / "installer_ui.lua").read_text() + "\nend)()",
     }
     for marker, replacement in replacements.items():
         if source.count(marker) != 1:
@@ -161,7 +166,7 @@ def resource_names(target):
 
 def bundle_family(out):
     """Bundle both exact-target payload sets with their single shared entry."""
-    resources = {name: (out / name).read_bytes() for name in ("main.lua", "manager_icon.bin")}
+    resources = {name: (out / name).read_bytes() for name in STATIC_ASSETS}
     targets = {}
     for target in TARGETS:
         path = out / 'build' / target / 'manifest.json'
@@ -244,6 +249,7 @@ def main():
     boot_lua = generate_boot_config.boot_payload(args.target, profile_lua)
     main_resource = source.encode("utf-8")
     resources = {"main.lua": main_resource, "manager_icon.bin": (ROOT / "watchfaces/canopus-installer/manager_icon.bin").read_bytes(),
+                 **generate_installer_ui_assets.generate_assets("narrow"),
                  f"canopus_loader_profile-{args.target}.bin": profile_lua.encode(),
                  f"canopus_stage1-{args.target}.bin": stage1, f"canopus_stage2-{args.target}.bin": stage2,
                  f"canopus_supervisor-{args.target}.bin": supervisor,

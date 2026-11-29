@@ -4,10 +4,10 @@
 -- Run performs, in order:
 --   NSH mw/exec stage-1 -> stage-2 -> Supervisor constructor
 --   -> apply restored boot intents -> INSTALL 0 -> 1 -> 2.
--- Loading happens only after the explicit Run click. After the Supervisor is
+-- Loading happens only after the explicit install tap. After the Supervisor is
 -- available, registration runs on the same UI thread through LuaLVGL timers.
--- Each checkpoint paints before the next operation. The native cache/exec
--- sequence remains synchronous and has no yield inside it.
+-- Each checkpoint paints a log line before the next operation. The native
+-- cache/exec sequence remains synchronous and has no yield inside it.
 
 local recovery = (function()
 -- Embedded by build_band11_installer.py. Firmware addresses come from the
@@ -393,6 +393,479 @@ end
 return M
 
 end)()
+local installer_ui = (function()
+-- Shared LuaLVGL installer UI for Canopus production watchfaces.
+-- Matches Corona's home status card + HyperOS system action rows + a
+-- KernelSU-style secondary scrollable log view.
+local M = {}
+
+local STATUS_THEMES = {
+    ok = { bg = 0x1da362, sub = 0xc6e8d8, asset = "status_ok.bin" },
+    warn = { bg = 0xdf9725, sub = 0xf7e5c8, asset = "status_warn.bin" },
+    err = { bg = 0xda593c, sub = 0xf6d5ce, asset = "status_err.bin" },
+    idle = { bg = 0x262626, sub = 0xbfbfbf, asset = nil },
+}
+
+local LOG_STYLES = {
+    info = { color = 0x7ec4ff, prefix = "> " },
+    ok = { color = 0x5ce08d, prefix = "+ " },
+    warn = { color = 0xffbd44, prefix = "! " },
+    err = { color = 0xff6b6b, prefix = "x " },
+    dim = { color = 0x9aa4b2, prefix = "- " },
+    raw = { color = 0xd8dee9, prefix = "" },
+}
+
+function M.create(lvgl, opts)
+    opts = opts or {}
+    local script_path = opts.script_path or SCRIPT_PATH or ""
+    local width = lvgl.HOR_RES()
+    local height = lvgl.VER_RES()
+    local wide = width >= 300
+
+    local card_w = wide and 324 or 204
+    local row_w = wide and 324 or 204
+    local card_x = math.floor((width - card_w) / 2)
+    local row_x = math.floor((width - row_w) / 2)
+    local header_h = wide and 56 or 68
+    local card_y = header_h + (wide and 12 or 18)
+    local install_y = card_y + 100 + 12
+    local clear_y = install_y + 96 + 8
+
+    local FLAG = lvgl.FLAG or {}
+    local ALIGN = lvgl.ALIGN or {}
+    local EVENT = lvgl.EVENT or {}
+
+    local function make_font(size, medium)
+        local name = medium and "MiSans-Medium" or "MiSans-Regular"
+        local ok, f = pcall(lvgl.Font, name, size)
+        if ok and f then return f end
+        return lvgl.Font("MiSans-Regular", size)
+    end
+
+    local function pos(x, y)
+        return { type = ALIGN.TOP_LEFT or 1, x_ofs = x, y_ofs = y }
+    end
+
+    -- Watchface containers must clear SCROLLABLE and add CLICKABLE + EVENT_BUBBLE
+    -- so long-press gestures bubble up to the firmware watchface selector.
+    local function enable_watchface_bubble(obj, clickable)
+        if FLAG.SCROLLABLE then obj:clear_flag(FLAG.SCROLLABLE) end
+        if clickable and FLAG.CLICKABLE then obj:add_flag(FLAG.CLICKABLE) end
+        if FLAG.EVENT_BUBBLE then obj:add_flag(FLAG.EVENT_BUBBLE) end
+    end
+
+    local function bind_click(obj, fn)
+        if EVENT.CLICKED and obj.onevent then
+            obj:onevent(EVENT.CLICKED, function() fn() end)
+        elseif obj.onClicked then
+            obj:onClicked(function() fn() end)
+        end
+    end
+
+    local clock_widgets = {}
+    local clock_hour, clock_min = nil, nil
+    if type(os) == "table" and type(os.date) == "function" then
+        local ok_d, now = pcall(os.date, "*t")
+        if ok_d and type(now) == "table" then
+            clock_hour = tonumber(now.hour)
+            clock_min = tonumber(now.min)
+        end
+    end
+
+    local function format_clock()
+        if clock_hour and clock_min then
+            return string.format("%02d:%02d", clock_hour % 24, clock_min % 60)
+        end
+        return ""
+    end
+
+    local function refresh_clocks()
+        local text = format_clock()
+        for i = 1, #clock_widgets do
+            clock_widgets[i]:set { text = text }
+        end
+    end
+
+    -- Build a HyperOS-aligned page header:
+    -- Wide (Band 10 Pro): left title (x=18, y=10, 32px) + right time (x=-18, y=10, 32px).
+    -- Narrow (Band 11): top curved time along the pill arc + centered title (y=36, 26px).
+    local function create_header(parent, title_text, bubble)
+        local title_label, clock_obj
+        if wide then
+            title_label = lvgl.Label(parent, {
+                text_font = make_font(32, true),
+                text = title_text,
+                text_color = 0xffffff,
+                align = pos(18, 10),
+            })
+            clock_obj = lvgl.Label(parent, {
+                text_font = make_font(32, true),
+                text = format_clock(),
+                text_color = 0xffffff,
+                align = { type = ALIGN.TOP_RIGHT or 3, x_ofs = -18, y_ofs = 10 },
+            })
+            clock_widgets[#clock_widgets + 1] = clock_obj
+        else
+            local text_align_center = (lvgl.TEXT_ALIGN and lvgl.TEXT_ALIGN.CENTER) or 2
+            if type(lvgl.CurvedLabel) == "function" then
+                clock_obj = lvgl.CurvedLabel(parent, {
+                    radius = 84,
+                    angle_start = 180,
+                    angle_range = 180,
+                    text_align = text_align_center,
+                    text_font = make_font(24, true),
+                    text_color = 0xffffff,
+                    text = format_clock(),
+                    align = { type = ALIGN.TOP_MID or 2, x_ofs = 0, y_ofs = 3 },
+                })
+            else
+                clock_obj = lvgl.Label(parent, {
+                    text_font = make_font(24, true),
+                    text = format_clock(),
+                    text_color = 0xffffff,
+                    align = { type = ALIGN.TOP_MID or 2, x_ofs = 0, y_ofs = 3 },
+                })
+            end
+            clock_widgets[#clock_widgets + 1] = clock_obj
+            title_label = lvgl.Label(parent, {
+                text_font = make_font(26, true),
+                text = title_text,
+                text_color = 0xffffff,
+                align = { type = ALIGN.TOP_MID or 2, x_ofs = 0, y_ofs = 36 },
+            })
+        end
+        if bubble then
+            enable_watchface_bubble(title_label, false)
+            enable_watchface_bubble(clock_obj, false)
+        else
+            if FLAG.SCROLLABLE then title_label:clear_flag(FLAG.SCROLLABLE) end
+            if FLAG.SCROLLABLE then clock_obj:clear_flag(FLAG.SCROLLABLE) end
+        end
+        if FLAG.CLICKABLE then clock_obj:clear_flag(FLAG.CLICKABLE) end
+        return title_label
+    end
+
+    local rootbase = lvgl.Object(nil, {
+        w = width, h = height,
+        bg_color = 0x000000, bg_opa = lvgl.OPA(100),
+        border_width = 0, pad_all = 0, radius = 0,
+    })
+    enable_watchface_bubble(rootbase, true)
+
+    local home_page = lvgl.Object(rootbase, {
+        w = width, h = height,
+        bg_color = 0x000000, bg_opa = lvgl.OPA(100),
+        border_width = 0, pad_all = 0, radius = 0,
+        align = pos(0, 0),
+    })
+    enable_watchface_bubble(home_page, true)
+
+    local page_title = create_header(home_page, opts.title or "Canopus", true)
+
+    -- Status card matching Corona's home status card (radius 32, clip_corner).
+    local status_card = lvgl.Object(home_page, {
+        w = card_w, h = 100,
+        bg_color = STATUS_THEMES.idle.bg, bg_opa = lvgl.OPA(100),
+        border_width = 0, pad_all = 0, radius = 32,
+        clip_corner = true,
+        align = pos(card_x, card_y),
+    })
+    enable_watchface_bubble(status_card, true)
+
+    local status_icon = nil
+    if type(lvgl.Image) == "function" then
+        status_icon = lvgl.Image(status_card, {
+            w = wide and 138 or 92,
+            h = wide and 145 or 97,
+            align = pos(wide and 186 or 133, wide and -7 or 1),
+        })
+        if FLAG.SCROLLABLE then status_icon:clear_flag(FLAG.SCROLLABLE) end
+        if FLAG.EVENT_BUBBLE then status_icon:add_flag(FLAG.EVENT_BUBBLE) end
+        if FLAG.HIDDEN then status_icon:add_flag(FLAG.HIDDEN) end
+    end
+
+    local text_col_w = wide and 183 or 134
+    local status_title = lvgl.Label(status_card, {
+        text_font = make_font(wide and 32 or 30, true),
+        text = "正在初始化",
+        text_color = 0xffffff,
+        w = text_col_w,
+        align = pos(14, wide and 12 or 14),
+    })
+    enable_watchface_bubble(status_title, false)
+
+    local status_sub = lvgl.Label(status_card, {
+        text_font = make_font(wide and 22 or 17, true),
+        text = "请稍候",
+        text_color = STATUS_THEMES.idle.sub,
+        w = text_col_w,
+        align = pos(14, 54),
+    })
+    enable_watchface_bubble(status_sub, false)
+
+    -- HyperOS system action rows (#222222, radius 24, height 96).
+    local function create_action_row(y, title_text, sub_text, title_color, on_tap)
+        local row = lvgl.Object(home_page, {
+            w = row_w, h = 96,
+            bg_color = 0x222222, bg_opa = lvgl.OPA(100),
+            border_width = 0, pad_all = 0, radius = 24,
+            align = pos(row_x, y),
+        })
+        enable_watchface_bubble(row, true)
+        local pad_x = wide and 16 or 14
+        local label_w = row_w - pad_x * 2
+        local title_label = lvgl.Label(row, {
+            text_font = make_font(wide and 28 or 25, true),
+            text = title_text,
+            text_color = title_color,
+            w = label_w,
+            align = pos(pad_x, 16),
+        })
+        enable_watchface_bubble(title_label, false)
+        local sub_label = lvgl.Label(row, {
+            text_font = make_font(wide and 20 or 17, false),
+            text = sub_text,
+            text_color = 0x999999,
+            w = label_w,
+            align = pos(pad_x, 54),
+        })
+        enable_watchface_bubble(sub_label, false)
+        local item = {
+            obj = row,
+            title = title_label,
+            sub = sub_label,
+            default_color = title_color,
+            enabled = true,
+        }
+        bind_click(row, function()
+            if item.enabled and on_tap then on_tap() end
+        end)
+        return item
+    end
+
+    local install_row = create_action_row(
+        install_y,
+        "安装 Canopus",
+        wide and "加载运行环境并注册管理器" or "加载并注册管理器",
+        0xffffff,
+        opts.on_install
+    )
+    local clear_row = create_action_row(
+        clear_y,
+        "清理环境",
+        wide and "删除 /data/canopus 配置与数据" or "移除配置与模块数据",
+        0xff5c5c,
+        opts.on_clear
+    )
+
+    -- Secondary scrollable log page (KernelSU-style live console).
+    local log_page = lvgl.Object(rootbase, {
+        w = width, h = height,
+        bg_color = 0x000000, bg_opa = lvgl.OPA(100),
+        border_width = 0, pad_all = 0, radius = 0,
+        align = pos(0, 0),
+    })
+    if FLAG.SCROLLABLE then log_page:clear_flag(FLAG.SCROLLABLE) end
+    if FLAG.HIDDEN then log_page:add_flag(FLAG.HIDDEN) end
+
+    local log_title = create_header(log_page, "安装日志", false)
+
+    local scroll_y = wide and 64 or 74
+    local scroll_h = wide and 336 or 348
+    local scroll_pad_x = wide and 12 or 10
+    local log_scroll = lvgl.Object(log_page, {
+        w = row_w, h = scroll_h,
+        bg_color = 0x121212, bg_opa = lvgl.OPA(100),
+        border_width = 0, radius = 20, clip_corner = true,
+        pad_top = 10, pad_bottom = 14,
+        pad_left = scroll_pad_x, pad_right = scroll_pad_x,
+        pad_row = 4,
+        align = pos(row_x, scroll_y),
+        flex = {
+            flex_direction = "column",
+            flex_wrap = "nowrap",
+            justify_content = "flex-start",
+            align_items = "flex-start",
+        },
+    })
+    if FLAG.SCROLLABLE then log_scroll:add_flag(FLAG.SCROLLABLE) end
+    for _, name in ipairs({ "SCROLL_CHAIN", "SCROLL_CHAIN_VER", "SCROLL_CHAIN_HOR",
+                            "EVENT_BUBBLE", "GESTURE_BUBBLE" }) do
+        if FLAG[name] then log_scroll:clear_flag(FLAG[name]) end
+    end
+
+    local back_w = wide and 324 or 172
+    local back_h = wide and 60 or 58
+    local back_y = wide and 408 or 432
+    local log_back_btn = lvgl.Object(log_page, {
+        w = back_w, h = back_h,
+        bg_color = 0x222222, bg_opa = lvgl.OPA(100),
+        border_width = 0, pad_all = 0, radius = math.floor(back_h / 2),
+        align = pos(math.floor((width - back_w) / 2), back_y),
+    })
+    if FLAG.SCROLLABLE then log_back_btn:clear_flag(FLAG.SCROLLABLE) end
+    if FLAG.CLICKABLE then log_back_btn:add_flag(FLAG.CLICKABLE) end
+    local log_back_label = lvgl.Label(log_back_btn, {
+        text_font = make_font(wide and 24 or 20, true),
+        text = "返回",
+        text_color = 0xffffff,
+        align = ALIGN.CENTER or 0,
+    })
+    if FLAG.SCROLLABLE then log_back_label:clear_flag(FLAG.SCROLLABLE) end
+
+    local log_lines = {}
+    local log_busy = false
+    local log_has_entries = false
+    local log_font = make_font(wide and 18 or 14, false)
+    local log_inner_w = row_w - scroll_pad_x * 2
+
+    local function show_home()
+        if FLAG.HIDDEN then
+            log_page:add_flag(FLAG.HIDDEN)
+            home_page:clear_flag(FLAG.HIDDEN)
+        end
+    end
+
+    local function show_log(title_text)
+        if title_text then log_title:set { text = tostring(title_text) } end
+        if FLAG.HIDDEN then
+            home_page:add_flag(FLAG.HIDDEN)
+            log_page:clear_flag(FLAG.HIDDEN)
+        end
+    end
+
+    bind_click(log_back_btn, function()
+        if log_busy then return end
+        show_home()
+    end)
+
+    bind_click(status_card, function()
+        if log_has_entries then show_log() end
+    end)
+
+    local function set_row_enabled(item, enabled, active_color)
+        item.enabled = enabled and true or false
+        item.title:set { text_color = enabled and (active_color or item.default_color) or 0x666666 }
+        item.sub:set { text_color = enabled and 0x999999 or 0x555555 }
+    end
+
+    local api = {
+        rootbase = rootbase,
+        wide = wide,
+    }
+
+    function api.set_status(kind, title_text, sub_text)
+        local theme = STATUS_THEMES[kind] or STATUS_THEMES.idle
+        status_card:set { bg_color = theme.bg }
+        status_title:set { text = tostring(title_text or "") }
+        status_sub:set { text = tostring(sub_text or ""), text_color = theme.sub }
+        if status_icon then
+            if theme.asset then
+                status_icon:set_src(script_path .. theme.asset)
+                if FLAG.HIDDEN then status_icon:clear_flag(FLAG.HIDDEN) end
+            else
+                if FLAG.HIDDEN then status_icon:add_flag(FLAG.HIDDEN) end
+            end
+        end
+    end
+
+    function api.set_install_row(title_text, sub_text, enabled)
+        if title_text then install_row.title:set { text = tostring(title_text) } end
+        if sub_text then install_row.sub:set { text = tostring(sub_text) } end
+        if enabled ~= nil then set_row_enabled(install_row, enabled, 0xffffff) end
+    end
+
+    function api.set_clear_row(armed, enabled)
+        if armed then
+            clear_row.obj:set { bg_color = 0x3b2316 }
+            clear_row.title:set { text = "确认清理" }
+            clear_row.sub:set { text = "再次点击立即删除" }
+            set_row_enabled(clear_row, enabled ~= false, 0xffbd44)
+        else
+            clear_row.obj:set { bg_color = 0x222222 }
+            clear_row.title:set { text = "清理环境" }
+            clear_row.sub:set { text = wide and "删除 /data/canopus 配置与数据" or "移除配置与模块数据" }
+            set_row_enabled(clear_row, enabled ~= false, 0xff5c5c)
+        end
+    end
+
+    function api.open_log(title_text, reset)
+        if reset then
+            for i = 1, #log_lines do
+                if log_lines[i].delete then pcall(log_lines[i].delete, log_lines[i]) end
+            end
+            log_lines = {}
+            log_has_entries = false
+        end
+        show_log(title_text)
+    end
+
+    function api.set_log_title(title_text)
+        log_title:set { text = tostring(title_text or "") }
+    end
+
+    function api.set_log_busy(busy)
+        log_busy = busy and true or false
+        if log_busy then
+            log_back_btn:set { bg_color = 0x1a1a1a }
+            log_back_label:set { text = "执行中，请勿熄屏", text_color = 0x777777 }
+            if FLAG.CLICKABLE then log_back_btn:clear_flag(FLAG.CLICKABLE) end
+        else
+            log_back_btn:set { bg_color = 0x222222 }
+            log_back_label:set { text = "返回首页", text_color = 0xffffff }
+            if FLAG.CLICKABLE then log_back_btn:add_flag(FLAG.CLICKABLE) end
+        end
+    end
+
+    function api.append_log(text, level)
+        local style = LOG_STYLES[level or "raw"] or LOG_STYLES.raw
+        local line = lvgl.Label(log_scroll, {
+            w = log_inner_w,
+            text_font = log_font,
+            text = style.prefix .. tostring(text or ""),
+            text_color = style.color,
+        })
+        if FLAG.SCROLLABLE then line:clear_flag(FLAG.SCROLLABLE) end
+        log_lines[#log_lines + 1] = line
+        log_has_entries = true
+        if line.scroll_to_view then pcall(line.scroll_to_view, line, false) end
+    end
+
+    function api.has_logs()
+        return log_has_entries
+    end
+
+    function api.on_delete(fn)
+        if EVENT.DELETE and rootbase.onevent then
+            rootbase:onevent(EVENT.DELETE, fn)
+        end
+    end
+
+    -- Subscribe to firmware dataman clock feeds so the top status bar stays in sync.
+    local ok_dm, dataman = pcall(require, "dataman")
+    if ok_dm and type(dataman) == "table" and type(dataman.subscribe) == "function" then
+        pcall(dataman.subscribe, "timeHour", rootbase, function(_, val)
+            local h = tonumber(val)
+            if h then
+                clock_hour = h
+                refresh_clocks()
+            end
+        end)
+        pcall(dataman.subscribe, "timeMinute", rootbase, function(_, val)
+            local m = tonumber(val)
+            if m then
+                clock_min = m
+                refresh_clocks()
+            end
+        end)
+    end
+
+    return api
+end
+
+return M
+
+end)()
 
 -- pmain's root argument is live only during entry-script evaluation.
 local PROFILE, profile_error = recovery.select_profile(PROFILES)
@@ -415,6 +888,7 @@ end
 local lvgl = require("lvgl")
 
 local TARGET_ID = PROFILE and PROFILE.target_id
+local FIRMWARE_VERSION = PROFILE and PROFILE.firmware_version
 local MANAGER_ICON_RESOURCE = SCRIPT_PATH .. "manager_icon.bin"
 local MANAGER_ICON_PATH = "/data/canopus/manager_icon.bin"
 local DEVICE_PATH = "/dev/canopus"
@@ -434,15 +908,17 @@ local profile
 local stage1_resource
 local stage2_resource
 local supervisor_resource
-local status
+local boot_resource
 local run_attempted = false
 local clear_armed = false
 local runner, operation, current_step
-local progress_count = 0
-local run_button, clear_button
 local resources_available = false
+local ui
+local home_state = { kind = "idle", title = "正在初始化", sub = "请稍候" }
 
-local function checkpoint(text) runner.checkpoint(text) end
+local function checkpoint(text, level)
+    runner.checkpoint({ text = tostring(text), level = level or "info" })
+end
 local function check(ok, message) if not ok then error(message, 0) end end
 
 local function run(command)
@@ -591,6 +1067,7 @@ local function stage_manager_icon()
     end
     checkpoint("准备外部模块安装目录")
     run("mkdir /data/canopus/inbox")
+    checkpoint("管理器图标已就绪", "ok")
     return true
 end
 
@@ -620,6 +1097,7 @@ local function stage_boot_files(target)
         end
     end
     pcall(os.remove, "/data/canopus/boot.pending")
+    checkpoint("固化启动载荷已写入", "ok")
     return true
 end
 
@@ -642,9 +1120,6 @@ local function exchange(command, payload, reply_size)
     local file = control_open(DEVICE_PATH, "wb")
     if not file then return nil, "cannot open /dev/canopus" end
     local write_ok, write_result, write_error = pcall(file.write, file, request)
-    -- Closing a character device only reports libc's close status and returns
-    -- no value here, so it carries no protocol meaning. The reply check below
-    -- is what decides whether the request landed.
     pcall(file.close, file)
     if not write_ok then return nil, "write: " .. tostring(write_error) end
     if write_result == nil then
@@ -668,7 +1143,6 @@ local function device_error()
     return reply and signed32(u32le(reply, CPC2_HEADER + 24)) or 0
 end
 
--- Supervisor error codes worth explaining in place.
 local ERROR_HINTS = {
     [-21] = "内存不足：模块镜像放不进内核堆，请缩小模块",
     [-22] = "模块启动失败，已自动回退到上一版本",
@@ -689,6 +1163,7 @@ local function execute_step(command, arg0, description)
         return false, string.format("result=%d error=%d%s", result, code,
             hint and ("\n" .. hint) or "")
     end
+    checkpoint(description .. "完成", "ok")
     return true
 end
 
@@ -703,163 +1178,69 @@ local steps = {
       progress = "发布应用列表入口" },
 }
 
-local function set_status(text, color)
-    status:set { text = tostring(text), text_color = color or '#bfd9ff' }
+local function set_home_status(kind, title_text, sub_text)
+    home_state = { kind = kind, title = title_text, sub = sub_text }
+    ui.set_status(kind, title_text, sub_text)
 end
 
-local function update_buttons()
-    for _, button in ipairs({run_button, clear_button}) do
-        if operation or not resources_available or (button == run_button and run_attempted) then
-            button:clear_flag(lvgl.FLAG.CLICKABLE)
-        else
-            button:add_flag(lvgl.FLAG.CLICKABLE)
-        end
-    end
+local function update_rows()
+    local busy = operation ~= nil
+    local ready = resources_available and not busy
+    ui.set_install_row(nil, nil, ready)
+    ui.set_clear_row(clear_armed, ready)
 end
 
 local function run_all_steps()
     for _, step in ipairs(steps) do
         check(execute_step(step.command, step.arg0, step.progress))
     end
-    return "Run completed\n已就绪，请在应用列表中打开「Canopus 管理器」"
+    return "安装完成，请从应用列表打开「Canopus 管理器」"
 end
-
-local rootbase = lvgl.Object(nil, {
-    w = lvgl.HOR_RES(),
-    h = lvgl.VER_RES(),
-    bg_color = 0,
-    bg_opa = lvgl.OPA(100),
-    border_width = 0,
-})
-rootbase:clear_flag(lvgl.FLAG.SCROLLABLE)
-if lvgl.FLAG.EVENT_BUBBLE then rootbase:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
-
-local root = lvgl.Object(rootbase, {
-    outline_width = 0,
-    border_width = 0,
-    pad_all = 0,
-    bg_opa = 0,
-    bg_color = 0,
-    align = lvgl.ALIGN.CENTER,
-    w = lvgl.HOR_RES(),
-    h = lvgl.VER_RES(),
-    flex = {
-        flex_direction = "row",
-        flex_wrap = "wrap",
-        justify_content = "center",
-        align_items = "center",
-        align_content = "center",
-    },
-})
-root:clear_flag(lvgl.FLAG.SCROLLABLE)
-if lvgl.FLAG.EVENT_BUBBLE then root:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
-
-local title = lvgl.Label(root, {
-    text_font = lvgl.Font("MiSans-Regular", 18),
-    text = "Canopus Installer",
-    text_color = '#eee',
-    w = 176,
-    h = 40,
-    align = lvgl.ALIGN.CENTER,
-})
-if lvgl.FLAG.EVENT_BUBBLE then title:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
-
-status = lvgl.Label(root, {
-    text_font = lvgl.Font("MiSans-Regular", 14),
-    text = "执行接口已就绪\n正在准备安装器...",
-    text_color = '#bfd9ff',
-    bg_color = 0,
-    bg_opa = 0,
-    pad_all = 4,
-    w = 176,
-    h = 246,
-})
-if lvgl.FLAG.EVENT_BUBBLE then status:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
-
-if not recovered or not control_open then
-    set_status(recovery_error and ("Startup failed: " .. recovery_error)
-        or "Installer resources unavailable", '#ff9a9a')
-    return
-end
-
-runner = progress.new(lvgl, function(text)
-    local previous = current_step
-    current_step = tostring(text)
-    progress_count = progress_count + 1
-    set_status(string.format("步骤 %d\n%s", progress_count, current_step)
-        .. (previous and ("\n\n已完成：" .. previous) or ""))
-end, function(success, message)
-    local completed = operation
-    operation = nil
-    if completed == "startup" then resources_available = success end
-    if success then
-        set_status(message, '#8ff0a4')
-    else
-        set_status("失败步骤：" .. tostring(current_step or "启动进度显示")
-            .. "\n" .. tostring(message)
-            .. (completed == "run" and "\n请重启后再试" or ""), '#ff9a9a')
-    end
-    update_buttons()
-end)
 
 local function start_operation(name, work)
-    if operation then return end
-    operation, current_step, progress_count = name, nil, 0
-    update_buttons()
+    if operation then return false end
+    operation, current_step = name, nil
+    update_rows()
     local ok, message = runner.start(work)
     if not ok then
         operation = nil
-        set_status("无法启动进度显示：" .. tostring(message), '#ff9a9a')
-        update_buttons()
-    end
-end
-
--- Timers must not retain a task after its owning page is destroyed.
-if lvgl.EVENT.DELETE then
-    rootbase:onevent(lvgl.EVENT.DELETE, function()
-        runner.cancel()
-        native_loader.release()
-        operation = nil
-    end)
-end
-
-local function make_button(text, color, on_clicked)
-    local button = lvgl.Object(root, {
-        w = 164,
-        h = 48,
-        bg_color = color,
-        bg_opa = lvgl.OPA(100),
-    })
-    button:clear_flag(lvgl.FLAG.SCROLLABLE)
-    button:add_flag(lvgl.FLAG.CLICKABLE)
-    if lvgl.FLAG.EVENT_BUBBLE then button:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
-    local label = lvgl.Label(button, {
-        text_font = lvgl.Font("MiSans-Regular", 16),
-        text = text,
-        text_color = '#eee',
-        align = lvgl.ALIGN.CENTER,
-    })
-    button:onevent(lvgl.EVENT.CLICKED, function(obj, code)
-        local ok, message = pcall(on_clicked)
-        if not ok then set_status("Error: " .. tostring(message), '#ff9a9a') end
-    end)
-    return button, label
-end
-
--- Returns true once the Run operation has started.
-local function click_run()
-    if operation or not resources_available then return false end
-    clear_armed = false
-    if profile.device_status == "DEVICE_REJECTED" then
-        set_status("LOAD blocked: stage-0 candidate rejected\n"
-            .. "Select a replacement candidate before testing.", '#ff9a9a')
+        if name == "startup" then
+            set_home_status("err", "启动失败", "定时器不可用")
+        else
+            ui.set_log_title("启动失败")
+            ui.append_log("无法启动进度显示: " .. tostring(message), "err")
+            ui.set_log_busy(false)
+            set_home_status("err", "执行失败", "点击卡片看日志")
+        end
+        update_rows()
         return false
+    end
+    return true
+end
+
+local function click_install()
+    if operation or not resources_available then return end
+    if clear_armed then
+        clear_armed = false
+        ui.set_status(home_state.kind, home_state.title, home_state.sub)
+        ui.set_clear_row(false, true)
     end
     if run_attempted then
-        set_status("单次开机仅可运行一次\n如需重新安装请先重启手环")
-        return false
+        if ui.has_logs() then ui.open_log(nil, false) end
+        return
+    end
+    if profile.device_status == "DEVICE_REJECTED" then
+        ui.open_log("已阻止安装", true)
+        ui.set_log_busy(false)
+        ui.append_log("当前 stage-0 候选地址已被拒绝，禁止加载。", "err")
+        set_home_status("err", "禁止加载", "候选地址已拒")
+        return
     end
     run_attempted = true
+    ui.open_log("正在安装", true)
+    ui.set_log_busy(true)
+    ui.append_log("Canopus Installer", "dim")
+    ui.append_log("目标: " .. tostring(target_id), "dim")
     start_operation("run", function()
         checkpoint("复核 Supervisor 文件")
         check(verify_module_file(supervisor_resource))
@@ -868,30 +1249,115 @@ local function click_run()
             check(load_supervisor())
             checkpoint("确认运行环境已就绪")
             check(supervisor_present(), "no /dev/canopus")
+            checkpoint("Supervisor 已就绪 (/dev/canopus)", "ok")
+        else
+            checkpoint("检测到 /dev/canopus 已存在，跳过加载", "ok")
         end
         check(stage_manager_icon())
         check(stage_boot_files(target_id))
         return run_all_steps()
     end)
-    return operation == "run"
 end
 
-run_button = make_button("Run", '#14508a', click_run)
-
-clear_button = make_button("Clear Env", '#8a1f14', function()
+local function click_clear()
     if operation or not resources_available then return end
     if not clear_armed then
         clear_armed = true
-        set_status("再次点击以确认清理环境", '#ffd27a')
+        ui.set_clear_row(true, true)
+        ui.set_status("warn", "确认清理", "再次点击删除")
         return
     end
     clear_armed = false
+    ui.open_log("正在清理", true)
+    ui.set_log_busy(true)
+    ui.append_log("Canopus Installer", "dim")
+    ui.append_log("操作: 清理 /data/canopus", "dim")
     start_operation("clear", function()
-        checkpoint("清理安装环境")
-        check(run("rm -rf /data/canopus"), "Clear Env failed")
-        return "环境已清理，请重启手环后再点击 Run"
+        checkpoint("正在删除 /data/canopus")
+        check(run("rm -rf /data/canopus"), "清理命令执行失败")
+        checkpoint("/data/canopus 已移除", "ok")
+        return "环境已清理，请重启手环后再重新安装"
     end)
+end
+
+ui = installer_ui.create(lvgl, {
+    title = "Canopus",
+    script_path = SCRIPT_PATH,
+    on_install = click_install,
+    on_clear = click_clear,
+})
+
+if not recovered or not control_open then
+    set_home_status("err", "固件不支持", FIRMWARE_VERSION or "版本不匹配")
+    ui.set_install_row("安装 Canopus", "当前固件暂不支持", false)
+    ui.set_clear_row(false, false)
+    if recovery_error then print("[canopus-installer-prod:band11] startup failed: " .. recovery_error) end
+    return
+end
+
+runner = progress.new(lvgl, function(entry)
+    local text = type(entry) == "table" and entry.text or tostring(entry)
+    local level = type(entry) == "table" and entry.level or "info"
+    current_step = text
+    if operation == "startup" then
+        ui.set_status("idle", "正在校验", "检查安装资源")
+    else
+        ui.append_log(text, level)
+    end
+end, function(success, message)
+    local completed = operation
+    operation = nil
+    if completed == "startup" then
+        resources_available = success
+        if success then
+            if supervisor_present() then
+                set_home_status("ok", "正在运行", FIRMWARE_VERSION or "环境已就绪")
+            else
+                set_home_status("ok", "准备就绪", FIRMWARE_VERSION or "点击开始安装")
+            end
+        else
+            set_home_status("err", "资源异常", "安装包不完整")
+        end
+    elseif completed == "run" then
+        ui.set_log_busy(false)
+        if success then
+            ui.set_log_title("安装完成")
+            ui.append_log(tostring(message), "ok")
+            ui.append_log("可点击下方按钮返回首页", "dim")
+            set_home_status("ok", "安装完成", "点击卡片看日志")
+            ui.set_install_row("查看安装日志", "单次开机仅安装一次", true)
+        else
+            ui.set_log_title("安装失败")
+            ui.append_log("失败步骤: " .. tostring(current_step or "初始化"), "err")
+            ui.append_log(tostring(message), "err")
+            ui.append_log("请重启手环后再试", "warn")
+            set_home_status("err", "安装失败", "点击卡片看日志")
+            ui.set_install_row("查看错误日志", "请重启手环后重试", true)
+        end
+    elseif completed == "clear" then
+        ui.set_log_busy(false)
+        if success then
+            ui.set_log_title("清理完成")
+            ui.append_log(tostring(message), "ok")
+            set_home_status("warn", "环境已清理", "请重启手环")
+        else
+            ui.set_log_title("清理失败")
+            ui.append_log(tostring(message), "err")
+            set_home_status("err", "清理失败", "点击卡片看日志")
+        end
+    end
+    update_rows()
 end)
+
+ui.on_delete(function()
+    runner.cancel()
+    native_loader.release()
+    operation = nil
+end)
+
+ui.set_status("idle", "正在校验", "读取设备配置")
+ui.set_install_row(nil, nil, false)
+ui.set_clear_row(false, false)
 
 start_operation("startup", function()
     -- os.execute recovery must finish synchronously while initial pmain is
@@ -899,5 +1365,5 @@ start_operation("startup", function()
     checkpoint("读取设备安装配置")
     check(select_target(), "Installer profile unavailable")
     check(resources_ready(), "Installer resources unavailable")
-    return "Ready\n启动校验完成，点击 Run 开始"
+    return "ok"
 end)
