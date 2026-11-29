@@ -780,9 +780,10 @@ local function run_all_steps()
     return true
 end
 
+local screen_width, screen_height = lvgl.HOR_RES(), lvgl.VER_RES()
 local rootbase = lvgl.Object(nil, {
-    w = lvgl.HOR_RES(),
-    h = lvgl.VER_RES(),
+    w = screen_width,
+    h = screen_height,
     bg_color = 0,
     bg_opa = lvgl.OPA(100),
     border_width = 0,
@@ -797,29 +798,64 @@ local root = lvgl.Object(rootbase, {
     bg_opa = 0,
     bg_color = 0,
     align = lvgl.ALIGN.CENTER,
-    w = lvgl.HOR_RES(),
-    h = lvgl.VER_RES(),
-    flex = {
-        flex_direction = "row",
-        flex_wrap = "wrap",
-        justify_content = "center",
-        align_items = "center",
-        align_content = "center",
-    },
+    w = screen_width,
+    h = screen_height,
 })
 root:clear_flag(lvgl.FLAG.SCROLLABLE)
 if lvgl.FLAG.EVENT_BUBBLE then root:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
 
-local title = lvgl.Label(root, {
-    text_font = lvgl.Font("MiSans-Regular", 18),
-    text = "Canopus Installer R3",
-    text_color = '#eee',
-    w = 196,
-    h = 40,
-    align = lvgl.ALIGN.CENTER,
-})
-if lvgl.FLAG.EVENT_BUBBLE then title:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
+do
+    local title_panel = lvgl.Object(root, {
+        w = 192,
+        h = 58,
+        align = lvgl.ALIGN.TOP_MID,
+        radius = 29,
+        bg_color = '#262b33',
+        bg_opa = lvgl.OPA(100),
+        border_width = 0,
+    })
+    title_panel:clear_flag(lvgl.FLAG.SCROLLABLE)
+    title_panel:clear_flag(lvgl.FLAG.CLICKABLE)
+    if lvgl.FLAG.EVENT_BUBBLE then title_panel:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
 
+    local title = "Canopus Installer R9"
+    local font = lvgl.Font("MiSans-Regular", 16)
+    -- Bring the text close to the curved edge while keeping the glyphs inside it.
+    local radius, crown_y = 98, 11
+    local glyph_width, glyph_height = 18, 22
+    -- Approximate MiSans advances at 16 px, including one pixel of tracking.
+    local advances = { [" "] = 6, C = 12, I = 5, R = 12, l = 5, r = 7, s = 9, t = 7 }
+    local title_width = 0
+    for glyph in title:gmatch(".") do
+        title_width = title_width + (advances[glyph] or 10)
+    end
+    local arc_distance = -title_width / 2
+    for glyph in title:gmatch(".") do
+        local advance = advances[glyph] or 10
+        if glyph ~= " " then
+            local angle = (arc_distance + advance / 2) / radius
+            local x = screen_width / 2 + radius * math.sin(angle)
+            local y = crown_y + radius * (1 - math.cos(angle))
+            local label = lvgl.Label(root, {
+                w = glyph_width,
+                h = glyph_height,
+                x = math.floor(x - glyph_width / 2 + 0.5),
+                y = math.floor(y - glyph_height / 2 + 0.5),
+                text_font = font,
+                text = glyph,
+                text_color = '#eee',
+                text_align = 2, -- LV_TEXT_ALIGN_CENTER
+                transform_angle = math.floor(math.deg(angle) * 10 + 0.5),
+                transform_pivot_x = glyph_width / 2,
+                transform_pivot_y = glyph_height / 2,
+            })
+            if lvgl.FLAG.EVENT_BUBBLE then label:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
+        end
+        arc_distance = arc_distance + advance
+    end
+end
+
+local status_top, first_button_top = 60, 314
 status = lvgl.Label(root, {
     text_font = lvgl.Font("MiSans-Regular", 14),
     text = "Loading installer...",
@@ -828,7 +864,8 @@ status = lvgl.Label(root, {
     bg_opa = 0,
     pad_all = 4,
     w = 196,
-    h = 246,
+    h = first_button_top - status_top,
+    align = { type = lvgl.ALIGN.TOP_MID, x_ofs = 0, y_ofs = status_top },
 })
 if lvgl.FLAG.EVENT_BUBBLE then status:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
 
@@ -838,13 +875,17 @@ if not resources_available then
     return
 end
 
+local button_top = first_button_top
+local button_height = 44
 local function make_button(text, color, on_clicked)
     local button = lvgl.Object(root, {
         w = 184,
-        h = 48,
+        h = button_height,
+        align = { type = lvgl.ALIGN.TOP_MID, x_ofs = 0, y_ofs = button_top },
         bg_color = color,
         bg_opa = lvgl.OPA(100),
     })
+    button_top = button_top + button_height + 2
     button:clear_flag(lvgl.FLAG.SCROLLABLE)
     button:add_flag(lvgl.FLAG.CLICKABLE)
     if lvgl.FLAG.EVENT_BUBBLE then button:add_flag(lvgl.FLAG.EVENT_BUBBLE) end

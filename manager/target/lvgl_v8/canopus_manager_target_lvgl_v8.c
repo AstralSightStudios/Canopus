@@ -35,6 +35,7 @@
 #define CANOPUS_TARGET_UI_MAX_LABELS 6u
 #define CANOPUS_TARGET_UI_MAX_IMAGES 2u
 #define CANOPUS_TARGET_UI_MAX_PROGRESS 4u
+#define CANOPUS_TARGET_PROGRESS_HEIGHT 12
 #define CANOPUS_TARGET_MODULE_FLAG_SIGNATURE_OK (1u << 0)
 #define CANOPUS_TARGET_ROW_STATUS 1u
 #define CANOPUS_TARGET_ROW_ACTION 2u
@@ -65,6 +66,7 @@
 #define CANOPUS_UI_CARD_GAP 8
 #define CANOPUS_UI_SUBTITLE_GAP 4
 #define CANOPUS_UI_SWITCH_WIDTH 44
+#define CANOPUS_UI_BOTTOM_SPACE 56
 #else
 #define CANOPUS_UI_MARGIN 8
 #define CANOPUS_UI_INSET 14
@@ -308,6 +310,9 @@ struct canopus_target_ui_backend {
     void *page_shell;
     void *page_title;
     void *content_root;
+#if defined(CANOPUS_MGR_APPINFO_1028)
+    void *bottom_spacer;
+#endif
     void *rows[CANOPUS_TARGET_UI_MAX_ROWS];
     void *row_labels[CANOPUS_TARGET_UI_MAX_ROWS];
     void *row_values[CANOPUS_TARGET_UI_MAX_ROWS];
@@ -315,9 +320,7 @@ struct canopus_target_ui_backend {
     void *images[CANOPUS_TARGET_UI_MAX_IMAGES];
     void *progress[CANOPUS_TARGET_UI_MAX_PROGRESS];
     uint32_t image_resources[CANOPUS_TARGET_UI_MAX_IMAGES];
-    int32_t progress_minimum[CANOPUS_TARGET_UI_MAX_PROGRESS];
-    int32_t progress_maximum[CANOPUS_TARGET_UI_MAX_PROGRESS];
-    int32_t progress_value[CANOPUS_TARGET_UI_MAX_PROGRESS];
+    int32_t progress_percent[CANOPUS_TARGET_UI_MAX_PROGRESS];
     uint8_t row_kinds[CANOPUS_TARGET_UI_MAX_ROWS];
     canopus_ui_node_id row_keys[CANOPUS_TARGET_UI_MAX_ROWS];
     struct canopus_target_ui_binding bindings[CANOPUS_TARGET_UI_MAX_ROWS];
@@ -991,6 +994,7 @@ static int target_find_row(struct canopus_target_ui_backend *backend,
  * flag is set. */
 #define CANOPUS_TARGET_FLAG_CLICKABLE UINT32_C(0x02)
 #define CANOPUS_TARGET_FLAG_HIDDEN UINT32_C(0x01)
+#define CANOPUS_TARGET_FLAG_SCROLLABLE UINT32_C(0x10)
 
 static void target_set_flag(void *object, uint32_t flag, uint32_t on)
 {
@@ -1183,6 +1187,27 @@ static void *manager_label_create(void *parent, uint32_t role)
     return label;
 }
 
+static int32_t target_progress_percent(const struct canopus_ui_value_v1 *value)
+{
+    /* The firmware multiplies the unscaled value by the bar width in int32_t.
+     * Convert arbitrary SDK ranges to a stock 0–100 bar without 64-bit division. */
+    uint32_t span = (uint32_t)value->maximum - (uint32_t)value->minimum;
+    uint32_t offset = (uint32_t)value->value - (uint32_t)value->minimum;
+    uint64_t scaled_offset = (uint64_t)offset * 100u;
+    uint32_t low = 0u;
+    uint32_t high = 100u;
+
+    while (low < high) {
+        uint32_t mid = (low + high + 1u) / 2u;
+        if ((uint64_t)mid * span <= scaled_offset) {
+            low = mid;
+        } else {
+            high = mid - 1u;
+        }
+    }
+    return (int32_t)low;
+}
+
 static int32_t target_ui_apply(
     void *cookie, const struct canopus_ui_snapshot_v1 *snapshot)
 {
@@ -1260,7 +1285,9 @@ static int32_t target_ui_apply(
             continue;
         }
         if (type == CANOPUS_UI_NODE_PROGRESS) {
-            visible_progress++;
+            if ((snapshot->nodes[i].flags & CANOPUS_UI_NODE_FLAG_VISIBLE) != 0u) {
+                visible_progress++;
+            }
             continue;
         }
         if (type != CANOPUS_UI_NODE_STATUS_ROW &&
@@ -1454,31 +1481,32 @@ static int32_t target_ui_apply(
         if (node->type == CANOPUS_UI_NODE_PROGRESS) {
             const struct canopus_ui_layout_v1 *layout = &snapshot->layouts[i];
             const struct canopus_ui_value_v1 *value = &snapshot->values[i];
-            if (layout->width <= 0 || layout->height <= 0 ||
-                value->minimum >= value->maximum) return -1;
+            int32_t width = layout->width > 0 ? layout->width : CANOPUS_UI_WIDTH;
+            int32_t height = layout->height > 0 ? layout->height
+                                                : CANOPUS_TARGET_PROGRESS_HEIGHT;
+            int32_t percent;
+            int created;
+            if ((node->flags & CANOPUS_UI_NODE_FLAG_VISIBLE) == 0u) {
+                continue;
+            }
+            if (value->minimum >= value->maximum || value->value < value->minimum ||
+                value->value > value->maximum) return -1;
+            percent = target_progress_percent(value);
             object = backend->progress[progress_used];
-            if (object == NULL) {
+            created = object == NULL;
+            if (created) {
                 object = bar_create(backend->content_root);
                 if (object == NULL) return -1;
                 backend->progress[progress_used] = object;
-                bar_set_range(object, value->minimum, value->maximum);
-                bar_set_value(object, value->value, 0u);
-                backend->progress_minimum[progress_used] = value->minimum;
-                backend->progress_maximum[progress_used] = value->maximum;
-                backend->progress_value[progress_used] = value->value;
-            } else {
-                if (backend->progress_minimum[progress_used] != value->minimum ||
-                    backend->progress_maximum[progress_used] != value->maximum) {
-                    bar_set_range(object, value->minimum, value->maximum);
-                    backend->progress_minimum[progress_used] = value->minimum;
-                    backend->progress_maximum[progress_used] = value->maximum;
-                }
-                if (backend->progress_value[progress_used] != value->value) {
-                    bar_set_value(object, value->value, 0u);
-                    backend->progress_value[progress_used] = value->value;
-                }
+                target_set_flag(object, CANOPUS_TARGET_FLAG_CLICKABLE |
+                                CANOPUS_TARGET_FLAG_SCROLLABLE, 0u);
+                bar_set_range(object, 0, 100);
             }
-            set_size(object, layout->width, layout->height);
+            if (created || backend->progress_percent[progress_used] != percent) {
+                bar_set_value(object, percent, 0u);
+                backend->progress_percent[progress_used] = percent;
+            }
+            set_size(object, width, height);
             target_set_hidden(object, 0u);
             if (previous == NULL) {
                 align_to(object, backend->content_root,
@@ -1703,6 +1731,27 @@ static int32_t target_ui_apply(
     for (i = (uint16_t)progress_used; i < CANOPUS_TARGET_UI_MAX_PROGRESS; i++) {
         if (backend->progress[i] != NULL) target_set_hidden(backend->progress[i], 1u);
     }
+#if defined(CANOPUS_MGR_APPINFO_1028)
+    if (backend->page_index < CANOPUS_TARGET_PAGE_MODULE_UI && previous != NULL) {
+        if (backend->bottom_spacer == NULL) {
+            void *spacer = object_create(backend->content_root, 0);
+            if (spacer != NULL) {
+                target_unpadded(spacer);
+                target_transparent(spacer);
+                target_set_flag(spacer, CANOPUS_TARGET_FLAG_CLICKABLE |
+                                CANOPUS_TARGET_FLAG_SCROLLABLE, 0u);
+                set_size(spacer, 1, CANOPUS_UI_BOTTOM_SPACE);
+                backend->bottom_spacer = spacer;
+            }
+        }
+        /* The spacer follows the last visible row so the list can scroll
+         * that row clear of the lower curved edge. */
+        if (backend->bottom_spacer != NULL) {
+            align_to(backend->bottom_spacer, previous,
+                     CANOPUS_TARGET_ALIGN_OUT_BOTTOM_MID, 0, 0);
+        }
+    }
+#endif
 #if defined(FW_LV_OBJECT_SCROLL_TO_Y)
     {
         /* A page that was scrolled and is then redrawn with other content (the
@@ -1729,14 +1778,17 @@ static int32_t target_ui_apply(
     return 0;
 }
 
-/* Only the stock page title is implemented here: lvx_page_title_create owns the
- * header, and no v8 style/font/colour entry is recovered, so the semantic
- * styles and the message-box component stay undeclared. */
+/* Advertise the stock title and the Band 10 bar independently of the generic
+ * layout, styles and extended components. */
 static const struct canopus_ui_backend_v1 target_ui_backend_api = {
     sizeof(struct canopus_ui_backend_v1),
     CANOPUS_UI_ABI_MAJOR,
     CANOPUS_UI_ABI_MINOR,
+#if defined(CANOPUS_MGR_APPINFO_1028)
+    CANOPUS_UI_CAP_NAVIGATION_HEADER | CANOPUS_UI_CAP_PROGRESS,
+#else
     CANOPUS_UI_CAP_NAVIGATION_HEADER,
+#endif
     target_ui_apply,
     0,
 };
