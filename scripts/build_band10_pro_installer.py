@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -18,6 +19,7 @@ PROGRESS = ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-11/src/progress
 def render() -> str:
     source = (FAMILY / "src/main.lua").read_text(encoding="utf-8")
     replacements = {
+        "-- @CANOPUS_VERSION@": f"local CANOPUS_VERSION = {json.dumps(generate_installer_ui_assets.canopus_version())}",
         "-- @CANOPUS_PROGRESS@": "local progress = (function()\n" + PROGRESS.read_text(encoding="utf-8") + "\nend)()",
         "-- @CANOPUS_UI@": "local installer_ui = (function()\n" + (COMMON / "installer_ui.lua").read_text(encoding="utf-8") + "\nend)()",
     }

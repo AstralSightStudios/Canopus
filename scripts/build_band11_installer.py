@@ -74,6 +74,7 @@ def render(target_id=TARGET):
     lua_profile += "}"
     source = (FAMILY / "src/main.lua").read_text()
     replacements = {
+        "-- @CANOPUS_VERSION@": f"local CANOPUS_VERSION = {json.dumps(generate_installer_ui_assets.canopus_version())}",
         "-- @CANOPUS_RECOVERY@": "local recovery = (function()\n" + (FAMILY / "src/recover_execute.lua").read_text() + "\nend)()",
         "-- @CANOPUS_PROFILE@": lua_profile,
         "-- @CANOPUS_NATIVE_LOADER@": "local native_loader = (function()\n" + (FAMILY / "src/native_loader.lua").read_text() + "\nend)()",

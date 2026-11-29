@@ -8,6 +8,7 @@
 -- Each checkpoint paints a log line before the next operation. The native
 -- cache/exec sequence remains synchronous and has no yield inside it.
 
+-- @CANOPUS_VERSION@
 -- @CANOPUS_RECOVERY@
 -- @CANOPUS_PROFILE@
 -- @CANOPUS_NATIVE_LOADER@
@@ -34,6 +35,7 @@ if recovered and type(debug.getupvalue) == "function" then
 end
 local lvgl = require("lvgl")
 
+local VERSION_LABEL = "v" .. CANOPUS_VERSION
 local TARGET_ID = PROFILE and PROFILE.target_id
 local FIRMWARE_VERSION = PROFILE and PROFILE.firmware_version
 local MANAGER_ICON_RESOURCE = SCRIPT_PATH .. "manager_icon.bin"
@@ -47,6 +49,7 @@ local CPC2_ABI_MAJOR = 2
 local CMD_QUERY_DEVICE = 9
 local CMD_INSTALL = 13           -- NATIVE_STAGE: payload-free INSTALL stages 0..2
 local CMD_RESTORE_AFTER_BOOT = 14
+local CMD_OPEN_MANAGER = 29
 local RESULT_COMPLETED = 5
 local request_id = 0
 
@@ -56,12 +59,10 @@ local stage1_resource
 local stage2_resource
 local supervisor_resource
 local boot_resource
-local run_attempted = false
-local clear_armed = false
+local primary_mode = "install"
 local runner, operation, current_step
 local resources_available = false
 local ui
-local home_state = { kind = "idle", title = "正在初始化", sub = "请稍候" }
 
 local function checkpoint(text, level)
     runner.checkpoint({ text = tostring(text), level = level or "info" })
@@ -325,16 +326,27 @@ local steps = {
       progress = "发布应用列表入口" },
 }
 
-local function set_home_status(kind, title_text, sub_text)
-    home_state = { kind = kind, title = title_text, sub = sub_text }
-    ui.set_status(kind, title_text, sub_text)
+local function open_manager()
+    local reply, message = exchange(CMD_OPEN_MANAGER, nil, CPC2_HEADER)
+    if not reply then return false, message end
+    local result = u32le(reply, 28)
+    if result ~= RESULT_COMPLETED then
+        local code = device_error()
+        return false, string.format("result=%d error=%d", result, code)
+    end
+    return true
+end
+
+local function primary_label()
+    if primary_mode == "open" then return "打开 Canopus" end
+    return "安装 Canopus"
 end
 
 local function update_rows()
-    local busy = operation ~= nil
-    local ready = resources_available and not busy
-    ui.set_install_row(nil, nil, ready)
-    ui.set_clear_row(clear_armed, ready)
+    local ready = resources_available and operation == nil
+    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled")
+    ui.set_clear_enabled(ready)
+    ui.set_log_enabled(ready)
 end
 
 local function run_all_steps()
@@ -352,12 +364,13 @@ local function start_operation(name, work)
     if not ok then
         operation = nil
         if name == "startup" then
-            set_home_status("err", "启动失败", "定时器不可用")
+            ui.set_status("err", "启动失败", "定时器不可用")
         else
+            primary_mode = "disabled"
             ui.set_log_title("启动失败")
             ui.append_log("无法启动进度显示: " .. tostring(message), "err")
             ui.set_log_busy(false)
-            set_home_status("err", "执行失败", "点击卡片看日志")
+            ui.set_status("err", "执行失败", "查看日志排查")
         end
         update_rows()
         return false
@@ -366,27 +379,29 @@ local function start_operation(name, work)
 end
 
 local function click_install()
-    if operation or not resources_available then return end
-    if clear_armed then
-        clear_armed = false
-        ui.set_status(home_state.kind, home_state.title, home_state.sub)
-        ui.set_clear_row(false, true)
-    end
-    if run_attempted then
-        if ui.has_logs() then ui.open_log(nil, false) end
+    if operation or not resources_available or primary_mode == "disabled" then return end
+    if primary_mode == "open" then
+        local ok, message = open_manager()
+        if not ok then
+            ui.open_log("打开失败", not ui.has_logs())
+            ui.set_log_busy(false)
+            ui.append_log("无法打开 Canopus 管理器: " .. tostring(message), "err")
+            update_rows()
+        end
         return
     end
     if profile.device_status == "DEVICE_REJECTED" then
+        primary_mode = "disabled"
         ui.open_log("已阻止安装", true)
         ui.set_log_busy(false)
         ui.append_log("当前 stage-0 候选地址已被拒绝，禁止加载。", "err")
-        set_home_status("err", "禁止加载", "候选地址已拒")
+        ui.set_status("err", "禁止加载", "候选地址已拒")
+        update_rows()
         return
     end
-    run_attempted = true
     ui.open_log("正在安装", true)
     ui.set_log_busy(true)
-    ui.append_log("Canopus Installer", "dim")
+    ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log("目标: " .. tostring(target_id), "dim")
     start_operation("run", function()
         checkpoint("复核 Supervisor 文件")
@@ -408,22 +423,18 @@ end
 
 local function click_clear()
     if operation or not resources_available then return end
-    if not clear_armed then
-        clear_armed = true
-        ui.set_clear_row(true, true)
-        ui.set_status("warn", "确认清理", "再次点击删除")
-        return
-    end
-    clear_armed = false
     ui.open_log("正在清理", true)
     ui.set_log_busy(true)
-    ui.append_log("Canopus Installer", "dim")
+    ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log("操作: 清理 /data/canopus", "dim")
     start_operation("clear", function()
         checkpoint("正在删除 /data/canopus")
         check(run("rm -rf /data/canopus"), "清理命令执行失败")
         checkpoint("/data/canopus 已移除", "ok")
-        return "环境已清理，请重启手环后再重新安装"
+        if supervisor_present() then
+            return "环境已清理，请重启手环后再重新安装"
+        end
+        return "环境已清理，可直接重新安装"
     end)
 end
 
@@ -435,9 +446,10 @@ ui = installer_ui.create(lvgl, {
 })
 
 if not recovered or not control_open then
-    set_home_status("err", "固件不支持", FIRMWARE_VERSION or "版本不匹配")
-    ui.set_install_row("安装 Canopus", "当前固件暂不支持", false)
-    ui.set_clear_row(false, false)
+    ui.set_status("err", "固件不支持", FIRMWARE_VERSION or "版本不匹配")
+    ui.set_install_row("安装 Canopus", false)
+    ui.set_clear_enabled(false)
+    ui.set_log_enabled(false)
     if recovery_error then print("[canopus-installer-prod:band11] startup failed: " .. recovery_error) end
     return
 end
@@ -446,9 +458,7 @@ runner = progress.new(lvgl, function(entry)
     local text = type(entry) == "table" and entry.text or tostring(entry)
     local level = type(entry) == "table" and entry.level or "info"
     current_step = text
-    if operation == "startup" then
-        ui.set_status("idle", "正在校验", "检查安装资源")
-    else
+    if operation ~= "startup" then
         ui.append_log(text, level)
     end
 end, function(success, message)
@@ -458,39 +468,49 @@ end, function(success, message)
         resources_available = success
         if success then
             if supervisor_present() then
-                set_home_status("ok", "正在运行", FIRMWARE_VERSION or "环境已就绪")
+                primary_mode = "open"
+                ui.set_status("ok", "运行中", VERSION_LABEL)
             else
-                set_home_status("ok", "准备就绪", FIRMWARE_VERSION or "点击开始安装")
+                primary_mode = "install"
+                ui.set_status("idle", "未安装", VERSION_LABEL)
             end
         else
-            set_home_status("err", "资源异常", "安装包不完整")
+            primary_mode = "disabled"
+            ui.set_status("err", "安装包异常", "资源不完整")
         end
     elseif completed == "run" then
         ui.set_log_busy(false)
         if success then
+            primary_mode = "open"
             ui.set_log_title("安装完成")
             ui.append_log(tostring(message), "ok")
             ui.append_log("可点击下方按钮返回首页", "dim")
-            set_home_status("ok", "安装完成", "点击卡片看日志")
-            ui.set_install_row("查看安装日志", "单次开机仅安装一次", true)
+            ui.set_status("ok", "运行中", VERSION_LABEL)
         else
+            primary_mode = "disabled"
             ui.set_log_title("安装失败")
             ui.append_log("失败步骤: " .. tostring(current_step or "初始化"), "err")
             ui.append_log(tostring(message), "err")
             ui.append_log("请重启手环后再试", "warn")
-            set_home_status("err", "安装失败", "点击卡片看日志")
-            ui.set_install_row("查看错误日志", "请重启手环后重试", true)
+            ui.set_status("err", "安装失败", "请重启后重试")
         end
     elseif completed == "clear" then
         ui.set_log_busy(false)
         if success then
             ui.set_log_title("清理完成")
             ui.append_log(tostring(message), "ok")
-            set_home_status("warn", "环境已清理", "请重启手环")
+            if supervisor_present() then
+                primary_mode = "disabled"
+                ui.set_status("warn", "需重启", "环境已清理")
+            else
+                primary_mode = "install"
+                ui.set_status("idle", "未安装", VERSION_LABEL)
+            end
         else
             ui.set_log_title("清理失败")
             ui.append_log(tostring(message), "err")
-            set_home_status("err", "清理失败", "点击卡片看日志")
+            primary_mode = supervisor_present() and "open" or "install"
+            ui.set_status("err", "清理失败", "查看日志排查")
         end
     end
     update_rows()
@@ -502,9 +522,10 @@ ui.on_delete(function()
     operation = nil
 end)
 
-ui.set_status("idle", "正在校验", "读取设备配置")
-ui.set_install_row(nil, nil, false)
-ui.set_clear_row(false, false)
+ui.set_status("idle", "检查中", VERSION_LABEL)
+ui.set_install_row("安装 Canopus", false)
+ui.set_clear_enabled(false)
+ui.set_log_enabled(false)
 
 start_operation("startup", function()
     -- os.execute recovery must finish synchronously while initial pmain is

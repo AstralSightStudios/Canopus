@@ -52,7 +52,7 @@ class Band10Pro:
     wake_taps = [(168, 240), (168, 240)]
     pair_wake = [(168, 240), (168, 240)]
     pair_confirm = (250, 435)
-    run = (168, 228)                  # install action row below status card
+    run = (168, 216)                  # install action row below status card
     idle = (168, 28)                  # inert header area on home and log pages
     run_taps = (16, 2.2)
     dot = (168, 22)                   # the notification dot the loaded Supervisor posts
@@ -88,7 +88,7 @@ class Band11:
     wake_taps = [(106, 20)]
     pair_wake = [(106, 260)]
     pair_confirm = (106, 478)
-    run = (106, 246)                  # install action row below status card
+    run = (106, 237)                  # install action row below status card
     idle = (106, 30)                  # inert header area on home and log pages
     run_taps = (15, 3.0)
     dot = None
@@ -291,8 +291,8 @@ def package_installer(work):
     else:
         production = ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-10-pro"
         sources = [production / name for name in
-                   ("main.lua", "manager_icon.bin", "status_ok.bin", "status_warn.bin",
-                    "status_err.bin", f"canopus_supervisor-{P.target}.bin")]
+                   ("main.lua", "manager_icon.bin", "status_idle.bin", "status_ok.bin",
+                    "status_warn.bin", "status_err.bin", f"canopus_supervisor-{P.target}.bin")]
         boot_bin = production / f"canopus_boot-{P.target}.bin"
         if boot_bin.exists():
             sources.append(boot_bin)

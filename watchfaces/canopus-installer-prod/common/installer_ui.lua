@@ -4,10 +4,10 @@
 local M = {}
 
 local STATUS_THEMES = {
+    idle = { bg = 0x676767, sub = 0xe2e2e2, asset = "status_idle.bin" },
     ok = { bg = 0x1da362, sub = 0xc6e8d8, asset = "status_ok.bin" },
     warn = { bg = 0xdf9725, sub = 0xf7e5c8, asset = "status_warn.bin" },
     err = { bg = 0xda593c, sub = 0xf6d5ce, asset = "status_err.bin" },
-    idle = { bg = 0x262626, sub = 0xbfbfbf, asset = nil },
 }
 
 local LOG_STYLES = {
@@ -19,6 +19,8 @@ local LOG_STYLES = {
     raw = { color = 0xd8dee9, prefix = "" },
 }
 
+local CLEAR_CONFIRM_MS = 4000
+
 function M.create(lvgl, opts)
     opts = opts or {}
     local script_path = opts.script_path or SCRIPT_PATH or ""
@@ -28,12 +30,15 @@ function M.create(lvgl, opts)
 
     local card_w = wide and 324 or 204
     local row_w = wide and 324 or 204
+    local row_h = wide and 72 or 74
+    local row_gap = 12
     local card_x = math.floor((width - card_w) / 2)
     local row_x = math.floor((width - row_w) / 2)
     local header_h = wide and 56 or 68
     local card_y = header_h + (wide and 12 or 18)
-    local install_y = card_y + 100 + 12
-    local clear_y = install_y + 96 + 8
+    local install_y = card_y + 100 + (wide and 12 or 14)
+    local clear_y = install_y + row_h + row_gap
+    local log_y = clear_y + row_h + row_gap
 
     local FLAG = lvgl.FLAG or {}
     local ALIGN = lvgl.ALIGN or {}
@@ -164,9 +169,9 @@ function M.create(lvgl, opts)
     })
     enable_watchface_bubble(home_page, true)
 
-    local page_title = create_header(home_page, opts.title or "Canopus", true)
+    create_header(home_page, opts.title or "Canopus", true)
 
-    -- Status card matching Corona's home status card (radius 32, clip_corner).
+    -- Pure status display card matching Corona's home card (radius 32, clip_corner).
     local status_card = lvgl.Object(home_page, {
         w = card_w, h = 100,
         bg_color = STATUS_THEMES.idle.bg, bg_opa = lvgl.OPA(100),
@@ -191,7 +196,7 @@ function M.create(lvgl, opts)
     local text_col_w = wide and 183 or 134
     local status_title = lvgl.Label(status_card, {
         text_font = make_font(wide and 32 or 30, true),
-        text = "正在初始化",
+        text = "检查中",
         text_color = 0xffffff,
         w = text_col_w,
         align = pos(14, wide and 12 or 14),
@@ -200,67 +205,105 @@ function M.create(lvgl, opts)
 
     local status_sub = lvgl.Label(status_card, {
         text_font = make_font(wide and 22 or 17, true),
-        text = "请稍候",
+        text = "",
         text_color = STATUS_THEMES.idle.sub,
         w = text_col_w,
         align = pos(14, 54),
     })
     enable_watchface_bubble(status_sub, false)
 
-    -- HyperOS system action rows (#222222, radius 24, height 96).
-    local function create_action_row(y, title_text, sub_text, title_color, on_tap)
+    -- Single-line centered HyperOS action rows (#222222, radius 24, height 80).
+    local function create_action_row(y, title_text, title_color)
         local row = lvgl.Object(home_page, {
-            w = row_w, h = 96,
+            w = row_w, h = row_h,
             bg_color = 0x222222, bg_opa = lvgl.OPA(100),
             border_width = 0, pad_all = 0, radius = 24,
             align = pos(row_x, y),
         })
         enable_watchface_bubble(row, true)
-        local pad_x = wide and 16 or 14
-        local label_w = row_w - pad_x * 2
         local title_label = lvgl.Label(row, {
-            text_font = make_font(wide and 28 or 25, true),
+            text_font = make_font(wide and 28 or 24, true),
             text = title_text,
             text_color = title_color,
-            w = label_w,
-            align = pos(pad_x, 16),
+            align = ALIGN.CENTER or 0,
         })
         enable_watchface_bubble(title_label, false)
-        local sub_label = lvgl.Label(row, {
-            text_font = make_font(wide and 20 or 17, false),
-            text = sub_text,
-            text_color = 0x999999,
-            w = label_w,
-            align = pos(pad_x, 54),
-        })
-        enable_watchface_bubble(sub_label, false)
-        local item = {
+        return {
             obj = row,
             title = title_label,
-            sub = sub_label,
             default_color = title_color,
             enabled = true,
         }
-        bind_click(row, function()
-            if item.enabled and on_tap then on_tap() end
-        end)
-        return item
     end
 
-    local install_row = create_action_row(
-        install_y,
-        "安装 Canopus",
-        wide and "加载运行环境并注册管理器" or "加载并注册管理器",
-        0xffffff,
-        opts.on_install
-    )
-    local clear_row = create_action_row(
-        clear_y,
-        "清理环境",
-        wide and "删除 /data/canopus 配置与数据" or "移除配置与模块数据",
-        0xff5c5c,
-        opts.on_clear
-    )
+    local install_row = create_action_row(install_y, "安装 Canopus", 0xffffff)
+    local clear_row = create_action_row(clear_y, "清理环境", 0xff5c5c)
+    local log_row = create_action_row(log_y, "查看日志", 0xffffff)
+    log_row.enabled = false
+    log_row.title:set { text_color = 0x666666 }
+
+    -- Clear confirmation state lives strictly on clear_row (never alters status_card)
+    -- and auto-disarms after CLEAR_CONFIRM_MS to prevent stale destructive arming.
+    local clear_armed = false
+    local clear_timer = nil
+
+    local function cancel_clear_timer()
+        if clear_timer then
+            local old = clear_timer
+            clear_timer = nil
+            pcall(old.delete, old)
+        end
+    end
+
+    local function disarm_clear()
+        cancel_clear_timer()
+        clear_armed = false
+        clear_row.obj:set { bg_color = 0x222222 }
+        clear_row.title:set {
+            text = "清理环境",
+            text_color = clear_row.enabled and clear_row.default_color or 0x666666,
+        }
+    end
+
+    local function arm_clear()
+        cancel_clear_timer()
+        clear_armed = true
+        clear_row.obj:set { bg_color = 0x3b2316 }
+        clear_row.title:set { text = "再次点击确认", text_color = 0xffbd44 }
+        if type(lvgl.Timer) == "function" then
+            local ok, created = pcall(lvgl.Timer, {
+                period = CLEAR_CONFIRM_MS,
+                repeat_count = 1,
+                cb = function()
+                    clear_timer = nil
+                    if clear_armed then disarm_clear() end
+                end,
+            })
+            if ok and created then clear_timer = created end
+        end
+    end
+
+    bind_click(install_row.obj, function()
+        if clear_armed then
+            disarm_clear()
+            return
+        end
+        if install_row.enabled and opts.on_install then opts.on_install() end
+    end)
+
+    bind_click(clear_row.obj, function()
+        if not clear_row.enabled then return end
+        if not clear_armed then
+            arm_clear()
+            return
+        end
+        disarm_clear()
+        if opts.on_clear then opts.on_clear() end
+    end)
+
+    bind_click(status_card, function()
+        if clear_armed then disarm_clear() end
+    end)
 
     -- Secondary scrollable log page (KernelSU-style live console).
     local log_page = lvgl.Object(rootbase, {
@@ -343,14 +386,26 @@ function M.create(lvgl, opts)
         show_home()
     end)
 
-    bind_click(status_card, function()
-        if log_has_entries then show_log() end
+    bind_click(log_row.obj, function()
+        if clear_armed then
+            disarm_clear()
+            return
+        end
+        if log_row.enabled and log_has_entries then show_log() end
     end)
 
-    local function set_row_enabled(item, enabled, active_color)
-        item.enabled = enabled and true or false
-        item.title:set { text_color = enabled and (active_color or item.default_color) or 0x666666 }
-        item.sub:set { text_color = enabled and 0x999999 or 0x555555 }
+    local function sync_log_row()
+        local active = log_row.enabled and log_has_entries
+        log_row.title:set { text_color = active and log_row.default_color or 0x666666 }
+    end
+
+    local delete_callbacks = { cancel_clear_timer }
+    if EVENT.DELETE and rootbase.onevent then
+        rootbase:onevent(EVENT.DELETE, function()
+            for i = 1, #delete_callbacks do
+                pcall(delete_callbacks[i])
+            end
+        end)
     end
 
     local api = {
@@ -373,33 +428,43 @@ function M.create(lvgl, opts)
         end
     end
 
-    function api.set_install_row(title_text, sub_text, enabled)
+    function api.set_install_row(title_text, enabled)
         if title_text then install_row.title:set { text = tostring(title_text) } end
-        if sub_text then install_row.sub:set { text = tostring(sub_text) } end
-        if enabled ~= nil then set_row_enabled(install_row, enabled, 0xffffff) end
-    end
-
-    function api.set_clear_row(armed, enabled)
-        if armed then
-            clear_row.obj:set { bg_color = 0x3b2316 }
-            clear_row.title:set { text = "确认清理" }
-            clear_row.sub:set { text = "再次点击立即删除" }
-            set_row_enabled(clear_row, enabled ~= false, 0xffbd44)
-        else
-            clear_row.obj:set { bg_color = 0x222222 }
-            clear_row.title:set { text = "清理环境" }
-            clear_row.sub:set { text = wide and "删除 /data/canopus 配置与数据" or "移除配置与模块数据" }
-            set_row_enabled(clear_row, enabled ~= false, 0xff5c5c)
+        if enabled ~= nil then
+            install_row.enabled = enabled and true or false
+            install_row.title:set {
+                text_color = install_row.enabled and install_row.default_color or 0x666666,
+            }
         end
     end
 
+    function api.set_clear_enabled(enabled)
+        clear_row.enabled = enabled and true or false
+        if not clear_row.enabled and clear_armed then
+            disarm_clear()
+        elseif not clear_armed then
+            clear_row.obj:set { bg_color = 0x222222 }
+            clear_row.title:set {
+                text = "清理环境",
+                text_color = clear_row.enabled and clear_row.default_color or 0x666666,
+            }
+        end
+    end
+
+    function api.set_log_enabled(enabled)
+        log_row.enabled = enabled and true or false
+        sync_log_row()
+    end
+
     function api.open_log(title_text, reset)
+        if clear_armed then disarm_clear() end
         if reset then
             for i = 1, #log_lines do
                 if log_lines[i].delete then pcall(log_lines[i].delete, log_lines[i]) end
             end
             log_lines = {}
             log_has_entries = false
+            sync_log_row()
         end
         show_log(title_text)
     end
@@ -432,6 +497,7 @@ function M.create(lvgl, opts)
         if FLAG.SCROLLABLE then line:clear_flag(FLAG.SCROLLABLE) end
         log_lines[#log_lines + 1] = line
         log_has_entries = true
+        sync_log_row()
         if line.scroll_to_view then pcall(line.scroll_to_view, line, false) end
     end
 
@@ -440,8 +506,8 @@ function M.create(lvgl, opts)
     end
 
     function api.on_delete(fn)
-        if EVENT.DELETE and rootbase.onevent then
-            rootbase:onevent(EVENT.DELETE, fn)
+        if type(fn) == "function" then
+            delete_callbacks[#delete_callbacks + 1] = fn
         end
     end
 

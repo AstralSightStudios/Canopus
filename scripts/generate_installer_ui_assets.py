@@ -2,14 +2,16 @@
 """Generate LVGL v9 status-card image .bin assets for production installers.
 
 Reads the pinned RGBA8 PNGs from watchfaces/canopus-installer/assets/ and writes
-status_ok.bin, status_warn.bin, and status_err.bin for either wide (138x145) or
-narrow (92x97) watchface panels using only Python's standard library.
+status_idle.bin, status_ok.bin, status_warn.bin, and status_err.bin for either
+wide (138x145) or narrow (92x97) watchface panels using only Python's standard
+library.
 """
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 import struct
+import tomllib
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,8 +19,10 @@ ASSETS_DIR = ROOT / "watchfaces/canopus-installer/assets"
 V9_HEADER = struct.Struct("<BBHHHHH")
 V9_MAGIC = 0x19
 V9_ARGB8888 = 0x10
+CANVAS_SIZE = (138, 145)
 
 ASSET_SOURCES = (
+    ("status_idle.bin", "status-not-installed.png"),
     ("status_ok.bin", "status-running.png"),
     ("status_warn.bin", "status-config-error.png"),
     ("status_err.bin", "status-unresponsive.png"),
@@ -26,9 +30,33 @@ ASSET_SOURCES = (
 ASSET_NAMES = tuple(name for name, _ in ASSET_SOURCES)
 
 VARIANTS = {
-    "wide": (138, 145),
+    "wide": CANVAS_SIZE,
     "narrow": (92, 97),
 }
+
+
+def canopus_version() -> str:
+    cargo = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+    version = cargo.get("workspace", {}).get("package", {}).get("version")
+    if not isinstance(version, str) or not version:
+        raise ValueError("Cargo.toml missing workspace.package.version")
+    return version
+
+
+def pad_to_canvas(src_w: int, src_h: int, rgba: bytes, dst_w: int, dst_h: int) -> tuple[int, int, bytes]:
+    if (src_w, src_h) == (dst_w, dst_h):
+        return src_w, src_h, rgba
+    if src_w > dst_w or src_h > dst_h:
+        return src_w, src_h, rgba
+    x_ofs = (dst_w - src_w) // 2
+    y_ofs = (dst_h - src_h) // 2
+    out = bytearray(dst_w * dst_h * 4)
+    row_bytes = src_w * 4
+    for y in range(src_h):
+        src_off = y * row_bytes
+        dst_off = ((y + y_ofs) * dst_w + x_ofs) * 4
+        out[dst_off : dst_off + row_bytes] = rgba[src_off : src_off + row_bytes]
+    return dst_w, dst_h, bytes(out)
 
 
 def _paeth(a: int, b: int, c: int) -> int:
@@ -157,6 +185,7 @@ def generate_assets(variant: str) -> dict[str, bytes]:
     result: dict[str, bytes] = {}
     for out_name, src_name in ASSET_SOURCES:
         src_w, src_h, rgba = read_png_rgba(ASSETS_DIR / src_name)
+        src_w, src_h, rgba = pad_to_canvas(src_w, src_h, rgba, *CANVAS_SIZE)
         scaled = resize_rgba(src_w, src_h, rgba, dst_w, dst_h)
         result[out_name] = encode_lvgl_v9(dst_w, dst_h, scaled)
     return result

@@ -6,11 +6,13 @@
 -- Prioritizing Manager ensures the Canopus Manager UI is always accessible,
 -- even if an individual third-party module encounters an activation error.
 
+-- @CANOPUS_VERSION@
 -- @CANOPUS_PROGRESS@
 -- @CANOPUS_UI@
 
 local lvgl = require("lvgl")
 
+local VERSION_LABEL = "v" .. CANOPUS_VERSION
 local TARGET_ID_PREFIX = "xiaomi-band-10-pro-"
 local FIRMWARE_VERSION_PROPERTY = "ro.build.version"
 local FIRMWARE_VERSION_OUTPUT = "/data/canopus-installer-firmware-version.tmp"
@@ -27,15 +29,14 @@ local CPC2_ABI_MAJOR = 2
 local CMD_QUERY_DEVICE = 9
 local CMD_INSTALL = 13           -- NATIVE_STAGE: payload-free INSTALL stages 0..2
 local CMD_RESTORE_AFTER_BOOT = 14
+local CMD_OPEN_MANAGER = 29
 local RESULT_COMPLETED = 5
 local request_id = 0
 
 local runner, operation, current_step
-local run_attempted = false
-local clear_armed = false
+local primary_mode = "install"
 local module_warning = nil
 local ui
-local home_state = { kind = "idle", title = "正在初始化", sub = "请稍候" }
 
 local function checkpoint(text, level)
     runner.checkpoint({ text = tostring(text), level = level or "info" })
@@ -254,15 +255,32 @@ local steps = {
       progress = "更新应用列表", critical = false },
 }
 
-local function set_home_status(kind, title_text, sub_text)
-    home_state = { kind = kind, title = title_text, sub = sub_text }
-    ui.set_status(kind, title_text, sub_text)
+local firmware_version = detect_firmware_version()
+if firmware_version then MODULE_PATH = module_path_for(firmware_version) end
+local module_supported = false
+if MODULE_PATH then module_supported = verify_module_file() end
+
+local function open_manager()
+    local reply, message = exchange(CMD_OPEN_MANAGER, nil, CPC2_HEADER)
+    if not reply then return false, message end
+    local result = u32le(reply, 28)
+    if result ~= RESULT_COMPLETED then
+        local err = device_error()
+        return false, string.format("result=%d error=%d", result, err)
+    end
+    return true
+end
+
+local function primary_label()
+    if primary_mode == "open" then return "打开 Canopus" end
+    return "安装 Canopus"
 end
 
 local function update_rows()
-    local ready = operation == nil
-    ui.set_install_row(nil, nil, ready)
-    ui.set_clear_row(clear_armed, ready)
+    local ready = operation == nil and module_supported
+    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled")
+    ui.set_clear_enabled(ready)
+    ui.set_log_enabled(ready)
 end
 
 local function start_operation(name, work)
@@ -272,37 +290,33 @@ local function start_operation(name, work)
     local ok, message = runner.start(work)
     if not ok then
         operation = nil
+        primary_mode = "disabled"
         ui.set_log_title("启动失败")
         ui.append_log("无法启动进度显示: " .. tostring(message), "err")
         ui.set_log_busy(false)
-        set_home_status("err", "执行失败", "点击卡片看日志")
+        ui.set_status("err", "执行失败", "查看日志排查")
         update_rows()
         return false
     end
     return true
 end
 
-local firmware_version = detect_firmware_version()
-if firmware_version then MODULE_PATH = module_path_for(firmware_version) end
-local module_supported = false
-if MODULE_PATH then module_supported = verify_module_file() end
-
 local function click_install()
-    if operation or not module_supported then return end
-    if clear_armed then
-        clear_armed = false
-        ui.set_status(home_state.kind, home_state.title, home_state.sub)
-        ui.set_clear_row(false, true)
-    end
-    if run_attempted then
-        if ui.has_logs() then ui.open_log(nil, false) end
+    if operation or not module_supported or primary_mode == "disabled" then return end
+    if primary_mode == "open" then
+        local ok, message = open_manager()
+        if not ok then
+            ui.open_log("打开失败", not ui.has_logs())
+            ui.set_log_busy(false)
+            ui.append_log("无法打开 Canopus 管理器: " .. tostring(message), "err")
+            update_rows()
+        end
         return
     end
-    run_attempted = true
     module_warning = nil
     ui.open_log("正在安装", true)
     ui.set_log_busy(true)
-    ui.append_log("Canopus Installer", "dim")
+    ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log("目标: " .. TARGET_ID_PREFIX .. firmware_version, "dim")
     start_operation("run", function()
         checkpoint("复核 Supervisor 文件")
@@ -344,22 +358,18 @@ end
 
 local function click_clear()
     if operation or not module_supported then return end
-    if not clear_armed then
-        clear_armed = true
-        ui.set_clear_row(true, true)
-        ui.set_status("warn", "确认清理", "再次点击删除")
-        return
-    end
-    clear_armed = false
     ui.open_log("正在清理", true)
     ui.set_log_busy(true)
-    ui.append_log("Canopus Installer", "dim")
+    ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log("操作: 清理 /data/canopus", "dim")
     start_operation("clear", function()
         checkpoint("正在删除 /data/canopus")
         check(run("rm -rf /data/canopus"), "清理命令执行失败")
         checkpoint("/data/canopus 已移除", "ok")
-        return "环境已清理，请重启手环后再重新安装"
+        if supervisor_present() then
+            return "环境已清理，请重启手环后再重新安装"
+        end
+        return "环境已清理，可直接重新安装"
     end)
 end
 
@@ -371,9 +381,10 @@ ui = installer_ui.create(lvgl, {
 })
 
 if not module_supported then
-    set_home_status("err", "固件不支持", firmware_version or "未知版本")
-    ui.set_install_row("安装 Canopus", "当前固件暂不支持", false)
-    ui.set_clear_row(false, false)
+    ui.set_status("err", "固件不支持", firmware_version or "未知版本")
+    ui.set_install_row("安装 Canopus", false)
+    ui.set_clear_enabled(false)
+    ui.set_log_enabled(false)
     return
 end
 
@@ -388,33 +399,40 @@ end, function(success, message)
     ui.set_log_busy(false)
     if completed == "run" then
         if success then
+            primary_mode = "open"
             ui.set_log_title("安装完成")
             if module_warning then
                 ui.append_log("部分非关键步骤存在警告，可进入管理器排查。", "warn")
-                set_home_status("warn", "安装完成", "部分模块异常")
+                ui.set_status("warn", "部分异常", "请进管理器排查")
             else
-                set_home_status("ok", "安装完成", "点击卡片看日志")
+                ui.set_status("ok", "运行中", VERSION_LABEL)
             end
             ui.append_log(tostring(message), "ok")
             ui.append_log("可点击下方按钮返回首页", "dim")
-            ui.set_install_row("查看安装日志", "单次开机仅安装一次", true)
         else
+            primary_mode = "disabled"
             ui.set_log_title("安装失败")
             ui.append_log("失败步骤: " .. tostring(current_step or "初始化"), "err")
             ui.append_log(tostring(message), "err")
             ui.append_log("请重启手环后再试", "warn")
-            set_home_status("err", "安装失败", "点击卡片看日志")
-            ui.set_install_row("查看错误日志", "请重启手环后重试", true)
+            ui.set_status("err", "安装失败", "请重启后重试")
         end
     elseif completed == "clear" then
         if success then
             ui.set_log_title("清理完成")
             ui.append_log(tostring(message), "ok")
-            set_home_status("warn", "环境已清理", "请重启手环")
+            if supervisor_present() then
+                primary_mode = "disabled"
+                ui.set_status("warn", "需重启", "环境已清理")
+            else
+                primary_mode = "install"
+                ui.set_status("idle", "未安装", VERSION_LABEL)
+            end
         else
             ui.set_log_title("清理失败")
             ui.append_log(tostring(message), "err")
-            set_home_status("err", "清理失败", "点击卡片看日志")
+            primary_mode = supervisor_present() and "open" or "install"
+            ui.set_status("err", "清理失败", "查看日志排查")
         end
     end
     update_rows()
@@ -426,8 +444,10 @@ ui.on_delete(function()
 end)
 
 if supervisor_present() then
-    set_home_status("ok", "正在运行", "固件 " .. firmware_version)
+    primary_mode = "open"
+    ui.set_status("ok", "运行中", VERSION_LABEL)
 else
-    set_home_status("ok", "准备就绪", "固件 " .. firmware_version)
+    primary_mode = "install"
+    ui.set_status("idle", "未安装", VERSION_LABEL)
 end
 update_rows()
