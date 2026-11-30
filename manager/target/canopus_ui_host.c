@@ -43,12 +43,12 @@
 #define HOST_ALIGN_TOP_MID 2u
 #define HOST_ALIGN_OUT_BOTTOM_MID 14u
 #if defined(CANOPUS_MGR_REDMI_WATCH)
-#define HOST_CONTENT_TOP_OFFSET 56
+#define HOST_CONTENT_TOP_OFFSET 74
 #define HOST_CONTENT_WIDTH 432
-#define HOST_CONTENT_HEIGHT 458
+#define HOST_CONTENT_HEIGHT 440
 #define HOST_ROW_WIDTH 432
 #define HOST_BAR_WIDTH 432
-#define HOST_CONTENT_PAD_TOP 0
+#define HOST_CONTENT_PAD_TOP 4
 #define HOST_CONTENT_PAD_BOTTOM 32
 #define HOST_LABEL_LINE_CHARS 36u
 #elif !defined(CANOPUS_MGR_BAND11)
@@ -810,11 +810,24 @@ static __attribute__((noinline)) int host_dialog_show(struct canopus_ui_host_vie
      * the firmware page so the page's back is routed to the box. */
     view->dialog.native_box = replacement;
     view->dialog.active = 1u;
-    ((void (*)(void *, uint32_t, const char *, const char *, const char *,
-               const struct canopus_ui_host_msgbox_button *, uint32_t))(uintptr_t)
-         FW_LVX_MSGBOX_SET_CONTENT)(
-        view->dialog.native_box, HOST_MSGBOX_MODE, NULL, snapshot->strings + message->primary_off,
-        NULL, view->dialog.buttons, 2u);
+    {
+        const char *body = snapshot->strings + message->primary_off;
+#if defined(CANOPUS_MGR_BAND11) && !defined(CANOPUS_MGR_REDMI_WATCH)
+        /* Band 11's pill-shaped top rounds away the upper corners; a leading
+         * newline clears the arc so the first text line stays unclipped. */
+        char padded[132];
+        if (body[0] != '\0' && body[0] != '\n') {
+            padded[0] = '\n';
+            copy_text(padded + 1, (uint32_t)(sizeof(padded) - 1u), body);
+            body = padded;
+        }
+#endif
+        ((void (*)(void *, uint32_t, const char *, const char *, const char *,
+                   const struct canopus_ui_host_msgbox_button *, uint32_t))(uintptr_t)
+             FW_LVX_MSGBOX_SET_CONTENT)(
+            view->dialog.native_box, HOST_MSGBOX_MODE, NULL, body,
+            NULL, view->dialog.buttons, 2u);
+    }
     host_set_hidden(replacement, 0u);
     return 0;
 }

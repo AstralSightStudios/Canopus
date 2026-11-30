@@ -753,7 +753,11 @@ static void test_dialog_binding(void)
     assert(mutations() == 0 && view.dialog.native_box == box);
     clear_counts(); assert(dialog_page("Delete another resource?", 303) == 0);
     assert(calls.destroy == 1 && calls.create == 1 && calls.dialog == 1);
+#if defined(CANOPUS_MGR_BAND11) && !defined(CANOPUS_MGR_REDMI_WATCH)
+    assert(strcmp(((struct widget *)view.dialog.native_box)->text, "\nDelete another resource?") == 0);
+#else
     assert(strcmp(((struct widget *)view.dialog.native_box)->text, "Delete another resource?") == 0);
+#endif
     view.dialog.buttons[0].callback(NULL);
     assert(event_calls == 1 && last_key == 10 && last_event == 303);
 }

@@ -22,11 +22,13 @@
 
 /* Overview, module list, module detail, and a fourth page for module UIs
  * (ctx->ui). */
-#define CANOPUS_TARGET_PAGE_COUNT 4u
+#define CANOPUS_TARGET_MANAGER_SLOTS 4u /* OVERVIEW, MODULES/DEVICE_INFO, DETAIL, MODULE_UI */
+#define CANOPUS_TARGET_PAGE_COUNT 5u
 #define CANOPUS_TARGET_PAGE_MODULE_UI 3u
 #define CANOPUS_TARGET_PAGE_OVERVIEW 0u
 #define CANOPUS_TARGET_PAGE_MODULES 1u
 #define CANOPUS_TARGET_PAGE_DETAIL 2u
+#define CANOPUS_TARGET_PAGE_DEVICE_INFO 4u
 /* The static page contexts dominate BSS on this target. The exact Kmem heap
  * only leaves ~139 KiB, so a bring-up build can lower the row ceiling without
  * changing the code path. Production stays at 25. */
@@ -368,7 +370,7 @@ struct canopus_target_page_context {
 static struct canopus_manager_model_v1 manager_model;
 static struct canopus_client_v1 manager_client;
 static struct canopus_target_page_context
-    manager_pages[CANOPUS_TARGET_PAGE_COUNT];
+    manager_pages[CANOPUS_TARGET_MANAGER_SLOTS];
 static struct firmware_page_descriptor
     manager_pages_desc[CANOPUS_TARGET_PAGE_COUNT];
 static uint32_t manager_active_pages;
@@ -386,18 +388,18 @@ static uint8_t module_session_active;
 
 static struct canopus_target_page_context *target_context(uint32_t index)
 {
-    if (index < CANOPUS_TARGET_PAGE_COUNT) return &manager_pages[index];
+    if (index < CANOPUS_TARGET_MANAGER_SLOTS) return &manager_pages[index];
 #ifdef CANOPUS_MGR_APPINFO_1028
-    index -= CANOPUS_TARGET_PAGE_COUNT;
+    index -= CANOPUS_TARGET_MANAGER_SLOTS;
     if (index < CANOPUS_UI_ENTRY_PAGES_MAX - 1u) return module_subpages[index];
 #endif
     return NULL;
 }
 
 #ifdef CANOPUS_MGR_APPINFO_1028
-#define TARGET_CONTEXT_COUNT (CANOPUS_TARGET_PAGE_COUNT + CANOPUS_UI_ENTRY_PAGES_MAX - 1u)
+#define TARGET_CONTEXT_COUNT (CANOPUS_TARGET_MANAGER_SLOTS + CANOPUS_UI_ENTRY_PAGES_MAX - 1u)
 #else
-#define TARGET_CONTEXT_COUNT CANOPUS_TARGET_PAGE_COUNT
+#define TARGET_CONTEXT_COUNT CANOPUS_TARGET_MANAGER_SLOTS
 #endif
 
 
@@ -445,6 +447,7 @@ static const char page_name_overview[] = "main";
 static const char page_name_modules[] = "modules";
 static const char page_name_detail[] = "module_detail";
 static const char page_name_module_ui[] = "module_ui";
+static const char page_name_device_info[] = "device_info";
 static const char display_name[] = "Canopus 管理器";
 /* The installer's Run step stages the Manager icon here; the launcher loads
  * image sources from the same VFS the stock /resource/app/<app>/launcher.bin
@@ -1892,6 +1895,12 @@ static struct module_launcher_entry *module_launcher_for_app(uint16_t app_id)
 }
 #endif
 
+static uint32_t manager_slot_for_page(uint32_t page_index)
+{
+    return page_index == CANOPUS_TARGET_PAGE_DEVICE_INFO
+        ? CANOPUS_TARGET_PAGE_MODULES : page_index;
+}
+
 static struct canopus_target_page_context *context_for_page(
     const struct firmware_page_descriptor *page)
 {
@@ -1902,14 +1911,14 @@ static struct canopus_target_page_context *context_for_page(
     }
     for (i = 0; i < CANOPUS_TARGET_PAGE_COUNT; i++) {
         if (&manager_pages_desc[i] == page) {
-            return &manager_pages[i];
+            return &manager_pages[manager_slot_for_page(i)];
         }
     }
     /* A push can hand on_create a copy of the registered descriptor, so fall
      * back to the (app id, page id) pair the registry keys pages by. */
     if (page->app_id == CANOPUS_MANAGER_TARGET_APP_ID &&
         (uint32_t)page->page_id < CANOPUS_TARGET_PAGE_COUNT) {
-        return &manager_pages[page->page_id];
+        return &manager_pages[manager_slot_for_page((uint32_t)page->page_id)];
     }
 #ifdef CANOPUS_MGR_APPINFO_1028
     if (module_launcher_for_app(page->app_id) != NULL) {
@@ -1950,6 +1959,9 @@ static int target_select_page_view(
         return canopus_manager_goto(&manager_model,
                                     CANOPUS_MANAGER_VIEW_MODULE_DETAIL,
                                     selected);
+    case CANOPUS_TARGET_PAGE_DEVICE_INFO:
+        return canopus_manager_goto(&manager_model,
+                                    CANOPUS_MANAGER_VIEW_DEVICE_INFO, 0u);
     default:
         return -1;
     }
@@ -2029,6 +2041,9 @@ static int32_t target_route(void *cookie,
 #endif
         manager_pending_ui_slot = manager_model.selected + 1u;
         target_page = CANOPUS_TARGET_PAGE_MODULE_UI;
+        break;
+    case CANOPUS_MANAGER_ROUTE_DEVICE_INFO:
+        target_page = CANOPUS_TARGET_PAGE_DEVICE_INFO;
         break;
     default:
         return CANOPUS_UI_ERR_ARGUMENT;
@@ -2781,6 +2796,9 @@ int canopus_manager_native_install(void)
     target_descriptor_init(&manager_pages_desc[3], page_name_module_ui, 3u,
                            CANOPUS_MANAGER_TARGET_APP_ID);
     pages[3] = &manager_pages_desc[3];
+    target_descriptor_init(&manager_pages_desc[4], page_name_device_info, 4u,
+                           CANOPUS_MANAGER_TARGET_APP_ID);
+    pages[4] = &manager_pages_desc[4];
     canopus_manager_target_record.app_install_result =
         app_install(&manager_app, pages, CANOPUS_TARGET_PAGE_COUNT);
     installed_app = app_lookup(CANOPUS_MANAGER_TARGET_APP_ID);

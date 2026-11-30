@@ -33,6 +33,7 @@ enum canopus_manager_view {
     CANOPUS_MANAGER_VIEW_DEVICE = 1,
     CANOPUS_MANAGER_VIEW_MODULE_LIST,
     CANOPUS_MANAGER_VIEW_MODULE_DETAIL,
+    CANOPUS_MANAGER_VIEW_DEVICE_INFO,
 };
 
 /* Risk labels for the module detail page. */

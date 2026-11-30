@@ -116,7 +116,8 @@ int canopus_manager_goto(struct canopus_manager_model_v1 *m, uint32_t view,
 {
     if (view != CANOPUS_MANAGER_VIEW_DEVICE &&
         view != CANOPUS_MANAGER_VIEW_MODULE_LIST &&
-        view != CANOPUS_MANAGER_VIEW_MODULE_DETAIL) {
+        view != CANOPUS_MANAGER_VIEW_MODULE_DETAIL &&
+        view != CANOPUS_MANAGER_VIEW_DEVICE_INFO) {
         return -1;
     }
     if (view == CANOPUS_MANAGER_VIEW_MODULE_DETAIL &&

@@ -6,7 +6,9 @@
 #define UI_KEY_ROOT                1u
 #define UI_KEY_FRAMEWORK          11u
 #define UI_KEY_MODULES            12u
+#define UI_KEY_DEVICE_INFO        13u
 #define UI_KEY_INSTALL            14u
+#define UI_KEY_SCAN               15u
 #define UI_KEY_SYSTEM_SECTION     20u
 #define UI_KEY_MANAGER            21u
 #define UI_KEY_FIRMWARE           22u
@@ -21,18 +23,19 @@
 #define UI_KEY_LAST_OPERATION    33u
 #define UI_KEY_MODULE_SECTION     30u
 #define UI_KEY_MODULE_EMPTY       31u
+#define UI_KEY_SAFE_MODE          34u
+#define UI_KEY_EXIT_SAFE_KEEP     35u
+#define UI_KEY_EXIT_SAFE_DISABLE  36u
+#define UI_KEY_SAFE_SECTION       37u
+#define UI_KEY_SAFE_EXPLANATION   38u
+#define UI_KEY_ALERT_SECTION      39u
+#define UI_KEY_DEVICE_INFO_SECTION 40u
 #define UI_KEY_MODULE_BASE       100u
 #define UI_KEY_DETAIL_SECTION    200u
 #define UI_KEY_DETAIL_STATE      201u
 #define UI_KEY_DETAIL_CLASS      202u
 #define UI_KEY_DETAIL_ERROR      204u
 #define UI_KEY_DETAIL_ROLLBACK   211u
-#define UI_KEY_SCAN              212u
-#define UI_KEY_SAFE_MODE          34u
-#define UI_KEY_EXIT_SAFE_KEEP     35u
-#define UI_KEY_EXIT_SAFE_DISABLE  36u
-#define UI_KEY_SAFE_SECTION       37u
-#define UI_KEY_SAFE_EXPLANATION   38u
 #define UI_KEY_DETAIL_ENABLE     212u
 #define UI_KEY_DETAIL_DISABLE    213u
 #define UI_KEY_DETAIL_REMOVE     214u
@@ -179,9 +182,9 @@ static void format_overview(const struct canopus_manager_model_v1 *model,
     }
     out[0] = '\0';
     used = append_u32(out, used, 48u, model->module_count);
-    used = append_string(out, used, 48u, " 个已安装 / ", sizeof(" 个已安装 / ") - 1u);
+    used = append_string(out, used, 48u, " 已装 / ", sizeof(" 已装 / ") - 1u);
     used = append_u32(out, used, 48u, active);
-    (void)append_string(out, used, 48u, " 个运行中", sizeof(" 个运行中") - 1u);
+    (void)append_string(out, used, 48u, " 运行", sizeof(" 运行") - 1u);
 }
 
 static void format_framework(uint32_t revision, char out[32])
@@ -192,38 +195,22 @@ static void format_framework(uint32_t revision, char out[32])
     (void)append_u32(out, used, 32u, revision);
 }
 
-/* Render a non-zero supervisor error_code so a silently-failed persistence
- * write or boot restore is visible on the overview instead of looking like a
- * clean REBOOT_REQUIRED. The values mirror canopus_supervisor.h; the wearable
- * UI intentionally does not include the supervisor-private header. */
 static void format_error(int32_t code, char out[48])
 {
-    const char *what = "";
+    const char *what = "错误";
     uint32_t used = 0;
+    if (code == -5) what = "暂存失败";
+    else if (code == -6) what = "加载失败";
+    else if (code == -11) what = "注册表损坏";
+    else if (code >= -17 && code <= -12) what = "注册表错误";
+    else if (code == -18 || code == -19) what = "描述无效";
+    else if (code == -20) what = "激活失败";
+    else if (code == -38) what = "服务不支持";
     out[0] = '\0';
-    if (code == -5)      what = "package stage failed";
-    else if (code == -6) what = "module load failed";
-    else if (code == -11) what = "registry corrupt";
-    else if (code == -12) what = "registry open failed";
-    else if (code == -13) what = "registry write failed";
-    else if (code == -14) what = "registry close failed";
-    else if (code == -15) what = "temp verify failed";
-    else if (code == -16) what = "registry rename failed";
-    else if (code == -17) what = "final verify failed";
-    else if (code == -18) what = "descriptor missing";
-    else if (code == -19) what = "descriptor invalid";
-    else if (code == -20) what = "activation failed";
-    used = append_string(out, used, 48u, "err ", 4u);
-    if (code < 0) {
-        out[used++] = '-';
-    } else {
-        out[used++] = '+';
-    }
+    used = append_string(out, used, 48u, what, 32u);
+    used = append_string(out, used, 48u, code < 0 ? " (-" : " (+", 3u);
     used = append_u32(out, used, 48u, (uint32_t)(code < 0 ? -code : code));
-    if (what[0] != '\0') {
-        used = append_string(out, used, 48u, " ", 1u);
-        (void)append_string(out, used, 48u, what, 22u);
-    }
+    (void)append_string(out, used, 48u, ")", 1u);
 }
 
 static const char *persistence_stage_name(uint32_t flags)
@@ -284,7 +271,7 @@ static void format_module_detail(const struct canopus_manager_model_v1 *model,
     uint32_t used = 0;
     const char *state = model->safe_mode ? "安全模式，暂不加载" :
         module->activation_error == -25 ? "因连续启动失败已停用" :
-        module->state == CANOPUS_STATE_INSTALLED ? "已安装（已禁用）" :
+        module->state == CANOPUS_STATE_INSTALLED ? "已禁用" :
         manager_state_name(module->state);
     out[0] = '\0';
     if (module->activation_error == -22) {
@@ -296,6 +283,7 @@ static void format_module_detail(const struct canopus_manager_model_v1 *model,
     (void)append_u32(out, used, 64u, module->version);
 }
 
+__attribute__((noinline))
 static int32_t append_status(struct canopus_ui_tree_v1 *tree,
                              canopus_ui_node_id key,
                              const char *label, uint32_t label_cap,
@@ -310,6 +298,7 @@ static int32_t append_status(struct canopus_ui_tree_v1 *tree,
     return canopus_ui_status_row(tree, key, &props);
 }
 
+__attribute__((noinline))
 static int32_t append_action(struct canopus_ui_tree_v1 *tree,
                              canopus_ui_node_id key,
                              const char *label, uint32_t label_cap,
@@ -327,6 +316,7 @@ static int32_t append_action(struct canopus_ui_tree_v1 *tree,
     return canopus_ui_action_row(tree, key, &props);
 }
 
+__attribute__((noinline))
 static int32_t append_text(struct canopus_ui_tree_v1 *tree,
                            canopus_ui_node_id key, const char *text,
                            uint32_t text_cap, uint32_t style)
@@ -339,127 +329,214 @@ static int32_t append_text(struct canopus_ui_tree_v1 *tree,
     return canopus_ui_text(tree, key, &props);
 }
 
+__attribute__((noinline))
+static int32_t append_status_s(struct canopus_ui_tree_v1 *tree,
+                               canopus_ui_node_id key,
+                               const char *label, const char *value)
+{
+    return append_status(tree, key, label, 32u, value, 64u);
+}
+
+__attribute__((noinline))
+static int32_t append_action_s(struct canopus_ui_tree_v1 *tree,
+                               canopus_ui_node_id key,
+                               const char *label, const char *detail,
+                               uint32_t event_id, int enabled)
+{
+    return append_action(tree, key, label, 48u, detail, 64u, event_id, enabled);
+}
+
+static uint16_t module_state_color(const struct canopus_manager_module_v1 *module)
+{
+    if (module_is_active(module)) {
+        return CANOPUS_UI_COLOR_SUCCESS;
+    }
+    if (module->state == CANOPUS_STATE_FAILED ||
+        module->state == CANOPUS_STATE_FAIL_STOP ||
+        module->activation_error == -25) {
+        return CANOPUS_UI_COLOR_DANGER;
+    }
+    if (module->state == CANOPUS_STATE_REBOOT_REQUIRED ||
+        module->state == CANOPUS_STATE_UPDATE_STAGED ||
+        module->state == CANOPUS_STATE_REMOVE_PENDING ||
+        module->state == CANOPUS_STATE_DISABLED_NEXT_BOOT ||
+        module->state == CANOPUS_STATE_QUARANTINED_NEXT_BOOT) {
+        return CANOPUS_UI_COLOR_WARNING;
+    }
+    return 0u;
+}
+
+__attribute__((noinline))
+static int32_t style_fg(const struct canopus_manager_native_v1 *native,
+                        struct canopus_ui_tree_v1 *tree,
+                        canopus_ui_node_id key, uint16_t fg_and_flags)
+{
+    struct canopus_ui_style_v1 style;
+    if (!native_supports(native, CANOPUS_UI_CAP_STYLE) || fg_and_flags == 0u) {
+        return CANOPUS_UI_OK;
+    }
+    canopus_memset(&style, 0, sizeof(style));
+    style.corner_radius = -1;
+    style.border_width = -1;
+    if ((fg_and_flags & 0x8000u) != 0u) {
+        style.variant = CANOPUS_UI_VARIANT_DESTRUCTIVE;
+    }
+    if ((fg_and_flags & 0x4000u) != 0u) {
+        style.text_style = CANOPUS_UI_TEXT_WARNING;
+    }
+    style.foreground = (uint16_t)(fg_and_flags & 0x00FFu);
+    return canopus_ui_node_set_style(tree, key, &style);
+}
+
 static int32_t render_device(struct canopus_manager_native_v1 *native,
                              struct canopus_ui_tree_v1 *tree)
 {
     struct canopus_manager_model_v1 *model = native->model;
-    char framework[32];
     char modules[48];
+    int has_pending_error;
     int32_t rc;
-    format_framework(model->framework_revision, framework);
     format_overview(model, modules);
+    has_pending_error = model->pending_op != 0u &&
+        (model->pending_state == CANOPUS_RESULT_REJECTED ||
+         model->pending_state == CANOPUS_RESULT_FAILED ||
+         model->pending_state == CANOPUS_RESULT_DISALLOWED);
 
     if (model->safe_mode) {
         rc = CANOPUS_UI_SECTION(tree, UI_KEY_SAFE_SECTION, "安全模式");
         if (rc != CANOPUS_UI_OK) return rc;
-        rc = append_status(tree, UI_KEY_SAFE_MODE, "原因", sizeof("原因") - 1u,
-                           safe_mode_reason_name(model->safe_mode_reason), 32u);
+        rc = style_fg(native, tree, UI_KEY_SAFE_SECTION,
+                      0x4000u | CANOPUS_UI_COLOR_WARNING);
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = append_status_s(tree, UI_KEY_SAFE_MODE, "原因",
+                             safe_mode_reason_name(model->safe_mode_reason));
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = style_fg(native, tree, UI_KEY_SAFE_MODE, CANOPUS_UI_COLOR_WARNING);
         if (rc != CANOPUS_UI_OK) return rc;
         rc = append_text(tree, UI_KEY_SAFE_EXPLANATION,
-                         "模块仍已安装，本次暂不加载。",
-                         sizeof("模块仍已安装，本次暂不加载。") - 1u, 0u);
+                         "模块仍已安装，本次暂不加载。", 64u, 0u);
         if (rc != CANOPUS_UI_OK) return rc;
-        rc = append_action(tree, UI_KEY_EXIT_SAFE_KEEP, "退出安全模式",
-                           sizeof("退出安全模式") - 1u,
-                           "重启后保持模块原状态试运行", sizeof("重启后保持模块原状态试运行") - 1u,
-                           CANOPUS_MANAGER_EVENT_EXIT_SAFE_KEEP, 1);
+        rc = append_action_s(tree, UI_KEY_EXIT_SAFE_KEEP, "退出安全模式",
+                             "重启后恢复运行",
+                             CANOPUS_MANAGER_EVENT_EXIT_SAFE_KEEP, 1);
         if (rc != CANOPUS_UI_OK) return rc;
-        rc = append_action(tree, UI_KEY_EXIT_SAFE_DISABLE, "退出并停用全部模块",
-                           sizeof("退出并停用全部模块") - 1u,
-                           "重启后不加载任何模块", sizeof("重启后不加载任何模块") - 1u,
-                           CANOPUS_MANAGER_EVENT_EXIT_SAFE_DISABLE, 1);
+        rc = append_action_s(tree, UI_KEY_EXIT_SAFE_DISABLE, "退出并停用全部模块",
+                             "", CANOPUS_MANAGER_EVENT_EXIT_SAFE_DISABLE, 1);
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = style_fg(native, tree, UI_KEY_EXIT_SAFE_DISABLE,
+                      0x8000u | CANOPUS_UI_COLOR_DANGER);
         if (rc != CANOPUS_UI_OK) return rc;
         rc = CANOPUS_UI_END(tree);
         if (rc != CANOPUS_UI_OK) return rc;
     }
-    rc = CANOPUS_UI_SECTION(tree, UI_KEY_SYSTEM_SECTION, "系统信息");
+
+    if (model->error_code != 0 || has_pending_error || model->module_query_error != 0) {
+        rc = CANOPUS_UI_SECTION(tree, UI_KEY_ALERT_SECTION, "异常提示");
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = style_fg(native, tree, UI_KEY_ALERT_SECTION,
+                      0x4000u | CANOPUS_UI_COLOR_DANGER);
+        if (rc != CANOPUS_UI_OK) return rc;
+        if (model->error_code != 0) {
+            char errtext[48];
+            format_error(model->error_code, errtext);
+            rc = append_status_s(tree, UI_KEY_ERROR, "系统错误", errtext);
+            if (rc != CANOPUS_UI_OK) return rc;
+            rc = style_fg(native, tree, UI_KEY_ERROR, CANOPUS_UI_COLOR_DANGER);
+            if (rc != CANOPUS_UI_OK) return rc;
+        }
+        if (has_pending_error) {
+            char operation[48];
+            format_operation_result(model, operation);
+            rc = append_status_s(tree, UI_KEY_LAST_OPERATION, "上次操作", operation);
+            if (rc != CANOPUS_UI_OK) return rc;
+            rc = style_fg(native, tree, UI_KEY_LAST_OPERATION, CANOPUS_UI_COLOR_DANGER);
+            if (rc != CANOPUS_UI_OK) return rc;
+        }
+        if (model->module_query_error != 0) {
+            char query_error[48];
+            uint32_t used = 0u;
+            query_error[0] = '\0';
+            used = append_string(query_error, used, sizeof(query_error), "槽位 ", 7u);
+            used = append_u32(query_error, used, sizeof(query_error),
+                              model->module_query_error_slot);
+            used = append_string(query_error, used, sizeof(query_error), " 读取失败 (", 15u);
+            used = append_u32(query_error, used, sizeof(query_error),
+                              (uint32_t)(model->module_query_error < 0
+                                             ? -model->module_query_error
+                                             : model->module_query_error));
+            (void)append_string(query_error, used, sizeof(query_error), ")", 1u);
+            rc = append_status_s(tree, UI_KEY_MODULE_QUERY_ERROR, "模块查询", query_error);
+            if (rc != CANOPUS_UI_OK) return rc;
+            rc = style_fg(native, tree, UI_KEY_MODULE_QUERY_ERROR, CANOPUS_UI_COLOR_DANGER);
+            if (rc != CANOPUS_UI_OK) return rc;
+        }
+        rc = CANOPUS_UI_END(tree);
+        if (rc != CANOPUS_UI_OK) return rc;
+    }
+
+    rc = CANOPUS_UI_SECTION(tree, UI_KEY_ACTIONS_SECTION, "管理");
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_status(tree, UI_KEY_FRAMEWORK, "框架", sizeof("框架") - 1u,
-                       framework, sizeof(framework));
+    rc = append_action_s(tree, UI_KEY_MODULES, "模块", modules,
+                         CANOPUS_MANAGER_EVENT_SHOW_MODULES, 1);
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_status(tree, UI_KEY_MANAGER, "管理器", sizeof("管理器") - 1u,
-                       "原生 UI ABI 2.0", sizeof("原生 UI ABI 2.0") - 1u);
+    if (native->stage_token[0] != '\0') {
+        rc = append_action(tree, UI_KEY_INSTALL, "安装软件包", sizeof("安装软件包") - 1u,
+                           native->stage_token, sizeof(native->stage_token),
+                           CANOPUS_MANAGER_EVENT_INSTALL, !model->safe_mode);
+        if (rc != CANOPUS_UI_OK) return rc;
+    }
+    rc = append_action_s(tree, UI_KEY_SCAN, "导入推送包", "",
+                         CANOPUS_MANAGER_EVENT_SCAN, !model->safe_mode);
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_status(tree, UI_KEY_FIRMWARE, "固件", sizeof("固件") - 1u,
-                       model->firmware_version, sizeof(model->firmware_version));
+    rc = append_action(tree, UI_KEY_DEVICE_INFO, "设备信息", sizeof("设备信息") - 1u,
+                       model->firmware_version, sizeof(model->firmware_version),
+                       CANOPUS_MANAGER_EVENT_SHOW_DEVICE_INFO, 1);
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_status(tree, UI_KEY_BUILD, "构建", sizeof("构建") - 1u,
-                       model->firmware_build, sizeof(model->firmware_build));
+    return CANOPUS_UI_END(tree);
+}
+
+static int32_t render_device_info(struct canopus_manager_native_v1 *native,
+                                  struct canopus_ui_tree_v1 *tree)
+{
+    struct canopus_manager_model_v1 *model = native->model;
+    char framework[32];
+    const struct {
+        canopus_ui_node_id key;
+        const char *label;
+        const char *value;
+        uint32_t cap;
+    } rows[] = {
+        { UI_KEY_TARGET,    "目标设备", model->target_id,        sizeof(model->target_id) },
+        { UI_KEY_FIRMWARE,  "固件",     model->firmware_version, sizeof(model->firmware_version) },
+        { UI_KEY_BUILD,     "构建",     model->firmware_build,   sizeof(model->firmware_build) },
+        { UI_KEY_FRAMEWORK, "框架",     framework,               sizeof(framework) },
+        { UI_KEY_MANAGER,   "管理器",   "原生 UI ABI 2.0",       24u },
+    };
+    uint32_t i;
+    int32_t rc;
+    format_framework(model->framework_revision, framework);
+
+    rc = CANOPUS_UI_SECTION(tree, UI_KEY_DEVICE_INFO_SECTION, "系统信息");
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_status(tree, UI_KEY_TARGET, "目标设备", sizeof("目标设备") - 1u,
-                       model->target_id, sizeof(model->target_id));
-    if (rc != CANOPUS_UI_OK) return rc;
+    for (i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
+        rc = append_status(tree, rows[i].key, rows[i].label, 16u,
+                           rows[i].value, rows[i].cap);
+        if (rc != CANOPUS_UI_OK) return rc;
+    }
     if (model->error_code != 0 || model->supervisor_flags != 0u) {
-        char errtext[48];
         char errno_text[16];
         char saves_text[16];
         uint32_t error = (model->supervisor_flags >> 8) & 0xFFFFu;
         uint32_t saves = model->supervisor_flags >> 24;
-        if (model->error_code != 0) {
-            format_error(model->error_code, errtext);
-            rc = append_status(tree, UI_KEY_ERROR, "错误", sizeof("错误") - 1u,
-                               errtext, sizeof(errtext));
-            if (rc != CANOPUS_UI_OK) return rc;
-        }
-        rc = append_status(tree, UI_KEY_PERSIST_STAGE, "注册表", sizeof("注册表") - 1u,
-                           persistence_stage_name(model->supervisor_flags), 28u);
+        rc = append_status_s(tree, UI_KEY_PERSIST_STAGE, "注册表",
+                             persistence_stage_name(model->supervisor_flags));
         if (rc != CANOPUS_UI_OK) return rc;
         format_diag_u32(error, errno_text);
-        rc = append_status(tree, UI_KEY_PERSIST_ERRNO, "文件系统错误号", sizeof("文件系统错误号") - 1u,
-                           errno_text, sizeof(errno_text));
+        rc = append_status_s(tree, UI_KEY_PERSIST_ERRNO, "文件系统错误号", errno_text);
         if (rc != CANOPUS_UI_OK) return rc;
         format_diag_u32(saves, saves_text);
-        rc = append_status(tree, UI_KEY_PERSIST_SAVES, "已验证保存次数", sizeof("已验证保存次数") - 1u,
-                           saves_text, sizeof(saves_text));
+        rc = append_status_s(tree, UI_KEY_PERSIST_SAVES, "已验证保存次数", saves_text);
         if (rc != CANOPUS_UI_OK) return rc;
     }
-    if (model->pending_op != 0u &&
-        (model->pending_state == CANOPUS_RESULT_REJECTED ||
-         model->pending_state == CANOPUS_RESULT_FAILED ||
-         model->pending_state == CANOPUS_RESULT_DISALLOWED)) {
-        char operation[48];
-        format_operation_result(model, operation);
-        rc = append_status(tree, UI_KEY_LAST_OPERATION, "上次操作", sizeof("上次操作") - 1u,
-                           operation, sizeof(operation));
-        if (rc != CANOPUS_UI_OK) return rc;
-    }
-    if (model->module_query_error != 0) {
-        char query_error[48];
-        uint32_t used = 0u;
-        query_error[0] = '\0';
-        used = append_string(query_error, used, sizeof(query_error),
-                             "slot ", 5u);
-        used = append_u32(query_error, used, sizeof(query_error),
-                          model->module_query_error_slot);
-        used = append_string(query_error, used, sizeof(query_error),
-                             " query failed ", 14u);
-        (void)append_u32(query_error, used, sizeof(query_error),
-                         (uint32_t)(-model->module_query_error));
-        rc = append_status(tree, UI_KEY_MODULE_QUERY_ERROR,
-                           "模块查询", sizeof("模块查询") - 1u,
-                           query_error, sizeof(query_error));
-        if (rc != CANOPUS_UI_OK) return rc;
-    }
-    rc = CANOPUS_UI_END(tree);
-    if (rc != CANOPUS_UI_OK) return rc;
-
-    rc = CANOPUS_UI_SECTION(tree, UI_KEY_ACTIONS_SECTION, "管理");
-    if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_action(tree, UI_KEY_MODULES, "模块", sizeof("模块") - 1u,
-                       modules, sizeof(modules),
-                       CANOPUS_MANAGER_EVENT_SHOW_MODULES, 1);
-    if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_action(tree, UI_KEY_INSTALL, "安装软件包", sizeof("安装软件包") - 1u,
-                       native->stage_token[0] != '\0' ?
-                           "已验证待安装包" : "没有待安装包",
-                       sizeof("已验证待安装包") - 1u, CANOPUS_MANAGER_EVENT_INSTALL,
-                       native->stage_token[0] != '\0' && !model->safe_mode);
-    if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_action(tree, UI_KEY_SCAN, "导入手机推送的模块",
-                       sizeof("导入手机推送的模块") - 1u,
-                       "新模块默认禁用，需手动启用", sizeof("新模块默认禁用，需手动启用") - 1u,
-                       CANOPUS_MANAGER_EVENT_SCAN, !model->safe_mode);
-    if (rc != CANOPUS_UI_OK) return rc;
     return CANOPUS_UI_END(tree);
 }
 
@@ -473,19 +550,20 @@ static int32_t render_module_list(struct canopus_manager_native_v1 *native,
     rc = CANOPUS_UI_SECTION(tree, UI_KEY_MODULE_SECTION, "已安装模块");
     if (rc != CANOPUS_UI_OK) return rc;
     if (model->module_count == 0u) {
-        rc = append_text(tree, UI_KEY_MODULE_EMPTY,
-                         "暂无已安装模块", sizeof("暂无已安装模块") - 1u, 0u);
+        rc = append_text(tree, UI_KEY_MODULE_EMPTY, "暂无已安装模块", 32u, 0u);
         if (rc != CANOPUS_UI_OK) return rc;
     }
     for (i = 0; i < model->module_count; i++) {
         const struct canopus_manager_module_v1 *module = &model->modules[i];
         const char *label = module->module_id[0] ? module->module_id : "未命名模块";
-        uint32_t label_cap = module->module_id[0] ? sizeof(module->module_id) : sizeof("未命名模块") - 1u;
+        uint32_t label_cap = module->module_id[0] ? sizeof(module->module_id) : 16u;
         char detail[64];
         format_module_detail(model, module, detail);
         rc = append_action(tree, UI_KEY_MODULE_BASE + i, label, label_cap,
                            detail, sizeof(detail),
                            CANOPUS_MANAGER_EVENT_OPEN_MODULE_BASE + i, 1);
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = style_fg(native, tree, UI_KEY_MODULE_BASE + i, module_state_color(module));
         if (rc != CANOPUS_UI_OK) return rc;
     }
     return CANOPUS_UI_END(tree);
@@ -506,58 +584,61 @@ static int32_t render_module_detail(struct canopus_manager_native_v1 *native,
 
     rc = CANOPUS_UI_SECTION(tree, UI_KEY_DETAIL_SECTION, "模块状态");
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_status(tree, UI_KEY_DETAIL_STATE, "状态", sizeof("状态") - 1u,
-                       state, sizeof(state));
+    rc = append_status_s(tree, UI_KEY_DETAIL_STATE, "状态", state);
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_status(tree, UI_KEY_DETAIL_CLASS, "生命周期", sizeof("生命周期") - 1u,
-                       lifecycle_name(module->lifecycle_class), 32u);
+    rc = style_fg(native, tree, UI_KEY_DETAIL_STATE, module_state_color(module));
+    if (rc != CANOPUS_UI_OK) return rc;
+    rc = append_status_s(tree, UI_KEY_DETAIL_CLASS, "生命周期",
+                         lifecycle_name(module->lifecycle_class));
     if (rc != CANOPUS_UI_OK) return rc;
     if (module->activation_error != 0 && module->activation_error != -22 &&
         module->activation_error != -25) {
         char error[48];
         format_error(module->activation_error, error);
-        rc = append_status(tree, UI_KEY_DETAIL_ERROR, "模块错误", sizeof("模块错误") - 1u,
-                           error, sizeof(error));
+        rc = append_status_s(tree, UI_KEY_DETAIL_ERROR, "模块错误", error);
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = style_fg(native, tree, UI_KEY_DETAIL_ERROR, CANOPUS_UI_COLOR_DANGER);
         if (rc != CANOPUS_UI_OK) return rc;
     }
 
     if (module->has_ui && module_is_active(module)) {
         rc = append_action(tree, UI_KEY_DETAIL_OPEN_UI, "打开界面", sizeof("打开界面") - 1u,
-                           module->ui_label[0] != '\0' ? module->ui_label : "模块提供的页面",
-                           module->ui_label[0] != '\0' ? sizeof(module->ui_label)
-                                                        : sizeof("模块提供的页面") - 1u,
+                           module->ui_label, sizeof(module->ui_label),
                            CANOPUS_MANAGER_EVENT_OPEN_UI, 1);
         if (rc != CANOPUS_UI_OK) return rc;
     }
     if (canopus_manager_can_activate(model, model->selected)) {
-        rc = append_action(tree, UI_KEY_DETAIL_ACTIVATE, "立即激活", sizeof("立即激活") - 1u,
-                           "本次运行加载，需确认", sizeof("本次运行加载，需确认") - 1u,
-                           CANOPUS_MANAGER_EVENT_ACTIVATE, 1);
+        rc = append_action_s(tree, UI_KEY_DETAIL_ACTIVATE, "立即激活", "",
+                             CANOPUS_MANAGER_EVENT_ACTIVATE, 1);
         if (rc != CANOPUS_UI_OK) return rc;
     }
     if (canopus_manager_can_enable(model, model->selected)) {
-        rc = append_action(tree, UI_KEY_DETAIL_ENABLE, "启用", sizeof("启用") - 1u,
-                           "重启后生效", sizeof("重启后生效") - 1u,
-                           CANOPUS_MANAGER_EVENT_ENABLE, 1);
+        rc = append_action_s(tree, UI_KEY_DETAIL_ENABLE, "启用",
+                             module->lifecycle_class == CANOPUS_LIFECYCLE_PATCH_REBOOT_REQUIRED
+                                 ? "重启后生效" : "开机自动加载",
+                             CANOPUS_MANAGER_EVENT_ENABLE, 1);
         if (rc != CANOPUS_UI_OK) return rc;
     }
     if (canopus_manager_can_rollback(model, model->selected)) {
-        rc = append_action(tree, UI_KEY_DETAIL_ROLLBACK, "回滚", sizeof("回滚") - 1u,
-                           "重启后恢复上一版本", sizeof("重启后恢复上一版本") - 1u,
-                           CANOPUS_MANAGER_EVENT_ROLLBACK, 1);
+        rc = append_action_s(tree, UI_KEY_DETAIL_ROLLBACK, "回滚",
+                             "重启后恢复上一版本",
+                             CANOPUS_MANAGER_EVENT_ROLLBACK, 1);
         if (rc != CANOPUS_UI_OK) return rc;
     }
     /* CAN-P0-005 revision: every lifecycle operation is next-boot. */
     if (canopus_manager_can_disable(model, model->selected)) {
-        rc = append_action(tree, UI_KEY_DETAIL_DISABLE, "禁用", sizeof("禁用") - 1u,
-                           "重启后生效", sizeof("重启后生效") - 1u,
-                           CANOPUS_MANAGER_EVENT_DISABLE, 1);
+        rc = append_action_s(tree, UI_KEY_DETAIL_DISABLE, "禁用",
+                             module->lifecycle_class == CANOPUS_LIFECYCLE_REMOVABLE
+                                 ? "" : "重启后停用",
+                             CANOPUS_MANAGER_EVENT_DISABLE, 1);
         if (rc != CANOPUS_UI_OK) return rc;
     }
     if (canopus_manager_can_remove(model, model->selected)) {
-        rc = append_action(tree, UI_KEY_DETAIL_REMOVE, "移除", sizeof("移除") - 1u,
-                           "重启后删除", sizeof("重启后删除") - 1u,
-                           CANOPUS_MANAGER_EVENT_REMOVE, 1);
+        rc = append_action_s(tree, UI_KEY_DETAIL_REMOVE, "移除", "",
+                             CANOPUS_MANAGER_EVENT_REMOVE, 1);
+        if (rc != CANOPUS_UI_OK) return rc;
+        rc = style_fg(native, tree, UI_KEY_DETAIL_REMOVE,
+                      0x8000u | CANOPUS_UI_COLOR_DANGER);
         if (rc != CANOPUS_UI_OK) return rc;
     }
     return CANOPUS_UI_END(tree);
@@ -569,13 +650,13 @@ static const char *confirmation_message(uint32_t event_id)
     case CANOPUS_MANAGER_EVENT_ACTIVATE:
         return "立即运行模块？常驻模块需重启才能停用。";
     case CANOPUS_MANAGER_EVENT_INSTALL:
-        return "确认安装已就绪的待安装包？";
+        return "安装已暂存的模块包？";
     case CANOPUS_MANAGER_EVENT_SCAN:
-        return "导入手机推送的新模块？导入后需手动启用。";
+        return "导入推送的新模块？导入后需手动启用。";
     case CANOPUS_MANAGER_EVENT_ENABLE:
-        return "在下次手环启动时启用该模块？";
+        return "下次重启时启用该模块？";
     case CANOPUS_MANAGER_EVENT_DISABLE:
-        return "在下次手环重启后停用该模块？";
+        return "重启后停用该模块？";
     case CANOPUS_MANAGER_EVENT_ROLLBACK:
         return "恢复至该模块上一已验证版本？";
     case CANOPUS_MANAGER_EVENT_REMOVE:
@@ -593,6 +674,8 @@ static int32_t render_confirmation(struct canopus_manager_native_v1 *native,
                                    struct canopus_ui_tree_v1 *tree)
 {
     const char *message = confirmation_message(native->confirm_event);
+    int destructive = native->confirm_event == CANOPUS_MANAGER_EVENT_REMOVE ||
+                      native->confirm_event == CANOPUS_MANAGER_EVENT_EXIT_SAFE_DISABLE;
     int32_t rc;
     /* A dialog: the message, then the buttons in message-box order (cancel,
      * confirm). Where the backend has no message box they are ordinary rows. */
@@ -608,14 +691,17 @@ static int32_t render_confirmation(struct canopus_manager_native_v1 *native,
                      native_supports(native, CANOPUS_UI_CAP_STYLE)
                          ? CANOPUS_UI_TEXT_DESCRIPTION : CANOPUS_UI_TEXT_BODY);
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_action(tree, UI_KEY_CONFIRM_CANCEL, "取消", sizeof("取消") - 1u,
-                       "返回且不更改", sizeof("返回且不更改") - 1u,
-                       CANOPUS_MANAGER_EVENT_CANCEL, 1);
+    rc = append_action_s(tree, UI_KEY_CONFIRM_CANCEL, "取消", "",
+                         CANOPUS_MANAGER_EVENT_CANCEL, 1);
     if (rc != CANOPUS_UI_OK) return rc;
-    rc = append_action(tree, UI_KEY_CONFIRM_ACCEPT, "确认", sizeof("确认") - 1u,
-                       "应用此操作", sizeof("应用此操作") - 1u,
-                       CANOPUS_MANAGER_EVENT_CONFIRM, 1);
+    rc = append_action_s(tree, UI_KEY_CONFIRM_ACCEPT, "确认", "",
+                         CANOPUS_MANAGER_EVENT_CONFIRM, 1);
     if (rc != CANOPUS_UI_OK) return rc;
+    if (destructive) {
+        rc = style_fg(native, tree, UI_KEY_CONFIRM_ACCEPT,
+                      0x8000u | CANOPUS_UI_COLOR_DANGER);
+        if (rc != CANOPUS_UI_OK) return rc;
+    }
     return CANOPUS_UI_END(tree);
 }
 
@@ -636,6 +722,9 @@ int32_t canopus_manager_native_render(struct canopus_manager_native_v1 *native)
     } else if (native->model->view == CANOPUS_MANAGER_VIEW_MODULE_LIST) {
         title = "模块";
         title_cap = 8u;
+    } else if (native->model->view == CANOPUS_MANAGER_VIEW_DEVICE_INFO) {
+        title = "设备信息";
+        title_cap = 16u;
     } else if (native->model->view == CANOPUS_MANAGER_VIEW_MODULE_DETAIL &&
                native->model->selected < native->model->module_count) {
         title = native->model->modules[native->model->selected].module_id;
@@ -669,6 +758,9 @@ int32_t canopus_manager_native_render(struct canopus_manager_native_v1 *native)
                 break;
             case CANOPUS_MANAGER_VIEW_MODULE_DETAIL:
                 rc = render_module_detail(native, tree);
+                break;
+            case CANOPUS_MANAGER_VIEW_DEVICE_INFO:
+                rc = render_device_info(native, tree);
                 break;
             default:
                 rc = CANOPUS_UI_ERR_STATE;
@@ -785,6 +877,11 @@ static int32_t manager_event(void *cookie,
         if (canopus_manager_goto(model, CANOPUS_MANAGER_VIEW_MODULE_LIST, 0) != 0)
             return CANOPUS_UI_ERR_STATE;
         return route_or_render(native, CANOPUS_MANAGER_ROUTE_MODULES);
+    case CANOPUS_MANAGER_EVENT_SHOW_DEVICE_INFO:
+        native->confirm_event = 0u;
+        if (canopus_manager_goto(model, CANOPUS_MANAGER_VIEW_DEVICE_INFO, 0) != 0)
+            return CANOPUS_UI_ERR_STATE;
+        return route_or_render(native, CANOPUS_MANAGER_ROUTE_DEVICE_INFO);
     case CANOPUS_MANAGER_EVENT_OPEN_UI:
         if (model->selected >= model->module_count ||
             !model->modules[model->selected].has_ui) {

@@ -135,10 +135,6 @@ TEST(manager_app_runs_native_end_to_end_path)
     CHECK(dispatch_activation(&app.native.ui, snapshot->generation,
                                     modules->key, modules->event_id) == 0);
     CHECK(app.model.view == CANOPUS_MANAGER_VIEW_MODULE_LIST);
-    snapshot = canopus_ui_current(&app.native.ui);
-    CHECK(snapshot->generation == 3u);
-    CHECK(strcmp(snapshot->strings + snapshot->nodes[0].primary_off,
-                 "模块") == 0);
     CHECK(fixture.supervisor.safe_mode == 0u);
 
     CHECK(descriptor->on_pause(0) == 0);

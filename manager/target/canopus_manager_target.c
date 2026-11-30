@@ -43,12 +43,13 @@
 #include "canopus_supervisor.h"
 #include "canopus_supervisor_platform.h"
 
-#define CANOPUS_TARGET_MANAGER_PAGES 3u /* pages with a Manager model */
-#define CANOPUS_TARGET_PAGE_COUNT 4u
+#define CANOPUS_TARGET_MANAGER_PAGES 3u /* OVERVIEW, MODULES/DEVICE_INFO, DETAIL */
+#define CANOPUS_TARGET_PAGE_COUNT 5u
 #define CANOPUS_TARGET_PAGE_OVERVIEW 0u
 #define CANOPUS_TARGET_PAGE_MODULES 1u
 #define CANOPUS_TARGET_PAGE_DETAIL 2u
 #define CANOPUS_TARGET_PAGE_MODULE_UI 3u
+#define CANOPUS_TARGET_PAGE_DEVICE_INFO 4u
 struct canopus_target_page;
 
 typedef int (*page_signal_fn)(struct canopus_target_page *, uint32_t,
@@ -316,6 +317,7 @@ static const char page_name_overview[] = "main";
 static const char page_name_modules[] = "modules";
 static const char page_name_detail[] = "module_detail";
 static const char page_name_module_ui[] = "module_ui";
+static const char page_name_device_info[] = "device_info";
 static const char display_name[] = "Canopus 管理器";
 #if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
 static const char notification_title[] = "Canopus";
@@ -569,9 +571,13 @@ static struct canopus_target_page_context *context_for_page(
     if (page == NULL) {
         return NULL;
     }
-    for (i = 0; i < CANOPUS_TARGET_MANAGER_PAGES; i++) {
+    for (i = 0; i < CANOPUS_TARGET_PAGE_COUNT; i++) {
         if (&manager_pages_desc[i] == page) {
-            return &manager_pages[i];
+            if (i == CANOPUS_TARGET_PAGE_MODULE_UI) {
+                return NULL;
+            }
+            return &manager_pages[i == CANOPUS_TARGET_PAGE_DEVICE_INFO
+                                          ? CANOPUS_TARGET_PAGE_MODULES : i];
         }
     }
     return NULL;
@@ -605,6 +611,9 @@ static int target_select_page_view(
         return canopus_manager_goto(&manager_model,
                                     CANOPUS_MANAGER_VIEW_MODULE_DETAIL,
                                     selected);
+    case CANOPUS_TARGET_PAGE_DEVICE_INFO:
+        return canopus_manager_goto(&manager_model,
+                                    CANOPUS_MANAGER_VIEW_DEVICE_INFO, 0u);
     default:
         return -1;
     }
@@ -664,6 +673,9 @@ static int32_t target_route(void *cookie,
             return CANOPUS_UI_ERR_STATE;
         }
         manager_pending_ui_slot = manager_model.modules[manager_model.selected].slot + 1u;
+        break;
+    case CANOPUS_MANAGER_ROUTE_DEVICE_INFO:
+        target_page = CANOPUS_TARGET_PAGE_DEVICE_INFO;
         break;
     default:
         return CANOPUS_UI_ERR_ARGUMENT;
@@ -1900,10 +1912,12 @@ int canopus_manager_native_install(void)
     target_descriptor_init(CANOPUS_TARGET_PAGE_MODULES, page_name_modules, 1u);
     target_descriptor_init(CANOPUS_TARGET_PAGE_DETAIL, page_name_detail, 2u);
     target_descriptor_init(CANOPUS_TARGET_PAGE_MODULE_UI, page_name_module_ui, 3u);
+    target_descriptor_init(CANOPUS_TARGET_PAGE_DEVICE_INFO, page_name_device_info, 4u);
     pages[0] = &manager_pages_desc[0];
     pages[1] = &manager_pages_desc[1];
     pages[2] = &manager_pages_desc[2];
     pages[3] = &manager_pages_desc[3];
+    pages[4] = &manager_pages_desc[4];
     canopus_manager_target_record.app_install_result =
         app_install(&manager_app, pages, CANOPUS_TARGET_PAGE_COUNT);
 #ifndef CANOPUS_MGR_BAND11
