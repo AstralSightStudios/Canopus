@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.system.system_get_state",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "system_get_state",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc4fea70",
+  "callable_address": "0xc4fea71",
+  "prototype": "uint32_t *(uint32_t out[2], int state_id)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. system_all_state getter (get_connect_state/get_switch_state/...): zeroes out[0..1] then stores the state byte. id 1 is the MiWear connection (0 not reported, 1 down, 2 up). Spins forever (Band 10 Pro) or panics (Band 11) when system_init_state has not run, so the state pointer must be checked first. Supervisor platform hardware service; static evidence only, device NOT_PROBED."
+}

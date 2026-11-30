@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "name": "pipe_file_operations",
+  "kind": "global",
+  "prototype": "struct file_operations",
+  "instruction_set": "n/a",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "NuttX pipe file-operations table that a pipe inode stores at inode+16. Astrolink compares the inode's operations pointer against this table to prove that the two files it pinned in the default loop's owning filelist are that loop's pipe, before it writes a wake byte to them. Read-only identity; it is never called."
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.pipe_file_operations",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "entry_address": "0x2caf0be4",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: global ownership by access: the same accessor functions reference it (1 matched owners)."
+  },
+  "notes": "global ownership by access: the same accessor functions reference it (1 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Address catalogue only; the table is compared, never called."
+}

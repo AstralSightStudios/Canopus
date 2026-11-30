@@ -1299,7 +1299,7 @@ static int scan_commit_package(void *cookie, const char *id, uint32_t generation
     return 0;
 }
 
-TEST(supervisor_scan_notifies_retained_changes_on_save_failure)
+TEST(supervisor_scan_publishes_changes_after_registry_commit)
 {
     struct canopus_supervisor_v1 sup;
     struct canopus_sup_platform_v1 platform = fake_platform;
@@ -1323,21 +1323,19 @@ TEST(supervisor_scan_notifies_retained_changes_on_save_failure)
         CHECK_EQ(via_command ? canopus_supervisor_handle_command(&sup, command)
                               : canopus_supervisor_scan_packages(&sup), CANOPUS_RESULT_FAILED);
         CHECK_EQ((int32_t)sup.error_code, CANOPUS_SUP_ERR_REGISTRY_WRITE);
-        CHECK_EQ(sup.module_count, 3u);
+        CHECK_EQ(sup.module_count, 2u);
         CHECK_EQ(g_module_events[0], 0u);
-        CHECK_EQ(g_module_events[1], 1u);
-        CHECK_EQ(g_module_events[2], 1u);
-        CHECK_EQ(ctx->bus->query_module(ctx, "scan.new", &state), 0);
-        CHECK_EQ(state.state, CANOPUS_STATE_INSTALLED);
-        CHECK_EQ(state.version, 9u);
+        CHECK_EQ(g_module_events[1], 0u);
+        CHECK_EQ(g_module_events[2], 0u);
+        CHECK_EQ(ctx->bus->query_module(ctx, "scan.new", &state), CANOPUS_SVC_ERR_NOTFOUND);
         CHECK_EQ(ctx->bus->query_module(ctx, "scan.update", &state), 0);
-        CHECK_EQ(state.version, 1u); /* the new generation waits for reboot */
-        CHECK((state.flags & CANOPUS_SUP_FLAG_UPDATE_PENDING) != 0u);
+        CHECK_EQ(state.version, 1u);
+        CHECK_EQ(state.flags & CANOPUS_SUP_FLAG_UPDATE_PENDING, 0u);
         g_persist_result = 0;
         CHECK_EQ(via_command ? canopus_supervisor_handle_command(&sup, command)
                               : canopus_supervisor_scan_packages(&sup), CANOPUS_RESULT_REBOOT_REQUIRED);
-        CHECK_EQ(g_module_events[1], 1u); /* same pending update stays silent */
-        CHECK_EQ(g_module_events[2], 1u); /* duplicate install stays silent */
+        CHECK_EQ(g_module_events[1], 1u);
+        CHECK_EQ(g_module_events[2], 1u);
         canopus_supervisor_module_events_flush(&sup);
         CHECK_EQ(g_module_events[1], 1u);
         CHECK_EQ(g_module_events[2], 1u);
@@ -2328,7 +2326,7 @@ static const struct test_registry supervisor_device_tests[] = {
     { "supervisor_native_app_publication_persists_error", supervisor_native_app_publication_persists_error_wrapper },
     { "supervisor_publication_save_failure_retains_registry_diagnostic", supervisor_publication_save_failure_retains_registry_diagnostic_wrapper },
     { "supervisor_publication_notifies_error_changes_and_retained_clear", supervisor_publication_notifies_error_changes_and_retained_clear_wrapper },
-    { "supervisor_scan_notifies_retained_changes_on_save_failure", supervisor_scan_notifies_retained_changes_on_save_failure_wrapper },
+    { "supervisor_scan_publishes_changes_after_registry_commit", supervisor_scan_publishes_changes_after_registry_commit_wrapper },
     { "supervisor_registry_restore_keeps_disabled_modules_unloaded", supervisor_registry_restore_keeps_disabled_modules_unloaded_wrapper },
     { "supervisor_registry_remove_intent_clears_at_boot", supervisor_registry_remove_intent_clears_at_boot_wrapper },
     { "supervisor_registry_corrupt_magic_is_ignored", supervisor_registry_corrupt_magic_is_ignored_wrapper },

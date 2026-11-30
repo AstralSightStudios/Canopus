@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.lvx_page_title_set_text",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "lvx_page_title_set_text",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc372924",
+  "prototype": "void(void *, const char *)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-1028-001",
+      "EVID-PORT-1028-V8-ACCEPT"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-PORT-1028-001"
+    ],
+    "source": "Direct Thumb call in the stock 3.1.28 title constructor, with r0 set to its title object and r1 to the supplied title."
+  },
+  "approval_state": "PENDING",
+  "notes": "The stock constructor at 0xc4f9364 calls this setter at 0xc4f93fc with the just-created title and the original title string.",
+  "callable_address": "0xc372925"
+}

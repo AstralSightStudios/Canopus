@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.flash.app_flash_flush",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "app_flash_flush",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc721010",
+  "prototype": "int(int bank, int kind)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: identical pseudocode but no caller or positional support."
+  },
+  "notes": "identical pseudocode but no caller or positional support. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. BES app_flash_flush: waits until bank has no queued operation of kind (1 write, 2 erase); with none queued it returns at once, otherwise it sleeps 10 ms per round. The MTD driver queues nothing on bank 0. Called only by the pinned-start writer, with interrupts masked (BASEPRI 0x80) like the MTD driver does. Static evidence only, device NOT_PROBED."
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.qjs_get_array_buffer",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "qjs_get_array_buffer",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3e892c",
+  "callable_address": "0xc3e892d",
+  "prototype": "uint8_t *(void *, uint32_t *, uint64_t)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private",
+      "qjs-owner-task"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Returns borrowed backing bytes; caller must retain value, verify attached state and copy before owner task yields."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "approval_state": "PENDING",
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. equal Thumb mnemonic sequence over the whole body with an identical structure-immediate set, anchored caller/callee correspondence and decompiler comparison of the surrounding consumers. Source semantic status STATIC_RECOVERED; the port does not upgrade an uncertain name, prototype or ownership. ABI and ownership follow the .155 baseline within the audited port scope. Physical device validation pending."
+}

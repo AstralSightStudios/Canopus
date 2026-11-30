@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.flash.app_flash_erase",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "app_flash_erase",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc720ec0",
+  "prototype": "int(int bank, uint32_t flash_offset, uint32_t len)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: identical pseudocode but no caller or positional support."
+  },
+  "notes": "identical pseudocode but no caller or positional support. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. BES app_flash_erase: asserts sector alignment of offset and len, then erases sector by sector through norflash_api_erase, which completes the erase before returning (it first finishes any other module's suspended operation). Panics on a HAL error instead of returning one. Called only by the pinned-start writer, with interrupts masked (BASEPRI 0x80) like the MTD driver does. Static evidence only, device NOT_PROBED."
+}

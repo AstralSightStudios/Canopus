@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.nuttx.pthread_create_internal",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "pthread_create_internal",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ],
+    "source": "Exact xiaomi-band-10-3.1.33 image/IDB compared with xiaomi-band-10-3.1.28: unique-body."
+  },
+  "entry_address": "0xc5578e0",
+  "notes": "unique-body. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. body differs (instruction fingerprint and pseudocode). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Promoted from ensemble v2 as a restricted address record; semantic contract and public callable approval remain pending. 2026-10-24 restored exact 3.1.32 records; earlier approval withdrawn, restricted/PENDING, device not probed. Loader is now Band-11-style staged, not the rejected NSH path.",
+  "approval_state": "PENDING"
+}

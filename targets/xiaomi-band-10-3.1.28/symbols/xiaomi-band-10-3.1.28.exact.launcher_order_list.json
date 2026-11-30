@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "kind": "global",
+  "instruction_set": "thumb",
+  "prototype": "struct launcher_list *",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-1028-LAUNCHER-LISTS"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.launcher_order_list",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "launcher_order_list",
+  "entry_address": "0x20085cf0",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-STATIC-1028-LAUNCHER-LISTS"
+    ],
+    "source": "sort_apps (0xc29d320) traverses the saved order list and merges it with the launcher items."
+  },
+  "notes": "Header +0 is the link offset, +4 is the first payload. Each payload starts with a uint16_t app ID; its next pointer is at link_offset + 4."
+}

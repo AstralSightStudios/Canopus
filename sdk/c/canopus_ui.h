@@ -410,6 +410,8 @@ struct canopus_ui_button_props_v1 {
 };
 
 struct canopus_ui_action_row_props_v1 {
+    /* Default variant denotes navigation. PLAIN keeps the row interactive
+     * while omitting its forward indicator; BUTTON never has a forward arrow. */
     uint32_t struct_size;
     const char *label;
     uint32_t label_len;

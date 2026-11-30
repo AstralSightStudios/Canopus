@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.lv_obj_tree_walk",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "lv_obj_tree_walk",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc380d74",
+  "callable_address": "0xc380d75",
+  "prototype": "int(void *root, int (*callback)(void *object, void *user_data), void *user_data)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Root, callback and user_data are borrowed synchronously; a null root selects all registered screens on all displays.",
+    "return_value": "Integer walk result; callback 0 continues, 1 skips children, 2 ends the current rooted traversal. Null-root dispatcher does not propagate early termination across all screens and returns 2 after its display loop.",
+    "callback_argument": "Live object and user_data borrowed only for the synchronous invocation; do not mutate the walked tree or retain unchecked pointers."
+  },
+  "side_effects": [
+    "invokes_synchronous_object_callbacks",
+    "recursive_screen_tree_traversal"
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

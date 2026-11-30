@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.private_abi.l2cap_local_flow_event",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "l2cap_local_flow_event",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3c17f8",
+  "prototype": "int(void *,uint32_t,void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Callback event allocation is borrowed synchronously and released by stock owner after return. Do not free in module.",
+    "return_value": "stock buffer ownership retained/released by owner"
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ],
+    "source": "Exact xiaomi-band-10-3.1.33 image/IDB compared with xiaomi-band-10-3.1.28: unique-body."
+  },
+  "notes": "unique-body. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Evidence for ownership, not a proposal to call low-level RX from module.",
+  "callable_address": "0xc3c17f9"
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.calendar_draw_buf_invalidate",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "calendar_draw_buf_invalidate",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc8c0350",
+  "callable_address": "0xc8c0351",
+  "prototype": "void(void *draw_buf)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Borrowed valid draw-buffer descriptor/handler table with positive dimensions.",
+    "return_value": "No reliable status; no-op if callback absent."
+  },
+  "side_effects": [
+    "Dispatches handler+12 for rectangle {0,0,w-1,h-1}; NOT a GPU completion primitive or a guaranteed cache synchronization operation."
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Restricted port approved by user on 2026-10-08 (date only; promotion timestamp normalized to midnight, not approval time). Source .177 ABI constraints retained. Device/GPU/restart/storage behavior unproven. Dispatches handler+12 for rectangle {0,0,w-1,h-1}; NOT a GPU completion primitive or a guaranteed cache synchronization operation. "
+}

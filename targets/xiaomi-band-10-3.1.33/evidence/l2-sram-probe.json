@@ -1,0 +1,42 @@
+{
+  "target_id": "xiaomi-band-10-3.1.33",
+  "schema": 1,
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+  "addresses": {
+    "RX": "0x0C59B821",
+    "SEND": "0x0C59BB2D",
+    "SESSION": "0x0C59C83D",
+    "CRYPTO": "0x0C599071",
+    "CONNECTIONS": "0x20092678",
+    "BT_LOOP": "0x2009CD74",
+    "TIMER": "0x0C2DA1E1",
+    "TIMER_DELETE": "0x0C2D9DF1",
+    "OWNER_LOOP": "0x200A2A98",
+    "OWNER_TIMER_INIT": "0x0C1BF535",
+    "OWNER_TIMER_START": "0x0C1BF66F",
+    "OWNER_TIMER_SIZE": "0x58"
+  },
+  "scope": "Encrypted CanopusConnect L2 transport and owner pump in o66 3.1.33",
+  "constraints": [
+    "Exact-image static recovery only; no production approval",
+    "Encrypted WearPacket L2 only; failed decryption never dispatches",
+    "Receive/transmit on the Bluetooth owner (the loop the SPP pty is read on); owner timer init/start on the native UI owner",
+    "SAR callback replacement only in RAM; no flash patching",
+    "No new threads or work queues"
+  ],
+  "abi": {
+    "rx": "void(uint16_t handle, uint8_t channel, uint8_t opcode, void *payload, uint16_t len)",
+    "session": "void *(uint16_t handle)",
+    "crypto": "int(void *session, int encrypt, uint16_t len, const void *in, void *out)",
+    "send": "int(void *session, const struct l2_packet *)",
+    "list": "head+4 prev link; node+12 connection; connection+12 RX callback",
+    "packet": "channel +0, opcode +1, payload +4, len +8, callbacks/cookies +12/+16/+20/+24 (28 bytes)",
+    "owner_timer": "88-byte base uv_timer_t, 8-byte aligned; init/start only on owner task"
+  },
+  "evidence": [
+    "EVID-O66-3133-PORT-001"
+  ]
+}

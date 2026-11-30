@@ -36,6 +36,9 @@ include!("generated_xiaomi_band_11_4_100_139.rs");
 #[cfg(feature = "target-xiaomi-band-11-4-100-155")]
 include!("generated_xiaomi_band_11_4_100_155.rs");
 
+#[cfg(feature = "target-xiaomi-band-11-4-100-188")]
+include!("generated_xiaomi_band_11_4_100_188.rs");
+
 #[cfg(feature = "target-xiaomi-band-11-4-100-179")]
 include!("generated_xiaomi_band_11_4_100_179.rs");
 
@@ -47,6 +50,9 @@ include!("generated_xiaomi_band_9_pro_3_1_190.rs");
 
 #[cfg(feature = "target-xiaomi-band-10-3-1-28")]
 include!("generated_xiaomi_band_10_3_1_28.rs");
+
+#[cfg(feature = "target-xiaomi-band-10-3-1-33")]
+include!("generated_xiaomi_band_10_3_1_33.rs");
 
 #[cfg(feature = "target-redmi-watch-6-3-100-043")]
 include!("generated_redmi_watch_6_3_100_043.rs");

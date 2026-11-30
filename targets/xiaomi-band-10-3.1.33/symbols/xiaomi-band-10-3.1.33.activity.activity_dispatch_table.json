@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "kind": "global",
+  "instruction_set": "thumb",
+  "prototype": "uintptr_t[34]",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-O66-3133-RUNTIME-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-10-3.1.33.exact.activity_dispatch_table",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "activity_dispatch_table",
+  "entry_address": "0x2c68acd8",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-O66-3133-RUNTIME-001"
+    ],
+    "source": "Exact 3.1.33 initialized data and transition instructions exercised in tests/test-runtime-firmware.py"
+  },
+  "notes": "34 Thumb function pointers followed immediately by string data at 0x2c68ad60",
+  "approval_state": "PENDING"
+}

@@ -47,10 +47,13 @@ class L2BackendTests(unittest.TestCase):
     def test_sram_hook_encrypted_queue_and_session_boundary(self):
         self.assertEqual(self.run_harness("tests/l2", "tests/l2/harness.c"), 0)
 
+    def test_packet_owner_rx_with_nonzero_offset(self):
+        self.assertEqual(self.run_harness("tests/l2", "tests/l2/harness.c", ["-DTEST_L2_PACKET_RX=1"]), 0)
+
     def test_owner_pump_without_transport(self):
         self.assertEqual(self.run_harness("tests/l2/pump", "tests/l2/pump_harness.c"), 0)
 
-    def run_harness(self, config_dir, harness):
+    def run_harness(self, config_dir, harness, extra_flags=()):
         if not shutil.which("clang") or not shutil.which("ld.lld"):
             self.skipTest("ARM compiler/linker not available")
         with tempfile.TemporaryDirectory(prefix="canopus-l2-arm-") as tmp:
@@ -59,6 +62,7 @@ class L2BackendTests(unittest.TestCase):
             flags = ["--target=arm-none-eabi", "-mcpu=cortex-m33", "-mthumb", "-Os",
                      "-ffreestanding", "-fno-builtin", "-fno-unwind-tables",
                      "-fno-asynchronous-unwind-tables"]
+            flags += list(extra_flags)
             flags += ["-I" + str(ROOT / p) for p in includes]
             objects = []
             for source in ["manager/service/canopus_supervisor_l2.c", harness]:

@@ -34,7 +34,7 @@ firmware_address_ranges = [
 # No capability is build-available: every ported record is restricted/PENDING.
 # This is an LVGL v8 device and needs its own v8 Manager backend before any UI
 # capability can be claimed; the v9 backend does not apply.
-capabilities = []
+capabilities = ["identity-guard", "clock.gettime", "char-device.register", "char-device.unregister", "control-abi", "native-app.register", "launcher.entry", "ui.dispatch"]
 
 [loader_profile]
 elf_class = 32

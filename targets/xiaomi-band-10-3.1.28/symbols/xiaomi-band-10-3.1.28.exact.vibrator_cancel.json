@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void (int)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PLATFORM-HW-1028-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.vibrator_cancel",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "vibrator_cancel",
+  "entry_address": "0x0c47be5c",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-PLATFORM-HW-1028-001"
+    ],
+    "source": "miwear_vibrator_cancel stops playback only when the argument matches the active vibration ID."
+  },
+  "notes": "miwear_vibrator_cancel stops playback only when the argument matches the active vibration ID.",
+  "callable_address": "0x0c47be5d",
+  "calling_convention": "arm-aapcs",
+  "approval_state": "PENDING"
+}

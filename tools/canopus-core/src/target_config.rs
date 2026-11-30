@@ -353,9 +353,7 @@ const FW_10: &[Mapping] = &[
     },
 ];
 
-/// LVGL v8 text font. Optional: only the 3.1.28 image has both records
-/// recovered, and the v8 Manager backend guards on the macro, so a target
-/// without them still builds a complete Supervisor.
+/// Optional LVGL v8 bindings recovered for the selected target.
 const V8_TEXT_FONT: &[Mapping] = &[
     Mapping {
         macro_name: "FW_PAGE_LOOKUP",
@@ -407,16 +405,58 @@ const V8_TEXT_FONT: &[Mapping] = &[
         symbol_name: "lv_obj_scroll_to_y",
         address: Address::Callable,
     },
+    Mapping {
+        macro_name: "FW_LV_PAGE_TITLE_SET_TEXT",
+        symbol_name: "lvx_page_title_set_text",
+        address: Address::Callable,
+    },
 ];
 
 /// Optional per-target extras: emitted only when the record exists, and never
 /// part of the platform-completeness contract (a target may reach the launcher
 /// by other means, e.g. 3.1.32's page-manager list).
-const FW_LAUNCHER_OPTIONAL: &[Mapping] = &[Mapping {
-    macro_name: "FW_LAUNCHER_APP_INSTANCE",
-    symbol_name: "launcher_app_instance",
-    address: Address::Data,
-}];
+const FW_LAUNCHER_OPTIONAL: &[Mapping] = &[
+    Mapping {
+        macro_name: "FW_ACTIVITY_DISPATCH_SLOT",
+        symbol_name: "activity_dispatch_slot",
+        address: Address::Data,
+    },
+    Mapping {
+        macro_name: "FW_ACTIVITY_DISPATCH_TABLE",
+        symbol_name: "activity_dispatch_table",
+        address: Address::Data,
+    },
+    Mapping {
+        macro_name: "FW_APP_IS_QUICKAPP",
+        symbol_name: "app_is_quickapp",
+        address: Address::Callable,
+    },
+    Mapping {
+        macro_name: "FW_APP_SHOW_SLOT",
+        symbol_name: "pagemanager_show_app_slot",
+        address: Address::Data,
+    },
+    Mapping {
+        macro_name: "FW_APP_SHOW",
+        symbol_name: "pagemanager_show_app",
+        address: Address::Callable,
+    },
+    Mapping {
+        macro_name: "FW_LAUNCHER_APP_INSTANCE",
+        symbol_name: "launcher_app_instance",
+        address: Address::Data,
+    },
+    Mapping {
+        macro_name: "FW_LAUNCHER_ITEM_LIST",
+        symbol_name: "launcher_item_list",
+        address: Address::Data,
+    },
+    Mapping {
+        macro_name: "FW_LAUNCHER_ORDER_LIST",
+        symbol_name: "launcher_order_list",
+        address: Address::Data,
+    },
+];
 
 /// Staged targets whose family has no MIwear native-bindings header (the v8
 /// Manager backend); with one, that header owns this entry.
@@ -450,6 +490,11 @@ const FW_9: &[Mapping] = &[
     Mapping {
         macro_name: "FW_LAUNCHER_PAGE_INSERT_ICON",
         symbol_name: "launcher_page_insert_icon",
+        address: Address::Callable,
+    },
+    Mapping {
+        macro_name: "FW_LAUNCHER_ORDER_ALLOC",
+        symbol_name: "launcher_order_alloc",
         address: Address::Callable,
     },
     Mapping {

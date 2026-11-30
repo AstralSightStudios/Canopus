@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.heap_mallinfo",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "heap_mallinfo",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void *(void *)",
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: Single-call heap wrapper uses the matched mm_mallinfo callee and exact global user-heap slot 0x200b2670; signature and return structure preserved.."
+  },
+  "entry_address": "0xc360a10",
+  "notes": "Single-call heap wrapper uses the matched mm_mallinfo callee and exact global user-heap slot 0x200b2670; signature and return structure preserved.. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. eight-instruction wrapper; disassembly equals the source except the literal slot and call target, which are the matched heap object and callee. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. ensemble search candidate only; no semantic promotion. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending.",
+  "approval_state": "PENDING"
+}

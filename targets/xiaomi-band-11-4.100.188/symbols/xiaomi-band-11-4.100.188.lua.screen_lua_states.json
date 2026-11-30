@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.lua.screen_lua_states",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "screen_lua_states",
+  "kind": "data",
+  "instruction_set": "n/a",
+  "type": "lua_State *[3]",
+  "contexts": {
+    "allowed": [
+      "any-task"
+    ]
+  },
+  "ownership": {
+    "argument": "Firmware-owned table of borrowed lua_State pointers; Canopus only clears the slot that holds the calling interpreter's own state.",
+    "return_value": "No ownership transfer."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Three independently anchored .188 screen Lua owners reference the same relocated table at matching literal offsets. No production approval."
+  },
+  "notes": "Three independently anchored .188 screen Lua owners reference the same relocated table at matching literal offsets. No production approval.",
+  "entry_address": "0x200d2ecc"
+}

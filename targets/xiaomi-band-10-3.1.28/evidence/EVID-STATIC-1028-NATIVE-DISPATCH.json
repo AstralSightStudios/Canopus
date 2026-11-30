@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-STATIC-1028-NATIVE-DISPATCH",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "question": "Why does Launcher defer a registered managed-native app into QuickApp prelaunch?",
+  "candidate_symbols": [
+    "pagemanager_show_app_slot",
+    "pagemanager_show_app",
+    "launcher_order_alloc"
+  ],
+  "prototype_hypothesis": "int32_t show_app(uint32_t app_id, uint32_t data, uint32_t arg2, uint32_t arg3)",
+  "callsite_evidence": [
+    "navigator at 0xc44eb9c reads the table at off_20081354 and invokes entry +24.",
+    "The initialized table at 0x200813ac has Thumb function pointer 0xc44d505 at 0x200813c4."
+  ],
+  "control_flow_evidence": [
+    "show_app at 0xc44d504 checks global QuickApp controller 0x200ad854 and treats page app IDs above 0x5c as QuickApps.",
+    "The managed app uses app ID 0xcc. With a different QuickApp controller active the firmware calls its deferred-launch event instead of page_goto.",
+    "Host regression tests/test-launcher-firmware.py executes the real firmware instructions, reproduces the diverted navigation, then verifies managed page_goto and stock forwarding through the RAM dispatch.",
+    "reset_order_info at 0xc4fc508 calls the classifier at 0xc471344 via off_20081420[13]. It excludes IDs >0x5c. Allocator 0xc31f394 appends records with app ID at +0 and flags at +2. The managed backend uses that allocator directly to preserve current entries and append native IDs."
+  ],
+  "ownership_analysis": "Supervisor is resident. Installation occurs on the foreground owner after target identity validation and verifies the exact previous pointer. Only READY managed apps are intercepted.",
+  "unsafe_assumptions": [
+    "Exact image only. Hardware execution remains pending."
+  ],
+  "recommended_probe": "Reboot with the updated Supervisor. Activate NeoMusic, open a QuickApp and return to Launcher, then launch NeoMusic and return repeatedly.",
+  "reviewers": [],
+  "verdict": "STATIC_RECOVERED",
+  "created": "2026-11-11T00:00:00Z",
+  "artifacts": []
+}

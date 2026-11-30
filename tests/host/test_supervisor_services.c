@@ -31,6 +31,7 @@ static void *g_timer_data;
 #define MAX_DIRS 16
 static char g_dirs[MAX_DIRS][96];
 static int g_dir_count;
+static unsigned g_dir_closes;
 static int g_mkdir_calls;
 static uint32_t g_last_open_flags;
 
@@ -218,7 +219,7 @@ static int f_dir_read(void *c, void *d, void *entry)
     idx = 0;
     return 1;
 }
-static int f_dir_close(void *c, void *d) { (void)c; (void)d; return 0; }
+static int f_dir_close(void *c, void *d) { (void)c; (void)d; g_dir_closes++; return 0; }
 
 static int s_load_calls;
 static int s_load_hook_registers;
@@ -954,9 +955,24 @@ TEST(service_objects_are_exposed_and_functional)
     CHECK_EQ(ctx->fs->remove(ctx, "renamed.bin"), 0);
     CHECK_EQ(ctx->fs->exists(ctx, "renamed.bin"), 0);
 
+    g_transfer_chunk = 2u;
     CHECK_EQ(ctx->fs->write_all(ctx, "batch.txt", "12345", 5), 5);
     CHECK_EQ(ctx->fs->read_all(ctx, "batch.txt", r_buf, sizeof(r_buf)), 5);
     CHECK(memcmp(r_buf, "12345", 5) == 0);
+    g_transfer_chunk = 0u;
+    g_fail_close = 1;
+    CHECK_EQ(ctx->fs->read_all(ctx, "batch.txt", r_buf, sizeof(r_buf)), CANOPUS_SVC_ERR_IO);
+    CHECK_EQ(ctx->fs->write_all(ctx, "batch.txt", "12345", 5), CANOPUS_SVC_ERR_IO);
+    g_fail_close = 0;
+
+    {
+        unsigned before = g_dir_closes;
+        void *dir = ctx->fs->opendir(ctx, ".");
+        CHECK(dir != 0);
+        canopus_supervisor_release_services(&sup, ctx->slot);
+        CHECK_EQ(g_dir_closes, before + 1u);
+        CHECK_EQ(ctx->fs->closedir(ctx, dir), CANOPUS_SVC_ERR_STATE);
+    }
 
     /* 2. KV Preferences Object */
     CHECK_EQ(ctx->kv->set_int(ctx, "volume", 75), CANOPUS_SVC_OK);

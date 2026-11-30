@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.calendar_object_delete",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "calendar_object_delete",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc385784",
+  "callable_address": "0xc385785",
+  "prototype": "void(void *object)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Borrowed live non-NULL temporary root for recursive deletion; consumes native object tree through event-dispatching teardown.",
+    "return_value": "No reliable success status or GPU fence; ordinary live-tree teardown is an operational assumption."
+  },
+  "side_effects": [
+    "Deletes children and dispatches callbacks. Requires successful GPU finish before deletion and before custom-font release; no concurrent/reentrant teardown."
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Restricted port approved by user on 2026-10-08 (date only; promotion timestamp normalized to midnight, not approval time). Source .177 ABI constraints retained. Device/GPU/restart/storage behavior unproven. Deletes children and dispatches callbacks. Requires successful GPU finish before deletion and before custom-font release; no concurrent/reentrant teardown. "
+}

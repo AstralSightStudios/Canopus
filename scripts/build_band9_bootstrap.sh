@@ -29,6 +29,11 @@ CANOPUS=${CANOPUS_CLI:-"$ROOT/target/debug/canopus"}
     echo "error: invalid target id: $TARGET_ID" >&2
     exit 1
 }
+if [ -f "$ROOT/targets/$TARGET_ID/loader/owned.toml" ]; then
+    python3 "$ROOT/scripts/build_o66_installer.py" "$TARGET_ID" "$SUPERVISOR" "${STAGE_ROOT:-$OUT}"
+    exit 0
+fi
+
 [ -f "$PROFILE" ] || {
     echo "error: target has no loader profile: $TARGET_ID" >&2
     exit 1

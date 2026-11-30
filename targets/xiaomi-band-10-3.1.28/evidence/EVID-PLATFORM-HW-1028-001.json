@@ -64,7 +64,7 @@
   "unsafe_assumptions": [
     "system_get_state 0xC38CD4C is not recorded: it writes 256 bytes into its out buffer while the Supervisor passes uint32_t out[2] (a 248-byte stack overrun). system_state 0x200B508C is recorded, so the MiWear link hook stays off until the Supervisor either passes a 256-byte buffer or reads byte +1 through the pointer.",
     "bt_shared_adapter (g_bt_ins 0x2009CC08) is recorded, but the target_config generator only maps bt_adapter_get_instance to the Supervisor; CANOPUS_SUP_BT_SHARED_ADAPTER comes from the Band 11 address header, so the adapter-state hook stays off on this target until codegen maps it. bt_adapter_get_state issues a synchronous IPC to the Bluetooth service.",
-    "The vibrator is preset-only: miwear_vibrator_run 0xC47BD9C takes a 12-byte block whose type byte selects one of 35 stock patterns (1..35), with no waveform kind byte or duration; miwear_vibrator_cancel 0xC47BE5C cancels by id. No vibrator_run/vibrator_cancel is recorded, so haptics stays UNSUPPORTED.",
+    "The vibrator is preset-only: miwear_vibrator_run 0xC47BD9C takes a 12-byte block whose type byte selects one of 35 stock patterns (1..35), with no waveform kind byte or duration; miwear_vibrator_cancel 0xC47BE5C cancels by id. Stock launcher scroll callback 0xC29A328 submits three 32-bit words {18, 0, 0}; this exact preset can be used through the preset service without a waveform binding.",
     "wakelock_create accepts any level here and always keeps the screen on; the Supervisor passes level 6, which matches.",
     "stat is not recorded (96-byte struct stat); the Supervisor's opendir + lseek fallback is used."
   ],

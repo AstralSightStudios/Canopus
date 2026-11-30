@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.app_lookup_package",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "app_lookup_package",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc6b0bd4",
+  "callable_address": "0xc6b0bd5",
+  "prototype": "void *(const char *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private-ui-owner"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Borrowed bounded NUL-terminated exact package name; selected active registry must be initialized and validated before invocation.",
+    "return_value": "Borrowed manager-owned active app record or NULL on miss; package +12 and icon source +16 can be replaced/freed on update/removal. Copy on the serialized UI owner; do not retain pointers across owner turns."
+  },
+  "side_effects": [
+    "reads_active_package_name_registry"
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: identical pseudocode; 22/22 anchored callers call the target; known callees consistent."
+  },
+  "notes": "identical pseudocode; 22/22 anchored callers call the target; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. equal body; 24/24 anchored callers call the target; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Serialized UI owner only, outside IRQ/manager locks. Read-only active registry lookup, not quickapp_make_icon_url or an installed-package enumeration API. Native hashmap asserts/follows unchecked nodes: caller validates exact service table/slot and bounded selected bucket first. No physical device/context/liveness proof; remain restricted/PENDING."
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.private_abi.qjs_array_buffer_detached_error",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "qjs_array_buffer_detached_error",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc1b9e5c",
+  "callable_address": "0xc1b9e5d",
+  "prototype": "uint64_t(void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "ownership": {
+    "return_value": "owned JSValue; exception slot consumed for take"
+  },
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ],
+    "source": "Exact xiaomi-band-10-3.1.33 image/IDB compared with xiaomi-band-10-3.1.28: paired-literal."
+  },
+  "notes": "paired-literal. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Exact O66 primitive, target shim translates shape; no device proof."
+}

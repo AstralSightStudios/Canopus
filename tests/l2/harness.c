@@ -18,9 +18,16 @@ static void (*bootstrap_tick)(void *), (*owner_tick)(void *), (*bt_tick)(void *)
 static uint32_t owner_init_count, bootstrap_deleted, bt_period, bt_starts;
 static void *owner_handle, *bt_handle;
 
+#ifdef TEST_L2_PACKET_RX
+void test_l2_rx(uint16_t h, uint8_t c, uint8_t op, void *p, uint16_t offset, uint16_t n)
+#else
 void test_l2_rx(uint16_t h, uint8_t c, uint8_t op, void *p, uint16_t n)
+#endif
 {
     (void)h; (void)c; (void)op; (void)p; (void)n;
+#ifdef TEST_L2_PACKET_RX
+    if (offset != 5u || ((const uint8_t *)p)[22] != 0x32) return;
+#endif
     originals++;
 }
 void *test_l2_session(uint16_t h) { return h == 7u ? (void *)session : 0; }
@@ -117,6 +124,17 @@ int32_t canopus_supervisor_handle_l2_packet(struct canopus_supervisor_v1 *sup,
     return 1;
 }
 
+#ifdef TEST_L2_PACKET_RX
+static void packet_rx(uint16_t h, uint8_t c, uint8_t op, void *data, uint16_t n)
+{
+    uint8_t owner[17u + 5u + 36u];
+    canopus_memset(owner, 0xa5, sizeof(owner));
+    canopus_memcpy(owner + 22u, data, n);
+    ((void (*)(uint16_t, uint8_t, uint8_t, void *, uint16_t, uint16_t))
+        (uintptr_t)connection[3])(h, c, op, owner, 5u, n);
+}
+#endif
+
 int exercise(void)
 {
     typedef void (*rx_fn)(uint16_t, uint8_t, uint8_t, void *, uint16_t);
@@ -135,7 +153,11 @@ int exercise(void)
     if (sup_l2_request_slots(0) != 16u || heap_allocs != 1u) return 11;
     if (canopus_sup_l2_start() != 0 || owner_init_count != 1u) return 9;
     /* Screen-off stops LVGL: only the independent owner timer fires below. */
+    #ifdef TEST_L2_PACKET_RX
+    rx = packet_rx;
+#else
     rx = (rx_fn)(uintptr_t)connection[3];
+#endif
     rx(7u, 1u, 2u, request, sizeof(request));
     if (originals != 1u) return 2;
     rx(7u, 0x43u, 1u, request, sizeof(request));
@@ -161,8 +183,10 @@ int exercise(void)
     }
     rx(7u, 0x43u, 2u, request, sizeof(request));
     if (bt_period != 2u || owner_init_count != 2u) return 64;
+    uint32_t previous_epoch = sup_l2_peer(0);
     session += 4u;
     owner_tick(owner_handle);
+    if (sup_l2_peer(0) != 0u) return 65;
     if (bt_tick) bt_tick(bt_handle);
     if (dispatched != 1u || sent != 1u) return 7;
 
@@ -170,12 +194,12 @@ int exercise(void)
      * on their own queue, after Manager responses. */
     {
         uint8_t frame[2] = {0xe7, 1};
-        uint32_t epoch_old = sup_l2_peer(0), epoch_new, first = sent;
-        if (epoch_old == 0u) return 70;
+        uint32_t epoch_new, first = sent;
+        if (previous_epoch == 0u) return 70;
         rx(7u, 0x43u, 2u, request, sizeof(request)); /* the new session's first request */
         owner_tick(owner_handle);
         epoch_new = sup_l2_peer(0);
-        if (dispatched != 2u || epoch_new == epoch_old) return 71;
+        if (dispatched != 2u || epoch_new == 0u || epoch_new == previous_epoch) return 71;
         rx(7u, 0x43u, 2u, request, sizeof(request)); /* same session again */
         owner_tick(owner_handle);
         if (dispatched != 3u || sup_l2_peer(0) != epoch_new) return 72;
@@ -200,8 +224,8 @@ int exercise(void)
         session += 4u;
         bt_tick(bt_handle);
         if (sent != first + 4u) return 80;
-        if (sup_l2_event(0, frame, 2u) != 0) return 81; /* the slot was freed */
-        bt_tick(bt_handle);                              /* drop that event's turn */
+        if (sup_l2_event(0, frame, 2u) != CANOPUS_SVC_ERR_STATE) return 81;
+        bt_tick(bt_handle);
         bt_tick(bt_handle);
     }
 
@@ -314,6 +338,8 @@ int exercise(void)
         bt_tick(bt_handle);
         attempts = send_attempts;
         session = replaced ? previous + 4u : 0;
+        if (sup_l2_peer(0) != 0u || sup_l2_event(0, frame, 2u) != CANOPUS_SVC_ERR_STATE ||
+            sup_l2_send(0, 0x42u, frame, 2u) != CANOPUS_SVC_ERR_STATE) return 124;
         send_failure = 0;
         for (int i = 0; i < 4; i++) bt_tick(bt_handle);
         if (sent != first || send_attempts != attempts || bt_period != 10u) return 121;

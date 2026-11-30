@@ -1,0 +1,97 @@
+# xiaomi-band-10-3.1.33 — Xiaomi Smart Band 10 (o66) firmware 3.1.33
+# Ported from the o66 3.1.28 pack against exact 3.1.33 firmware
+schema = 1
+target_id = "xiaomi-band-10-3.1.33"
+rust_module = "xiaomi_band_10_3_1_33"
+static_test_abi = true
+family = "xiaomi-band-10"
+device_family = "xiaomi-smart-band"
+device_model = "Xiaomi Band 10"
+board_revision = "o66"
+os_family = "nuttx-derived"
+architecture = "armv8-m.main"
+cpu = "cortex-m33"
+instruction_set = "thumb2"
+endianness = "little"
+float_abi = "soft"
+loader = "custom-staged-band11-style-static-test"
+firmware_sha256 = "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7"
+firmware_version = "3.1.33"
+firmware_build = "e1fe402:nx_bestbsp_ap"
+identity_terminator = "line"
+module_abi = 1
+relocation_profile = "best1503-v1"
+revision = 1
+
+firmware_address_ranges = [
+  { base = 0x0C000000, size = 0x00800000 },
+  # Exact XIP cached alias from boot FLASH_BASE/OTA_CODE_OFFSET.
+  { base = 0x2C0A0000, size = 0x0072CA70 },
+  # Startup initialized .data and BSS: literals0x74..0x80, end0x200DAB48.
+  { base = 0x2007EAC8, size = 0x0005C080 },
+]
+
+# No capability is build-available: every ported record is restricted/PENDING.
+# The private o66 build uses the LVGL v8 Manager backend
+# Emulator checks do not change public capability approval
+capabilities = ["identity-guard", "clock.gettime", "char-device.register", "char-device.unregister", "control-abi", "native-app.register", "launcher.entry", "ui.dispatch"]
+
+[loader_profile]
+elf_class = 32
+elf_machine = "ARM"
+elf_type = "ET_REL"
+endianness = "little"
+constructor_discovery = "init_array"
+symbol_imports = "none"
+max_size = 0
+alignment = 4
+persistent_autoload = false
+
+[[loader_profile.relocations]]
+name = "R_ARM_NONE"
+arm_type = 0
+notes = "no-op; accepted"
+[[loader_profile.relocations]]
+name = "R_ARM_ABS32"
+arm_type = 2
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_REL32"
+arm_type = 23
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_TARGET1"
+arm_type = 38
+notes = "handled with ABS32 semantics"
+[[loader_profile.relocations]]
+name = "R_ARM_PREL31"
+arm_type = 42
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_MOVW_ABS_NC"
+arm_type = 47
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_MOVT_ABS"
+arm_type = 48
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_CALL"
+arm_type = 10
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_JUMP24"
+arm_type = 30
+notes = "static candidate; no device loader gate"
+
+[provenance]
+source_repo = "miwear.watch.o66_v3.1.33_full_1426746f"
+source_findings = [
+  "o66cn, o66nfc and o66tc full packages are byte-identical, SHA-256 1426746fd27162496363d7a80b1a7b0ff803db71a719089f9de9c66ec75c1b2f",
+  "AP image is 7,522,928 bytes; startup copy tables and full function fingerprints compared against 3.1.28",
+  "Firmware bindings and initialized callback tables are recorded in EVID-O66-3133-PORT-001",
+  "Restricted and candidate records retain their policy; physical device proof is pending",
+]
+import_date = "2026-11-21"
+maintainer = "OrPudding"
+reviewers = []

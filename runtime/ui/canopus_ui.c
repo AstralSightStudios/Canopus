@@ -339,7 +339,7 @@ int32_t canopus_ui_action_row(
 {
     uint32_t flags;
     if (props == 0 || props->struct_size != sizeof(*props) ||
-        props->event_id == 0u) {
+        (props->enabled && props->event_id == 0u)) {
         return CANOPUS_UI_ERR_ARGUMENT;
     }
     flags = CANOPUS_UI_NODE_FLAG_VISIBLE |

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "name": "capability_finding_feature_runtime_absent",
+  "kind": "finding",
+  "prototype": "",
+  "instruction_set": "n/a",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "SUPERSEDED by EVID-O66-ASTROLINK-ABI-001: older core-module extension init/export and ordinary LE CoC are present. New FeatureManagerQjs implementation absent; legacy ABI incomplete. This finding must not be used as a capability-absence blocker."
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "approval_state": "PENDING",
+  "symbol_id": "xiaomi-band-10-3.1.33.capability_finding.feature_runtime_absent",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ]
+  },
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-O66-3133-PORT-001"
+    ],
+    "source": "Exact xiaomi-band-10-3.1.33 image/IDB compared with xiaomi-band-10-3.1.28: unresolved source candidate."
+  },
+  "notes": "unresolved source candidate. Source semantic status was STATIC_CONFIRMED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. SUPERSEDED by EVID-O66-ASTROLINK-ABI-001: older core-module extension init/export and ordinary LE CoC are present. New FeatureManagerQjs implementation absent; legacy ABI incomplete. This finding must not be used as a capability-absence blocker."
+}

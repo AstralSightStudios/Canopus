@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.188.private_abi.background_visible_area",
+  "target_id": "xiaomi-band-11-4.100.188",
+  "name": "lv_obj_area_is_visible",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc384804",
+  "prototype": "int(void *object, int32_t *area)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "d8c517e3e9a7414876492e940e3e9d5b19de35619ceace1c079e3e097499e325",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.188 image/IDB compared with xiaomi-band-11-4.100.179: body differs (instruction fingerprint and pseudocode)."
+  },
+  "notes": "body differs (instruction fingerprint and pseudocode). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Exact .179 static recovery from complete .177/.179 body and ABI review is recorded in EVID-RESOURCE-VISIBILITY-4179-001; the earlier .155 comparison differed and was only CANDIDATE. Thumb callable encoding is recorded for this exact recovered entry only; policy restricted, approval PENDING and device not_probed remain unchanged, with no promotion record or public codegen approval. Serialized target-private UI owner only; intersects caller area with object/ancestor clips, rejects hidden ancestors and screens outside active/previous/top/bottom/system screen membership. Device/GPU/restart/storage behavior remains unproven."
+}
