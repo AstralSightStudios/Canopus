@@ -394,12 +394,14 @@ static int32_t render_device(struct canopus_manager_native_v1 *native,
     struct canopus_manager_model_v1 *model = native->model;
     char modules[48];
     int has_pending_error;
+    int has_alert;
     int32_t rc;
     format_overview(model, modules);
     has_pending_error = model->pending_op != 0u &&
         (model->pending_state == CANOPUS_RESULT_REJECTED ||
          model->pending_state == CANOPUS_RESULT_FAILED ||
          model->pending_state == CANOPUS_RESULT_DISALLOWED);
+    has_alert = model->error_code != 0 || has_pending_error || model->module_query_error != 0;
 
     if (model->safe_mode) {
         rc = CANOPUS_UI_SECTION(tree, UI_KEY_SAFE_SECTION, "安全模式");
@@ -429,7 +431,7 @@ static int32_t render_device(struct canopus_manager_native_v1 *native,
         if (rc != CANOPUS_UI_OK) return rc;
     }
 
-    if (model->error_code != 0 || has_pending_error || model->module_query_error != 0) {
+    if (has_alert) {
         rc = CANOPUS_UI_SECTION(tree, UI_KEY_ALERT_SECTION, "异常提示");
         if (rc != CANOPUS_UI_OK) return rc;
         rc = style_fg(native, tree, UI_KEY_ALERT_SECTION,
@@ -473,7 +475,8 @@ static int32_t render_device(struct canopus_manager_native_v1 *native,
         if (rc != CANOPUS_UI_OK) return rc;
     }
 
-    rc = CANOPUS_UI_SECTION(tree, UI_KEY_ACTIONS_SECTION, "管理");
+    rc = CANOPUS_UI_SECTION(tree, UI_KEY_ACTIONS_SECTION,
+                            (model->safe_mode || has_alert) ? "管理" : "");
     if (rc != CANOPUS_UI_OK) return rc;
     rc = append_action_s(tree, UI_KEY_MODULES, "模块", modules,
                          CANOPUS_MANAGER_EVENT_SHOW_MODULES, 1);
@@ -515,7 +518,7 @@ static int32_t render_device_info(struct canopus_manager_native_v1 *native,
     int32_t rc;
     format_framework(model->framework_revision, framework);
 
-    rc = CANOPUS_UI_SECTION(tree, UI_KEY_DEVICE_INFO_SECTION, "系统信息");
+    rc = CANOPUS_UI_SECTION(tree, UI_KEY_DEVICE_INFO_SECTION, "");
     if (rc != CANOPUS_UI_OK) return rc;
     for (i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
         rc = append_status(tree, rows[i].key, rows[i].label, 16u,
@@ -547,7 +550,7 @@ static int32_t render_module_list(struct canopus_manager_native_v1 *native,
     uint32_t i;
     int32_t rc;
 
-    rc = CANOPUS_UI_SECTION(tree, UI_KEY_MODULE_SECTION, "已安装模块");
+    rc = CANOPUS_UI_SECTION(tree, UI_KEY_MODULE_SECTION, "");
     if (rc != CANOPUS_UI_OK) return rc;
     if (model->module_count == 0u) {
         rc = append_text(tree, UI_KEY_MODULE_EMPTY, "暂无已安装模块", 32u, 0u);
@@ -582,7 +585,7 @@ static int32_t render_module_detail(struct canopus_manager_native_v1 *native,
     module = &model->modules[model->selected];
     format_module_detail(model, module, state);
 
-    rc = CANOPUS_UI_SECTION(tree, UI_KEY_DETAIL_SECTION, "模块状态");
+    rc = CANOPUS_UI_SECTION(tree, UI_KEY_DETAIL_SECTION, "");
     if (rc != CANOPUS_UI_OK) return rc;
     rc = append_status_s(tree, UI_KEY_DETAIL_STATE, "状态", state);
     if (rc != CANOPUS_UI_OK) return rc;
@@ -684,7 +687,7 @@ static int32_t render_confirmation(struct canopus_manager_native_v1 *native,
                                   CANOPUS_UI_NODE_DIALOG, "确认操作", "", 0u,
                                   CANOPUS_UI_NODE_FLAG_VISIBLE);
     } else {
-        rc = CANOPUS_UI_SECTION(tree, UI_KEY_CONFIRM_SECTION, "确认操作");
+        rc = CANOPUS_UI_SECTION(tree, UI_KEY_CONFIRM_SECTION, "");
     }
     if (rc != CANOPUS_UI_OK) return rc;
     rc = append_text(tree, UI_KEY_CONFIRM_MESSAGE, message, 128u,

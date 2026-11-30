@@ -1330,8 +1330,12 @@ static int32_t target_ui_apply(
         /* A section is only a grouping container in the semantic tree; this
          * firmware has no recovered section widget, so its title is drawn as
          * an ordinary label. */
-        if (type == CANOPUS_UI_NODE_SECTION || type == CANOPUS_UI_NODE_TEXT) {
+        if ((type == CANOPUS_UI_NODE_SECTION && snapshot->nodes[i].primary_len != 0u) ||
+            type == CANOPUS_UI_NODE_TEXT) {
             visible_labels++;
+            continue;
+        }
+        if (type == CANOPUS_UI_NODE_SECTION) {
             continue;
         }
         if (type == CANOPUS_UI_NODE_IMAGE) {
@@ -1513,6 +1517,9 @@ static int32_t target_ui_apply(
 #ifdef CANOPUS_MGR_APPINFO_1028
         if (node->type == CANOPUS_UI_NODE_NAVIGATION_HEADER) continue;
 #endif
+        if (node->type == CANOPUS_UI_NODE_SECTION && node->primary_len == 0u) {
+            continue;
+        }
         if (node->type == CANOPUS_UI_NODE_TEXT ||
             node->type == CANOPUS_UI_NODE_SECTION) {
             /* A section is the grey caption of a group, a text node the white
