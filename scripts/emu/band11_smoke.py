@@ -166,7 +166,7 @@ def main():
     time.sleep(3)
     ctl("tap", DEVICE, *RUN_BUTTON)
     time.sleep(45)
-    # 4. deliver the module like the phone does, then drive SCAN/activation from a second face
+    # 4. deliver the module like the phone does, then verify/activate from a second face
     bridge(port, key, addr, state, 'install={"path":"%s","kind":"canopus"}' % package,
            'install={"path":"%s","kind":"watchface"}' % (work / "e2e.bin"),
            'setWatchface={"id":"000000000032"}', "canopusModules")
@@ -188,7 +188,7 @@ def main():
             print(f"PASS band 11 {target}: {passed}/{total} suites passed, {skipped} explicit skips; services verified")
         else:
             inbox = ctl("fs", "ls", DEVICE, "nand_data", "/canopus/inbox")
-            ok = ("result=0" in result and "scan result=5" in log and "after-scan err=0 count=1" in log
+            ok = ("result=0" in result and "installed err=0 count=1" in log
                   and f"{module_id}.cmi" in inbox)
             if args.activate:
                 ok = ok and "activate result=5" in log and re.search(r"after-activate .*slot0=state:(?:9|13),", log) is not None

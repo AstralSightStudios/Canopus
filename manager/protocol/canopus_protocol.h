@@ -32,7 +32,7 @@ enum canopus_command {
     CANOPUS_CMD_QUERY_DEVICE,
     CANOPUS_CMD_ENTER_SAFE_MODE,
     CANOPUS_CMD_ACTIVATE,
-    CANOPUS_CMD_SCAN,
+    CANOPUS_CMD_SCAN, /* removed: manual inbox scan removed; opcode reserved */
     /* Framework installer: payload-free INSTALL stages (payload: u32 stage 0..2). */
     CANOPUS_CMD_NATIVE_STAGE,
     /* Apply enabled boot intents after the Supervisor's own load. */

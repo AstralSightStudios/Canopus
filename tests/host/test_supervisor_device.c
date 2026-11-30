@@ -198,7 +198,6 @@ static void on_registry_change(const struct canopus_context_v1 *ctx,
     CHECK(slot < CANOPUS_SUP_MODULE_SLOTS);
     if (slot < CANOPUS_SUP_MODULE_SLOTS) g_module_events[slot]++;
     CHECK_EQ(ctx->bus->publish(ctx, "test/reentrant", 0, 0), CANOPUS_SVC_ERR_BUSY);
-    CHECK_EQ(canopus_supervisor_scan_packages(g_event_supervisor), CANOPUS_RESULT_FAILED);
     CHECK_EQ(canopus_supervisor_publish_native_apps(g_event_supervisor, 1u), -1);
     CHECK_EQ(g_publications, publications);
 }
@@ -1275,73 +1274,6 @@ TEST(supervisor_native_app_publication_persists_error)
     g_publication_result = 0;
 }
 
-static int scan_list_packages(void *cookie, uint32_t index, char *id)
-{
-    static const char *const ids[] = { "scan.new", "scan.update" };
-    (void)cookie;
-    if (index >= 2u) return 1;
-    strcpy(id, ids[index]);
-    return 0;
-}
-
-static int scan_verify_package(void *cookie, const char *id, uint32_t *version,
-                                uint32_t *lifecycle)
-{
-    (void)cookie; (void)id;
-    *version = 9u;
-    *lifecycle = CANOPUS_LIFECYCLE_REMOVABLE;
-    return 0;
-}
-
-static int scan_commit_package(void *cookie, const char *id, uint32_t generation)
-{
-    (void)cookie; (void)id; (void)generation;
-    return 0;
-}
-
-TEST(supervisor_scan_publishes_changes_after_registry_commit)
-{
-    struct canopus_supervisor_v1 sup;
-    struct canopus_sup_platform_v1 platform = fake_platform;
-    struct canopus_module_state_v1 state;
-    const struct canopus_context_v1 *ctx;
-    uint8_t command[CANOPUS_SUP_COMMAND_SIZE];
-    uint32_t via_command;
-    platform.list_packages = scan_list_packages;
-    platform.stage_verify = scan_verify_package;
-    platform.stage_commit = scan_commit_package;
-    for (via_command = 0u; via_command < 2u; via_command++) {
-        CHECK_EQ(canopus_supervisor_init(&sup, 7, &platform, 0), 0);
-        CHECK_EQ(canopus_supervisor_add_module(&sup, CANOPUS_LIFECYCLE_REMOVABLE,
-                                               1u, "observer"), 0);
-        CHECK_EQ(canopus_supervisor_add_module(&sup, CANOPUS_LIFECYCLE_REMOVABLE,
-                                               1u, "scan.update"), 1);
-        ctx = canopus_supervisor_context(&sup, 0u);
-        observe_registry(&sup, 0u);
-        g_persist_result = CANOPUS_SUP_ERR_REGISTRY_WRITE;
-        make_command(command, CANOPUS_SUP_CMD_MAGIC, CANOPUS_SUP_CMD_SCAN, 0u, 0u);
-        CHECK_EQ(via_command ? canopus_supervisor_handle_command(&sup, command)
-                              : canopus_supervisor_scan_packages(&sup), CANOPUS_RESULT_FAILED);
-        CHECK_EQ((int32_t)sup.error_code, CANOPUS_SUP_ERR_REGISTRY_WRITE);
-        CHECK_EQ(sup.module_count, 2u);
-        CHECK_EQ(g_module_events[0], 0u);
-        CHECK_EQ(g_module_events[1], 0u);
-        CHECK_EQ(g_module_events[2], 0u);
-        CHECK_EQ(ctx->bus->query_module(ctx, "scan.new", &state), CANOPUS_SVC_ERR_NOTFOUND);
-        CHECK_EQ(ctx->bus->query_module(ctx, "scan.update", &state), 0);
-        CHECK_EQ(state.version, 1u);
-        CHECK_EQ(state.flags & CANOPUS_SUP_FLAG_UPDATE_PENDING, 0u);
-        g_persist_result = 0;
-        CHECK_EQ(via_command ? canopus_supervisor_handle_command(&sup, command)
-                              : canopus_supervisor_scan_packages(&sup), CANOPUS_RESULT_REBOOT_REQUIRED);
-        CHECK_EQ(g_module_events[1], 1u);
-        CHECK_EQ(g_module_events[2], 1u);
-        canopus_supervisor_module_events_flush(&sup);
-        CHECK_EQ(g_module_events[1], 1u);
-        CHECK_EQ(g_module_events[2], 1u);
-    }
-}
-
 TEST(supervisor_registry_restore_keeps_disabled_modules_unloaded)
 {
     struct canopus_supervisor_v1 a, b;
@@ -2326,7 +2258,6 @@ static const struct test_registry supervisor_device_tests[] = {
     { "supervisor_native_app_publication_persists_error", supervisor_native_app_publication_persists_error_wrapper },
     { "supervisor_publication_save_failure_retains_registry_diagnostic", supervisor_publication_save_failure_retains_registry_diagnostic_wrapper },
     { "supervisor_publication_notifies_error_changes_and_retained_clear", supervisor_publication_notifies_error_changes_and_retained_clear_wrapper },
-    { "supervisor_scan_publishes_changes_after_registry_commit", supervisor_scan_publishes_changes_after_registry_commit_wrapper },
     { "supervisor_registry_restore_keeps_disabled_modules_unloaded", supervisor_registry_restore_keeps_disabled_modules_unloaded_wrapper },
     { "supervisor_registry_remove_intent_clears_at_boot", supervisor_registry_remove_intent_clears_at_boot_wrapper },
     { "supervisor_registry_corrupt_magic_is_ignored", supervisor_registry_corrupt_magic_is_ignored_wrapper },

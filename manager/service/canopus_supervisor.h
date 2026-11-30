@@ -40,8 +40,7 @@ extern "C" {
 #define CANOPUS_SUP_STATUS_SEQ_BEGIN_OFF 36u
 #define CANOPUS_SUP_STATUS_SEQ_END_OFF   40u
 #define CANOPUS_SUP_STATUS_MODULE_ERROR_OFF 44u
-/* Result of the last SCAN: new | updated << 8 | failed << 16 | scanned << 24
- * (each saturating at 255). */
+/* Wire offset 88 in CPS1 is reserved zero (former manual SCAN summary). */
 #define CANOPUS_SUP_STATUS_SCAN_OFF      88u
 #define CANOPUS_SUP_STATUS_RETRIES       4u
 
@@ -82,8 +81,7 @@ enum canopus_sup_command {
      * The installer watchface invokes this from a Lua/LVGL event turn before
      * staged native-app publication. */
     CANOPUS_SUP_CMD_RESTORE_AFTER_BOOT,
-    /* Discover native receipt/artifact pairs completed in the Canopus inbox. */
-    CANOPUS_SUP_CMD_SCAN,
+    CANOPUS_SUP_CMD_SCAN, /* removed: manual inbox scan removed; opcode reserved */
     /* Leave safe mode at the next boot; arg0 is a canopus_safe_exit_action. */
     CANOPUS_SUP_CMD_EXIT_SAFE_MODE,
     CANOPUS_SUP_CMD_OPEN_MANAGER,
@@ -299,7 +297,6 @@ struct canopus_supervisor_v1 {
     uint32_t pending_state;    /* CANOPUS_RESULT_* */
     uint32_t flags;
     uint32_t error_code;
-    uint32_t scan_summary;     /* see CANOPUS_SUP_STATUS_SCAN_OFF */
     struct canopus_sup_module_v1 modules[CANOPUS_SUP_MODULE_SLOTS];
     int32_t  selected;         /* arg0 from the last command */
     int32_t  loading_slot;     /* slot allowed to self-register during insmod */
@@ -526,13 +523,6 @@ const char *canopus_supervisor_log_entry(uint32_t index, uint32_t *level,
  * rejected. Returns -1 with error_code set on failure. The caller persists. */
 int canopus_supervisor_stage_token(struct canopus_supervisor_v1 *sup,
                                    const char *token);
-
-/* Imports every completed native Canopus staging pair through the
- * platform's list/import hooks and stages each (fresh install or update).
- * Same-or-older versions are already current and are not failures. Returns the
- * result state (COMPLETED, REBOOT_REQUIRED when an update was staged, FAILED
- * when nothing could be imported and something was rejected). */
-uint32_t canopus_supervisor_scan_packages(struct canopus_supervisor_v1 *sup);
 
 /* CAN-P0-005 revision (next-boot): persist the whole slot table (module id,
  * class, version, flags, boot intent) through the platform `persist` hook.

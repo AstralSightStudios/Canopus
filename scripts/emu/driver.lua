@@ -9,7 +9,7 @@
 -- Output is line oriented ("@@ key=value ..."); tests parse it on the host.
 local OPS = {
     install = 2, enable = 3, disable = 4, remove = 5, rollback = 7, query_module = 8,
-    query_device = 9, activate = 11, scan = 12, native_stage = 13, restore = 14,
+    query_device = 9, activate = 11, native_stage = 13, restore = 14,
 }
 local request_id = 0
 
@@ -54,7 +54,6 @@ local function show(result)
                 slot, u32(m, 36 + 12), u32(m, 36 + 16), u32(m, 36 + 20), u32(m, 36 + 24), s32(u32(m, 36 + 60)))
         end
     end
-    out[#out + 1] = string.format("scan=%08x", u32(d, 36 + 32))
     print("@@ " .. table.concat(out, " "))
 end
 

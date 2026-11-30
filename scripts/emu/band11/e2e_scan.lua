@@ -43,10 +43,7 @@ end
 
 log("e2e start")
 log("control_open=" .. tostring(control_open ~= nil))
-status("before")
-local r, e = exchange(12, nil, 36)
-log("scan result=" .. (r and tostring(u32(r, 28)) or ("ERR " .. tostring(e))))
-status("after-scan")
+status("installed")
 local f = io.open(LOG, "wb")
 if f then f:write(table.concat(lines, "\n") .. "\n"); f:close() end
 pcall(function() label:set_text("E2E done") end)

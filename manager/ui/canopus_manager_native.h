@@ -45,6 +45,7 @@ enum canopus_manager_native_event {
     CANOPUS_MANAGER_EVENT_CONFIRM,
     CANOPUS_MANAGER_EVENT_CANCEL,
     CANOPUS_MANAGER_EVENT_ACTIVATE,
+    /* Retained for numeric compatibility; manual inbox scan removed. */
     CANOPUS_MANAGER_EVENT_SCAN,
     CANOPUS_MANAGER_EVENT_OPEN_UI,
     CANOPUS_MANAGER_EVENT_EXIT_SAFE_KEEP,

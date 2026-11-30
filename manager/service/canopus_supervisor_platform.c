@@ -1262,41 +1262,6 @@ static void sup_finish_installer(void *cookie, const char *token)
 #endif
 
 
-/* ---- native staging inbox ------------------------------------------- */
-#ifdef CANOPUS_SUP_NUTTX_OPENDIR
-static int sup_list_packages(void *cookie, uint32_t index, char *id)
-{
-    typedef void *(*opendir_fn)(const char *);
-    typedef const uint8_t *(*readdir_fn)(void *);
-    typedef int (*closedir_fn)(void *);
-    uint32_t seen = 0u;
-    const uint8_t *entry;
-    void *dir;
-    (void)cookie;
-    dir = ((opendir_fn)(uintptr_t)CANOPUS_SUP_NUTTX_OPENDIR)(CANOPUS_SUP_INBOX_ROOT);
-    if (dir == 0) return 1;
-    while ((entry = ((readdir_fn)(uintptr_t)CANOPUS_SUP_NUTTX_READDIR)(dir)) != 0) {
-        const char *name = (const char *)(entry + 1);
-        uint32_t n = (uint32_t)canopus_strnlen(name, 48u);
-        uint32_t i;
-        if (n <= 9u || n > 25u || canopus_strcmp(name + n - 9u, ".cmi.next") != 0)
-            continue;
-        canopus_memset(id, 0, CANOPUS_SUP_MODULE_ID_MAX);
-        for (i = 0u; i < n - 9u; i++) id[i] = name[i];
-        id[i] = '\0';
-        if (!canopus_install_module_id_valid((const uint8_t *)id)) continue;
-        if (seen++ == index) {
-            (void)((closedir_fn)(uintptr_t)CANOPUS_SUP_NUTTX_CLOSEDIR)(dir);
-            return 0;
-        }
-    }
-    (void)((closedir_fn)(uintptr_t)CANOPUS_SUP_NUTTX_CLOSEDIR)(dir);
-    return 1;
-}
-#else
-#define sup_list_packages 0
-#endif
-
 #ifdef CANOPUS_SUP_HEADLESS
 #define SUP_UI_PAGE_CLOSE 0
 #define SUP_UI_ROUTE 0
@@ -1574,7 +1539,7 @@ static int sup_dir_read(void *cookie, void *dir, void *entry)
     if (raw == 0) return 1; /* EOF */
     canopus_memset(de, 0, sizeof(*de));
     /* NuttX packs d_type at +0 and d_name at +1 (EVID-DIR-4155-001 /
-     * EVID-DIR-1043-001), also used by sup_list_packages above. */
+     * EVID-DIR-1043-001). */
     name = (const char *)raw + 1;
     length = (uint32_t)canopus_strnlen(name, sizeof(de->name));
     if (length > CANOPUS_FS_NAME_MAX) return CANOPUS_SVC_ERR_ARGUMENT;
@@ -2204,7 +2169,6 @@ const struct canopus_sup_platform_v1 canopus_sup_platform = {
     SUP_DIR_OPEN,
     SUP_DIR_READ,
     SUP_DIR_CLOSE,
-    sup_list_packages,
     SUP_MONOTONIC_MS,
     SUP_HEAP_ALLOC,
     sup_heap_realloc,

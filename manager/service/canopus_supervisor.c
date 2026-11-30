@@ -561,7 +561,6 @@ static int sup_safe_mode_allows(const struct canopus_supervisor_v1 *sup,
         return 1;
     case CANOPUS_SUP_CMD_ENABLE:
     case CANOPUS_SUP_CMD_UPDATE:
-    case CANOPUS_SUP_CMD_SCAN:
     case CANOPUS_SUP_CMD_ACTIVATE:
         return 0; /* activation is never allowed in safe mode */
     default:
@@ -799,10 +798,6 @@ static uint32_t sup_dispatch(struct canopus_supervisor_v1 *sup, uint32_t op,
         }
         break;
 
-    case CANOPUS_SUP_CMD_SCAN:
-        rc = canopus_supervisor_scan_packages(sup);
-        break;
-
     case CANOPUS_SUP_CMD_OPEN_MANAGER:
         rc = (sup->platform != 0 && sup->platform->open_manager != 0)
                  ? (sup->platform->open_manager(sup->platform_cookie) == 0
@@ -1032,8 +1027,6 @@ static uint32_t v2_to_sup_cmd(uint32_t cmd)
         return CANOPUS_SUP_CMD_EXIT_SAFE_MODE;
     case CANOPUS_CMD_ACTIVATE:
         return CANOPUS_SUP_CMD_ACTIVATE;
-    case CANOPUS_CMD_SCAN:
-        return CANOPUS_SUP_CMD_SCAN;
     case CANOPUS_CMD_NATIVE_STAGE:
         return CANOPUS_SUP_CMD_INSTALL;
     case CANOPUS_CMD_RESTORE_AFTER_BOOT:
@@ -1361,7 +1354,7 @@ static uint32_t render_v2_query_payload(
         put_wire_u32(out, 20u, sup->safe_mode_reason);
         put_wire_u32(out, 24u, (uint32_t)sup->error_code);
         put_wire_u32(out, 28u, sup->flags);
-        put_wire_u32(out, 32u, sup->scan_summary);
+        put_wire_u32(out, 32u, 0u);
         if (sup->platform != 0 && sup->platform->target_id != 0) {
             canopus_memcpy(out + 36u, sup->platform->target_id,
                 canopus_strnlen(sup->platform->target_id, 47u));
@@ -1419,7 +1412,7 @@ int canopus_supervisor_render_status(const struct canopus_supervisor_v1 *sup,
     PUT32(24, sup->pending_state);
     PUT32(28, sup->flags);
     PUT32(32, sup->error_code);
-    PUT32(CANOPUS_SUP_STATUS_SCAN_OFF, sup->scan_summary);
+    PUT32(CANOPUS_SUP_STATUS_SCAN_OFF, 0u);
     /* CAN-P1-003: snapshot begin read once; the end is re-read after the
      * payload so a concurrent mutation leaves begin != end (or odd). */
     seq_begin = sup->snap.sequence;
@@ -1874,57 +1867,6 @@ int canopus_supervisor_stage_token(struct canopus_supervisor_v1 *sup,
     sup_refresh_flags(sup, (uint32_t)slot);
     canopus_supervisor_module_changed(sup, (uint32_t)slot);
     return fresh ? 0 : 1;
-}
-
-uint32_t canopus_supervisor_scan_packages(struct canopus_supervisor_v1 *sup)
-{
-    const struct canopus_sup_platform_v1 *pf;
-    uint32_t scanned = 0u, added = 0u, updated = 0u, failed = 0u;
-    uint32_t index;
-    uint32_t rc;
-    uint32_t last_error = CANOPUS_SUP_ERR_NONE;
-    char ids[CANOPUS_SUP_MODULE_SLOTS][CANOPUS_SUP_MODULE_ID_MAX];
-    uint32_t count = 0u;
-
-    if (sup == 0 || sup->platform == 0 || canopus_supervisor_bus_dispatching()) return CANOPUS_RESULT_FAILED;
-    pf = sup->platform;
-    if (pf->list_packages == 0) {
-        sup->error_code = CANOPUS_SUP_ERR_STAGE;
-        return CANOPUS_RESULT_FAILED;
-    }
-    while (count < CANOPUS_SUP_MODULE_SLOTS) {
-        int listed = pf->list_packages(sup->platform_cookie, count, ids[count]);
-        if (listed < 0) { sup->error_code = CANOPUS_SUP_ERR_STAGE; return CANOPUS_RESULT_FAILED; }
-        if (listed != 0) break;
-        count++;
-    }
-    for (index = 0u; index < count; index++) {
-        const char *id = ids[index];
-        int staged;
-        scanned++;
-        if (canopus_supervisor_upload_matches(sup, id)) continue;
-        sup->error_code = CANOPUS_SUP_ERR_NONE;
-        staged = canopus_supervisor_stage_token(sup, id);
-        if (staged == 0) {
-            added++;
-        } else if (staged == 1) {
-            updated++;
-        } else if ((int32_t)sup->error_code != CANOPUS_SUP_ERR_STAGE_DUPLICATE &&
-                   (int32_t)sup->error_code != CANOPUS_SUP_ERR_STAGE_DOWNGRADE) {
-            failed++;
-            last_error = sup->error_code;
-        }
-    }
-    sup->error_code = last_error;
-#define SAT(v) ((v) > 255u ? 255u : (v))
-    sup->scan_summary = SAT(added) | (SAT(updated) << 8) | (SAT(failed) << 16) |
-                        (SAT(scanned) << 24);
-#undef SAT
-    rc = failed != 0u && added == 0u && updated == 0u ? CANOPUS_RESULT_FAILED
-         : updated != 0u ? CANOPUS_RESULT_REBOOT_REQUIRED
-                         : CANOPUS_RESULT_COMPLETED;
-    canopus_supervisor_module_events_flush(sup);
-    return rc;
 }
 
 /* ---- CAN-P0-005 revision: next-boot registry persistence ------------ */

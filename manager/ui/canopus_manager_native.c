@@ -8,7 +8,6 @@
 #define UI_KEY_MODULES            12u
 #define UI_KEY_DEVICE_INFO        13u
 #define UI_KEY_INSTALL            14u
-#define UI_KEY_SCAN               15u
 #define UI_KEY_SYSTEM_SECTION     20u
 #define UI_KEY_MANAGER            21u
 #define UI_KEY_FIRMWARE           22u
@@ -487,9 +486,6 @@ static int32_t render_device(struct canopus_manager_native_v1 *native,
                            CANOPUS_MANAGER_EVENT_INSTALL, !model->safe_mode);
         if (rc != CANOPUS_UI_OK) return rc;
     }
-    rc = append_action_s(tree, UI_KEY_SCAN, "导入推送包", "",
-                         CANOPUS_MANAGER_EVENT_SCAN, !model->safe_mode);
-    if (rc != CANOPUS_UI_OK) return rc;
     rc = append_action(tree, UI_KEY_DEVICE_INFO, "设备信息", sizeof("设备信息") - 1u,
                        model->firmware_version, sizeof(model->firmware_version),
                        CANOPUS_MANAGER_EVENT_SHOW_DEVICE_INFO, 1);
@@ -654,8 +650,6 @@ static const char *confirmation_message(uint32_t event_id)
         return "立即运行模块？常驻模块需重启才能停用。";
     case CANOPUS_MANAGER_EVENT_INSTALL:
         return "安装已暂存的模块包？";
-    case CANOPUS_MANAGER_EVENT_SCAN:
-        return "导入推送的新模块？导入后需手动启用。";
     case CANOPUS_MANAGER_EVENT_ENABLE:
         return "下次重启时启用该模块？";
     case CANOPUS_MANAGER_EVENT_DISABLE:
@@ -791,8 +785,6 @@ static uint32_t execute_event(struct canopus_manager_native_v1 *native,
     case CANOPUS_MANAGER_EVENT_INSTALL:
         if (native->stage_token[0] == '\0') return CANOPUS_RESULT_DISALLOWED;
         return canopus_manager_op_install(model, native->stage_token);
-    case CANOPUS_MANAGER_EVENT_SCAN:
-        return canopus_manager_op_scan(model);
     case CANOPUS_MANAGER_EVENT_ENABLE:
         return canopus_manager_op_enable(model, model->selected);
     case CANOPUS_MANAGER_EVENT_DISABLE:
@@ -814,7 +806,6 @@ static int event_needs_confirmation(uint32_t event_id)
 {
     return event_id == CANOPUS_MANAGER_EVENT_ACTIVATE ||
            event_id == CANOPUS_MANAGER_EVENT_INSTALL ||
-           event_id == CANOPUS_MANAGER_EVENT_SCAN ||
            event_id == CANOPUS_MANAGER_EVENT_ENABLE ||
            event_id == CANOPUS_MANAGER_EVENT_DISABLE ||
            event_id == CANOPUS_MANAGER_EVENT_ROLLBACK ||
@@ -914,7 +905,6 @@ static int32_t manager_event(void *cookie,
         if (native->stage_token[0] == '\0') return CANOPUS_UI_ERR_DISABLED;
         /* fall through */
     case CANOPUS_MANAGER_EVENT_ACTIVATE:
-    case CANOPUS_MANAGER_EVENT_SCAN:
     case CANOPUS_MANAGER_EVENT_ENABLE:
     case CANOPUS_MANAGER_EVENT_DISABLE:
     case CANOPUS_MANAGER_EVENT_ROLLBACK:

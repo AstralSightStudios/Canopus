@@ -91,9 +91,6 @@ struct canopus_sup_platform_v1 {
     void *(*dir_open)(void *cookie, const char *path);
     int (*dir_read)(void *cookie, void *dir, void *out_entry);
     int (*dir_close)(void *cookie, void *dir);
-    /* Enumerate completed native staging pairs in the Canopus inbox.
-     * Returns 0 for an id, 1 at EOF, negative on error. */
-    int (*list_packages)(void *cookie, uint32_t index, char *id);
     /* Monotonic milliseconds (wraps at 2^32). Optional: without it the TIME
      * service group is absent. */
     uint32_t (*monotonic_ms)(void *cookie);
