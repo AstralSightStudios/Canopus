@@ -730,13 +730,13 @@ function M.create(lvgl, opts)
     local wide = width >= 300
 
     local layout = xwide and {
-        header_h = 68, header_x = 28, header_y = 18, header_font = 34,
-        card_w = 396, card_h = 112, card_gap_top = 8, card_gap_bottom = 14,
-        row_w = 396, row_h = 78, row_gap = 14, row_radius = 28, row_font = 30,
-        icon_w = 138, icon_h = 145, icon_x = 258, icon_y = -6,
-        text_col_w = 238, text_x = 20, title_font = 34, title_y = 16, sub_font = 24, sub_y = 62,
-        scroll_y = 72, scroll_h = 342, scroll_pad_x = 16, scroll_radius = 24, log_font = 20,
-        back_w = 320, back_h = 64, back_y = 428, back_font = 26,
+        header_h = 72, header_x = 45, header_mid = true, header_font = 32, clock_medium = false,
+        card_w = 416, card_h = 120, card_gap_top = 0, card_gap_bottom = 8,
+        row_w = 416, row_h = 84, row_gap = 8, row_radius = 32, row_font = 34,
+        icon_w = 138, icon_h = 145, icon_x = 278, icon_y = -12,
+        text_col_w = 258, text_x = 20, title_font = 36, title_y = 18, sub_font = 28, sub_y = 64,
+        scroll_y = 72, scroll_h = 340, scroll_pad_x = 20, scroll_radius = 32, log_font = 22,
+        back_w = 368, back_h = 72, back_y = 422, back_font = 30,
     } or (wide and {
         header_h = 56, header_x = 18, header_y = 10, header_font = 32,
         card_w = 324, card_h = 100, card_gap_top = 12, card_gap_bottom = 12,
@@ -824,23 +824,51 @@ function M.create(lvgl, opts)
     end
 
     -- Build a HyperOS-aligned page header:
+    -- XWide (REDMI Watch 6): 432x72 lvx_page_title with left title (x=45, Medium 32)
+    -- and right timeview (x=-45, Regular 32), vertically centered.
     -- Wide (Band 10 Pro): left title (x=18, y=10, 32px) + right time (x=-18, y=10, 32px).
     -- Narrow (Band 11): top curved time along the pill arc + centered title (y=36, 26px).
     local function create_header(parent, title_text, bubble)
         local title_label, clock_obj
         if wide then
-            title_label = lvgl.Label(parent, {
-                text_font = make_font(layout.header_font, true),
-                text = title_text,
-                text_color = 0xffffff,
-                align = pos(layout.header_x, layout.header_y),
-            })
-            clock_obj = lvgl.Label(parent, {
-                text_font = make_font(layout.header_font, true),
-                text = format_clock(),
-                text_color = 0xffffff,
-                align = { type = ALIGN.TOP_RIGHT or 3, x_ofs = -layout.header_x, y_ofs = layout.header_y },
-            })
+            if layout.header_mid then
+                local header_box = lvgl.Object(parent, {
+                    w = width, h = layout.header_h,
+                    bg_color = 0x000000, bg_opa = lvgl.OPA(100),
+                    border_width = 0, pad_all = 0, radius = 0,
+                    align = pos(0, 0),
+                })
+                if bubble then
+                    enable_watchface_bubble(header_box, true)
+                elseif FLAG.SCROLLABLE then
+                    header_box:clear_flag(FLAG.SCROLLABLE)
+                end
+                title_label = lvgl.Label(header_box, {
+                    text_font = make_font(layout.header_font, true),
+                    text = title_text,
+                    text_color = 0xffffff,
+                    align = { type = ALIGN.LEFT_MID or 7, x_ofs = layout.header_x, y_ofs = 0 },
+                })
+                clock_obj = lvgl.Label(header_box, {
+                    text_font = make_font(layout.header_font, layout.clock_medium ~= false),
+                    text = format_clock(),
+                    text_color = 0xffffff,
+                    align = { type = ALIGN.RIGHT_MID or 8, x_ofs = -layout.header_x, y_ofs = 0 },
+                })
+            else
+                title_label = lvgl.Label(parent, {
+                    text_font = make_font(layout.header_font, true),
+                    text = title_text,
+                    text_color = 0xffffff,
+                    align = pos(layout.header_x, layout.header_y),
+                })
+                clock_obj = lvgl.Label(parent, {
+                    text_font = make_font(layout.header_font, true),
+                    text = format_clock(),
+                    text_color = 0xffffff,
+                    align = { type = ALIGN.TOP_RIGHT or 3, x_ofs = -layout.header_x, y_ofs = layout.header_y },
+                })
+            end
             clock_widgets[#clock_widgets + 1] = clock_obj
         else
             local text_align_center = (lvgl.TEXT_ALIGN and lvgl.TEXT_ALIGN.CENTER) or 2
