@@ -474,8 +474,9 @@ static int32_t render_device(struct canopus_manager_native_v1 *native,
         if (rc != CANOPUS_UI_OK) return rc;
     }
 
-    rc = CANOPUS_UI_SECTION(tree, UI_KEY_ACTIONS_SECTION,
-                            (model->safe_mode || has_alert) ? "管理" : "");
+    rc = (model->safe_mode || has_alert)
+             ? CANOPUS_UI_SECTION(tree, UI_KEY_ACTIONS_SECTION, "管理")
+             : CANOPUS_UI_SECTION(tree, UI_KEY_ACTIONS_SECTION, "");
     if (rc != CANOPUS_UI_OK) return rc;
     rc = append_action_s(tree, UI_KEY_MODULES, "模块", modules,
                          CANOPUS_MANAGER_EVENT_SHOW_MODULES, 1);

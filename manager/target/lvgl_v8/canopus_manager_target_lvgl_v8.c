@@ -83,6 +83,15 @@
 #define CANOPUS_UI_COLOR_CAPTION 0x8C72u
 #define CANOPUS_UI_COLOR_TEXT 0xFFFFu
 #endif
+#ifndef CANOPUS_SUP_DISPLAY_HEIGHT
+#if CANOPUS_MGR_SCREEN_WIDTH <= 192
+#define CANOPUS_SUP_DISPLAY_HEIGHT 490
+#elif CANOPUS_MGR_SCREEN_WIDTH <= 212
+#define CANOPUS_SUP_DISPLAY_HEIGHT 520
+#else
+#define CANOPUS_SUP_DISPLAY_HEIGHT 480
+#endif
+#endif
 /* One ASCII glyph is about half the font size wide, a CJK glyph a full size,
  * so text is measured in half-size units. */
 #define CANOPUS_UI_UNITS(width, font) ((uint32_t)((width) * 2 / (font)))
@@ -97,6 +106,7 @@
 #define CANOPUS_STYLE_TEXT_COLOR 88
 #else
 #define CANOPUS_STYLE_RADIUS 11
+#define CANOPUS_STYLE_BG_COLOR 32
 #define CANOPUS_STYLE_BG_OPA 33
 #define CANOPUS_STYLE_BORDER_WIDTH 50
 #define CANOPUS_STYLE_TEXT_COLOR 85
@@ -307,15 +317,14 @@ struct canopus_target_msgbox_button {
 };
 
 struct canopus_target_dialog {
-    void *native_box;
-    struct canopus_target_msgbox_button buttons[2];
+    void *overlay;
+    void *card;
+    void *title;
+    void *message;
+    void *buttons[2];
+    void *button_labels[2];
     struct canopus_target_ui_binding cancel_binding;
     struct canopus_target_ui_binding confirm_binding;
-    uint32_t generation;
-    canopus_ui_node_id confirm_key;
-    uint32_t confirm_event;
-    canopus_ui_node_id cancel_key;
-    uint32_t cancel_event;
     uint8_t active;
     uint8_t dispatching;
 };
@@ -1248,6 +1257,322 @@ static void *manager_label_create(void *parent, uint32_t role)
     return label;
 }
 
+static uint32_t target_rgb_to_native(uint32_t rgb)
+{
+#if defined(CANOPUS_MGR_APPINFO_1028) || defined(CANOPUS_MGR_APPINFO_190)
+    return UINT32_C(0xFF000000) | (rgb & UINT32_C(0x00FFFFFF));
+#else
+    return ((rgb >> 8) & UINT32_C(0xF800)) |
+           ((rgb >> 5) & UINT32_C(0x07E0)) |
+           ((rgb >> 3) & UINT32_C(0x001F));
+#endif
+}
+
+/* Matches canopus_ui_host.c host_color() palette. */
+static uint32_t target_color(uint16_t role)
+{
+    static const uint32_t colors[] = {
+        0xffffffu, 0x000000u, 0x222222u, 0xffffffu, 0x999999u,
+        0x3498ffu, 0x43d17bu, 0xffbd44u, 0xff5c5cu, 0x666666u, 0x000000u,
+    };
+    uint32_t rgb = role < sizeof(colors) / sizeof(colors[0])
+        ? colors[role] : 0xffffffu;
+    return target_rgb_to_native(rgb);
+}
+
+static uint32_t target_resolve_fg(const struct canopus_ui_style_v1 *style,
+                                  const struct canopus_ui_visual_v1 *visual,
+                                  uint32_t fallback)
+{
+    if (visual->flags & CANOPUS_UI_VISUAL_FLAG_FOREGROUND_RGB) {
+        return target_rgb_to_native(visual->foreground_rgb);
+    }
+    if (style->foreground != CANOPUS_UI_COLOR_INHERIT) {
+        return target_color(style->foreground);
+    }
+    if (style->variant == CANOPUS_UI_VARIANT_DESTRUCTIVE) {
+        return target_color(CANOPUS_UI_COLOR_DANGER);
+    }
+    return fallback;
+}
+
+static void target_apply_row_style(void *object, void *label, void *value,
+                                   uint8_t kind,
+                                   const struct canopus_ui_style_v1 *st,
+                                   const struct canopus_ui_visual_v1 *vis)
+{
+    int status = kind == CANOPUS_TARGET_ROW_STATUS;
+    int action = kind == CANOPUS_TARGET_ROW_ACTION;
+    int has_bg_rgb = (vis->flags & CANOPUS_UI_VISUAL_FLAG_BACKGROUND_RGB) != 0u;
+    int transparent = !has_bg_rgb && st->background == CANOPUS_UI_COLOR_TRANSPARENT;
+    int filled = has_bg_rgb ||
+                 (st->background != CANOPUS_UI_COLOR_INHERIT && !transparent) ||
+                 st->variant == CANOPUS_UI_VARIANT_FILLED ||
+                 st->variant == CANOPUS_UI_VARIANT_TONAL;
+    uint32_t fg;
+
+    if (status && !filled) {
+        target_transparent(object);
+    } else {
+        target_style(object, CANOPUS_STYLE_BG_OPA, transparent ? 0u : 255u);
+        target_style(object, CANOPUS_STYLE_RADIUS,
+                     st->corner_radius >= 0 ? (uint32_t)st->corner_radius
+                                            : CANOPUS_UI_CARD_RADIUS);
+        if (!transparent) {
+            uint32_t bg = has_bg_rgb
+                ? target_rgb_to_native(vis->background_rgb)
+                : target_color(st->background != CANOPUS_UI_COLOR_INHERIT
+                                   ? st->background
+                                   : CANOPUS_UI_COLOR_SURFACE_ALT);
+            target_style(object, CANOPUS_STYLE_BG_COLOR, bg);
+        }
+    }
+    fg = target_resolve_fg(st, vis, CANOPUS_UI_COLOR_TEXT);
+    target_style(label, CANOPUS_STYLE_TEXT_COLOR,
+                 status ? CANOPUS_UI_COLOR_CAPTION : fg);
+    target_style(value, CANOPUS_STYLE_TEXT_COLOR,
+                 status ? fg : (action ? CANOPUS_UI_COLOR_CAPTION : fg));
+}
+
+static void target_dialog_dismiss(struct canopus_target_ui_backend *backend)
+{
+    void *scroll_target;
+    if (backend == NULL || !backend->dialog.active) return;
+    backend->dialog.active = 0u;
+    if (backend->dialog.overlay != NULL) {
+        target_set_hidden(backend->dialog.overlay, 1u);
+    }
+    scroll_target = backend->content_root != NULL ? backend->content_root
+                                                  : backend->root;
+    if (scroll_target != NULL) {
+        target_set_flag(scroll_target, UINT32_C(0x10), 1u);
+    }
+}
+
+static void target_dialog_dispatch(uint32_t which, void *event)
+{
+    uint32_t page_index;
+    uint32_t code;
+
+    if (event == NULL || which > 1u) return;
+    code = (uint32_t)((const uint8_t *)event)[8];
+    if (code != CANOPUS_TARGET_EVENT_CLICKED) return;
+    for (page_index = 0; page_index < TARGET_CONTEXT_COUNT; page_index++) {
+        struct canopus_target_page_context *context = target_context(page_index);
+        struct canopus_target_ui_binding binding;
+        struct canopus_ui_event_v1 semantic;
+        int32_t rc;
+
+        if (context == NULL || !context->active || !context->interactive ||
+            !context->backend.dialog.active ||
+            context->backend.dialog.dispatching) {
+            continue;
+        }
+        binding = which == 0u ? context->backend.dialog.cancel_binding
+                              : context->backend.dialog.confirm_binding;
+        if (binding.event_id == 0u) return;
+        context->backend.dialog.dispatching = 1u;
+        canopus_memset(&semantic, 0, sizeof(semantic));
+        semantic.struct_size = sizeof(semantic);
+        semantic.generation = binding.generation;
+        semantic.key = binding.key;
+        semantic.event_id = binding.event_id;
+        semantic.type = CANOPUS_UI_EVENT_ACTIVATE;
+        rc = canopus_ui_dispatch_event(&context->native.ui, &semantic);
+        if (context->active) {
+            context->backend.dialog.dispatching = 0u;
+            if (rc == CANOPUS_UI_ERR_DISABLED) {
+                (void)canopus_manager_native_render(&context->native);
+            }
+        }
+        return;
+    }
+}
+
+static void target_dialog_cancel_event(void *event)
+{
+    target_dialog_dispatch(0u, event);
+}
+
+static void target_dialog_confirm_event(void *event)
+{
+    target_dialog_dispatch(1u, event);
+}
+
+static int target_find_dialog(const struct canopus_ui_snapshot_v1 *snapshot,
+                              const struct canopus_ui_node_v1 **dialog_out,
+                              const struct canopus_ui_node_v1 **message_out,
+                              const struct canopus_ui_node_v1 *buttons[2])
+{
+    uint16_t i;
+    uint16_t count = 0u;
+
+    *dialog_out = NULL;
+    *message_out = NULL;
+    for (i = 0; i < snapshot->node_count; i++) {
+        const struct canopus_ui_node_v1 *node = &snapshot->nodes[i];
+        if (*dialog_out == NULL) {
+            if (node->type == CANOPUS_UI_NODE_DIALOG) *dialog_out = node;
+            continue;
+        }
+        if (node->type == CANOPUS_UI_NODE_TEXT && *message_out == NULL) {
+            *message_out = node;
+        } else if ((node->type == CANOPUS_UI_NODE_BUTTON ||
+                    node->type == CANOPUS_UI_NODE_ACTION_ROW) && count < 2u) {
+            buttons[count++] = node;
+        }
+    }
+    if (*dialog_out == NULL) return 0;
+    return (*message_out != NULL && count == 2u) ? 1 : -1;
+}
+
+static int32_t target_dialog_show(
+    struct canopus_target_ui_backend *backend,
+    const struct canopus_ui_snapshot_v1 *snapshot,
+    const struct canopus_ui_node_v1 *dialog_node,
+    const struct canopus_ui_node_v1 *message,
+    const struct canopus_ui_node_v1 *const buttons[2])
+{
+    typedef void *(*object_create_fn)(void *, void *);
+    typedef void (*set_label_text_fn)(void *, const char *);
+    typedef void (*add_event_fn)(void *, void (*)(void *), uint32_t, void *);
+    typedef void (*align_to_fn)(void *, void *, uint32_t, int32_t, int32_t);
+    typedef void (*set_size_fn)(void *, int32_t, int32_t);
+    object_create_fn object_create = (object_create_fn)(uintptr_t)FW_LV_OBJECT_CREATE;
+    set_label_text_fn set_label_text = (set_label_text_fn)(uintptr_t)FW_LV_LABEL_SET_TEXT;
+    add_event_fn add_event = (add_event_fn)(uintptr_t)FW_LV_EVENT_ADD;
+    align_to_fn align_to = (align_to_fn)(uintptr_t)FW_LV_ALIGN_TO;
+    set_size_fn set_size = (set_size_fn)(uintptr_t)FW_LV_OBJECT_SET_SIZE;
+    struct canopus_target_dialog *d = &backend->dialog;
+    uint32_t lines;
+    int32_t msg_h, btn_y, btn_w, card_h, card_y;
+    const int32_t btn_gap = 8;
+    const int32_t btn_h = 56;
+    uint32_t i;
+
+    if (d->overlay == NULL) {
+        void *overlay = object_create(backend->root, 0);
+        void *card = overlay != NULL ? object_create(overlay, 0) : NULL;
+        void *title = card != NULL ? manager_label_create(card, CANOPUS_LABEL_SMALL) : NULL;
+        void *msg = card != NULL ? manager_label_create(card, CANOPUS_LABEL_BODY) : NULL;
+        void *b0 = card != NULL ? object_create(card, 0) : NULL;
+        void *l0 = b0 != NULL ? manager_label_create(b0, CANOPUS_LABEL_TITLE) : NULL;
+        void *b1 = card != NULL ? object_create(card, 0) : NULL;
+        void *l1 = b1 != NULL ? manager_label_create(b1, CANOPUS_LABEL_TITLE) : NULL;
+        if (overlay == NULL || card == NULL || title == NULL || msg == NULL ||
+            b0 == NULL || l0 == NULL || b1 == NULL || l1 == NULL) {
+            if (overlay != NULL) target_set_hidden(overlay, 1u);
+            return -1;
+        }
+        target_unpadded(overlay);
+        target_style(overlay, CANOPUS_STYLE_RADIUS, 0u);
+        target_style(overlay, CANOPUS_STYLE_BG_COLOR, target_rgb_to_native(0x000000u));
+        target_style(overlay, CANOPUS_STYLE_BG_OPA, 204u);
+        set_size(overlay, CANOPUS_MGR_SCREEN_WIDTH, CANOPUS_SUP_DISPLAY_HEIGHT);
+        target_set_flag(overlay, CANOPUS_TARGET_FLAG_CLICKABLE, 1u);
+        target_set_flag(overlay, UINT32_C(0x10), 0u);
+
+        target_unpadded(card);
+        target_style(card, CANOPUS_STYLE_BG_COLOR, target_color(CANOPUS_UI_COLOR_SURFACE_ALT));
+        target_style(card, CANOPUS_STYLE_BG_OPA, 255u);
+        target_style(card, CANOPUS_STYLE_RADIUS, CANOPUS_UI_CARD_RADIUS);
+        target_set_flag(card, UINT32_C(0x10), 0u);
+
+        target_style(title, CANOPUS_STYLE_TEXT_COLOR, CANOPUS_UI_COLOR_CAPTION);
+        target_style(title, CANOPUS_STYLE_TEXT_ALIGN, CANOPUS_UI_ALIGN_CENTER);
+        target_style(msg, CANOPUS_STYLE_TEXT_COLOR, CANOPUS_UI_COLOR_TEXT);
+        target_style(msg, CANOPUS_STYLE_TEXT_ALIGN, CANOPUS_UI_ALIGN_CENTER);
+
+        target_unpadded(b0);
+        target_style(b0, CANOPUS_STYLE_BG_COLOR, target_rgb_to_native(0x333333u));
+        target_style(b0, CANOPUS_STYLE_BG_OPA, 255u);
+        target_style(b0, CANOPUS_STYLE_RADIUS, 28u);
+        target_set_flag(b0, CANOPUS_TARGET_FLAG_CLICKABLE, 1u);
+        target_set_flag(b0, UINT32_C(0x10), 0u);
+        target_style(l0, CANOPUS_STYLE_TEXT_COLOR, CANOPUS_UI_COLOR_TEXT);
+        target_style(l0, CANOPUS_STYLE_TEXT_ALIGN, CANOPUS_UI_ALIGN_CENTER);
+        add_event(b0, target_dialog_cancel_event, CANOPUS_TARGET_EVENT_ALL, NULL);
+
+        target_unpadded(b1);
+        target_style(b1, CANOPUS_STYLE_BG_OPA, 255u);
+        target_style(b1, CANOPUS_STYLE_RADIUS, 28u);
+        target_set_flag(b1, CANOPUS_TARGET_FLAG_CLICKABLE, 1u);
+        target_set_flag(b1, UINT32_C(0x10), 0u);
+        target_style(l1, CANOPUS_STYLE_TEXT_ALIGN, CANOPUS_UI_ALIGN_CENTER);
+        add_event(b1, target_dialog_confirm_event, CANOPUS_TARGET_EVENT_ALL, NULL);
+
+        d->overlay = overlay;
+        d->card = card;
+        d->title = title;
+        d->message = msg;
+        d->buttons[0] = b0;
+        d->buttons[1] = b1;
+        d->button_labels[0] = l0;
+        d->button_labels[1] = l1;
+    }
+
+    set_label_text(d->title, dialog_node->primary_len != 0u
+                                 ? snapshot->strings + dialog_node->primary_off
+                                 : "确认操作");
+    set_size(d->title, CANOPUS_UI_TEXT_WIDTH, CANOPUS_UI_LINE_SMALL);
+
+    lines = ui_wrap(snapshot->strings + message->primary_off, message->primary_len,
+                    CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH, CANOPUS_UI_FONT_BODY), 5u);
+    msg_h = (int32_t)(lines * CANOPUS_UI_LINE_BODY);
+    set_label_text(d->message, ui_text);
+    set_size(d->message, CANOPUS_UI_TEXT_WIDTH, msg_h);
+
+    btn_y = 46 + msg_h + 16;
+    btn_w = (CANOPUS_UI_TEXT_WIDTH - btn_gap) / 2;
+    card_h = btn_y + btn_h + 16;
+    card_y = (CANOPUS_SUP_DISPLAY_HEIGHT - card_h) / 2;
+    if (card_y < 16) card_y = 16;
+
+    {
+        uint32_t confirm_idx = (uint32_t)(buttons[1] - snapshot->nodes);
+        const struct canopus_ui_style_v1 *cst = &snapshot->styles[confirm_idx];
+        const struct canopus_ui_visual_v1 *cvis = &snapshot->visuals[confirm_idx];
+        int destructive = cst->variant == CANOPUS_UI_VARIANT_DESTRUCTIVE ||
+                          cst->foreground == CANOPUS_UI_COLOR_DANGER;
+        target_style(d->buttons[1], CANOPUS_STYLE_BG_COLOR,
+                     destructive ? target_rgb_to_native(0x3D1D1Du)
+                                 : target_color(CANOPUS_UI_COLOR_ACCENT));
+        target_style(d->button_labels[1], CANOPUS_STYLE_TEXT_COLOR,
+                     destructive ? target_resolve_fg(cst, cvis, target_color(CANOPUS_UI_COLOR_DANGER))
+                                 : CANOPUS_UI_COLOR_TEXT);
+    }
+
+    set_size(d->card, CANOPUS_UI_WIDTH, card_h);
+    align_to(d->title, d->card, CANOPUS_TARGET_ALIGN_TOP_MID, 0, 16);
+    align_to(d->message, d->card, CANOPUS_TARGET_ALIGN_TOP_MID, 0, 46);
+    for (i = 0u; i < 2u; i++) {
+        int32_t bx = CANOPUS_UI_INSET + (int32_t)i * (btn_w + btn_gap);
+        ui_wrap(snapshot->strings + buttons[i]->primary_off, buttons[i]->primary_len,
+                CANOPUS_UI_UNITS(btn_w - 8, CANOPUS_UI_FONT_TITLE), 1u);
+        set_label_text(d->button_labels[i], ui_text);
+        set_size(d->buttons[i], btn_w, btn_h);
+        set_size(d->button_labels[i], btn_w, CANOPUS_UI_LINE_SMALL);
+        align_to(d->buttons[i], d->card, CANOPUS_TARGET_ALIGN_TOP_LEFT, bx, btn_y);
+        align_to(d->button_labels[i], d->buttons[i], CANOPUS_TARGET_ALIGN_LEFT_MID, 0, 0);
+    }
+
+    d->cancel_binding.generation = snapshot->generation;
+    d->cancel_binding.key = buttons[0]->key;
+    d->cancel_binding.event_id = buttons[0]->event_id;
+    d->confirm_binding.generation = snapshot->generation;
+    d->confirm_binding.key = buttons[1]->key;
+    d->confirm_binding.event_id = buttons[1]->event_id;
+    d->active = 1u;
+
+    align_to(d->overlay, backend->root, CANOPUS_TARGET_ALIGN_TOP_MID, 0, 0);
+    align_to(d->card, d->overlay, CANOPUS_TARGET_ALIGN_TOP_MID, 0, card_y);
+    target_set_flag(backend->content_root != NULL ? backend->content_root
+                                                  : backend->root,
+                    UINT32_C(0x10), 0u);
+    target_set_hidden(d->overlay, 0u);
+    return 0;
+}
+
 static int32_t target_ui_apply(
     void *cookie, const struct canopus_ui_snapshot_v1 *snapshot)
 {
@@ -1312,6 +1637,25 @@ static int32_t target_ui_apply(
     }
     if (backend->content_root == NULL) {
         backend->content_root = backend->root;
+    }
+    {
+        const struct canopus_ui_node_v1 *dialog_node = NULL;
+        const struct canopus_ui_node_v1 *dialog_msg = NULL;
+        const struct canopus_ui_node_v1 *dialog_btns[2] = {NULL, NULL};
+        int dialog_rc = target_find_dialog(snapshot, &dialog_node, &dialog_msg,
+                                           dialog_btns);
+        if (dialog_rc < 0) {
+            return -1;
+        }
+        if (dialog_rc > 0) {
+            int32_t rc = target_dialog_show(backend, snapshot, dialog_node,
+                                            dialog_msg, dialog_btns);
+            if (rc == 0) {
+                backend->rendered_generation = snapshot->generation;
+            }
+            return rc;
+        }
+        target_dialog_dismiss(backend);
     }
     for (i = 0; i < snapshot->node_count; i++) {
         uint16_t type = snapshot->nodes[i].type;
@@ -1541,9 +1885,16 @@ static int32_t target_ui_apply(
                 backend->label_count++;
             }
             target_apply_font(object, role);
-            target_style(object, CANOPUS_STYLE_TEXT_COLOR,
-                         role == CANOPUS_LABEL_BODY ? CANOPUS_UI_COLOR_TEXT
-                                                    : CANOPUS_UI_COLOR_CAPTION);
+            {
+                const struct canopus_ui_style_v1 *st = &snapshot->styles[i];
+                uint32_t default_fg = node->type == CANOPUS_UI_NODE_TEXT
+                    ? (st->text_style == CANOPUS_UI_TEXT_WARNING
+                           ? target_color(CANOPUS_UI_COLOR_WARNING)
+                           : CANOPUS_UI_COLOR_TEXT)
+                    : CANOPUS_UI_COLOR_CAPTION;
+                target_style(object, CANOPUS_STYLE_TEXT_COLOR,
+                             target_resolve_fg(st, &snapshot->visuals[i], default_fg));
+            }
             lines = ui_wrap(primary, node->primary_len,
                             CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH,
                                              role == CANOPUS_LABEL_BODY
@@ -1674,29 +2025,17 @@ static int32_t target_ui_apply(
             int action = kind == CANOPUS_TARGET_ROW_ACTION;
             void *label = backend->row_labels[slot];
             void *value = backend->row_values[slot];
-            if (status) {
-                target_transparent(object);
-            } else {
-                if (backend->row_kinds[slot] == CANOPUS_TARGET_ROW_STATUS) {
-                    target_style(object, CANOPUS_STYLE_BG_OPA, 255u);
-                }
-                target_style(object, CANOPUS_STYLE_RADIUS, CANOPUS_UI_CARD_RADIUS);
-#ifdef CANOPUS_MGR_APPINFO_1028
-                target_style(object, CANOPUS_STYLE_BG_COLOR, 0xFF222222u);
-#endif
-            }
             target_apply_font(label, status ? CANOPUS_LABEL_SMALL : CANOPUS_LABEL_BODY);
             target_apply_font(value, action ? CANOPUS_LABEL_SMALL : CANOPUS_LABEL_BODY);
-            target_style(label, CANOPUS_STYLE_TEXT_COLOR,
-                         status ? CANOPUS_UI_COLOR_CAPTION : CANOPUS_UI_COLOR_TEXT);
-            target_style(value, CANOPUS_STYLE_TEXT_COLOR,
-                         action ? CANOPUS_UI_COLOR_CAPTION : CANOPUS_UI_COLOR_TEXT);
             target_style(label, CANOPUS_STYLE_TEXT_ALIGN, CANOPUS_UI_ALIGN_LEFT);
             target_style(value, CANOPUS_STYLE_TEXT_ALIGN,
                          kind == CANOPUS_TARGET_ROW_SWITCH ? CANOPUS_UI_ALIGN_RIGHT : CANOPUS_UI_ALIGN_LEFT);
 
             backend->row_kinds[slot] = kind;
         }
+        target_apply_row_style(object, backend->row_labels[slot],
+                               backend->row_values[slot], kind,
+                               &snapshot->styles[i], &snapshot->visuals[i]);
         target_set_flag(object, CANOPUS_TARGET_FLAG_CLICKABLE,
                         kind != CANOPUS_TARGET_ROW_STATUS && node->event_id != 0u &&
                         (node->flags & CANOPUS_UI_NODE_FLAG_ENABLED) != 0u);
@@ -1859,13 +2198,14 @@ static int32_t target_ui_apply(
     return 0;
 }
 
-/* This legacy backend implements native headers and default rows. Semantic
- * style capability remains undeclared; module-owned visuals do not require it. */
+/* Native headers, semantic styles (matching the v9 palette), and modal
+ * confirmation dialogs on LVGL v8. */
 static const struct canopus_ui_backend_v1 target_ui_backend_api = {
     sizeof(struct canopus_ui_backend_v1),
     CANOPUS_UI_ABI_MAJOR,
     CANOPUS_UI_ABI_MINOR,
-    CANOPUS_UI_CAP_NAVIGATION_HEADER,
+    CANOPUS_UI_CAP_EXTENDED_COMPONENTS | CANOPUS_UI_CAP_STYLE |
+        CANOPUS_UI_CAP_NAVIGATION_HEADER,
     target_ui_apply,
     0,
 };
