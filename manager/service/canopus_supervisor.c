@@ -622,7 +622,7 @@ static uint32_t sup_dispatch(struct canopus_supervisor_v1 *sup, uint32_t op,
             staged = sup->platform->stage_package(sup->platform_cookie,
                                                   stage_arg, arg0);
         }
-        if (staged >= 0 && stage_arg == 0) {
+        if (staged >= 0 && stage_arg == 0 && !sup->registry_restore_failed) {
             int persist_rc = canopus_supervisor_save_registry(sup);
             if (persist_rc != 0) staged = persist_rc;
         }
@@ -828,6 +828,7 @@ static uint32_t sup_dispatch(struct canopus_supervisor_v1 *sup, uint32_t op,
         uint32_t previous_unfinished = sup->boot_unfinished;
         uint32_t previous_state = sup->boot_state;
         uint32_t previous_exit = sup->exit_pending;
+        uint8_t previous_restore_failed = sup->registry_restore_failed;
         uint32_t i;
         int persist_rc;
         if (!sup->safe_mode) {
@@ -869,6 +870,7 @@ static uint32_t sup_dispatch(struct canopus_supervisor_v1 *sup, uint32_t op,
         sup->crash_counter = 0u;
         sup->boot_unfinished = 0u;
         sup->boot_state = CANOPUS_BOOT_OK;
+        sup->registry_restore_failed = 0u;
         persist_rc = canopus_supervisor_save_registry(sup);
         if (persist_rc == 0) {
             for (i = 0u; i < CANOPUS_SUP_MODULE_SLOTS; i++) {
@@ -896,6 +898,7 @@ static uint32_t sup_dispatch(struct canopus_supervisor_v1 *sup, uint32_t op,
         sup->boot_unfinished = previous_unfinished;
         sup->boot_state = previous_state;
         sup->exit_pending = previous_exit;
+        sup->registry_restore_failed = previous_restore_failed;
         break;
     }
 
@@ -1654,10 +1657,19 @@ int32_t canopus_supervisor_native_app_id(struct canopus_supervisor_v1 *sup,
 {
     struct canopus_sup_module_v1 *module;
     uint32_t id, i;
+    uint8_t previous_id;
     if (sup == 0 || slot >= CANOPUS_SUP_MODULE_SLOTS ||
         sup->modules[slot].state == 0u) return CANOPUS_SVC_ERR_STATE;
     module = &sup->modules[slot];
-    if (module->native_app_id != 0u) return module->native_app_id;
+    if (module->native_app_id != 0u) {
+        if (sup->platform == 0 || sup->platform->native_app_id_in_use == 0)
+            return module->native_app_id;
+        int used = sup->platform->native_app_id_in_use(sup->platform_cookie,
+                                                       module->native_app_id);
+        if (used < 0) return CANOPUS_SVC_ERR_STATE;
+        if (used == 0) return module->native_app_id;
+    }
+    previous_id = module->native_app_id;
     for (id = CANOPUS_SUP_NATIVE_APP_FIRST_ID;
          id < CANOPUS_SUP_NATIVE_APP_FIRST_ID + CANOPUS_SUP_NATIVE_APP_IDS; id++) {
         for (i = 0u; i < CANOPUS_SUP_MODULE_SLOTS; i++) {
@@ -1672,7 +1684,7 @@ int32_t canopus_supervisor_native_app_id(struct canopus_supervisor_v1 *sup,
         module->native_app_id = (uint8_t)id;
         if (canopus_supervisor_save_registry(sup) != 0) {
             /* No firmware publication may precede durable ownership. */
-            module->native_app_id = 0u;
+            module->native_app_id = previous_id;
             return CANOPUS_SVC_ERR_IO;
         }
         return (int32_t)id;
@@ -1728,6 +1740,9 @@ static int sup_publish_native_apps(struct canopus_supervisor_v1 *sup,
 publication_result:
         if (rc != 0) {
             module->activation_error = (uint32_t)rc;
+            if (sup->error_code == CANOPUS_SUP_ERR_NONE) {
+                sup->error_code = (uint32_t)rc;
+            }
             failed = -1;
         } else if ((int32_t)previous_error != CANOPUS_SUP_ERR_UPDATE_FALLBACK) {
             module->activation_error = 0u;
@@ -1911,6 +1926,9 @@ int canopus_supervisor_save_registry(struct canopus_supervisor_v1 *sup)
     if (sup == 0 || sup->platform == 0 || sup->platform->persist == 0) {
         return -1;
     }
+    if (sup->registry_restore_failed) {
+        return CANOPUS_SUP_ERR_REGISTRY;
+    }
     rc = canopus_supervisor_serialize_registry(sup, buf, sizeof(buf));
     if (rc != 0) return rc;
     rc = sup->platform->persist(sup->platform_cookie, buf, sizeof(buf));
@@ -1936,16 +1954,21 @@ static int sup_restore_registry(struct canopus_supervisor_v1 *sup,
     }
     rc = sup->platform->restore(sup->platform_cookie, buf, sizeof(buf));
     if (rc != 0) {
-        return rc > 0 ? 0 : -1; /* absent (1) is fine; hard error fails */
+        if (rc > 0) return 0; /* absent (1) is fine */
+        sup->registry_restore_failed = 1u;
+        sup_enter_safe_mode(sup, CANOPUS_SAFE_MODE_STORE_CORRUPT);
+        return -1;
     }
     if (wire_u32(buf) != CANOPUS_SUP_REGISTRY_MAGIC) {
         /* Not a Canopus registry at all: nothing in it can be trusted to load. */
+        sup->registry_restore_failed = 1u;
         sup_enter_safe_mode(sup, CANOPUS_SAFE_MODE_STORE_CORRUPT);
         return -1;
     }
     uint32_t format = wire_u32(buf + 4u);
     if (format != 2u && format != CANOPUS_SUP_REGISTRY_VERSION) {
-        return -1; /* an older format is ignored, and the user told to reinstall (K11) */
+        sup->registry_restore_failed = 1u;
+        return -1; /* an older or unknown format is ignored without overwriting (K11) */
     }
     sup_boot_check(sup, wire_u32(buf + 12u));
     for (i = 0; i < CANOPUS_SUP_MODULE_SLOTS; i++) {
@@ -2001,9 +2024,14 @@ static int sup_restore_registry(struct canopus_supervisor_v1 *sup,
             sup_registry_error_decode(flags);
         sup->modules[slot].starts = (uint8_t)(intent_word >> 8);
         sup->modules[slot].native_app_id = (uint8_t)(intent_word >> 16);
+        if (sup->modules[slot].native_app_id == CANOPUS_SUP_NATIVE_APP_LEGACY_ID) {
+            /* Migrate pre-0xCD managed assignments off legacy 0xCC (lyra_player). */
+            sup->modules[slot].native_app_id = 0u;
+        }
         if (sup->modules[slot].native_app_id != 0u) {
             uint32_t index = (uint32_t)sup->modules[slot].native_app_id - CANOPUS_SUP_NATIVE_APP_FIRST_ID;
             if (index >= CANOPUS_SUP_NATIVE_APP_IDS || (native_ids & (1u << index)) != 0u) {
+                sup->registry_restore_failed = 1u;
                 sup_enter_safe_mode(sup, CANOPUS_SAFE_MODE_STORE_CORRUPT);
                 return -1;
             }

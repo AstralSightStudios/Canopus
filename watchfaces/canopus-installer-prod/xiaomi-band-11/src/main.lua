@@ -60,7 +60,7 @@ local stage2_resource
 local supervisor_resource
 local boot_resource
 local primary_mode = "install"
-local runner, operation, current_step
+local runner, operation, current_step, module_warning
 local resources_available = false
 local ui
 
@@ -292,6 +292,7 @@ local function device_error()
 end
 
 local ERROR_HINTS = {
+    [-26] = "模块桌面入口发布失败，可在管理器中查看",
     [-21] = "内存不足：模块镜像放不进内核堆，请缩小模块",
     [-22] = "模块启动失败，已自动回退到上一版本",
     [-25] = "模块连续崩溃，已被安全隔离并停用",
@@ -315,15 +316,17 @@ local function execute_step(command, arg0, description)
     return true
 end
 
+-- Register Manager first so the native Manager UI stays accessible even if a
+-- third-party module fails activation or launcher publication during restore.
 local steps = {
-    { command = CMD_RESTORE_AFTER_BOOT, arg0 = 0,
-      progress = "恢复已启用模块" },
     { command = CMD_INSTALL, arg0 = 0,
-      progress = "注册管理器" },
+      progress = "注册管理器", critical = true },
+    { command = CMD_RESTORE_AFTER_BOOT, arg0 = 0,
+      progress = "恢复已启用模块", critical = false },
     { command = CMD_INSTALL, arg0 = 1,
-      progress = "注册模块应用" },
+      progress = "注册模块应用", critical = false },
     { command = CMD_INSTALL, arg0 = 2,
-      progress = "发布应用列表入口" },
+      progress = "发布应用列表入口", critical = false },
 }
 
 local function open_manager()
@@ -351,7 +354,17 @@ end
 
 local function run_all_steps()
     for _, step in ipairs(steps) do
-        check(execute_step(step.command, step.arg0, step.progress))
+        local ok, err = execute_step(step.command, step.arg0, step.progress)
+        if not ok then
+            if step.critical then
+                error(err, 0)
+            end
+            module_warning = module_warning or (step.progress .. ": " .. tostring(err))
+            checkpoint(step.progress .. "异常: " .. tostring(err), "warn")
+        end
+    end
+    if module_warning then
+        return "管理器已就绪，部分模块加载异常，请打开「Canopus 管理器」查看"
     end
     return "安装完成，请从应用列表打开「Canopus 管理器」"
 end
@@ -399,6 +412,7 @@ local function click_install()
         update_rows()
         return
     end
+    module_warning = nil
     ui.open_log("正在安装", true)
     ui.set_log_busy(true)
     ui.append_log("Canopus " .. VERSION_LABEL, "dim")
@@ -482,10 +496,11 @@ end, function(success, message)
         ui.set_log_busy(false)
         if success then
             primary_mode = "open"
-            ui.set_log_title("安装完成")
-            ui.append_log(tostring(message), "ok")
+            ui.set_log_title(module_warning and "安装完成（有警告）" or "安装完成")
+            ui.append_log(tostring(message), module_warning and "warn" or "ok")
             ui.append_log("可点击下方按钮返回首页", "dim")
-            ui.set_status("ok", "运行中", VERSION_LABEL)
+            ui.set_status(module_warning and "warn" or "ok", "运行中",
+                module_warning and "模块异常，请在管理器查看" or VERSION_LABEL)
         else
             primary_mode = "disabled"
             ui.set_log_title("安装失败")

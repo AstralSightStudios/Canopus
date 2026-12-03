@@ -31,6 +31,7 @@ static int boot_lit;            /* the screen was lit since the sequence finishe
  * back through the uncached alias. The four block states are told apart by
  * CRC: the probe and the neutral form only clear bits, so they need no erase. */
 #define BOOT_UNCACHED 0x28000000u
+#define BOOT_CACHED   0x2C000000u
 #define BOOT_TAIL (sizeof(boot_original) - 1u)
 #define BOOT_TAIL_AT (CANOPUS_BOOT_FLASH_OFFSET - CANOPUS_BOOT_BLOCK_OFFSET)
 #define BOOT_ATTEMPTS 3
@@ -49,6 +50,8 @@ typedef int (*boot_flush_fn)(int bank, int kind);
 
 static const volatile uint8_t *const boot_block =
     (const volatile uint8_t *)(uintptr_t)(BOOT_UNCACHED + CANOPUS_BOOT_BLOCK_OFFSET);
+static const volatile uint8_t *const boot_block_cached =
+    (const volatile uint8_t *)(uintptr_t)(BOOT_CACHED + CANOPUS_BOOT_BLOCK_OFFSET);
 
 static uint32_t boot_crc32(const volatile uint8_t *p, uint32_t n)
 {
@@ -60,14 +63,27 @@ static uint32_t boot_crc32(const volatile uint8_t *p, uint32_t n)
     return ~crc;
 }
 
-static int boot_state(void)
+static int boot_state_from(const volatile uint8_t *base)
 {
-    uint32_t crc = boot_crc32(boot_block, CANOPUS_BOOT_BLOCK_SIZE);
+    uint32_t crc = boot_crc32(base, CANOPUS_BOOT_BLOCK_SIZE);
     if (crc == CANOPUS_BOOT_CRC_ORIGINAL) return BOOT_ORIGINAL;
     if (crc == CANOPUS_BOOT_CRC_PROBED) return BOOT_PROBED;
     if (crc == CANOPUS_BOOT_CRC_PATCHED) return BOOT_PATCHED;
     if (crc == CANOPUS_BOOT_CRC_NEUTRAL) return BOOT_NEUTRAL;
     return BOOT_UNKNOWN;
+}
+
+static int boot_state(void)
+{
+    return boot_state_from(boot_block);
+}
+
+static int boot_state_coherent(void)
+{
+    int uncached = boot_state_from(boot_block);
+    if (uncached == BOOT_UNKNOWN) return BOOT_UNKNOWN;
+    /* Verify BES I/D cache invalidation took effect on the cached XIP alias. */
+    return boot_state_from(boot_block_cached) == uncached ? uncached : BOOT_UNKNOWN;
 }
 
 static uint32_t boot_mask(void)
@@ -126,7 +142,7 @@ static int boot_rewrite_until(struct canopus_supervisor_v1 *sup, int fd, const u
     int attempt, state = BOOT_UNKNOWN;
     for (attempt = 0; attempt < BOOT_ATTEMPTS && state != want; attempt++) {
         boot_rewrite(block);
-        state = boot_state();
+        state = boot_state_coherent();
         boot_note(sup, fd, "rewrite", state);
     }
     return state;
@@ -214,7 +230,7 @@ static int boot_pin(struct canopus_supervisor_v1 *sup, int fd, int state)
      * shows the HAL programs this block and the read-back sees it. */
     if (state == BOOT_ORIGINAL) {
         boot_program(BOOT_TAIL_AT, CANOPUS_BOOT_PROBE, sizeof(CANOPUS_BOOT_PROBE) - 1u);
-        state = boot_state();
+        state = boot_state_coherent();
         boot_note(sup, fd, "probe", state);
         if (state != BOOT_PROBED) return CANOPUS_SVC_ERR_IO;
     }
@@ -227,7 +243,7 @@ static int boot_unpin(struct canopus_supervisor_v1 *sup, int fd)
 {
     int state, rc;
     boot_program(CANOPUS_BOOT_NEUTRAL_AT, CANOPUS_BOOT_NEUTRAL, sizeof(CANOPUS_BOOT_NEUTRAL) - 1u);
-    state = boot_state();
+    state = boot_state_coherent();
     boot_note(sup, fd, "neutral", state);
     if (state == BOOT_NEUTRAL) return 0;
     rc = boot_power(sup, fd);
@@ -333,7 +349,9 @@ void canopus_supervisor_boot_poll(struct canopus_supervisor_v1 *sup)
         break;
     case 4u:
     case 5u:
-        rc = pf->stage_package(sup->platform_cookie, 0, boot_phase - 4u);
+        /* Third-party module native app publication errors must not abort
+         * boot completion or prevent boot.pending from clearing. */
+        (void)pf->stage_package(sup->platform_cookie, 0, boot_phase - 4u);
         break;
     default:
         boot_phase = 0u;

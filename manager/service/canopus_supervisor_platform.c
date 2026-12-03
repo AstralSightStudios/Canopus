@@ -90,6 +90,7 @@ static const char *const s_module_suffix[SUP_KIND_COUNT] = {
 /* Next-boot registry persistence (see canopus_supervisor.h for the format). */
 #define CANOPUS_SUP_REGISTRY_PATH "/data/canopus/registry.bin"
 #define CANOPUS_SUP_REGISTRY_TMP_PATH "/data/canopus/registry.tmp"
+#define CANOPUS_SUP_REGISTRY_BAK_PATH "/data/canopus/registry.bak"
 
 /* Targets that expose a second allocator domain route the loader's throwaway
  * buffers there; everywhere else this collapses to the default heap. Only the
@@ -589,6 +590,12 @@ static int sup_write_all(const char *path, const void *data, uint32_t size)
         }
         used += (uint32_t)written;
     }
+#ifdef CANOPUS_SUP_NUTTX_FSYNC
+    {
+        typedef int (*fsync_fn)(int);
+        (void)((fsync_fn)(uintptr_t)CANOPUS_SUP_NUTTX_FSYNC)(fd);
+    }
+#endif
     if (close_file(fd) < 0) {
         sup_registry_diag(CANOPUS_SUP_REG_STAGE_CLOSE_TMP, sup_registry_errno());
         return CANOPUS_SUP_ERR_REGISTRY_CLOSE;
@@ -1139,13 +1146,17 @@ static int sup_registry_persist(void *cookie, const uint8_t *data, uint32_t len)
         sup_registry_diag(CANOPUS_SUP_REG_STAGE_RENAME, sup_registry_errno());
         return CANOPUS_SUP_ERR_REGISTRY_RENAME;
     }
-    /* The temp readback above is the single publish-time check; the atomic
-     * rename does not need a second one. */
+    /* Best-effort redundant copy so a sudden reset mid-rename never leaves
+     * the slot table absent or truncated. */
+    if (sup_write_all(CANOPUS_SUP_REGISTRY_TMP_PATH, data, len) == 0) {
+        (void)sup_rename_path(CANOPUS_SUP_REGISTRY_TMP_PATH,
+                              CANOPUS_SUP_REGISTRY_BAK_PATH);
+    }
     sup_registry_diag_success();
     return 0;
 }
 
-static int sup_registry_restore(void *cookie, uint8_t *data, uint32_t len)
+static int sup_read_registry_file(const char *path, uint8_t *data, uint32_t len)
 {
     typedef int (*open_fn)(const char *, int, ...);
     typedef int (*close_fn)(int);
@@ -1154,16 +1165,10 @@ static int sup_registry_restore(void *cookie, uint8_t *data, uint32_t len)
     close_fn close_file = (close_fn)(uintptr_t)CANOPUS_SUP_NUTTX_CLOSE;
     read_fn read_file = (read_fn)(uintptr_t)CANOPUS_SUP_NUTTX_READ;
     uint32_t used = 0u;
-    int fd;
-
-    (void)cookie;
-    if (data == 0 || len == 0u || len > CANOPUS_SUP_REGISTRY_SIZE) {
-        return -1;
-    }
-    fd = open_file(CANOPUS_SUP_REGISTRY_PATH, CANOPUS_SUP_NUTTX_O_RDONLY);
+    int fd = open_file(path, CANOPUS_SUP_NUTTX_O_RDONLY);
     if (fd < 0) {
         int error = sup_registry_errno();
-        if (error == 2) return 1; /* ENOENT: fresh install */
+        if (error == 2) return 1; /* ENOENT */
         sup_registry_diag(CANOPUS_SUP_REG_STAGE_RESTORE_OPEN, error);
         return -1;
     }
@@ -1179,6 +1184,33 @@ static int sup_registry_restore(void *cookie, uint8_t *data, uint32_t len)
     }
     (void)close_file(fd);
     return 0;
+}
+
+static int sup_registry_restore(void *cookie, uint8_t *data, uint32_t len)
+{
+    static const char *const paths[3] = {
+        CANOPUS_SUP_REGISTRY_PATH,
+        CANOPUS_SUP_REGISTRY_BAK_PATH,
+        CANOPUS_SUP_REGISTRY_TMP_PATH,
+    };
+    int saw_error = 0;
+    uint32_t i;
+
+    (void)cookie;
+    if (data == 0 || len == 0u || len > CANOPUS_SUP_REGISTRY_SIZE) {
+        return -1;
+    }
+    for (i = 0u; i < 3u; i++) {
+        int rc = sup_read_registry_file(paths[i], data, len);
+        if (rc == 0 && len >= 4u &&
+            ((uint32_t)data[0] | ((uint32_t)data[1] << 8) |
+             ((uint32_t)data[2] << 16) | ((uint32_t)data[3] << 24)) ==
+                CANOPUS_SUP_REGISTRY_MAGIC) {
+            return 0;
+        }
+        if (rc <= 0) saw_error = 1;
+    }
+    return saw_error ? -1 : 1;
 }
 
 static int sup_open_manager(void *cookie)

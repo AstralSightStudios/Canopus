@@ -194,7 +194,7 @@ enum canopus_safe_exit_action {
  * module is rolled back to its older generation when one exists, otherwise
  * disabled with CANOPUS_SUP_ERR_UNSTABLE. */
 #define CANOPUS_SUP_START_LIMIT 2u
-#define CANOPUS_SUP_STABLE_MS   60000u
+#define CANOPUS_SUP_STABLE_MS   30000u
 
 /* CAN-P0-003: maximum length of a staged-object token. INSTALL never
  * accepts an arbitrary path; only a bounded basename token is allowed. */
@@ -204,8 +204,10 @@ enum canopus_safe_exit_action {
 #define CANOPUS_SUP_DIAG_QUERY_MAGIC 0x43514431u /* "CQD1" */
 
 #define CANOPUS_SUP_MODULE_ID_MAX 32u
-/* One shared namespace for managed native applications, independent of UI slots. */
-#define CANOPUS_SUP_NATIVE_APP_FIRST_ID 0xCCu
+/* One shared namespace for managed native applications, independent of UI slots.
+ * 0xCC is reserved for legacy direct-install modules (lyra_player <= 0.2.1). */
+#define CANOPUS_SUP_NATIVE_APP_LEGACY_ID 0xCCu
+#define CANOPUS_SUP_NATIVE_APP_FIRST_ID 0xCDu
 #define CANOPUS_SUP_NATIVE_APP_IDS CANOPUS_SUP_MODULE_SLOTS
 #define CANOPUS_SUP_NATIVE_PACKAGE_MAX (19u + CANOPUS_SUP_MODULE_ID_MAX)
 enum canopus_sup_native_app_status {
@@ -322,6 +324,7 @@ struct canopus_supervisor_v1 {
     uint8_t boot_restored;
     uint8_t boot_notice_ready;
     uint8_t boot_notice_sent;
+    uint8_t registry_restore_failed;
     /* CAN-P0-008: v2 transport state. `last_kind` is 0 for a legacy CPC1
      * command, 1 for a v2 CPC2 request; a read returns the stored v2
      * response when the last write was v2, else the legacy CPS1 status. */

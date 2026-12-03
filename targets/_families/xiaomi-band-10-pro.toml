@@ -8,10 +8,12 @@ manager_backend = "manager/target/canopus_manager_target.c"
 # Resident remains a real RAM-slot bound and is unchanged.
 supervisor_max_size = 133120
 # Raised 163840 -> 172032 (+8192 B) on 2026-10-26 for multi-page module UI
-# entries (canopus_ui_entry_v1.page_count); measured 167562 B on .043. This was
-# documented as a real RAM-slot bound rather than a build budget, so the raise
-# is an explicit maintainer decision and device loading stays NOT_PROBED.
-supervisor_max_resident = 172032
+# entries (canopus_ui_entry_v1.page_count); measured 167562 B on .043.
+# Raised 172032 -> 176128 (+4096 B) for durable registry backup/fsync,
+# restore-failure wipe protection, and cached-alias boot verification.
+# This was documented as a real RAM-slot bound rather than a build budget,
+# so the raise is an explicit maintainer decision and device loading stays NOT_PROBED.
+supervisor_max_resident = 176128
 loader_sources = []
 defines = ["-DCANOPUS_SUP_DISPLAY_WIDTH=336", "-DCANOPUS_SUP_DISPLAY_HEIGHT=480"]
 prod_family = "xiaomi-band-10-pro"

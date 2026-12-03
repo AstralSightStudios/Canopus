@@ -2189,7 +2189,7 @@ TEST(launcher_entry_needs_a_ui_entry_and_is_published_once)
     g_launcher_publish_rc = 0;
     CHECK_EQ(g_launcher_publishes, 0);
 
-    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCC);
+    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCD);
     CHECK_EQ(g_launcher_publishes, 1);
     CHECK_EQ(g_launcher_slot, 0u);
     CHECK(strcmp(g_launcher_label, "Notes") == 0);
@@ -2197,7 +2197,7 @@ TEST(launcher_entry_needs_a_ui_entry_and_is_published_once)
     CHECK_EQ(g_launcher_steps, 0); /* nothing runs inside the call */
 
     /* the same entry again is accepted without publishing twice; another one is refused */
-    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCC);
+    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCD);
     entry.label = "Other";
     CHECK_EQ(ctx->launcher->register_app(ctx, &entry), CANOPUS_SVC_ERR_BUSY);
     entry.label = "Notes";
@@ -2220,7 +2220,7 @@ TEST(launcher_entry_needs_a_ui_entry_and_is_published_once)
     CHECK_EQ(ctx->launcher->register_app(ctx, &entry), CANOPUS_SVC_ERR_STATE);
     CHECK_EQ(ctx->ui->set_entry(ctx, &ui), CANOPUS_SVC_OK);
     entry.icon = "/data/notes/icon.bin";
-    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCC);
+    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCD);
     CHECK_EQ(g_launcher_publishes, 1);
 }
 
@@ -2241,7 +2241,7 @@ TEST(native_and_public_launcher_entries_share_identity_and_publish_once)
     CHECK(canopus_services_has(native_ctx, CANOPUS_SVC_LAUNCHER, 1u));
     /* Native firmware pages do not need a portable UI entry. */
     native_id = native_ctx->launcher->register_app(native_ctx, &native);
-    CHECK_EQ(native_id, 0xCC);
+    CHECK_EQ(native_id, 0xCD);
     CHECK_EQ(g_launcher_publishes, 1);
     CHECK_EQ(g_native_page_count, 2u);
     CHECK(g_native_owned_pages != pages);
@@ -2249,11 +2249,11 @@ TEST(native_and_public_launcher_entries_share_identity_and_publish_once)
     ui.struct_size = sizeof(ui);
     ui.on_open = entry_open;
     CHECK_EQ(public_ctx->ui->set_entry(public_ctx, &ui), CANOPUS_SVC_OK);
-    CHECK_EQ(public_ctx->launcher->register_app(public_ctx, &public_entry), 0xCD);
-    CHECK_EQ(sup.modules[0].native_app_id, 0xCD);
+    CHECK_EQ(public_ctx->launcher->register_app(public_ctx, &public_entry), 0xCE);
+    CHECK_EQ(sup.modules[0].native_app_id, 0xCE);
     CHECK_EQ(g_launcher_publishes, 2);
     CHECK_EQ(native_ctx->launcher->register_app(native_ctx, &native), native_id);
-    CHECK_EQ(public_ctx->launcher->register_app(public_ctx, &public_entry), 0xCD);
+    CHECK_EQ(public_ctx->launcher->register_app(public_ctx, &public_entry), 0xCE);
     CHECK_EQ(g_launcher_publishes, 2);
     pages[0] = &page_b;
     CHECK_EQ(native_ctx->launcher->register_app(native_ctx, &native), CANOPUS_SVC_ERR_BUSY);
@@ -2320,7 +2320,7 @@ TEST(launcher_step_failure_is_reported_in_the_supervisor_error)
     entry.struct_size = sizeof(entry);
     entry.label = "Notes";
     CHECK_EQ(ctx->ui->set_entry(ctx, &ui), CANOPUS_SVC_OK);
-    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCC);
+    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCD);
     g_launcher_step_rc = -5;
     advance_time(10u);
     CHECK_EQ((int32_t)sup.error_code, CANOPUS_SUP_ERR_LAUNCHER);

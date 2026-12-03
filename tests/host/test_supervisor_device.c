@@ -2150,8 +2150,8 @@ TEST(native_identity_survives_slot_compaction_and_reversed_publication)
     CHECK_EQ(canopus_supervisor_add_module(&sup, 0u, 1u, "removed"), 0);
     CHECK_EQ(canopus_supervisor_add_module(&sup, 0u, 1u, "native.other"), 1);
     CHECK_EQ(canopus_supervisor_add_module(&sup, 0u, 1u, "corona"), 2);
-    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 1u), 0xCC);
-    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 2u), 0xCD);
+    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 1u), 0xCD);
+    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 2u), 0xCE);
     sup.modules[0].intent = CANOPUS_SUP_INTENT_REMOVE;
     CHECK_EQ(canopus_supervisor_save_registry(&sup), 0);
 
@@ -2162,11 +2162,11 @@ TEST(native_identity_survives_slot_compaction_and_reversed_publication)
     CHECK(strcmp((const char *)restored.modules[1].module_id, "corona") == 0);
     persists = g_persists;
     /* Corona now publishes first and both slots changed, but neither ID does. */
-    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 1u), 0xCD);
-    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 0u), 0xCC);
+    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 1u), 0xCE);
+    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 0u), 0xCD);
     CHECK_EQ(g_persists, persists);
     CHECK_EQ(canopus_supervisor_add_module(&restored, 0u, 1u, "new.native"), 2);
-    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 2u), 0xCE);
+    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 2u), 0xCF);
 }
 
 TEST(native_identity_reserves_existing_firmware_apps_and_persists_before_use)
@@ -2184,11 +2184,11 @@ TEST(native_identity_reserves_existing_firmware_apps_and_persists_before_use)
     CHECK_EQ(sup.modules[0].native_app_id, 0u);
     CHECK_EQ(g_persists, 0);
     g_persist_result = 0;
-    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 0u), 0xCD);
-    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 1u), 0xCF);
+    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 0u), 0xCE);
+    CHECK_EQ(canopus_supervisor_native_app_id(&sup, 1u), 0xD0);
     CHECK_EQ(g_persists, 2);
-    CHECK_EQ(g_registry[CANOPUS_SUP_REGISTRY_HEADER + 46u], 0xCD);
-    CHECK_EQ(g_registry[CANOPUS_SUP_REGISTRY_HEADER + CANOPUS_SUP_REGISTRY_SLOT_SIZE + 46u], 0xCF);
+    CHECK_EQ(g_registry[CANOPUS_SUP_REGISTRY_HEADER + 46u], 0xCE);
+    CHECK_EQ(g_registry[CANOPUS_SUP_REGISTRY_HEADER + CANOPUS_SUP_REGISTRY_SLOT_SIZE + 46u], 0xD0);
     g_native_ids_in_use = 0xFFFFu;
     CHECK_EQ(canopus_supervisor_add_module(&sup, 0u, 1u, "no.room"), 2);
     CHECK_EQ(canopus_supervisor_native_app_id(&sup, 2u), CANOPUS_SVC_ERR_NOMEM);
@@ -2203,15 +2203,20 @@ TEST(native_identity_imports_legacy_registry_and_rejects_duplicate_ownership)
     CHECK_EQ(canopus_supervisor_add_module(&sup, 0u, 1u, "legacy"), 0);
     CHECK_EQ(canopus_supervisor_add_module(&sup, 0u, 1u, "second"), 1);
     CHECK_EQ(canopus_supervisor_save_registry(&sup), 0);
+    /* A pre-0xCD persisted 0xCC (legacy lyra_player slot) migrates cleanly. */
+    g_registry[CANOPUS_SUP_REGISTRY_HEADER + 46u] = 0xCC;
     CHECK_EQ(canopus_supervisor_init(&restored, 7u, &fake_platform, 0), 0);
     CHECK_EQ(canopus_supervisor_restore_registry_metadata(&restored), 0);
     CHECK_EQ(restored.modules[0].native_app_id, 0u);
-    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 0u), 0xCC);
-    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 1u), 0xCD);
-    g_registry[CANOPUS_SUP_REGISTRY_HEADER + CANOPUS_SUP_REGISTRY_SLOT_SIZE + 46u] = 0xCC;
+    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 0u), 0xCD);
+    CHECK_EQ(canopus_supervisor_native_app_id(&restored, 1u), 0xCE);
+    g_registry[CANOPUS_SUP_REGISTRY_HEADER + CANOPUS_SUP_REGISTRY_SLOT_SIZE + 46u] = 0xCD;
     CHECK_EQ(canopus_supervisor_init(&sup, 7u, &fake_platform, 0), 0);
     CHECK_EQ(canopus_supervisor_restore_registry_metadata(&sup), -1);
     CHECK_EQ(sup.safe_mode_reason, CANOPUS_SAFE_MODE_STORE_CORRUPT);
+    CHECK_EQ(sup.registry_restore_failed, 1u);
+    /* A failed restore never lets a subsequent save wipe the on-disk registry. */
+    CHECK_EQ(canopus_supervisor_save_registry(&sup), CANOPUS_SUP_ERR_REGISTRY);
 }
 
 static const struct test_registry supervisor_device_tests[] = {
