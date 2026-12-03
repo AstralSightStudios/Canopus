@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate LVGL v9 status-card image .bin assets for production installers.
+"""Generate LVGL status-card image .bin assets for production installers.
 
 Reads the pinned RGBA8 PNGs from watchfaces/canopus-installer/assets/ and writes
 status_idle.bin, status_ok.bin, status_warn.bin, and status_err.bin for either
 wide (138x145) or narrow (92x97) watchface panels using only Python's standard
-library.
+library. Supports LVGL v9 (0x19 header) and LVGL v8 ARGB8888 (lv_img_header_t).
 """
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ ASSETS_DIR = ROOT / "watchfaces/canopus-installer/assets"
 V9_HEADER = struct.Struct("<BBHHHHH")
 V9_MAGIC = 0x19
 V9_ARGB8888 = 0x10
+V8_HEADER = struct.Struct("<I")
+V8_TRUE_COLOR_ALPHA = 5
 CANVAS_SIZE = (138, 145)
 
 ASSET_SOURCES = (
@@ -172,37 +174,56 @@ def resize_rgba(src_w: int, src_h: int, rgba: bytes, dst_w: int, dst_h: int) -> 
     return bytes(out)
 
 
-def encode_lvgl_v9(width: int, height: int, rgba: bytes) -> bytes:
+def _rgba_to_bgra(rgba: bytes) -> bytes:
     bgra = bytearray(rgba)
     bgra[0::4], bgra[2::4] = rgba[2::4], rgba[0::4]
-    return V9_HEADER.pack(V9_MAGIC, V9_ARGB8888, 0, width, height, width * 4, 0) + bytes(bgra)
+    return bytes(bgra)
 
 
-def generate_assets(variant: str) -> dict[str, bytes]:
+def encode_lvgl_v9(width: int, height: int, rgba: bytes) -> bytes:
+    return V9_HEADER.pack(V9_MAGIC, V9_ARGB8888, 0, width, height, width * 4, 0) + _rgba_to_bgra(rgba)
+
+
+def encode_lvgl_v8_argb8888(width: int, height: int, rgba: bytes) -> bytes:
+    header = V8_TRUE_COLOR_ALPHA | (width << 10) | (height << 21)
+    return V8_HEADER.pack(header) + _rgba_to_bgra(rgba)
+
+
+IMAGE_ENCODERS = {
+    "v9": encode_lvgl_v9,
+    "v8-argb8888": encode_lvgl_v8_argb8888,
+}
+
+
+def generate_assets(variant: str, image_format: str = "v9") -> dict[str, bytes]:
     if variant not in VARIANTS:
         raise ValueError(f"unsupported variant: {variant}")
+    encoder = IMAGE_ENCODERS.get(image_format)
+    if encoder is None:
+        raise ValueError(f"unsupported image format: {image_format}")
     dst_w, dst_h = VARIANTS[variant]
     result: dict[str, bytes] = {}
     for out_name, src_name in ASSET_SOURCES:
         src_w, src_h, rgba = read_png_rgba(ASSETS_DIR / src_name)
         src_w, src_h, rgba = pad_to_canvas(src_w, src_h, rgba, *CANVAS_SIZE)
         scaled = resize_rgba(src_w, src_h, rgba, dst_w, dst_h)
-        result[out_name] = encode_lvgl_v9(dst_w, dst_h, scaled)
+        result[out_name] = encoder(dst_w, dst_h, scaled)
     return result
 
 
-def write_assets(variant: str, out_dir: Path) -> None:
+def write_assets(variant: str, out_dir: Path, image_format: str = "v9") -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, payload in generate_assets(variant).items():
+    for name, payload in generate_assets(variant, image_format).items():
         (out_dir / name).write_bytes(payload)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variant", required=True, choices=sorted(VARIANTS))
+    parser.add_argument("--format", default="v9", choices=sorted(IMAGE_ENCODERS))
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
-    write_assets(args.variant, args.output_dir)
+    write_assets(args.variant, args.output_dir, args.format)
     return 0
 
 
