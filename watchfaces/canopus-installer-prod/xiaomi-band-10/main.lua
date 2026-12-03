@@ -226,17 +226,45 @@ function M.create(lvgl, opts)
     local script_path = opts.script_path or SCRIPT_PATH or ""
     local width = lvgl.HOR_RES()
     local height = lvgl.VER_RES()
+    local xwide = width >= 400
     local wide = width >= 300
 
-    local card_w = wide and 324 or 204
-    local row_w = wide and 324 or 204
-    local row_h = wide and 72 or 74
-    local row_gap = 12
+    local layout = xwide and {
+        header_h = 68, header_x = 28, header_y = 18, header_font = 34,
+        card_w = 396, card_h = 112, card_gap_top = 8, card_gap_bottom = 14,
+        row_w = 396, row_h = 78, row_gap = 14, row_radius = 28, row_font = 30,
+        icon_w = 138, icon_h = 145, icon_x = 258, icon_y = -6,
+        text_col_w = 238, text_x = 20, title_font = 34, title_y = 16, sub_font = 24, sub_y = 62,
+        scroll_y = 72, scroll_h = 342, scroll_pad_x = 16, scroll_radius = 24, log_font = 20,
+        back_w = 320, back_h = 64, back_y = 428, back_font = 26,
+    } or (wide and {
+        header_h = 56, header_x = 18, header_y = 10, header_font = 32,
+        card_w = 324, card_h = 100, card_gap_top = 12, card_gap_bottom = 12,
+        row_w = 324, row_h = 72, row_gap = 12, row_radius = 24, row_font = 28,
+        icon_w = 138, icon_h = 145, icon_x = 186, icon_y = -7,
+        text_col_w = 183, text_x = 14, title_font = 32, title_y = 12, sub_font = 22, sub_y = 54,
+        scroll_y = 64, scroll_h = 336, scroll_pad_x = 12, scroll_radius = 20, log_font = 18,
+        back_w = 324, back_h = 60, back_y = 408, back_font = 24,
+    } or {
+        header_h = 68, header_x = 0, header_y = 3, header_font = 24,
+        card_w = 204, card_h = 100, card_gap_top = 18, card_gap_bottom = 14,
+        row_w = 204, row_h = 74, row_gap = 12, row_radius = 24, row_font = 24,
+        icon_w = 92, icon_h = 97, icon_x = 133, icon_y = 1,
+        text_col_w = 134, text_x = 14, title_font = 30, title_y = 14, sub_font = 17, sub_y = 54,
+        scroll_y = 74, scroll_h = 348, scroll_pad_x = 10, scroll_radius = 20, log_font = 14,
+        back_w = 172, back_h = 58, back_y = 432, back_font = 20,
+    })
+
+    local card_w = layout.card_w
+    local card_h = layout.card_h
+    local row_w = layout.row_w
+    local row_h = layout.row_h
+    local row_gap = layout.row_gap
     local card_x = math.floor((width - card_w) / 2)
     local row_x = math.floor((width - row_w) / 2)
-    local header_h = wide and 56 or 68
-    local card_y = header_h + (wide and 12 or 18)
-    local install_y = card_y + 100 + (wide and 12 or 14)
+    local header_h = layout.header_h
+    local card_y = header_h + layout.card_gap_top
+    local install_y = card_y + card_h + layout.card_gap_bottom
     local clear_y = install_y + row_h + row_gap
     local log_y = clear_y + row_h + row_gap
 
@@ -302,16 +330,16 @@ function M.create(lvgl, opts)
         local title_label, clock_obj
         if wide then
             title_label = lvgl.Label(parent, {
-                text_font = make_font(32, true),
+                text_font = make_font(layout.header_font, true),
                 text = title_text,
                 text_color = 0xffffff,
-                align = pos(18, 10),
+                align = pos(layout.header_x, layout.header_y),
             })
             clock_obj = lvgl.Label(parent, {
-                text_font = make_font(32, true),
+                text_font = make_font(layout.header_font, true),
                 text = format_clock(),
                 text_color = 0xffffff,
-                align = { type = ALIGN.TOP_RIGHT or 3, x_ofs = -18, y_ofs = 10 },
+                align = { type = ALIGN.TOP_RIGHT or 3, x_ofs = -layout.header_x, y_ofs = layout.header_y },
             })
             clock_widgets[#clock_widgets + 1] = clock_obj
         else
@@ -373,7 +401,7 @@ function M.create(lvgl, opts)
 
     -- Pure status display card matching Corona's home card (radius 32, clip_corner).
     local status_card = lvgl.Object(home_page, {
-        w = card_w, h = 100,
+        w = card_w, h = card_h,
         bg_color = STATUS_THEMES.idle.bg, bg_opa = lvgl.OPA(100),
         border_width = 0, pad_all = 0, radius = 32,
         clip_corner = true,
@@ -384,45 +412,45 @@ function M.create(lvgl, opts)
     local status_icon = nil
     if type(lvgl.Image) == "function" then
         status_icon = lvgl.Image(status_card, {
-            w = wide and 138 or 92,
-            h = wide and 145 or 97,
-            align = pos(wide and 186 or 133, wide and -7 or 1),
+            w = layout.icon_w,
+            h = layout.icon_h,
+            align = pos(layout.icon_x, layout.icon_y),
         })
         if FLAG.SCROLLABLE then status_icon:clear_flag(FLAG.SCROLLABLE) end
         if FLAG.EVENT_BUBBLE then status_icon:add_flag(FLAG.EVENT_BUBBLE) end
         if FLAG.HIDDEN then status_icon:add_flag(FLAG.HIDDEN) end
     end
 
-    local text_col_w = wide and 183 or 134
+    local text_col_w = layout.text_col_w
     local status_title = lvgl.Label(status_card, {
-        text_font = make_font(wide and 32 or 30, true),
+        text_font = make_font(layout.title_font, true),
         text = "检查中",
         text_color = 0xffffff,
         w = text_col_w,
-        align = pos(14, wide and 12 or 14),
+        align = pos(layout.text_x, layout.title_y),
     })
     enable_watchface_bubble(status_title, false)
 
     local status_sub = lvgl.Label(status_card, {
-        text_font = make_font(wide and 22 or 17, true),
+        text_font = make_font(layout.sub_font, true),
         text = "",
         text_color = STATUS_THEMES.idle.sub,
         w = text_col_w,
-        align = pos(14, 54),
+        align = pos(layout.text_x, layout.sub_y),
     })
     enable_watchface_bubble(status_sub, false)
 
-    -- Single-line centered HyperOS action rows (#222222, radius 24, height 80).
+    -- Single-line centered HyperOS action rows (#222222).
     local function create_action_row(y, title_text, title_color)
         local row = lvgl.Object(home_page, {
             w = row_w, h = row_h,
             bg_color = 0x222222, bg_opa = lvgl.OPA(100),
-            border_width = 0, pad_all = 0, radius = 24,
+            border_width = 0, pad_all = 0, radius = layout.row_radius,
             align = pos(row_x, y),
         })
         enable_watchface_bubble(row, true)
         local title_label = lvgl.Label(row, {
-            text_font = make_font(wide and 28 or 24, true),
+            text_font = make_font(layout.row_font, true),
             text = title_text,
             text_color = title_color,
             align = ALIGN.CENTER or 0,
@@ -517,13 +545,13 @@ function M.create(lvgl, opts)
 
     local log_title = create_header(log_page, "安装日志", false)
 
-    local scroll_y = wide and 64 or 74
-    local scroll_h = wide and 336 or 348
-    local scroll_pad_x = wide and 12 or 10
+    local scroll_y = layout.scroll_y
+    local scroll_h = layout.scroll_h
+    local scroll_pad_x = layout.scroll_pad_x
     local log_scroll = lvgl.Object(log_page, {
         w = row_w, h = scroll_h,
         bg_color = 0x121212, bg_opa = lvgl.OPA(100),
-        border_width = 0, radius = 20, clip_corner = true,
+        border_width = 0, radius = layout.scroll_radius, clip_corner = true,
         pad_top = 10, pad_bottom = 14,
         pad_left = scroll_pad_x, pad_right = scroll_pad_x,
         pad_row = 4,
@@ -541,9 +569,9 @@ function M.create(lvgl, opts)
         if FLAG[name] then log_scroll:clear_flag(FLAG[name]) end
     end
 
-    local back_w = wide and 324 or 172
-    local back_h = wide and 60 or 58
-    local back_y = wide and 408 or 432
+    local back_w = layout.back_w
+    local back_h = layout.back_h
+    local back_y = layout.back_y
     local log_back_btn = lvgl.Object(log_page, {
         w = back_w, h = back_h,
         bg_color = 0x222222, bg_opa = lvgl.OPA(100),
@@ -553,7 +581,7 @@ function M.create(lvgl, opts)
     if FLAG.SCROLLABLE then log_back_btn:clear_flag(FLAG.SCROLLABLE) end
     if FLAG.CLICKABLE then log_back_btn:add_flag(FLAG.CLICKABLE) end
     local log_back_label = lvgl.Label(log_back_btn, {
-        text_font = make_font(wide and 24 or 20, true),
+        text_font = make_font(layout.back_font, true),
         text = "返回",
         text_color = 0xffffff,
         align = ALIGN.CENTER or 0,
@@ -563,7 +591,7 @@ function M.create(lvgl, opts)
     local log_lines = {}
     local log_busy = false
     local log_has_entries = false
-    local log_font = make_font(wide and 18 or 14, false)
+    local log_font = make_font(layout.log_font, false)
     local log_inner_w = row_w - scroll_pad_x * 2
 
     local function show_home()

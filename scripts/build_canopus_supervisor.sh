@@ -265,6 +265,9 @@ elif [ -f "$PACK_DIR/loader/owned.toml" ]; then
 elif [ "$IS_STAGED_LOADER" = 1 ]; then
     CANOPUS_INSTALLER_STAGE_ROOT="$PROD_FAMILY_STAGE" \
         sh "$ROOT/scripts/build_band9_bootstrap.sh" "$TARGET_ID" "$OUT"
+    if [ "$PROD_FAMILY" = redmi-watch ]; then
+        python3 "$ROOT/scripts/build_redmi_watch_installer.py" --output-dir "$PROD_FAMILY_STAGE"
+    fi
     echo "staged canopus-installer-prod/$PROD_FAMILY/ (main.lua + stage1/stage2/profile/supervisor)"
 else
     mkdir -p "$PROD_FAMILY_STAGE"
