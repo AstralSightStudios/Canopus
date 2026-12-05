@@ -794,6 +794,7 @@ static const struct canopus_ui_host_hooks manager_view_hooks = {
     manager_view_after_event,
     manager_view_rendered,
     target_ui_time_ms,
+    NULL,
 };
 
 static int manager_page_on_create(struct canopus_target_page *page,
@@ -963,12 +964,24 @@ static int32_t module_page_event(void *cookie,
                                  const struct canopus_ui_event_v1 *event);
 static void module_page_back(struct canopus_ui_host_view *view);
 
+static const char *module_view_resolve_image(struct canopus_ui_host_view *view,
+                                             const char *source, char *buffer,
+                                             uint32_t capacity)
+{
+    const struct canopus_target_module_page *page =
+        (const struct canopus_target_module_page *)view;
+    if (page == NULL) return source;
+    return canopus_supervisor_resolve_bundled_path(
+        canopus_supervisor_get(), page->slot, source, buffer, capacity);
+}
+
 static const struct canopus_ui_host_hooks module_view_hooks = {
     module_page_back,
     NULL,
     NULL,
     NULL,
     target_ui_time_ms,
+    module_view_resolve_image,
 };
 
 /* Page descriptor -> the module page that owns it. A multi-page entry owns one

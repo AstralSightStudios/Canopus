@@ -180,11 +180,13 @@ static void set_source(void *object, const void *source)
     image->source_width = image_width; image->source_height = image_height;
 }
 #ifndef CANOPUS_TEST_NO_IMAGE_FIT
+static char last_info_source[128];
 static int image_info(const void *source, void *out)
 {
     uint32_t header[3] = {0};
     uint16_t width = (uint16_t)image_width, height = (uint16_t)image_height;
     assert(source != NULL); calls.info++;
+    snprintf(last_info_source, sizeof(last_info_source), "%s", (const char *)source);
     if (image_decode_failure) return 0;
     memcpy((unsigned char *)header + 4, &width, sizeof(width));
     memcpy((unsigned char *)header + 6, &height, sizeof(height));
@@ -2279,6 +2281,29 @@ static void test_image_fit_preflight(void)
     assert(mutations() == 0 && !viewport->deleted && !image->deleted);
     assert(context.committed.generation == generation);
 }
+static const char *resolve_test_image(struct canopus_ui_host_view *v,
+                                      const char *source, char *buffer, uint32_t capacity)
+{
+    (void)v;
+    if (strcmp(source, "/data/canopus/m.corona/banner.bin") == 0) {
+        snprintf(buffer, capacity, "/data/canopus/r0.corona/banner.bin");
+        return buffer;
+    }
+    return source;
+}
+static void test_image_resolve_hook(void)
+{
+    static const struct canopus_ui_host_hooks hooks = { .resolve_image = resolve_test_image };
+    struct widget *image;
+    reset();
+    view.hooks = &hooks;
+    last_info_source[0] = '\0';
+    assert(image_fit_page(CANOPUS_UI_IMAGE_FIT_CONTAIN, 100, 80, "/data/canopus/m.corona/banner.bin", 1) == 0);
+    assert(strcmp(last_info_source, "/data/canopus/r0.corona/banner.bin") == 0);
+    image = host_node(&view, 10)->secondary;
+    assert(image != NULL && strcmp(image->source, "/data/canopus/r0.corona/banner.bin") == 0);
+    reset();
+}
 #endif
 static void test_advertised_capabilities(void)
 {
@@ -2307,6 +2332,7 @@ int main(int argc, char **argv)
 #ifndef CANOPUS_TEST_NO_IMAGE_FIT
     test_image_fit_across_native_dialog();
     test_image_fit_preflight(); test_image_fit_quantization(); test_image_fit_rebuild_and_lifetime();
+    test_image_resolve_hook();
 #endif
     test_identical_and_binding(baseline);
     if (baseline) return 0;

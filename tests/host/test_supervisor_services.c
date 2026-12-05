@@ -2875,6 +2875,62 @@ TEST(ui_posts_wait_for_owner_heartbeat_and_cancel_on_release)
     CHECK_EQ(ctx->ui->post(ctx, ui_post_counter, &s_post_calls), CANOPUS_SVC_ERR_UNSUPPORTED);
 }
 
+TEST(bundled_paths_resolve_for_launcher_and_ui_and_abs_private_mkdir_ensures_root)
+{
+    struct canopus_supervisor_v1 sup;
+    const struct canopus_context_v1 *ctx;
+    struct canopus_ui_entry_v1 ui;
+    struct canopus_app_entry_v1 entry;
+    char root[CANOPUS_FS_PATH_MAX], path[CANOPUS_FS_PATH_MAX], buf[CANOPUS_FS_PATH_MAX];
+    char expected[CANOPUS_FS_PATH_MAX];
+    const char *resolved;
+    int fd;
+
+    setup_hw(&sup);
+    ctx = canopus_supervisor_context(&sup, 0u);
+    CHECK(ctx->fs->get_data_path(ctx, root, sizeof(root)) > 0);
+    /* Absolute paths under the module's private root auto-ensure m.<id>. */
+    snprintf(path, sizeof(path), "%s/incoming", root);
+    CHECK_EQ(ctx->fs->mkdir(ctx, path), CANOPUS_SVC_OK);
+    CHECK_EQ(ctx->fs->exists(ctx, path), 1);
+
+    /* Create a bundled resource in r<gen>.<id>/ (absent from m.<id>/). */
+    canopus_supervisor_resource_dir(buf, (const char *)sup.modules[0].module_id,
+                                    sup.modules[0].active_gen);
+    CHECK_EQ(f_mkdir(0, buf), 0);
+    snprintf(expected, sizeof(expected), "%s/logo.bin", buf);
+    CHECK(strncmp(expected, "/data/canopus/r0.", 17u) == 0);
+    fd = f_open(0, expected, CANOPUS_FS_WRITE);
+    CHECK(fd >= 0);
+    CHECK_EQ(f_write(0, fd, "LOGO", 4u), 4);
+    CHECK_EQ(f_close(0, fd), 0);
+
+    snprintf(path, sizeof(path), "%s/logo.bin", root);
+    resolved = canopus_supervisor_resolve_bundled_path(&sup, 0u, path, buf, sizeof(buf));
+    CHECK(resolved == buf);
+    CHECK(strcmp(resolved, expected) == 0);
+    /* Nested paths and missing files stay untouched. */
+    snprintf(path, sizeof(path), "%s/sub/logo.bin", root);
+    CHECK(canopus_supervisor_resolve_bundled_path(&sup, 0u, path, buf, sizeof(buf)) == path);
+    snprintf(path, sizeof(path), "%s/missing.bin", root);
+    CHECK(canopus_supervisor_resolve_bundled_path(&sup, 0u, path, buf, sizeof(buf)) == path);
+
+    /* Launcher icon resolves bundled resources while keeping caller idempotency. */
+    memset(&ui, 0, sizeof(ui));
+    ui.struct_size = sizeof(ui);
+    ui.on_open = entry_open;
+    CHECK_EQ(ctx->ui->set_entry(ctx, &ui), CANOPUS_SVC_OK);
+    snprintf(path, sizeof(path), "%s/logo.bin", root);
+    memset(&entry, 0, sizeof(entry));
+    entry.struct_size = sizeof(entry);
+    entry.label = "Alpha";
+    entry.icon = path;
+    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCD);
+    CHECK(strcmp(g_launcher_icon, expected) == 0);
+    CHECK_EQ(ctx->launcher->register_app(ctx, &entry), 0xCD);
+    CHECK_EQ(g_launcher_publishes, 1);
+}
+
 static struct test_registry supervisor_services_tests[] = {
     { "notify_without_clock_keeps_cumulative_quota_until_release",
       notify_without_clock_keeps_cumulative_quota_until_release_wrapper },
@@ -2970,6 +3026,8 @@ static struct test_registry supervisor_services_tests[] = {
       ui_close_page_finishes_only_the_callers_open_page_wrapper },
     { "ui_pages_are_unsupported_without_the_manager_ui_hook",
       ui_pages_are_unsupported_without_the_manager_ui_hook_wrapper },
+    { "bundled_paths_resolve_for_launcher_and_ui_and_abs_private_mkdir_ensures_root",
+      bundled_paths_resolve_for_launcher_and_ui_and_abs_private_mkdir_ensures_root_wrapper },
 };
 
 int run_supervisor_services_tests(void)

@@ -346,14 +346,20 @@ static int svc_path_under(const char *path, const char *prefix)
 /* Canopus's own state: the module registry and inbox, KV files and every
  * module's private directory, the control nodes. A module keeps its own
  * private directory (exact case) and nothing else of it. */
-static int svc_fs_protected(const struct canopus_context_v1 *ctx, const char *path)
+static int svc_fs_protected(const struct canopus_context_v1 *ctx, const char *path,
+                            char *ensure)
 {
     static const char *const owned[] = {"/data/canopus", "/dev/canopus", "/canopus"};
     char own[SVC_FS_PATH_MAX];
     uint32_t i, n;
     n = svc_private_dir(ctx, own);
     for (i = 0u; i < n && path[i] == own[i]; i++) {}
-    if (i == n && (path[i] == '\0' || path[i] == '/')) return 0;
+    if (i == n && (path[i] == '\0' || path[i] == '/')) {
+        if (ensure != 0 && path[i] == '/' && n < SVC_FS_PATH_MAX) {
+            canopus_memcpy(ensure, own, n + 1u);
+        }
+        return 0;
+    }
     for (i = 0u; i < sizeof(owned) / sizeof(owned[0]); i++) {
         if (svc_path_under(path, owned[i])) return 1;
     }
@@ -373,7 +379,7 @@ static int32_t svc_fs_resolve(const struct canopus_context_v1 *ctx, const char *
     }
     if (name[0] == '/') {
         if (!svc_canonical(name, 1, canonical)) return CANOPUS_SVC_ERR_ARGUMENT;
-        if (svc_fs_protected(ctx, canonical)) return CANOPUS_SVC_ERR_ACCESS;
+        if (svc_fs_protected(ctx, canonical, out->ensure)) return CANOPUS_SVC_ERR_ACCESS;
         used = svc_append(out->path, 0u, canonical);
         if (used >= SVC_FS_PATH_MAX) return CANOPUS_SVC_ERR_ARGUMENT;
         out->path[used] = '\0';
@@ -410,8 +416,31 @@ static int svc_fs_bundled_path(const struct canopus_context_v1 *ctx,
                                         m->active_gen);
     p->ensure[n++] = '/';
     n = svc_append(p->ensure, n, name);
+    if (n >= SVC_FS_PATH_MAX) return 0;
     p->ensure[n] = '\0';
     return 1;
+}
+
+const char *canopus_supervisor_resolve_bundled_path(
+    const struct canopus_supervisor_v1 *sup, uint32_t slot,
+    const char *path, char *buffer, uint32_t capacity)
+{
+    struct svc_fs_path p;
+    struct canopus_fs_stat st;
+    uint32_t len;
+    if (sup == 0 || sup != s_sup || slot >= CANOPUS_SUP_MODULE_SLOTS ||
+        sup->modules[slot].state == 0u || path == 0 || path[0] != '/' ||
+        buffer == 0 || sup->platform == 0 || sup->platform->file_stat == 0 ||
+        !svc_canonical(path, 1, p.path) ||
+        !svc_fs_bundled_path(&s_contexts[slot], &p) ||
+        sup->platform->file_stat(sup->platform_cookie, p.ensure, &st) != 0 ||
+        st.is_dir) {
+        return path;
+    }
+    len = svc_str_len(p.ensure);
+    if (len + 1u > capacity) return path;
+    canopus_memcpy(buffer, p.ensure, len + 1u);
+    return buffer;
 }
 
 /* Platform results are 0/positive or a negated errno (a bare -1 is an
@@ -2368,6 +2397,11 @@ static int32_t svc_launcher_register_app(const struct canopus_context_v1 *ctx,
     app_id = canopus_supervisor_native_app_id(s_sup, ctx->slot);
     if (app_id < 0) return app_id;
     request = *entry;
+    char resolved_icon[SVC_FS_PATH_MAX];
+    if (icon != 0) {
+        request.icon = canopus_supervisor_resolve_bundled_path(
+            s_sup, ctx->slot, icon, resolved_icon, sizeof(resolved_icon));
+    }
     if (page_count != 0u) {
         native_pages = pf->heap_alloc(s_sup->platform_cookie, page_count * sizeof(*native_pages));
         if (native_pages == 0) return CANOPUS_SVC_ERR_NOMEM;

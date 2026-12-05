@@ -367,6 +367,9 @@ uint32_t canopus_supervisor_upload(struct canopus_supervisor_v1 *sup,
 
 #define CANOPUS_SUP_GENERATIONS 3u
 uint32_t canopus_supervisor_resource_dir(char *out, const char *id, uint32_t gen);
+const char *canopus_supervisor_resolve_bundled_path(
+    const struct canopus_supervisor_v1 *sup, uint32_t slot,
+    const char *path, char *buffer, uint32_t capacity);
 int canopus_supervisor_clear_resources(struct canopus_supervisor_v1 *sup,
                                       const char *id, uint32_t gen);
 int canopus_supervisor_publish_resources(struct canopus_supervisor_v1 *sup,

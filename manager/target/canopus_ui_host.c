@@ -1263,6 +1263,17 @@ static int32_t host_image_scales(const void *source, const struct host_geometry 
  * host_apply never nests: native callbacks reach a module only on CLICKED /
  * VALUE_CHANGED, which the object creation and deletion done here do not send. */
 static struct canopus_ui_host_node s_candidates[CANOPUS_UI_MAX_NODES];
+static char s_image_path[256];
+
+static const char *host_image_source(struct canopus_ui_host_view *view,
+                                     const char *source)
+{
+    if (view != NULL && view->hooks != NULL && view->hooks->resolve_image != NULL &&
+        source != NULL && source[0] != '\0') {
+        return view->hooks->resolve_image(view, source, s_image_path, sizeof(s_image_path));
+    }
+    return source;
+}
 
 static int32_t host_apply(void *cookie, const struct canopus_ui_snapshot_v1 *snapshot)
 {
@@ -1296,8 +1307,8 @@ static int32_t host_apply(void *cookie, const struct canopus_ui_snapshot_v1 *sna
     for (i = 0; !unchanged_capture && i < snapshot->node_count; i++) {
         const struct canopus_ui_node_v1 *n = &snapshot->nodes[i];
         if (n->type == CANOPUS_UI_NODE_IMAGE && snapshot->visuals[i].image_fit != CANOPUS_UI_IMAGE_FIT_NATIVE) {
-            result = host_image_scales(snapshot->strings + n->primary_off, &geometry[i],
-                                       snapshot->visuals[i].image_fit, image_scales[i]);
+            result = host_image_scales(host_image_source(view, snapshot->strings + n->primary_off),
+                                       &geometry[i], snapshot->visuals[i].image_fit, image_scales[i]);
             if (result != 0) return result;
         }
     }
@@ -1552,7 +1563,8 @@ static int32_t host_apply(void *cookie, const struct canopus_ui_snapshot_v1 *sna
 #ifdef HOST_IMAGE_FIT
                 if (v->image_fit != CANOPUS_UI_IMAGE_FIT_NATIVE) image = slot->secondary;
 #endif
-                if (text_changed || old == NULL || snapshot->values[i].resource_id != previous->values[oi].resource_id) host_image_set_src(image,primary);
+                if (text_changed || old == NULL || snapshot->values[i].resource_id != previous->values[oi].resource_id)
+                    host_image_set_src(image, host_image_source(view, primary));
 #ifdef HOST_IMAGE_FIT
                 if (v->image_fit != CANOPUS_UI_IMAGE_FIT_NATIVE) {
                     if (fresh[i] || slot->width != geometry[i].width || slot->height != geometry[i].height) {

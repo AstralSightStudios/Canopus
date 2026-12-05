@@ -23,6 +23,8 @@ struct canopus_ui_host_hooks {
                         const struct canopus_ui_host_binding *binding, int32_t result);
     void (*rendered)(struct canopus_ui_host_view *view, void *first);
     uint32_t (*time_ms)(struct canopus_ui_host_view *view);
+    const char *(*resolve_image)(struct canopus_ui_host_view *view,
+                                 const char *source, char *buffer, uint32_t capacity);
 };
 struct canopus_ui_host_msgbox_button {
     void (*callback)(void *event);

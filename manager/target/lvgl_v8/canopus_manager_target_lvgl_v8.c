@@ -2037,7 +2037,16 @@ static int32_t target_ui_apply(
                 if (object == NULL) return -1;
                 backend->images[image_used] = object;
             }
-            image_set_src(object, primary);
+            {
+                static char resolved_image_path[CANOPUS_FS_PATH_MAX];
+                const char *source = primary;
+                if (backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI) {
+                    source = canopus_supervisor_resolve_bundled_path(
+                        canopus_supervisor_get(), module_ui_slot, primary,
+                        resolved_image_path, sizeof(resolved_image_path));
+                }
+                image_set_src(object, source);
+            }
             backend->image_resources[image_used] = resource;
             set_size(object, layout->width, layout->height);
             target_set_hidden(object, 0u);
