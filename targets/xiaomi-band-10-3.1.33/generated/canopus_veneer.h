@@ -4,7 +4,7 @@
  * firmware : 3.1.33 (e1fe402:nx_bestbsp_ap)
  * sha256   : f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7
  * revision : 1
- * input_digest: 42b7a4a5f2ff9fc2
+ * input_digest: dd2fb877002363fb
  * STATIC TEST ABI: restricted STATIC_RECOVERED records are
 * emitted as addresses for loader bring-up. This is not an
 * approval and must not be shipped as a production artifact.
@@ -724,7 +724,7 @@ static inline void canopus_fw_lvx_label_set_text(void * a0, const char * a1) {
 
 typedef void (*canopus_fw_lv_obj_move_to_index_fn)(void *, int32_t);
 static inline void canopus_fw_lv_obj_move_to_index(void * a0, int32_t a1) {
-    return ((canopus_fw_lv_obj_move_to_index_fn)(uintptr_t)0xc4e0fc9)(a0, a1);
+    return ((canopus_fw_lv_obj_move_to_index_fn)(uintptr_t)0xc26cf35)(a0, a1);
 }
 
 /* qjs_is_function: skipped (argument type not mappable) */

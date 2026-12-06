@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "int32_t(uint32_t)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-1028-NATIVE-ANIMATION-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.app_is_quickapp",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "app_is_quickapp",
+  "entry_address": "0xc471344",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-STATIC-1028-NATIVE-ANIMATION-001"
+    ],
+    "source": "Exact3.1.28 firmware bytes, initialized RAM data, native transition and classifier instructions."
+  },
+  "notes": "Exact function compares app_id with 0x5c; returns1 above that threshold. Transitions call it at 0xc44dcd2 and force immediate switching at 0xc44dcde when true.",
+  "approval_state": "PENDING",
+  "callable_address": "0xc471345"
+}

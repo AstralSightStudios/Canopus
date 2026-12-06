@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-STATIC-1028-NATIVE-ANIMATION-001",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "kind": "static",
+  "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+  "findings": [
+    "Native transition0xc44dc98 loads the dispatch pointer via0x20081420 and calls entry13 at0xc44dcd2.",
+    "Stock entry0xc471345 returns app_id>0x5c. A true result forces the transition immediate at0xc44dcde.",
+    "Initialized dispatch pointer equals0x2c681f04; exact guest memory readback confirms it.",
+    "Classification override must be installed by Manager registration, independently of module publication."
+  ],
+  "scope": "Static ABI recovery and emulator evidence; no device verification or capability approval."
+}

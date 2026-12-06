@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "kind": "global",
+  "instruction_set": "thumb",
+  "prototype": "uintptr_t[34]",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-1028-NATIVE-ANIMATION-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.activity_dispatch_table",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "activity_dispatch_table",
+  "entry_address": "0x2c681f04",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-STATIC-1028-NATIVE-ANIMATION-001"
+    ],
+    "source": "Exact3.1.28 firmware bytes, initialized RAM data, native transition and classifier instructions."
+  },
+  "notes": "34-entry native activity dispatch table; classifier at index13 (+0x34).",
+  "approval_state": "PENDING"
+}

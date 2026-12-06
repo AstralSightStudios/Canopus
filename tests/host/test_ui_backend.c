@@ -760,6 +760,15 @@ static void test_dialog_binding(void)
 #endif
     view.dialog.buttons[0].callback(NULL);
     assert(event_calls == 1 && last_key == 10 && last_event == 303);
+    /* Pro/Band11 dismiss the native box before rebuilding base-page rows.
+     * The next confirmation must create a new box above those newer rows. */
+    assert(dialog_page("Enable module?", 401) == 0);
+    box = view.dialog.native_box;
+    struct canopus_ui_tree_v1 *tree = begin();
+    row(tree, 20, "Activate now", 401); row(tree, 21, "Disable", 402);
+    assert(finish(tree) == 0 && !view.dialog.active && ((struct widget *)box)->deleted);
+    clear_counts(); assert(dialog_page("Activate now?", 403) == 0);
+    assert(view.dialog.native_box != box && calls.create == 1 && calls.dialog == 1);
 }
 static void test_dialog_allocation_failure_preserves_state(void)
 {

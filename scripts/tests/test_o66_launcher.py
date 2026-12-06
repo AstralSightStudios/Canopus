@@ -39,9 +39,9 @@ class O66LauncherTests(unittest.TestCase):
                 raise unittest.SkipTest("ARM clang and ld.lld are required")
             cls.image = build_image(
                 Path(work.name), target, defines, cc, linker, helper.load_elf,
-                wrapper_source=f'#include "{ROOT}/tests/host/test_o66_launcher.c"\n',
+                wrapper_source=f'#include "{ROOT}/tests/host/test_o66_launcher.c"\nint fixture_manager_install(void) {{ return canopus_manager_native_install(); }}\n',
                 exports=("fixture_publish", "fixture_step", "fixture_status", "fixture_address",
-                         "fixture_callback", "fixture_is_open", "fixture_module_cache_policy"),
+                         "fixture_callback", "fixture_is_open", "fixture_module_cache_policy", "fixture_manager_install"),
                 sources=(*SOURCES, "sdk/c/canopus_aeabi_mem.c"))
             haptic_dir = Path(work.name) / "haptics"
             haptic_dir.mkdir()
@@ -82,7 +82,14 @@ uint32_t fixture_cancel_address(void) { return CANOPUS_SUP_VIBRATOR_CANCEL; }
     def machine(self):
         u = self.load_machine(self.image)
         u.mem_write(0x200813C4, struct.pack("<I", 0x0C44D505))
+        u.mem_map(0x2C000000, 0x00800000)
+        dispatch_slot, dispatch_table, classifier = [self.call(u, "fixture_address", i) for i in (12, 13, 14)]
+        u.mem_write(dispatch_slot, struct.pack("<I", dispatch_table))
+        u.mem_write(dispatch_table + 13 * 4, struct.pack("<I", classifier))
+        # The actual stock classifier: app_id > 0x5c.
+        u.mem_write(classifier & ~1, bytes.fromhex("5c288cbf002001207047"))
         self.mutations = []
+        self.expected_app_id = 0xCC
         self.app = self.page = 0
         self.item = 0x20302000
         self.order = 0x20303000
@@ -102,7 +109,7 @@ uint32_t fixture_cancel_address(void) { return CANOPUS_SUP_VIBRATOR_CANCEL; }
             second = uc.reg_read(r.UC_ARM_REG_R1)
             result = 0
             if address == addresses[0] & ~1:
-                self.assertEqual(first, 0xCC)
+                self.assertEqual(first, self.expected_app_id)
                 result = self.app or self.existing
             elif address == addresses[1] & ~1:
                 self.mutations.append("install")
@@ -110,7 +117,7 @@ uint32_t fixture_cancel_address(void) { return CANOPUS_SUP_VIBRATOR_CANCEL; }
                 uc.mem_write(self.app, bytes(uc.mem_read(first, 64)))
                 self.page = 0x20301000
                 uc.mem_write(self.page, bytes(uc.mem_read(self.word(uc, second), 112)))
-                self.assertEqual(uc.reg_read(r.UC_ARM_REG_R2), 1)
+                self.assertEqual(uc.reg_read(r.UC_ARM_REG_R2), 5 if self.expected_app_id == 0xCA else 1)
             elif address == addresses[2] & ~1:
                 self.assertEqual(first, self.app)
                 self.mutations.append("load")

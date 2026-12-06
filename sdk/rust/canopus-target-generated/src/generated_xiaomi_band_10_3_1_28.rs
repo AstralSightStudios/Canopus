@@ -4,7 +4,7 @@
 // firmware : 3.1.28 (9d8f394:nx_bestbsp_ap)
 // sha256   : fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845
 // revision : 1
-// input_digest: d5e8fd574bdad912
+// input_digest: 285cc2233b365b55
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -155,6 +155,9 @@ pub const CANOPUS_FW_SCREEN_SESSION_START_CALLABLE: usize = canopus_thumb_callab
 
 /// Recovered `open` at 0xc390e1c. Thumb callable address 0xc390e1d.
 pub const CANOPUS_FW_OPEN_CALLABLE: usize = canopus_thumb_callable(0xc390e1dusize);
+
+/// Recovered `app_is_quickapp` at 0xc471344. Thumb callable address 0xc471345.
+pub const CANOPUS_FW_APP_IS_QUICKAPP_CALLABLE: usize = canopus_thumb_callable(0xc471345usize);
 
 /// Recovered `interconnect_connect` at 0xc40f7d0. Thumb callable address 0xc40f7d1.
 pub const CANOPUS_FW_INTERCONNECT_CONNECT_CALLABLE: usize = canopus_thumb_callable(0xc40f7d1usize);
@@ -477,6 +480,9 @@ pub const CANOPUS_FW_PAGE_GOTO_CALLABLE: usize = canopus_thumb_callable(0xc4e020
 /// Recovered global `pipe_file_operations` at 0x2c75edfc.
 pub const canopus_fw_pipe_file_operations: usize = 0x2c75edfcusize;
 
+/// Recovered global `activity_dispatch_table` at 0x2c681f04.
+pub const canopus_fw_activity_dispatch_table: usize = 0x2c681f04usize;
+
 /// Recovered `lv_obj_add_flag` at 0xc2bb826. Thumb callable address 0xc2bb827.
 pub const CANOPUS_FW_LV_OBJ_ADD_FLAG_CALLABLE: usize = canopus_thumb_callable(0xc2bb827usize);
 
@@ -540,14 +546,17 @@ pub const CANOPUS_FW_WAKELOCK_ACQUIRE_CALLABLE: usize = canopus_thumb_callable(0
 /// Recovered `qjs_array_buffer_detached_error` at 0xc1ba38c. Thumb callable address 0xc1ba38d.
 pub const CANOPUS_FW_QJS_ARRAY_BUFFER_DETACHED_ERROR_CALLABLE: usize = canopus_thumb_callable(0xc1ba38dusize);
 
-/// Recovered `lv_obj_move_to_index` at 0xc4e0e50. Thumb callable address 0xc4e0e51.
-pub const CANOPUS_FW_LV_OBJ_MOVE_TO_INDEX_CALLABLE: usize = canopus_thumb_callable(0xc4e0e51usize);
+/// Recovered `lv_obj_move_to_index` at 0xc2bced4. Thumb callable address 0xc2bced5.
+pub const CANOPUS_FW_LV_OBJ_MOVE_TO_INDEX_CALLABLE: usize = canopus_thumb_callable(0xc2bced5usize);
 
 /// Recovered `lv_obj_align_to` at 0xc2bd39c. Thumb callable address 0xc2bd39d.
 pub const CANOPUS_FW_LV_OBJ_ALIGN_TO_CALLABLE: usize = canopus_thumb_callable(0xc2bd39dusize);
 
 /// Recovered `qjs_new_object` at 0xc18a94c. Thumb callable address 0xc18a94d.
 pub const CANOPUS_FW_QJS_NEW_OBJECT_CALLABLE: usize = canopus_thumb_callable(0xc18a94dusize);
+
+/// Recovered global `activity_dispatch_slot` at 0x20081420.
+pub const canopus_fw_activity_dispatch_slot: usize = 0x20081420usize;
 
 /// Recovered `lvx_page_title_create` at 0xc4f9364. Thumb callable address 0xc4f9365.
 pub const CANOPUS_FW_LVX_PAGE_TITLE_CREATE_CALLABLE: usize = canopus_thumb_callable(0xc4f9365usize);
@@ -584,6 +593,7 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 
 // ---- excluded symbols ----
 // app_install: restricted - not exported until context/ownership approved
+// app_is_quickapp: restricted - not exported until context/ownership approved
 // app_launcher_add: restricted - not exported until context/ownership approved
 // app_launcher_data_init: restricted - not exported until context/ownership approved
 // app_launcher_del: restricted - not exported until context/ownership approved

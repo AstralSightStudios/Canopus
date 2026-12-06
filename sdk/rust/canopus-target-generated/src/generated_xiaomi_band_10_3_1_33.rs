@@ -4,7 +4,7 @@
 // firmware : 3.1.33 (e1fe402:nx_bestbsp_ap)
 // sha256   : f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7
 // revision : 1
-// input_digest: 42b7a4a5f2ff9fc2
+// input_digest: dd2fb877002363fb
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -549,8 +549,8 @@ pub const CANOPUS_FW_VIBRATOR_RUN_CALLABLE: usize = canopus_thumb_callable(0xc47
 /// Recovered `lvx_label_set_text` at 0xc4e0e98. Thumb callable address 0xc4e0e99.
 pub const CANOPUS_FW_LVX_LABEL_SET_TEXT_CALLABLE: usize = canopus_thumb_callable(0xc4e0e99usize);
 
-/// Recovered `lv_obj_move_to_index` at 0xc4e0fc8. Thumb callable address 0xc4e0fc9.
-pub const CANOPUS_FW_LV_OBJ_MOVE_TO_INDEX_CALLABLE: usize = canopus_thumb_callable(0xc4e0fc9usize);
+/// Recovered `lv_obj_move_to_index` at 0xc26cf34. Thumb callable address 0xc26cf35.
+pub const CANOPUS_FW_LV_OBJ_MOVE_TO_INDEX_CALLABLE: usize = canopus_thumb_callable(0xc26cf35usize);
 
 /// Recovered `qjs_is_function` at 0xc190028. Thumb callable address 0xc190029.
 pub const CANOPUS_FW_QJS_IS_FUNCTION_CALLABLE: usize = canopus_thumb_callable(0xc190029usize);

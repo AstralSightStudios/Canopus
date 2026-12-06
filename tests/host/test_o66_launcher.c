@@ -16,6 +16,7 @@ static void *alloc(void *cookie, uint32_t size)
 static const struct canopus_sup_platform_v1 platform = {.heap_alloc = alloc};
 
 struct canopus_supervisor_v1 *canopus_supervisor_get(void) { return &supervisor; }
+
 const struct canopus_context_v1 *canopus_supervisor_context(
     struct canopus_supervisor_v1 *sup, uint32_t slot)
 {
@@ -79,6 +80,7 @@ uint32_t fixture_address(uint32_t which)
         FW_LAUNCHER_APP_INSTANCE, FW_LAUNCHER_ITEM_LIST, FW_LAUNCHER_ORDER_LIST,
         FW_LV_PAGE_TITLE_CREATE, FW_LV_OBJECT_CLEAR_FLAG, FW_LV_OBJECT_SCROLL_TO_Y,
         FW_LAUNCHER_ORDER_ALLOC,
+        FW_ACTIVITY_DISPATCH_SLOT, FW_ACTIVITY_DISPATCH_TABLE, FW_APP_IS_QUICKAPP,
     };
     return addresses[which];
 }

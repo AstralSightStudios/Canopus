@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-MODAL-3133-001",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "question": "Which exact entry implements LVGL sibling reordering for a reused Manager modal?",
+  "candidate_symbols": [
+    "lv_obj_move_to_index"
+  ],
+  "prototype_hypothesis": "void (void *live_child, int32_t index); -1 selects the last sibling.",
+  "callsite_evidence": [
+    "The prior recorded address points into an unrelated export veneer table and is rejected by executing the exact firmware body."
+  ],
+  "control_flow_evidence": [
+    "0xc26cf34 normalizes a negative index by parent child count, obtains the current index, shifts the parent child-pointer array, stores the same object at the requested index, sends CHILD_CHANGED (0x24), and invalidates the parent."
+  ],
+  "ownership_analysis": "Borrows page-owned objects; no allocation or ownership transfer.",
+  "unsafe_assumptions": [
+    "Physical device probe pending; exact-image Unicorn execution is host/emulator evidence."
+  ],
+  "recommended_probe": "Repeat enable/activate dialogs after additional Manager rows are created.",
+  "reviewers": [],
+  "verdict": "STATIC_RECOVERED",
+  "created": "2026-12-04T06:20:00Z",
+  "artifacts": []
+}
