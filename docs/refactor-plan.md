@@ -6,6 +6,15 @@
 
 状态标记：`[ ]` 未开始　`[~]` 进行中　`[x]` 完成（附证据/commit）　`[!]` 阻塞（写明原因）
 
+
+## 2026-12-05 · Manager 入口生命周期与 v8 空模块动画
+
+- [x] Band11 从 Manager 打开模块时进入该模块已注册的原生根页面，与系统启动器共用页面栈、返回和更新生命周期；`.188` 完成返回阶段补为 `0x48`。14 项生命周期回归及 `.179/.188` Mirage 页面链路通过。
+- [x] v8 空模块入页无动画的根因是原厂 `app_is_quickapp` 将 Manager ID 分类为 QuickApp，原生转场走立即完成分支。分类器注册移至 Manager 安装流程，不再等待模块发布；补齐 `.28` 的精确 dispatch slot/table/classifier 三项 restricted/PENDING 绑定及生成物。
+- [x] 精确 `.28` 转场指令测试先复现立即切换，再在无模块发布的情况下验证管理器注册恢复系统动画；普通应用和未注册 ID 仍保留原分类。`.28/.33/n67 .190` 三台原实例均录到空模块滑入帧，测试后原65注册表逐字节恢复。
+- [x] 最新 Python/ARM gate：87 项、19 项条件跳过；生成物11个 target freshness 通过；三个 v8 Supervisor 构建/verifier 通过。此前本轮完整 CI gate0..8 已通过。
+- 证据在 NeoMusic_For_Band `build/performance-policy-20261205/`；模块的两档性能策略、七槽歌词复用与100%马达上限由 NeoMusic 自身实现。能力状态仍按原记录，不作提升。
+
 ## 列表动作语义（2026-11-29）
 
 - 原生 UI 宿主将 BUTTON 和 ACTION_ROW 的点击能力与前进箭头拆开：BUTTON 无箭头，

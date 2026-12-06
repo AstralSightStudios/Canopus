@@ -351,3 +351,18 @@ uint32_t test_route_memory(uint32_t which)
     default:return 0u;
     }
 }
+
+/* Manager must enter the same registered module root as the launcher. */
+uint32_t test_manager_open(uint32_t fail)
+{
+    struct canopus_target_page_context *source=&manager_pages[CANOPUS_TARGET_PAGE_DETAIL];
+    source->page_index=CANOPUS_TARGET_PAGE_DETAIL;
+    source->view.active=source->view.interactive=1u;
+    manager_model.selected=0u;manager_model.module_count=1u;
+    manager_model.modules[0].slot=3u;
+    launcher_entries[0]->state=CANOPUS_TARGET_LAUNCHER_INSTALLED;
+    (void)fail;
+    return (uint32_t)target_route(NULL,&source->native,CANOPUS_MANAGER_ROUTE_MODULE_UI);
+}
+uint32_t test_manager_interactive(void)
+{ return manager_pages[CANOPUS_TARGET_PAGE_DETAIL].view.interactive; }

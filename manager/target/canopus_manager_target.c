@@ -672,6 +672,25 @@ static int32_t target_route(void *cookie,
         if (manager_model.selected >= manager_model.module_count) {
             return CANOPUS_UI_ERR_STATE;
         }
+        /* Registered module pages own navigation and lifecycle regardless of
+         * whether the user entered from Manager or the system launcher. */
+        for (uint32_t i = 0u; i < CANOPUS_LAUNCHER_ENTRIES; ++i) {
+            struct canopus_target_launcher_entry *entry = launcher_entries[i];
+            if (entry == NULL || entry->slot != manager_model.modules[manager_model.selected].slot ||
+                entry->page_count == 0u) continue;
+            if (entry->state != CANOPUS_TARGET_LAUNCHER_INSTALLED &&
+                entry->state != CANOPUS_TARGET_LAUNCHER_ADDED) return CANOPUS_UI_ERR_STATE;
+            source = context_for_native(native);
+            if (source == NULL || !source->view.active || !source->view.interactive)
+                return CANOPUS_UI_ERR_STATE;
+            canopus_ui_host_set_interactive(&source->view, 0);
+            if (page_goto(((uint32_t)entry->app.app_id << 16) | entry->pages[0].page_id,
+                          0u, 0u, 0u) < 0) {
+                canopus_ui_host_set_interactive(&source->view, 1);
+                return CANOPUS_UI_ERR_STATE;
+            }
+            return CANOPUS_UI_OK;
+        }
         manager_pending_ui_slot = manager_model.modules[manager_model.selected].slot + 1u;
         break;
     case CANOPUS_MANAGER_ROUTE_DEVICE_INFO:
@@ -1156,7 +1175,8 @@ static void module_page_back(struct canopus_ui_host_view *view)
 static uint16_t module_page_back_completed_phase(void)
 {
     if (strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.155") == 0 ||
-        strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.179") == 0) {
+        strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.179") == 0 ||
+        strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.188") == 0) {
         return UINT16_C(0x48);
     }
     if (strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-10-pro-3.101.043") == 0) {

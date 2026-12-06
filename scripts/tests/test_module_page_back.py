@@ -17,6 +17,7 @@ from test_service_timer_pump import ROOT, SRAM, SRAM_SIZE, STACK, STOP, build_im
 TARGETS = (
     "xiaomi-band-11-4.100.155",
     "xiaomi-band-11-4.100.179",
+    "xiaomi-band-11-4.100.188",
     "xiaomi-band-10-pro-3.101.043",
 )
 PAYLOAD = 0x203F1001  # Borrowed payload need not be uint16-aligned.
@@ -27,6 +28,7 @@ EXPORTS = (
     "test_state", "test_finish_destroy",
     "test_route_prepare", "test_route_request", "test_route_poll", "test_route_goto",
     "test_route_pop", "test_route_posted_close", "test_route_memory",
+    "test_manager_open", "test_manager_interactive",
     "test_route_goto_mode", "test_route_complete_goto", "test_route_suspend_resume",
 )
 
@@ -64,9 +66,18 @@ class ModulePageBackTests(unittest.TestCase):
             out = Path(cls.temp.name) / target
             out.mkdir()
             try:
+                source=wrapper
+                if target=="redmi-watch-6-3.100.043":
+                    # These firmware operations are intercepted at this seam.
+                    # p65's public config deliberately withholds their addresses;
+                    # private model PCs do not add production firmware bindings.
+                    modeled=("NUTTX_OPEN","NUTTX_CLOSE","NUTTX_READ","NUTTX_WRITE",
+                             "ACTIVITY_NAVIGATE","ACTIVITY_FINISH","APP_INSTALL","APP_LOOKUP")
+                    source="".join(f"#define FW_{name} 0x{0x0d000001+i*0x100:08x}u\n"
+                                   for i,name in enumerate(modeled))+source
                 cls.images[target] = build_image(
                     out, target, [], cc, linker, helper.load_elf,
-                    wrapper_source=wrapper, exports=EXPORTS, sources=sources)
+                    wrapper_source=source, exports=EXPORTS, sources=sources)
             except subprocess.CalledProcessError as exc:
                 raise RuntimeError(exc.stderr) from exc
 
@@ -154,6 +165,29 @@ class ModulePageBackTests(unittest.TestCase):
             u.hook_add(self.unicorn.UC_HOOK_MEM_READ, check_read, begin=base, end=base + 16 * stride - 1)
         self.assertEqual(self.call(u, "test_open"), 0)
         return u
+
+    def test_manager_opens_registered_module_root_and_keeps_failed_source_live(self):
+        for target in TARGETS:
+            for failure in (0,1):
+                with self.subTest(target=target,failure=failure):
+                    blob,segments,self.symbols=self.images[target]
+                    u=self.unicorn.Uc(self.unicorn.UC_ARCH_ARM,self.unicorn.UC_MODE_THUMB|self.unicorn.UC_MODE_MCLASS)
+                    u.mem_map(SRAM,SRAM_SIZE)
+                    for seg in segments:
+                        if seg[0]==1 and seg[4]:u.mem_write(seg[2],blob[seg[1]:seg[1]+seg[4]])
+                    self.freed_reads=[]
+                    goto=self.call(u,"test_route_prepare",0)&~1
+                    u.mem_map(goto&~0xfff,0x1000)
+                    seen=[]
+                    def navigate(uc,addr,size,data):
+                        seen.append(uc.reg_read(self.regs.UC_ARM_REG_R0))
+                        uc.reg_write(self.regs.UC_ARM_REG_R0,0xffffffff if failure else 0)
+                        uc.reg_write(self.regs.UC_ARM_REG_PC,uc.reg_read(self.regs.UC_ARM_REG_LR))
+                    u.hook_add(self.unicorn.UC_HOOK_CODE,navigate,begin=goto,end=goto)
+                    result=self.call(u,"test_manager_open",failure)
+                    self.assertEqual(seen,[0xcc0000])
+                    self.assertEqual(result<0,bool(failure))
+                    self.assertEqual(self.call(u,"test_manager_interactive"),failure)
 
     def test_deferred_routes_bind_subpages_and_restore_root_without_reopening(self):
         for target in (*TARGETS, "redmi-watch-6-3.100.043"):

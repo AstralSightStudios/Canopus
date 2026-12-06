@@ -237,3 +237,14 @@ identity or existing serialized lifecycle ownership.
 - Device acceptance remains separate: test title return and system right-swipe
   on the exact matching Supervisor and module for each target. Host/emulator
   passes must not be labeled physical-device verification.
+
+
+## Band11 4.100.188 follow-up (2026-12-05)
+
+The exact `.188` handler starts at `0x0c6a0474`. It loads descriptor callback
+`+0x68` at `0x0c6a04e6`, calls it at `0x0c6a04ec`, then reads the payload
+halfword at `+0x0c` (`0x0c6a0504`) and compares completed-back phase `0x48`
+(`0x0c6a0506`). The framework now handles `.188` with `.179`'s completion
+phase. Host lifecycle tests cover this target explicitly; Mirage verifies
+Manager → registered NeoMusic root → menu and settings navigation. This adds
+static/host/emulator evidence, without promoting symbol or device status.
