@@ -40,8 +40,13 @@ function M.load(profile, stage1_path, stage2_path, supervisor_path, run, read_al
         local supervisor = read_all(supervisor_path)
         for _, item in ipairs({{stage1,"stage1"},{stage2,"stage2"},{supervisor,"supervisor"}}) do
             progress("校验资源：" .. item[2])
-            check(type(item[1]) == "string" and #item[1] == profile[item[2] .. "_size"]
-                and crc32(item[1]) == profile[item[2] .. "_crc"], item[2] .. " resource mismatch")
+            local size = type(item[1]) == "string" and #item[1] or -1
+            local crc = type(item[1]) == "string" and crc32(item[1]) or -1
+            if size ~= profile[item[2] .. "_size"] or crc ~= profile[item[2] .. "_crc"] then
+                error(item[2] .. " resource mismatch: size " .. tostring(size) .. "/" ..
+                    tostring(profile[item[2] .. "_size"]) .. ", crc " .. tostring(crc) .. "/" ..
+                    tostring(profile[item[2] .. "_crc"]), 0)
+            end
         end
         progress("准备安装目录")
         run("mkdir /data/canopus")
@@ -77,8 +82,9 @@ function M.load(profile, stage1_path, stage2_path, supervisor_path, run, read_al
         progress("核对运行内存范围")
         local heap = read_word(profile.umem_slot)
         check(heap == profile.umem_descriptor, "unexpected Umem heap descriptor")
-        local lo, hi = read_word(heap + 0x1c), read_word(heap + 0x20)
-        check(lo >= 0x3c000000 and hi > lo and hi <= 0x3d000000, "unexpected PSRAM heap bounds")
+        local lo, hi = read_word(heap + (profile.heap_start_offset or 0x1c)),
+                       read_word(heap + (profile.heap_end_offset or 0x20))
+        check(lo >= 0x3c000000 and hi > lo and hi <= (profile.umem_limit or 0x3d000000), "unexpected PSRAM heap bounds")
         local function owned_range(p, n)
             return type(p) == "number" and p % 4 == 0 and p > lo and p + n <= hi
         end

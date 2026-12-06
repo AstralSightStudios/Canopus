@@ -20,7 +20,7 @@ def render() -> str:
     source = (FAMILY / "src/main.lua").read_text(encoding="utf-8")
     replacements = {
         "-- @CANOPUS_VERSION@": f"local CANOPUS_VERSION = {json.dumps(generate_installer_ui_assets.canopus_version())}",
-        "-- @CANOPUS_LOADER@": "local staged_loader = (function()\n" + (FAMILY / "src/loader.lua").read_text(encoding="utf-8") + "\nend)()",
+        "-- @CANOPUS_LOADER@": "local native_loader = (function()\n" + (PROGRESS.parent / "native_loader.lua").read_text(encoding="utf-8") + "\nend)()\nlocal staged_loader = (function()\n" + (FAMILY / "src/loader.lua").read_text(encoding="utf-8") + "\nend)()",
         "-- @CANOPUS_PROGRESS@": "local progress = (function()\n" + PROGRESS.read_text(encoding="utf-8") + "\nend)()",
         "-- @CANOPUS_UI@": "local installer_ui = (function()\n" + (COMMON / "installer_ui.lua").read_text(encoding="utf-8") + "\nend)()",
     }

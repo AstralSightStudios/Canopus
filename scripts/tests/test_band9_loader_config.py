@@ -58,11 +58,12 @@ class LoaderConfigTests(unittest.TestCase):
         self.assertIn("cave_result = 0x200d0040", lua)
         self.assertIn("cave_original_known = false", lua)
 
-    def test_band9_pro_pending_profile_is_rejected(self):
-        source = self.profile(BAND9_PRO).replace(
-            'status = "STATIC_RECOVERED"', 'status = "PENDING"', 1
-        )
-        self.assert_rejected(self.generate(BAND9_PRO, source), "loader profile is PENDING")
+    def test_band9_pro_uses_owned_memory_instead_of_a_firmware_cave(self):
+        import tomllib
+        profile = ROOT / "targets" / BAND9_PRO / "loader/owned.toml"
+        owned = tomllib.loads(profile.read_text())
+        self.assertEqual(owned["target_id"], BAND9_PRO)
+        self.assertFalse(profile.with_name("bootstrap.toml").exists())
 
     def test_pending_complete_profile_is_rejected(self):
         source = self.profile(BAND9).replace(
@@ -71,17 +72,17 @@ class LoaderConfigTests(unittest.TestCase):
         self.assert_rejected(self.generate(BAND9, source), "loader profile is PENDING")
 
     def test_promoting_profile_without_stage0_is_rejected(self):
-        source = self.profile(BAND9_PRO)
+        source = self.profile(BAND9)
         start = source.index("[stage0]")
         end = source.index("[stage]", start)
         source = source[:start] + source[end:]
         self.assert_rejected(
-            self.generate(BAND9_PRO, source), "missing required tables: stage0"
+            self.generate(BAND9, source), "missing required tables: stage0"
         )
 
     def test_wrong_target_is_rejected(self):
         self.assert_rejected(
-            self.generate(BAND9, self.profile(BAND9_PRO)), "target_id does not match"
+            self.generate(BAND9, self.profile(BAND9).replace(BAND9, BAND9_PRO)), "target_id does not match"
         )
 
     def test_wrong_firmware_hash_is_rejected(self):

@@ -12,7 +12,7 @@ A streamlined 336×480 Xiaomi Band 10 Pro installer watchface with three control
   which the band reads on a pinned start (ADR-CAN-012). Pinning is a separate,
   confirmed action in the AstroBox Canopus page.
 - **Clear Env** requires two consecutive clicks. The first displays
-  `Click again to clear`; only the second executes `rm -rf /data/canopus` and
+  `Click again to clear`; only the second executes `rm -r /data/canopus` and
   asks for a reboot.
 
 `Run` uses LuaLVGL's `lvgl.Timer`. The restore operation and each INSTALL stage

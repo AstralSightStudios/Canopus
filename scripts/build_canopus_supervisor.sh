@@ -76,7 +76,7 @@ TARGET_FLAGS="--target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=soft \
 # at +0x1c. Select the 3.1.190 layout for targets whose IDB proved it.
 case "$TARGET_ID" in
     xiaomi-band-9-pro-3.1.190)
-        TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_APPINFO_190 -DCANOPUS_MGR_SCREEN_WIDTH=336 -DCANOPUS_MGR_TITLE_USER_DATA -DCANOPUS_MGR_PAGE_ROOT_SLOT=0x2c -DCANOPUS_MGR_TEXT_FONT_PROP=0x57" ;;
+        TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_APPINFO_190 -DCANOPUS_MGR_SCREEN_WIDTH=336 -DCANOPUS_MGR_TITLE_USER_DATA -DCANOPUS_MGR_PAGE_ROOT_SLOT=0x2c -DCANOPUS_MGR_TEXT_FONT_PROP=0x57 -DCANOPUS_MGR_HAS_MODULE_UI=1 -DCANOPUS_MGR_HAS_LAUNCHER_PUBLISH=1" ;;
     xiaomi-band-10-3.1.28|xiaomi-band-10-3.1.33)
         TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_APPINFO_1028 -DCANOPUS_MGR_SCREEN_WIDTH=212" ;;
     xiaomi-band-9-3.1.32)
@@ -165,8 +165,10 @@ for s in \
     # flash-HAL writer enabled, Band 11 4.100.155/.179 exceed their file budget otherwise.
     [ "$s" != manager/service/canopus_supervisor_boot.c ] || SOURCE_FLAGS="-Oz"
     [ "$s" != manager/service/canopus_supervisor_platform.c ] || SOURCE_FLAGS="-Oz"
-    # The Band 10 platform and runtime fit the existing file/resident budgets at -Oz
-    [ "$PROD_FAMILY" != xiaomi-band-10 ] || SOURCE_FLAGS="-Oz"
+    # The Band 10 and Band 9 Pro platform and runtime fit the existing file/resident budgets at -Oz
+    case "$PROD_FAMILY" in
+        xiaomi-band-10|xiaomi-band-9-pro|xiaomi-band-10-pro) SOURCE_FLAGS="-Oz" ;;
+    esac
     $CC $TARGET_FLAGS $SOURCE_FLAGS $INC -c "$ROOT/$s" -o "$OUT/${base%.c}.o"
 done
 
@@ -202,7 +204,7 @@ ld.lld -r -T "$ROOT/scripts/canopus_supervisor_sections.ld" \
 # Both loaders retain relocation targets, global exports and constructors, but
 # do not consume debug/local metadata or C unwind tables. Strip only unreferenced
 # symbols; --strip-all would remove symbol tables the ELF loaders require.
-if [ "$PROD_FAMILY" = xiaomi-band-10-pro ] || [ "$PROD_FAMILY" = xiaomi-band-11 ] || [ "$PROD_FAMILY" = redmi-watch ]; then
+if [ -f "$PACK_DIR/loader/owned.toml" ] || [ "$PROD_FAMILY" = xiaomi-band-10-pro ] || [ "$PROD_FAMILY" = xiaomi-band-11 ] || [ "$PROD_FAMILY" = redmi-watch ]; then
     OBJCOPY=${OBJCOPY:-${RUST_OBJCOPY:-}}
     if [ -z "$OBJCOPY" ]; then
         if command -v llvm-objcopy >/dev/null 2>&1; then

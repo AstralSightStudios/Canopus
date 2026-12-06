@@ -24,12 +24,21 @@ revision = 1
 
 firmware_address_ranges = [
   { base = 0x0C000000, size = 0x00800000 },
+  { base = 0x20000000, size = 0x00200000 },
+  { base = 0x2C000000, size = 0x00800000 },
 ]
 
-# No capability is build-available: every ported record is restricted/PENDING.
-# This is an LVGL v8 device and needs its own v8 Manager backend before any UI
-# capability can be claimed; the v9 backend does not apply.
-capabilities = []
+# Static bring-up capabilities for the LVGL v8 Manager and Supervisor.
+capabilities = [
+  "identity-guard",
+  "clock.gettime",
+  "char-device.register",
+  "char-device.unregister",
+  "control-abi",
+  "native-app.register",
+  "launcher.entry",
+  "ui.dispatch",
+]
 
 [loader_profile]
 elf_class = 32

@@ -2,9 +2,12 @@
 
 Firmware is never stored in Canopus. Search order for `<target_id>/<name>`:
   1. $CANOPUS_FW_DIR/<target_id>/<name>
-  2. <repo>/fwbins/<target_id>/<name>
+  2. $CANOPUS_FW_DIR/index.json target alias -> <device>/images/<name>
+     (MiWearFirmware/research index; the parent MiWearFirmware root is accepted too)
+  3. <repo>/fwbins/<target_id>/<name>
 Evidence records refer to images as fw://<target_id>/<name>.
 """
+import json
 import os
 from pathlib import Path
 
@@ -14,7 +17,15 @@ ROOT = Path(__file__).resolve().parents[1]
 def candidates(target_id, name="vela_ap.bin"):
     env = os.environ.get("CANOPUS_FW_DIR")
     if env:
-        yield Path(env) / target_id / name
+        root = Path(env)
+        yield root / target_id / name
+        if (root / "research/index.json").is_file():
+            root = root / "research"
+        index_path = root / "index.json"
+        if index_path.is_file():
+            alias = json.loads(index_path.read_text()).get("target_aliases", {}).get(target_id)
+            if alias:
+                yield root / alias / "images" / name
     yield ROOT / "fwbins" / target_id / name
 
 

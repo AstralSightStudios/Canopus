@@ -1326,7 +1326,8 @@ static int sup_launcher_step(void *cookie)
 #endif
 
 #if defined(CANOPUS_SUP_HEADLESS) || \
-    (defined(CANOPUS_SUP_BAND9_BOOTSTRAP) && !defined(CANOPUS_MGR_APPINFO_1028))
+    (defined(CANOPUS_SUP_BAND9_BOOTSTRAP) && !defined(CANOPUS_MGR_APPINFO_1028) && \
+     !defined(CANOPUS_MGR_HAS_LAUNCHER_PUBLISH))
 #define SUP_APP_PUBLISH 0
 #define SUP_NATIVE_APP_ID_IN_USE 0
 #else
@@ -1947,7 +1948,7 @@ static int sup_vibrate_cancel(void *cookie)
 }
 #define SUP_VIBRATE sup_vibrate
 #define SUP_VIBRATE_CANCEL sup_vibrate_cancel
-#elif defined(CANOPUS_MGR_APPINFO_1028) && defined(CANOPUS_SUP_VIBRATOR_RUN) && \
+#elif defined(CANOPUS_SUP_VIBRATOR_RUN) && \
       defined(CANOPUS_SUP_VIBRATOR_CANCEL)
 static int s_vibration_id;
 

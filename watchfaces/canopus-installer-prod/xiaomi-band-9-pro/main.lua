@@ -2,96 +2,167 @@
 -- Production Canopus installer for Xiaomi Band 9 Pro (336x480, LuaLVGL v8).
 --
 -- Run performs, in order:
---   NSH mw/exec stage-1 -> stage-2 -> Supervisor constructor
+--   Lua-owned stage-1 -> stage-2 -> Supervisor constructor
 --   -> INSTALL 0 (Manager app) -> INSTALL 2 (Manager Launcher)
 --   -> apply restored boot intents (third-party modules) -> INSTALL 1 -> INSTALL 2.
 -- Prioritizing Manager ensures the Canopus Manager UI is always accessible,
 -- even if an individual third-party module encounters an activation error.
 
 local CANOPUS_VERSION = "0.2.1"
-local staged_loader = (function()
--- Staged NSH mw/exec Supervisor loader for Xiaomi Band 9 Pro (3.1.190).
+local native_loader = (function()
 local M = {}
-
-function M.create(deps)
-    local script_path = deps.script_path or SCRIPT_PATH or ""
-    local run = deps.run
-    local read_all = deps.read_all
-    local write_all = deps.write_all
-    local checkpoint = deps.checkpoint or function() end
-
-    local STAGE2_PATH = "/data/canopus/stage2.bin"
-    local SUPERVISOR_PATH = "/data/canopus/supervisor.elf"
-    local MODULE_MIN_SIZE = 512
-    local MODULE_MAX_SIZE = 262144
-    local STAGE0_ENTRY_MARKER = 0xA5A5A5A5
-    local STAGE0_ENTRY_PROBE_MARKER = 0x5A5A5A5A
-    local STAGE1_RESULT_SENTINEL = 0x7FFFFFFE
-    local STAGE1_ENTRY_MARKER = 0xA1A1A1A1
-    local STAGE0_DIAGNOSTIC = "stage-fixed-continuation-v1"
-
-    local target_id
-    local profile
-    local stage1_resource
-    local stage2_resource
-    local supervisor_resource
-
-    local function mpu_rbar_attr(access_attr)
-        if access_attr == 0 then return 0x02 end
-        if access_attr == 1 or access_attr == 2 then return 0x06 end
-        if access_attr == 3 then return 0x03 end
-        if access_attr == 4 then return 0x07 end
-        return nil
+local retained_owner -- keep the closed upvalue reachable until NSH exec returns
+local function pointer(value)
+    local text = tostring(value)
+    return tonumber(text:match("0[xX](%x+)$") or text:match(":%s*(%x+)$"), 16)
+end
+local function crc32(data)
+    local crc = 0xffffffff
+    for i = 1, #data do
+        crc = crc ~ data:byte(i)
+        for _ = 1, 8 do crc = (crc >> 1) ~ (0xedb88320 & -(crc & 1)) end
     end
-
-    local function load_profile(selected_target)
-        local path = script_path .. "canopus_loader_profile-" .. selected_target .. ".bin"
-        local source = read_all(path, "r")
-        if type(source) ~= "string" then return nil end
-        local compiler = loadstring or load
-        if type(compiler) ~= "function" then return nil end
-        local compiled, chunk = pcall(compiler, source)
-        if not compiled or type(chunk) ~= "function" then return nil end
-        local loaded, value = pcall(chunk)
-        if not loaded or type(value) ~= "table"
-            or value.target_id ~= selected_target
-            or value.status ~= "STATIC_RECOVERED"
-            or type(value.device_status) ~= "string"
-            or (value.cave_original_known ~= nil
-                and type(value.cave_original_known) ~= "boolean")
-            or (value.loader_family ~= "nsh-mw-stage1-stage2" and value.loader_family ~= "staged-kmem-mpu") then
-            return nil
+    return (~crc) & 0xffffffff
+end
+local function retain(value) return function() return value end end
+function M.load(profile, stage1_path, stage2_path, supervisor_path, run, read_all, write_all, progress)
+    progress = progress or function() end
+    local function check(ok, message) if not ok then error(message, 0) end end
+    local function work()
+        check(type(debug.upvalueid) == "function", "debug.upvalueid unavailable")
+        progress("读取第一阶段加载器")
+        local stage1 = read_all(stage1_path)
+        progress("读取第二阶段加载器")
+        local stage2 = read_all(stage2_path)
+        progress("读取 Supervisor")
+        local supervisor = read_all(supervisor_path)
+        for _, item in ipairs({{stage1,"stage1"},{stage2,"stage2"},{supervisor,"supervisor"}}) do
+            progress("校验资源：" .. item[2])
+            local size = type(item[1]) == "string" and #item[1] or -1
+            local crc = type(item[1]) == "string" and crc32(item[1]) or -1
+            if size ~= profile[item[2] .. "_size"] or crc ~= profile[item[2] .. "_crc"] then
+                error(item[2] .. " resource mismatch: size " .. tostring(size) .. "/" ..
+                    tostring(profile[item[2] .. "_size"]) .. ", crc " .. tostring(crc) .. "/" ..
+                    tostring(profile[item[2] .. "_crc"]), 0)
+            end
         end
-        for _, key in ipairs({
-            "memalign", "free", "kmem_malloc", "kmem_free", "mpu_alloc", "mpu_configure", "mpu_release",
-            "mpu_sync", "mpu_rnr", "mpu_rbar", "mpu_rlar", "mpu_region_count",
-            "exec_access_attr", "exec_mem_attr", "rw_access_attr", "cave",
-            "cave_result", "stage0_size", "stage0_region", "stage0_exec_size",
-        }) do
-            if type(value[key]) ~= "number" then return nil end
+        progress("准备安装目录")
+        run("mkdir /data/canopus")
+        progress("写入第二阶段加载器")
+        check(write_all("/data/canopus/stage2.bin", stage2), "stage2 write failed")
+        progress("回读校验第二阶段加载器")
+        check(read_all("/data/canopus/stage2.bin") == stage2, "stage2 write verification failed")
+        progress("写入 Supervisor")
+        check(write_all("/data/canopus/supervisor.elf", supervisor), "Supervisor write failed")
+        progress("回读校验 Supervisor")
+        check(read_all("/data/canopus/supervisor.elf") == supervisor, "Supervisor write verification failed")
+        local function read_word(address)
+            check(type(address) == "number" and address % 4 == 0, "unaligned memory read")
+            local path = "/data/canopus/bootstrap-word.txt"
+            check(run(string.format("mw %08x 4 > %s", address, path)), "memory read failed")
+            local text = read_all(path, "r") or ""
+            local value = text:match("=%s*0[xX](%x+)") or text:match("%-%>%s*0[xX](%x+)")
+            value = value and tonumber(value, 16)
+            check(value ~= nil and value <= 0xffffffff, "invalid memory read response")
+            return value
         end
-        if (value.exec_access_attr ~= 1 and value.exec_access_attr ~= 2)
-            or value.rw_access_attr ~= 0
-            or value.exec_mem_attr < 0 or value.exec_mem_attr > 7
-            or value.exec_mem_attr ~= math.floor(value.exec_mem_attr)
-            or type(value.cave_original) ~= "table"
-            or #value.cave_original ~= 8 then
-            return nil
+        local function write_word(address, value)
+            check(run(string.format("mw %08x=%08x", address, value)), "memory write failed")
         end
-        return value
-    end
-
-    local function select_target(selected_target)
-        local loaded_profile = load_profile(selected_target)
-        if not loaded_profile then return false end
-        target_id = selected_target
-        profile = loaded_profile
-        stage1_resource = script_path .. "canopus_stage1-" .. target_id .. ".bin"
-        stage2_resource = script_path .. "canopus_stage2-" .. target_id .. ".bin"
-        supervisor_resource = script_path .. "canopus_supervisor-" .. target_id .. ".bin"
+        progress("检查 MPU 权限和可用区域")
+        check(read_word(0xe000ed94) == 5, "unexpected MPU control; reboot with stock firmware")
+        check(read_word(0xe000edc0) == 0x00447722, "unexpected MPU memory attributes")
+        check((read_word(profile.mpu_bitmap) & 0x7f) == 0x0f, "MPU leases already occupied; reboot")
+        for index, fingerprint in ipairs(profile.fingerprints) do
+            progress(string.format("核对固件指令 %d/%d", index, #profile.fingerprints))
+            check(read_word(fingerprint[1]) == fingerprint[2], "firmware instruction fingerprint mismatch")
+        end
+        progress("核对运行内存范围")
+        local heap = read_word(profile.umem_slot)
+        check(heap == profile.umem_descriptor, "unexpected Umem heap descriptor")
+        local lo, hi = read_word(heap + (profile.heap_start_offset or 0x1c)),
+                       read_word(heap + (profile.heap_end_offset or 0x20))
+        check(lo >= 0x3c000000 and hi > lo and hi <= (profile.umem_limit or 0x3d000000), "unexpected PSRAM heap bounds")
+        local function owned_range(p, n)
+            return type(p) == "number" and p % 4 == 0 and p > lo and p + n <= hi
+        end
+        -- A fresh, non-interned long string. The only patched bytes are the
+        -- result word and stage1's mailbox parameter, both in its own payload.
+        progress("准备加载器内存与参数")
+        retained_owner = retain(string.pack("<I4", 0x7ffffffe) .. string.rep("\0", 28) .. stage1 .. string.rep("\0", 32))
+        local upvalue = pointer(debug.upvalueid(retained_owner, 1))
+        check(owned_range(upvalue, 32), "upvalue is outside Umem")
+        local value = read_word(upvalue + 8)
+        check(value == upvalue + 16 and (read_word(value + 8) & 0xff) == 0x54, "unexpected closed long-string upvalue layout")
+        local object = read_word(value)
+        local length = #retained_owner()
+        check(owned_range(object, length + 17), "string is outside Umem")
+        check((read_word(object + 4) & 0xff) == 0x14 and read_word(object + 12) == length,
+            "unexpected TString layout")
+        local mailbox, code = object + 16, object + 48
+        check(read_word(mailbox) == 0x7ffffffe and read_word(code) == string.unpack("<I4", stage1), "owned payload mismatch")
+        write_word(code + 4, mailbox)
+        check(read_word(code + 4) == mailbox, "mailbox parameter write failed")
+        -- The privileged default map exposes the PSRAM instruction alias
+        local executable = code - 0x20000000
+        progress("同步缓存并启动原生加载器\n此步骤完成前请保持页面打开")
+        check((read_word(0x07ffa000) & 1) == 1 and (read_word(0x07ffc000) & 1) == 1, "unexpected BES cache state")
+        -- Fixed leaf entries in this exact firmware establish their own
+        -- arguments: D clean-all; then the already-enabled I cache's
+        -- clean/invalidate-all branch. Avoid mw on cache command ports:
+        -- cmd_mw reads those ports before and after every write.
+        check(run(string.format("exec 0x%08x", profile.cache_d_clean)), "data-cache clean failed")
+        check(run(string.format("exec 0x%08x", profile.cache_barrier)), "cache clean barrier failed")
+        check(run(string.format("exec 0x%08x", profile.cache_i_invalidate)), "instruction-cache invalidation failed")
+        check(run(string.format("exec 0x%08x", profile.cache_barrier)), "instruction-cache barrier failed")
+        -- Run command status is not the native return code; read the owned
+        -- mailbox after exec, even if NSH returns a command error.
+        local command_ok = run(string.format("exec 0x%08x > /data/canopus/bootstrap-exec.txt", executable | 1))
+        progress("读取原生加载结果")
+        local result = read_word(mailbox)
+        if result >= 0x80000000 then result = result - 0x100000000 end
+        progress("保存加载诊断结果")
+        write_all("/data/canopus/bootstrap-result.txt", string.format("target=%s\nresult=%d\nexec_ok=%s\n", profile.target_id, result, tostring(command_ok)))
+        progress("确认原生加载结果")
+        check(result == 0, "native loader rc=" .. result)
+        check(command_ok, "NSH exec did not complete successfully")
         return true
     end
+    local ok, result = pcall(work)
+    retained_owner = nil -- exec is synchronous; no native callback retains it
+    if ok and result == true then return true end
+    return false, tostring(result)
+end
+M.crc32 = crc32
+-- Called only after cancelling a suspended UI task; synchronous exec cannot
+-- overlap a Lua UI callback, so no native call can still use this owner.
+function M.release() retained_owner = nil end
+return M
 
+end)()
+local staged_loader = (function()
+-- Exact n67 resources use Lua-owned memory; no fixed firmware RAM cave.
+local M = {}
+function M.create(deps)
+    local script_path=deps.script_path or SCRIPT_PATH
+    local run,read_all,write_all=deps.run,deps.read_all,deps.write_all
+    local checkpoint=deps.checkpoint or function() end
+    local MODULE_MIN_SIZE,MODULE_MAX_SIZE=512,262144
+    local profile,target_id,stage1_resource,stage2_resource,supervisor_resource
+    local function select_target(selected)
+        local source=read_all(script_path.."canopus_loader_profile-"..selected..".bin","r")
+        if type(source)~="string" then return false end
+        local chunk=load(source)
+        if type(chunk)~="function" then return false end
+        local ok,value=pcall(chunk)
+        if not ok or type(value)~="table" or value.target_id~=selected or
+            value.loader_family~="lua-owned-stage1-stage2" then return false end
+        profile,target_id=value,selected
+        stage1_resource=script_path.."canopus_stage1-"..target_id..".bin"
+        stage2_resource=script_path.."canopus_stage2-"..target_id..".bin"
+        supervisor_resource=script_path.."canopus_supervisor-"..target_id..".bin"
+        return true
+    end
     local function verify_module_file(path)
         if type(io) ~= "table" or type(io.open) ~= "function" then
             return false, "io.open unavailable"
@@ -133,495 +204,17 @@ function M.create(deps)
         return verify_module_file(supervisor_resource)
     end
 
-    local function shell_word(address)
-        local output = "/data/canopus/bootstrap-word.txt"
-        if not run(string.format("mw %08x 4 > %s", address, output)) then return nil end
-        local text = read_all(output, "r")
-        if type(text) ~= "string" then return nil end
-        local value = text:match("=%s*0[xX]([0-9a-fA-F]+)")
-            or text:match("%-%>%s*0[xX]([0-9a-fA-F]+)")
-        return value and tonumber(value, 16) or nil
-    end
-
-    local function run_sequence(commands, separator)
-        return run(table.concat(commands, separator or "; "))
-    end
-
-    local function check_cave()
-        if profile.cave_original_known == false then return true end
-        for index, expected in ipairs(profile.cave_original) do
-            if shell_word(profile.cave + (index - 1) * 4) ~= expected then
-                return false
-            end
-        end
-        return true
-    end
-
-    local function write_words(address, words)
-        for index, value in ipairs(words) do
-            if not run(string.format("mw %08x=%08x",
-                address + (index - 1) * 4, value)) then
-                return false
-            end
-        end
-        return true
-    end
-
-    local function restore_cave()
-        if profile.cave_original_known == false then return true end
-        return write_words(profile.cave, profile.cave_original)
-    end
-
-    local function mpu_rlar_attr(mem_attr)
-        return (mem_attr * 2) % 16 + 1
-    end
-
-    local function stage0_mpu_values()
-        local limit = profile.cave + profile.stage0_exec_size - 32
-        -- Publish writable while the old RLAR can still cover a live task stack, then
-        -- narrow to RX only after the new limit confines the region to the mailbox.
-        return profile.cave + mpu_rbar_attr(profile.rw_access_attr),
-            profile.cave + mpu_rbar_attr(profile.exec_access_attr),
-            limit + mpu_rlar_attr(profile.exec_mem_attr)
-    end
-
-    local function mpu_sync_command()
-        return string.format("exec 0x%08x", profile.mpu_sync)
-    end
-
-    -- A cave exec that never returns skips the release queued behind it, leaving
-    -- stage-0's region armed read-only for the rest of the boot (this firmware does
-    -- not reprogram the MPU per task); the next cave write then faults at the cave
-    -- base with MemManage on 3.1.32/3.1.190.
-    local function stage0_mpu_release()
-        return run_sequence({
-            string.format("mw %08x=%08x", profile.mpu_rnr,
-                profile.stage0_region),
-            string.format("mw %08x=00000000", profile.mpu_rlar),
-            mpu_sync_command(),
-        })
-    end
-
-    local function stage0_exec_with_mpu(address, prefix, keep_region, postfix)
-        local writable_rbar, executable_rbar, rlar = stage0_mpu_values()
-        local commands = {}
-        if prefix then
-            for _, command in ipairs(prefix) do
-                commands[#commands + 1] = command
-            end
-        end
-        commands[#commands + 1] = string.format("mw %08x=%08x", profile.mpu_rnr,
-            profile.stage0_region)
-        commands[#commands + 1] = string.format("mw %08x=%08x",
-            profile.mpu_rbar, writable_rbar)
-        commands[#commands + 1] = string.format("mw %08x=%08x", profile.mpu_rlar, rlar)
-        commands[#commands + 1] = string.format("mw %08x=%08x",
-            profile.mpu_rbar, executable_rbar)
-        commands[#commands + 1] = mpu_sync_command()
-        commands[#commands + 1] = string.format("exec 0x%08x", profile.cave + 1)
-        if address then
-            commands[#commands + 1] = string.format("mw %08x=%08x", profile.mpu_rnr,
-                profile.stage0_region)
-            commands[#commands + 1] = string.format("mw %08x=00000000", profile.mpu_rlar)
-            commands[#commands + 1] = mpu_sync_command()
-            commands[#commands + 1] = string.format("exec 0x%08x", address)
-            if postfix then
-                for _, command in ipairs(postfix) do
-                    commands[#commands + 1] = command
-                end
-            end
-        elseif not keep_region then
-            commands[#commands + 1] = string.format("mw %08x=%08x", profile.mpu_rnr,
-                profile.stage0_region)
-            commands[#commands + 1] = string.format("mw %08x=00000000", profile.mpu_rlar)
-            commands[#commands + 1] = mpu_sync_command()
-        end
-        return run(table.concat(commands, "; ")), nil
-    end
-
-    local function execute_stage0_trampoline()
-        local exec_ok, mpu_error = stage0_exec_with_mpu(nil, nil, false)
-        if mpu_error then return nil, mpu_error end
-        local result = shell_word(profile.cave_result)
-        if result == nil then return nil, "stage-0 result read failed" end
-        if result == profile.cave_result and not exec_ok then
-            return nil, "stage-0 exec parser rejected target ["
-                .. STAGE0_DIAGNOSTIC .. "]"
-        end
-        return result
-    end
-
-    local function call_mailbox(callable, r0, r1)
-        local probe = {
-            -- bx lr: the probe only has to prove the cave executes. Branching
-            -- into exec_handler+0x45 lands mid-function and the epilogue pops a
-            -- synthetic frame (UsageFault on 3.1.32/3.1.190).
-            0x49034802, 0x4A036008, 0xBF004770,
-            STAGE0_ENTRY_PROBE_MARKER, profile.cave_result, profile.exec_handler + 0x45,
-        }
-        local trampoline = {
-            0x8F4FF3BF, 0x8F6FF3BF,
-            0x49064805, 0x4B074A06, 0x4B076013, 0x4A044798,
-            0x4B066010, 0xBF004718,
-            r0, r1, profile.cave_result, STAGE0_ENTRY_MARKER, callable,
-            profile.exec_handler + 0x45,
-        }
-        if not check_cave() then return nil, "stage-0 preflight mismatch" end
-        if not run(string.format("mw %08x=%08x", profile.cave_result,
-            profile.cave_result)) then
-            return nil, "stage-0 result sentinel write failed"
-        end
-        stage0_mpu_release()
-        if not write_words(profile.cave, probe) then
-            restore_cave()
-            return nil, "stage-0 entry probe write failed"
-        end
-        local probe_result, probe_error = execute_stage0_trampoline()
-        if probe_error then
-            restore_cave()
-            return nil, probe_error
-        end
-        if probe_result == profile.cave_result then
-            restore_cave()
-            return nil, "stage-0 entry probe returned sentinel ["
-                .. STAGE0_DIAGNOSTIC .. "]"
-        end
-        if probe_result ~= STAGE0_ENTRY_PROBE_MARKER then
-            restore_cave()
-            return nil, string.format("stage-0 entry probe result=0x%08x ["
-                .. STAGE0_DIAGNOSTIC .. "]", probe_result)
-        end
-        if not run(string.format("mw %08x=%08x", profile.cave_result,
-            profile.cave_result)) then
-            restore_cave()
-            return nil, "stage-0 result sentinel write failed"
-        end
-        stage0_mpu_release()
-        if not write_words(profile.cave, trampoline) then
-            restore_cave()
-            return nil, "stage-0 mailbox write failed"
-        end
-        local result, callback_error = execute_stage0_trampoline()
-        if callback_error then
-            restore_cave()
-            return nil, callback_error
-        end
-        if not restore_cave() or not check_cave() then
-            return nil, "stage-0 mailbox restore failed"
-        end
-        if result == nil then return nil, "stage-0 result read failed" end
-        if result == profile.cave_result then
-            return nil, "stage-0 callback returned result sentinel ["
-                .. STAGE0_DIAGNOSTIC .. "]"
-        end
-        if result == STAGE0_ENTRY_MARKER then
-            return nil, "stage-0 callback did not return ["
-                .. STAGE0_DIAGNOSTIC .. "]"
-        end
-        return result
-    end
-
-    local function barrier_and_exec(address, region, rbar, rlar)
-        local trampoline = {
-            0x8F4FF3BF, 0x8F6FF3BF, 0x47702001, 0, 0, 0, 0, 0,
-        }
-        if not check_cave() then return false end
-        if not run(string.format("mw %08x=%08x", profile.cave_result,
-            STAGE1_RESULT_SENTINEL)) then
-            return false
-        end
-        stage0_mpu_release()
-        if not write_words(profile.cave, trampoline) then
-            restore_cave()
-            return false
-        end
-        local commands = {
-            string.format("mw %08x=%08x", profile.mpu_rnr, region),
-            string.format("mw %08x=%08x", profile.mpu_rbar,
-                address + mpu_rbar_attr(profile.rw_access_attr)),
-            string.format("mw %08x=%08x", profile.mpu_rlar, rlar),
-            string.format("mw %08x=%08x", profile.mpu_rbar, rbar),
-        }
-        local release_stage1 = {
-            string.format("mw %08x=%08x", profile.mpu_rnr, region),
-            string.format("mw %08x=00000000", profile.mpu_rlar),
-            mpu_sync_command(),
-        }
-        local stage0_ok, stage0_error = stage0_exec_with_mpu(
-            address + 1, commands, false, release_stage1)
-        if stage0_error then
-            stage0_mpu_release()
-            restore_cave()
-            return false
-        end
-        if not restore_cave() or not check_cave() then
-            return false, nil, "stage-0 workspace restore failed"
-        end
-        local result = shell_word(profile.cave_result)
-        if result == nil then
-            return false, nil, "stage-1 result read failed"
-        end
-        if result == STAGE1_RESULT_SENTINEL then
-            return false, nil, stage0_ok and "stage-1 entry was not observed"
-                or "stage-1 command failed before entry"
-        end
-        if result == STAGE1_ENTRY_MARKER then
-            return false, nil, "stage-1 entered but did not return"
-        end
-        if result >= 0x80000000 then result = result - 0x100000000 end
-        return true, result
-    end
-
-    local function stage_result_error(result)
-        if result <= -65536 and result >= -(65536 + 4095) then
-            return string.format(
-                "Supervisor /dev/canopus open verification failed errno=%d",
-                -result - 65536)
-        end
-        if result <= -73728 and result >= -(73728 + 4095) then
-            return string.format("Supervisor inode_reserve failed errno=%d",
-                -result - 73728)
-        end
-        local errors = {
-            [-3] = "Supervisor ELF buffer allocation failed",
-            [-4] = "cannot open staged Supervisor ELF",
-            [-5] = "cannot read staged Supervisor ELF",
-            [-6] = "Supervisor ELF scratch allocation failed",
-            [-10] = "stage-2 image allocation failed",
-            [-11] = "cannot open staged stage-2 image",
-            [-12] = "cannot read staged stage-2 image",
-            [-13] = "stage-2 MPU region unavailable",
-            [-14] = "stage-2 MPU configuration failed",
-            [-101] = "Supervisor ELF is invalid",
-            [-102] = "Supervisor ELF feature is unsupported",
-            [-103] = "Supervisor runtime image allocation failed",
-            [-104] = "Supervisor ELF relocation failed",
-            [-105] = "Supervisor MPU finalization failed",
-            [-106] = "Supervisor constructor table failed",
-            [-200] = "Supervisor constructor was not observed",
-            [-201] = "Supervisor firmware identity rejected",
-            [-202] = "Supervisor initialization failed",
-            [-203] = "Supervisor register-device hook is missing",
-            [-204] = "Supervisor /dev/canopus registration failed",
-        }
-        return errors[result] or string.format("stage loader rc=%d", result)
-    end
-
-    local function release_allocation(address, free_callable)
-        return call_mailbox(free_callable or profile.kmem_free, address, 0) ~= nil
-    end
-
-    local function release_region(region)
-        if not run_sequence({
-            string.format("mw %08x=%08x", profile.mpu_rnr, region),
-            string.format("mw %08x=00000000", profile.mpu_rlar),
-            mpu_sync_command(),
-        }) then
-            return false
-        end
-        return call_mailbox(profile.mpu_release, region, 0) ~= nil
-    end
-
-    local function cleanup_stage1(address, region)
-        if not release_region(region) then return false end
-        return release_allocation(address, profile.kmem_free)
-    end
-
-    -- Targets that expose the runtime MPU lease bitmap pick a free region for
-    -- stage 0 and reserve it while stage 1 allocates its own lease, so the two can
-    -- never collide. The original bitmap is restored after cleanup.
-    local stage0_bitmap_original
-    local function reserve_stage0_region()
-        if type(profile.mpu_bitmap) ~= "number" then return true end
-        local bitmap = shell_word(profile.mpu_bitmap)
-        if type(bitmap) ~= "number" then return false, "MPU bitmap read failed" end
-        for region = 0, profile.mpu_region_count - 1 do
-            if (bitmap & (1 << region)) == 0 then
-                profile.stage0_region = region
-                stage0_bitmap_original = bitmap
-                if not run(string.format("mw %08x=%08x", profile.mpu_bitmap,
-                    bitmap | (1 << region))) then
-                    return false, "MPU bitmap reservation failed"
-                end
-                return true
-            end
-        end
-        return false, "no free MPU region"
-    end
-
-    local function release_stage0_region()
-        if type(stage0_bitmap_original) ~= "number" then return true end
-        local ok = run(string.format("mw %08x=%08x", profile.mpu_bitmap,
-            stage0_bitmap_original))
-        stage0_bitmap_original = nil
-        return ok
-    end
-
-    -- Cave entry mode: stage 1 is written into the MPU-mapped cave and executed
-    -- directly. Stage 1 performs the Kmem/MPU/stage-2 work in C, so this path does
-    -- not depend on the firmware exec handler's Lua continuation ABI.
-    local function load_supervisor_cave()
-        local stage1_source = read_all(stage1_resource, "r")
-        local stage2 = read_all(stage2_resource, "rb")
-        local supervisor = read_all(supervisor_resource, "rb")
-        if type(stage1_source) ~= "string" or type(stage2) ~= "string"
-            or type(supervisor) ~= "string" then
-            return false, "missing Band 9 Pro bootstrap resources"
-        end
-        local compiler = loadstring or load
-        if type(compiler) ~= "function" then return false, "Lua compiler unavailable" end
-        local compiled, chunk, compile_error = pcall(compiler, stage1_source)
-        if not compiled then return false, tostring(chunk) end
-        if type(chunk) ~= "function" then return false, tostring(compile_error) end
-        local loaded, payload = pcall(chunk)
-        if not loaded then return false, tostring(payload) end
-        if type(payload) ~= "table" or type(payload.words) ~= "table"
-            or type(payload.size) ~= "number" or payload.size > 0xE00 then
-            return false, "invalid Band 9 Pro stage-1 table"
-        end
-        checkpoint("准备 stage-2 与 Supervisor 文件")
-        run("mkdir /data/canopus")
-        if not write_all(STAGE2_PATH, stage2) then
-            return false, "cannot stage Band 9 Pro stage-2"
-        end
-        if not write_all(SUPERVISOR_PATH, supervisor) then
-            return false, "cannot stage Band 9 Pro Supervisor"
-        end
-        if not check_cave() then return false, "stage-0 preflight mismatch" end
-        local reserved, reserve_error = reserve_stage0_region()
-        if not reserved then return false, reserve_error end
-        local stage1_address = profile.cave + 0x100
-        stage0_mpu_release()
-        if not write_words(stage1_address, payload.words) then
-            release_stage0_region()
-            return false, "stage-1 cave write failed"
-        end
-        -- Preserve the NSH exec caller's LR across blx; the old tail's
-        -- bx lr reused the blx return address and looped in the cave.
-        local trampoline = {
-            0x4803B510, 0x47984B03, 0x60104A01, 0xBF00BD10,
-            profile.cave_result, stage1_address + 1,
-        }
-        stage0_mpu_release()
-        if not write_words(profile.cave, trampoline) then
-            release_stage0_region()
-            return false, "stage-0 trampoline write failed"
-        end
-        checkpoint("执行 stage-1 引导载入 Supervisor")
-        local exec_ok = stage0_exec_with_mpu(nil, nil, false)
-        release_stage0_region()
-        local result = shell_word(profile.cave_result)
-        if result == nil then return false, "stage-1 result read failed" end
-        if result >= 0x80000000 then result = result - 0x100000000 end
-        if not exec_ok and result == profile.cave_result then
-            return false, "stage-0 exec parser rejected target"
-        end
-        if result ~= 0 then return false, stage_result_error(result) end
-        return true
-    end
-
-    local function load_supervisor()
-        if profile.entry_mode == "cave" then return load_supervisor_cave() end
-        local stage1_source = read_all(stage1_resource, "r")
-        local stage2 = read_all(stage2_resource, "rb")
-        local supervisor = read_all(supervisor_resource, "rb")
-        if type(stage1_source) ~= "string" or type(stage2) ~= "string"
-            or type(supervisor) ~= "string" then
-            return false, "missing Band 9 Pro bootstrap resources"
-        end
-        local compiler = loadstring or load
-        if type(compiler) ~= "function" then return false, "Lua compiler unavailable" end
-        local compiled, chunk, compile_error = pcall(compiler, stage1_source)
-        if not compiled then return false, tostring(chunk) end
-        if type(chunk) ~= "function" then return false, tostring(compile_error) end
-        local loaded, payload = pcall(chunk)
-        if not loaded then return false, tostring(payload) end
-        if type(payload) ~= "table" or type(payload.words) ~= "table"
-            or type(payload.size) ~= "number" then
-            return false, "invalid Band 9 Pro stage-1 table"
-        end
-        -- `/data/canopus` does not exist on a clean device. Ignore mkdir's status:
-        -- NSH reports failure when the directory already exists, but staging is still
-        -- valid in that case and the following writes are authoritative.
-        checkpoint("准备 stage-2 与 Supervisor 文件")
-        run("mkdir /data/canopus")
-        if not write_all(STAGE2_PATH, stage2) then
-            return false, "cannot stage Band 9 Pro stage-2"
-        end
-        if not write_all(SUPERVISOR_PATH, supervisor) then
-            return false, "cannot stage Band 9 Pro Supervisor"
-        end
-        local exec_size = math.floor((payload.size + 31) / 32) * 32
-        local raw_allocation, allocation_error = call_mailbox(
-            profile.kmem_malloc, exec_size + 31, 0)
-        if not raw_allocation or raw_allocation == 0 then
-            return false, "Band 9 Pro stage-1 Kmem allocation failed: "
-                .. tostring(allocation_error or ("result=" .. tostring(raw_allocation)))
-        end
-        local allocation = raw_allocation + 31
-            - ((raw_allocation + 31) % 32)
-        if allocation < raw_allocation or allocation % 32 ~= 0 then
-            release_allocation(raw_allocation)
-            return false, "Band 9 Pro stage-1 alignment failed"
-        end
-        if not write_words(allocation, payload.words) then
-            if not release_allocation(raw_allocation) then
-                return false, "stage-1 write cleanup failed; reboot before retrying"
-            end
-            return false, "Band 9 Pro stage-1 write failed"
-        end
-        local reserved, reserve_error = reserve_stage0_region()
-        if not reserved then
-            if not release_allocation(raw_allocation) then
-                return false, "MPU reservation cleanup failed; reboot before retrying"
-            end
-            return false, reserve_error
-        end
-        local region = call_mailbox(profile.mpu_alloc, 0, 0)
-        if not region or region >= profile.mpu_region_count then
-            release_stage0_region()
-            if not release_allocation(raw_allocation) then
-                return false, "MPU failure cleanup failed; reboot before retrying"
-            end
-            return false, "Band 9 Pro MPU region unavailable"
-        end
-        if region == profile.stage0_region then
-            release_stage0_region()
-            if not release_allocation(raw_allocation) then
-                return false, "MPU collision cleanup failed; reboot before retrying"
-            end
-            return false, "Band 9 Pro MPU region collides with stage-0 region"
-        end
-        local rbar = allocation + mpu_rbar_attr(profile.exec_access_attr)
-        local rlar = allocation + exec_size - 32
-            + mpu_rlar_attr(profile.exec_mem_attr)
-        local executed, stage_result, execution_error = barrier_and_exec(
-            allocation, region, rbar, rlar)
-        local cleaned = cleanup_stage1(raw_allocation, region)
-        release_stage0_region()
-        if not cleaned then
-            return false, "stage-1 cleanup failed; reboot before retrying"
-        end
-        if not executed then
-            return false, execution_error or "Band 9 Pro stage-1 execution failed"
-        end
-        if stage_result ~= 0 then return false, stage_result_error(stage_result) end
-        return true
-    end
 
     return {
-        select_target = select_target,
-        resources_ready = resources_ready,
-        verify_supervisor = function()
-            return verify_module_file(supervisor_resource)
+        select_target=select_target,resources_ready=resources_ready,
+        verify_supervisor=function() return verify_module_file(supervisor_resource) end,
+        load_supervisor=function()
+            return native_loader.load(profile,stage1_resource,stage2_resource,
+                supervisor_resource,run,read_all,write_all,checkpoint)
         end,
-        device_status = function()
-            return profile and profile.device_status or nil
-        end,
-        load_supervisor = load_supervisor,
+        release=native_loader.release,
     }
 end
-
 return M
 
 end)()
@@ -1295,10 +888,7 @@ end)()
 local lvgl = require("lvgl")
 
 local VERSION_LABEL = "v" .. CANOPUS_VERSION
-local TARGET_ID_PREFIX = "xiaomi-band-9-pro-"
 local DEFAULT_TARGET_ID = "xiaomi-band-9-pro-3.1.190"
-local FIRMWARE_VERSION_PROPERTY = "ro.build.version"
-local FIRMWARE_VERSION_OUTPUT = "/data/canopus-installer-firmware-version.tmp"
 local MANAGER_ICON_RESOURCE = SCRIPT_PATH .. "manager_icon.bin"
 local MANAGER_ICON_PATH = "/data/canopus/manager_icon.bin"
 local DEVICE_PATH = "/dev/canopus"
@@ -1352,22 +942,6 @@ local function write_all(path, content)
     local write_ok, write_result = pcall(file.write, file, content)
     local close_ok, close_result = pcall(file.close, file)
     return write_ok and write_result ~= nil and close_ok and close_result ~= nil
-end
-
-local function detect_firmware_version()
-    local command = string.format("getprop %s > %s",
-        shell_quote(FIRMWARE_VERSION_PROPERTY),
-        shell_quote(FIRMWARE_VERSION_OUTPUT))
-    local command_ok = run(command)
-    local raw
-    if command_ok then raw = read_all(FIRMWARE_VERSION_OUTPUT, "r") end
-    if type(os.remove) == "function" then
-        pcall(os.remove, FIRMWARE_VERSION_OUTPUT)
-    end
-    if not command_ok or type(raw) ~= "string" then return nil end
-    local version = raw:match("^%s*(.-)%s*$")
-    if not version or not version:match("^%d+%.%d+%.%d+$") then return nil end
-    return version
 end
 
 local function supervisor_present()
@@ -1501,10 +1075,9 @@ local loader = staged_loader.create({
     checkpoint = checkpoint,
 })
 
--- 3.1.190's build.prop omits ro.build.version, so fall back to the exact
--- Band 9 Pro target only when getprop yields no version string.
-local firmware_version = detect_firmware_version()
-local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or DEFAULT_TARGET_ID
+-- n67 has no NSH getprop command. The owned loader verifies the exact
+-- firmware instruction fingerprints before executing either stage.
+local target_id = DEFAULT_TARGET_ID
 local resources_available = loader.select_target(target_id)
     and loader.resources_ready()
 
@@ -1567,14 +1140,11 @@ local function click_install()
     ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log("目标: " .. tostring(target_id), "dim")
     start_operation("run", function()
-        if loader.device_status() == "DEVICE_REJECTED" then
-            error("stage-0 candidate rejected", 0)
-        end
         checkpoint("复核 Supervisor 文件")
         check(loader.verify_supervisor())
         checkpoint("检查运行环境是否已载入")
         if not supervisor_present() then
-            checkpoint("正在载入运行环境 (mw/exec)")
+            checkpoint("正在载入运行环境")
             local loaded, load_error = loader.load_supervisor()
             check(loaded and supervisor_present(),
                 tostring(load_error or "未检测到 /dev/canopus"))
@@ -1613,7 +1183,7 @@ local function click_clear()
     ui.append_log("操作: 清理 /data/canopus", "dim")
     start_operation("clear", function()
         checkpoint("正在删除 /data/canopus")
-        check(run("rm -rf /data/canopus"), "清理命令执行失败")
+        check(run("rm -r /data/canopus"), "清理命令执行失败")
         checkpoint("/data/canopus 已移除", "ok")
         if supervisor_present() then
             return "环境已清理，请重启手环后再重新安装"
@@ -1643,6 +1213,7 @@ runner = progress.new(lvgl, function(entry)
     current_step = text
     ui.append_log(text, level)
 end, function(success, message)
+    loader.release()
     local completed = operation
     operation = nil
     ui.set_log_busy(false)
@@ -1689,6 +1260,7 @@ end)
 
 ui.on_delete(function()
     runner.cancel()
+    loader.release()
     operation = nil
 end)
 

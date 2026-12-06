@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.exact.pagemanager_show_app_slot",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "pagemanager_show_app_slot",
+  "kind": "global",
+  "instruction_set": "thumb",
+  "entry_address": "0x200a1dac",
+  "prototype": "void *",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-9190-V8"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-PORT-9190-V8"
+    ],
+    "source": "Exact xiaomi-band-9-pro-3.1.190 image/IDB: Initialized .data slot holding 0x0c449bc5 (verified from .data LMA 0x0c7d1114 -> VMA 0x20096648, flash 0x0c7dc878)."
+  },
+  "approval_state": "PENDING",
+  "notes": "Initialized .data slot holding 0x0c449bc5 (verified from .data LMA 0x0c7d1114 -> VMA 0x20096648, flash 0x0c7dc878)."
+}

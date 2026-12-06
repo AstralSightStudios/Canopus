@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-STATIC-9190-SCROLL-Y-001",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "verdict": "STATIC_RECOVERED",
+  "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+  "entry_address": "0x0c23bd02",
+  "caller": "0x0c242ca0 lv_obj_scroll_to_y",
+  "abi": {
+    "prototype": "int32_t(const void *)",
+    "return": "obj+8 == NULL ? 0 : (int16_t)-*(int16_t *)(*(uint32_t *)(obj+8)+18)",
+    "ownership": "borrowed object; read only"
+  },
+  "finding": "Missing getter prevented the existing Band10 same-route row-origin compensation and per-route scroll restoration from compiling for n67.",
+  "limits": [
+    "Host/emulator regression is not physical device verification; approval remains PENDING and policy restricted."
+  ]
+}

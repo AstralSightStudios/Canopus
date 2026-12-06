@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-STATIC-9190-BOOT-MEMORY-001",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "verdict": "STATIC_RECOVERED",
+  "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+  "finding": "The former unassigned SRAM cave at 0x20080000 overwrites an initialized firmware RAM range. Removed; the installer now uses Lua-owned PSRAM and the existing owned stage1/stage2 loader.",
+  "startup_copy": {
+    "function": "0x0c080950",
+    "source": "0x2c0823b4",
+    "source_end": "0x2c08d040",
+    "destination": "0x200765c0",
+    "destination_end": "0x2008124c",
+    "literal_table": "0x0c080980"
+  },
+  "overwritten_ranges": [
+    "0x20080000..0x20080018 stage0",
+    "0x20080040 result",
+    "0x20080100..0x2008029d stage1"
+  ],
+  "heap_abi": {
+    "start_offset": 20,
+    "end_offset": 24,
+    "mallinfo_words": 6,
+    "umem_limit": "0x3e000000",
+    "memalign": "0x0c0f0d58",
+    "mallinfo": "0x0c0f0900",
+    "umem_slot": "0x200b0d44",
+    "umem_descriptor": "0x3cf7e080"
+  },
+  "tests": [
+    "scripts/tests/test_n67_bootstrap_memory.py: executes exact firmware startup-copy code",
+    "scripts/tests/test_n67_owned_loader.py: executes built stages, real cache leaves and ELF relocation; models VFS, allocation and constructor result",
+    "scripts/lua/test_band11_native_loader.lua: owned payload and cancellation orchestration"
+  ],
+  "limits": [
+    "No physical device retest of this correction yet.",
+    "The overlapping range includes firmware code and constant tables; the specific table consumers responsible for the physical LCD failure have not yet been identified.",
+    "Unicorn cannot verify physical cache or display power behavior."
+  ]
+}

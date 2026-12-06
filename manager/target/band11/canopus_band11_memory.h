@@ -4,6 +4,16 @@
 #include <stdint.h>
 #include "canopus_band11_addresses.h"
 #include <stddef.h>
+#ifndef B11_HEAP_START_OFFSET
+#define B11_HEAP_START_OFFSET 0x1cu
+#define B11_HEAP_END_OFFSET 0x20u
+#endif
+#ifndef B11_MALLINFO_WORDS
+#define B11_MALLINFO_WORDS 7
+#endif
+#ifndef B11_UMEM_LIMIT
+#define B11_UMEM_LIMIT 0x3D000000u
+#endif
 #define B11_REG(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define B11_MPU_CTRL 0xE000ED94u
 #define B11_MPU_RNR 0xE000ED98u
@@ -24,13 +34,16 @@ static inline int b11_context_ok(void) {
 static inline int b11_heap_contains(uintptr_t p, uint32_t size) {
     uintptr_t heap = B11_REG(B11_KMEM_SLOT);
     if (heap < 0x20000000u || heap > 0x20160000u - 0x24u) return 0;
-    return p > B11_REG(heap + 0x1cu) && p < 0x20160000u &&
-           size <= 0x20160000u - p && p + size <= B11_REG(heap + 0x20u);
+    return p > B11_REG(heap + B11_HEAP_START_OFFSET) && p < 0x20160000u &&
+           size <= 0x20160000u - p && p + size <= B11_REG(heap + B11_HEAP_END_OFFSET);
 }
 /* Heap exhaustion can panic, so gate allocation on the largest free block
  * mallinfo uses an AAPCS hidden return pointer followed by the heap argument */
 struct b11_mallinfo {
-    uint32_t arena, ordblks, aordblks, mxordblk, uordblks, fordblks, usmblks;
+    uint32_t arena, ordblks, aordblks, mxordblk, uordblks, fordblks;
+#if B11_MALLINFO_WORDS == 7
+    uint32_t usmblks;
+#endif
 };
 /* Match the allocator rounding and memalign overhead before checking capacity */
 static inline uint32_t b11_alloc_request(uint32_t alignment, uint32_t size) {
@@ -80,8 +93,8 @@ static inline void *b11_temp_alloc(uint32_t alignment, uint32_t size) {
     if (!b11_heap_can_alloc(heap, alignment, size)) return 0;
     p = (uintptr_t)((fn)(uintptr_t)B11_MM_MEMALIGN)((void *)heap, alignment, size);
     if (!p) return 0;
-    if (p <= B11_REG(heap + 0x1cu) || p >= 0x3D000000u ||
-        size > 0x3D000000u - p || p + size > B11_REG(heap + 0x20u)) return 0;
+    if (p <= B11_REG(heap + B11_HEAP_START_OFFSET) || p >= B11_UMEM_LIMIT ||
+        size > B11_UMEM_LIMIT - p || p + size > B11_REG(heap + B11_HEAP_END_OFFSET)) return 0;
     return (void *)p;
 }
 static inline void b11_temp_free(void *p) {
@@ -94,8 +107,8 @@ static inline void b11_temp_free(void *p) {
 static inline uint32_t b11_exec_alias(uintptr_t data, uint32_t size) {
     uint32_t irq, old, id, base, end, rbar, rlar;
     uint32_t result;
-    if (data < 0x3C000000u || data >= 0x3D000000u || !size ||
-        size > 0x3D000000u - data) return 0;
+    if (data < 0x3C000000u || data >= B11_UMEM_LIMIT || !size ||
+        size > B11_UMEM_LIMIT - data) return 0;
     base = (uint32_t)(data - B11_PSRAM_EXEC_DELTA);
     end = base + size - 1u;
     result = base;

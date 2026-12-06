@@ -1,7 +1,7 @@
 -- Production Canopus installer for Xiaomi Band 9 Pro (336x480, LuaLVGL v8).
 --
 -- Run performs, in order:
---   NSH mw/exec stage-1 -> stage-2 -> Supervisor constructor
+--   Lua-owned stage-1 -> stage-2 -> Supervisor constructor
 --   -> INSTALL 0 (Manager app) -> INSTALL 2 (Manager Launcher)
 --   -> apply restored boot intents (third-party modules) -> INSTALL 1 -> INSTALL 2.
 -- Prioritizing Manager ensures the Canopus Manager UI is always accessible,
@@ -15,10 +15,7 @@
 local lvgl = require("lvgl")
 
 local VERSION_LABEL = "v" .. CANOPUS_VERSION
-local TARGET_ID_PREFIX = "xiaomi-band-9-pro-"
 local DEFAULT_TARGET_ID = "xiaomi-band-9-pro-3.1.190"
-local FIRMWARE_VERSION_PROPERTY = "ro.build.version"
-local FIRMWARE_VERSION_OUTPUT = "/data/canopus-installer-firmware-version.tmp"
 local MANAGER_ICON_RESOURCE = SCRIPT_PATH .. "manager_icon.bin"
 local MANAGER_ICON_PATH = "/data/canopus/manager_icon.bin"
 local DEVICE_PATH = "/dev/canopus"
@@ -72,22 +69,6 @@ local function write_all(path, content)
     local write_ok, write_result = pcall(file.write, file, content)
     local close_ok, close_result = pcall(file.close, file)
     return write_ok and write_result ~= nil and close_ok and close_result ~= nil
-end
-
-local function detect_firmware_version()
-    local command = string.format("getprop %s > %s",
-        shell_quote(FIRMWARE_VERSION_PROPERTY),
-        shell_quote(FIRMWARE_VERSION_OUTPUT))
-    local command_ok = run(command)
-    local raw
-    if command_ok then raw = read_all(FIRMWARE_VERSION_OUTPUT, "r") end
-    if type(os.remove) == "function" then
-        pcall(os.remove, FIRMWARE_VERSION_OUTPUT)
-    end
-    if not command_ok or type(raw) ~= "string" then return nil end
-    local version = raw:match("^%s*(.-)%s*$")
-    if not version or not version:match("^%d+%.%d+%.%d+$") then return nil end
-    return version
 end
 
 local function supervisor_present()
@@ -221,10 +202,9 @@ local loader = staged_loader.create({
     checkpoint = checkpoint,
 })
 
--- 3.1.190's build.prop omits ro.build.version, so fall back to the exact
--- Band 9 Pro target only when getprop yields no version string.
-local firmware_version = detect_firmware_version()
-local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or DEFAULT_TARGET_ID
+-- n67 has no NSH getprop command. The owned loader verifies the exact
+-- firmware instruction fingerprints before executing either stage.
+local target_id = DEFAULT_TARGET_ID
 local resources_available = loader.select_target(target_id)
     and loader.resources_ready()
 
@@ -287,14 +267,11 @@ local function click_install()
     ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log("目标: " .. tostring(target_id), "dim")
     start_operation("run", function()
-        if loader.device_status() == "DEVICE_REJECTED" then
-            error("stage-0 candidate rejected", 0)
-        end
         checkpoint("复核 Supervisor 文件")
         check(loader.verify_supervisor())
         checkpoint("检查运行环境是否已载入")
         if not supervisor_present() then
-            checkpoint("正在载入运行环境 (mw/exec)")
+            checkpoint("正在载入运行环境")
             local loaded, load_error = loader.load_supervisor()
             check(loaded and supervisor_present(),
                 tostring(load_error or "未检测到 /dev/canopus"))
@@ -333,7 +310,7 @@ local function click_clear()
     ui.append_log("操作: 清理 /data/canopus", "dim")
     start_operation("clear", function()
         checkpoint("正在删除 /data/canopus")
-        check(run("rm -rf /data/canopus"), "清理命令执行失败")
+        check(run("rm -r /data/canopus"), "清理命令执行失败")
         checkpoint("/data/canopus 已移除", "ok")
         if supervisor_present() then
             return "环境已清理，请重启手环后再重新安装"
@@ -363,6 +340,7 @@ runner = progress.new(lvgl, function(entry)
     current_step = text
     ui.append_log(text, level)
 end, function(success, message)
+    loader.release()
     local completed = operation
     operation = nil
     ui.set_log_busy(false)
@@ -409,6 +387,7 @@ end)
 
 ui.on_delete(function()
     runner.cancel()
+    loader.release()
     operation = nil
 end)
 

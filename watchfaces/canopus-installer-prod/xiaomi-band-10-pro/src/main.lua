@@ -364,7 +364,7 @@ local function click_clear()
     ui.append_log("操作: 清理 /data/canopus", "dim")
     start_operation("clear", function()
         checkpoint("正在删除 /data/canopus")
-        check(run("rm -rf /data/canopus"), "清理命令执行失败")
+        check(run("rm -r /data/canopus"), "清理命令执行失败")
         checkpoint("/data/canopus 已移除", "ok")
         if supervisor_present() then
             return "环境已清理，请重启手环后再重新安装"

@@ -939,7 +939,7 @@ make_button("Clear Env", '#8a1f14', function()
         return
     end
     clear_armed = false
-    if run("rm -rf /data/canopus") then
+    if run("rm -r /data/canopus") then
         set_status("Environment cleared; reboot before Run", '#8ff0a4')
     else
         set_status("Clear Env failed", '#ff9a9a')

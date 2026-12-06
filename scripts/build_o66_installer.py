@@ -31,9 +31,14 @@ def load_profile(target):
 
 
 def render_entry(targets=BAND10_TARGETS):
+    if tuple(targets)==('xiaomi-band-9-pro-3.1.190',):
+        from build_band9_pro_installer import render
+        return render()
     versions = {}
+    families = set()
     for target in targets:
         metadata = tomllib.loads((ROOT / 'targets' / target / 'target.toml').read_text())
+        families.add(metadata['family'])
         version = metadata['firmware_version']
         if version in versions:
             raise ValueError(f'duplicate installer firmware version: {version}')
@@ -62,7 +67,7 @@ def write_rendered(out: Path, targets=BAND10_TARGETS):
     project_main = out / 'watchface/fprj/app/lua/main.lua'
     if project_main.is_file():
         project_main.write_text(main, encoding='utf-8')
-    generate_installer_ui_assets.write_assets('narrow', out)
+    generate_installer_ui_assets.write_assets('wide' if tuple(targets)==('xiaomi-band-9-pro-3.1.190',) else 'narrow', out, image_format='v8-argb8888' if tuple(targets)==('xiaomi-band-9-pro-3.1.190',) else 'v9')
 
 
 def bundle_resources(output, sources):
@@ -143,6 +148,10 @@ def main():
                         'umem_descriptor': 'B11_UMEM_DESCRIPTOR', 'cache_d_clean': 'B11_CACHE_D_CLEAN',
                         'cache_barrier': 'B11_CACHE_BARRIER', 'cache_i_invalidate': 'B11_CACHE_I_INVALIDATE'}.items():
         lua[name] = addresses[macro]
+    for key in ('heap_start_offset', 'heap_end_offset', 'umem_limit'):
+        macro = 'B11_' + key.upper()
+        if macro in addresses:
+            lua[key] = addresses[macro]
     for name, data in [('stage1', stage1), ('stage2', stage2), ('supervisor', supervisor)]:
         lua[name + '_size'] = len(data)
         lua[name + '_crc'] = zlib.crc32(data)

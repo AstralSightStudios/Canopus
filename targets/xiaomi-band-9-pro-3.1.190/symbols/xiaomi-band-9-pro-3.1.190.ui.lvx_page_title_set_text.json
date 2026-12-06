@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.ui.lvx_page_title_set_text",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "lvx_page_title_set_text",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c2701be",
+  "callable_address": "0x0c2701bf",
+  "prototype": "void(void *title, const char *text)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-9190-V8"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-PORT-9190-V8"
+    ],
+    "source": "Exact xiaomi-band-9-pro-3.1.190 image/IDB: called directly by lvx_page_title_create (0xc275500) to set title label text and align."
+  },
+  "approval_state": "PENDING",
+  "notes": "Verified in Hex-Rays decompilation of lvx_page_title_create (0xc275500) and sub_C2701BE."
+}

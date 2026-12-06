@@ -1,7 +1,7 @@
 -- Bootstrap orchestration checks. ARM execution is tested separately in Unicorn.
 local loader = assert(loadfile('watchfaces/canopus-installer-prod/xiaomi-band-11/src/native_loader.lua'))()
 local target = arg[1] or 'xiaomi-band-11-4.100.139'
-local root = 'watchfaces/canopus-installer-prod/xiaomi-band-11/'
+local root = arg[2] or 'watchfaces/canopus-installer-prod/xiaomi-band-11/'
 local profile = assert(loadfile(root .. 'canopus_loader_profile-' .. target .. '.bin'))()
 local resources = {}
 for _,name in ipairs({'stage1','stage2','supervisor'}) do
@@ -17,8 +17,8 @@ for _,fault in ipairs({'ok','crc','mpu','heap','upvalue','layout','mailbox','nat
     memory[0xe000edc0]=0x00447722;memory[profile.mpu_bitmap]=0x0f
     for _,row in ipairs(profile.fingerprints) do memory[row[1]]=row[2] end
     memory[profile.umem_slot]=profile.umem_descriptor
-    memory[profile.umem_descriptor+0x1c]=0x3c356ca8
-    memory[profile.umem_descriptor+0x20]=0x3cfefdf8
+    memory[profile.umem_descriptor+(profile.heap_start_offset or 0x1c)]=0x3c356ca8
+    memory[profile.umem_descriptor+(profile.heap_end_offset or 0x20)]=0x3cfefdf8
     if fault=='heap' then memory[profile.umem_slot]=0x1234 end
     memory[0x07ffa000]=1;memory[0x07ffc000]=1
     if fault=='cache_disabled' then memory[0x07ffa000]=0 end

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.exact.lv_obj_set_text_font",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "lv_obj_set_text_font",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c24305a",
+  "callable_address": "0x0c24305b",
+  "prototype": "int32_t(void *, void *, uint32_t)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-9190-V8"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-PORT-9190-V8"
+    ],
+    "source": "Exact xiaomi-band-9-pro-3.1.190 image/IDB: lv_obj_set_local_style_prop wrapper with prop 0x57 (LV_STYLE_TEXT_FONT, verified via sub_C373B20)."
+  },
+  "approval_state": "PENDING",
+  "notes": "Verified prop 0x57 (87) via sub_C373B20 and label font application in sub_C291738."
+}
