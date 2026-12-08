@@ -248,3 +248,23 @@ halfword at `+0x0c` (`0x0c6a0504`) and compares completed-back phase `0x48`
 phase. Host lifecycle tests cover this target explicitly; Mirage verifies
 Manager → registered NeoMusic root → menu and settings navigation. This adds
 static/host/emulator evidence, without promoting symbol or device status.
+
+
+## Band 9 Pro 3.1.190 and Band 10 3.1.28/3.1.33 follow-up (2026-12-08)
+
+Static disassembly of the extracted `vela_ap.bin` images confirms:
+
+- `xiaomi-band-9-pro-3.1.190` (`0x0c44d6dc`): loads the page-descriptor
+  system-back callback at **`+0x64`** (`extension_callback_100`, `0x0c44d730`),
+  invokes it with `(descriptor, event + 4)` at `0x0c44d736`, and compares the
+  single-byte completion phase at `event + 0x0c` (`payload[8]`) against
+  **`0x36`** (`0x0c44d74e..0x0c44d752`).
+- `xiaomi-band-10-3.1.28` (`0x0c44e920`) and `xiaomi-band-10-3.1.33`
+  (`0x0c44f460`): load the callback at `+0x68` (`extension_callback_104`) and
+  compare the `uint16` completion phase at `event + 0x0c` against `0x48`.
+
+`manager/target/lvgl_v8/canopus_manager_target_lvgl_v8.c` now binds
+`module_page_system_back` to `extension_callback_100` (`+0x64`) with phase
+`0x36` when `!defined(CANOPUS_MGR_APPINFO_1028)` (Band 9 Pro `3.1.190`), while
+retaining `+0x68` / `0x48` for Band 10 (`3.1.28` / `3.1.33`). This records
+static recovery without promoting capability or device-verified status.

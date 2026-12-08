@@ -2572,7 +2572,11 @@ static int module_page_system_back(struct firmware_page_descriptor *page,
     struct canopus_ui_entry_v1 entry;
     const struct canopus_context_v1 *ctx;
     /* Zero keeps the stock exit transition */
+#if defined(CANOPUS_MGR_APPINFO_1028)
     if (payload == NULL || payload[8] != 0x48u || payload[9] != 0u ||
+#else
+    if (payload == NULL || payload[8] != 0x36u ||
+#endif
         context == NULL || !context->active || !context->interactive ||
         context->backend.firmware_page != page ||
         module_page_entry(context, &entry, &ctx) != 0 || entry.on_back == NULL) return 0;
@@ -3127,7 +3131,11 @@ static void target_descriptor_init(struct firmware_page_descriptor *page,
          * policy 4 destroys them on push, invalidating module-owned objects.
          * finish_page still runs pause/destroy and frees the view on pop. */
         page->cache_policy = 6u;
+#if defined(CANOPUS_MGR_APPINFO_1028)
         page->extension_callback_104 = (void *)module_page_system_back;
+#else
+        page->extension_callback_100 = (void *)module_page_system_back;
+#endif
     }
 #endif
 }
