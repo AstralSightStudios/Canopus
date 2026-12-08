@@ -4,7 +4,7 @@
 // firmware : 3.1.190 (CONBINE_LTALM054_T1190_09161923_release_6006)
 // sha256   : 3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f
 // revision : 1
-// input_digest: 7cda761cd9d1bb99
+// input_digest: e92cf887ac148d2c
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -360,8 +360,8 @@ pub const CANOPUS_FW_BT_DISCOVERY_STOP_CALLABLE: usize = canopus_thumb_callable(
 /// Recovered global `ferry_framework_instance` at 0x200d280c.
 pub const canopus_fw_ferry_framework_instance: usize = 0x200d280cusize;
 
-/// Recovered `l2cap_disconnect_channel` at 0xc39c2d0. Thumb callable address 0xc39c2d1.
-pub const CANOPUS_FW_L2CAP_DISCONNECT_CHANNEL_CALLABLE: usize = canopus_thumb_callable(0xc39c2d1usize);
+/// Recovered `l2cap_disconnect_channel` at 0xc39c1d4. Thumb callable address 0xc39c1d5.
+pub const CANOPUS_FW_L2CAP_DISCONNECT_CHANNEL_CALLABLE: usize = canopus_thumb_callable(0xc39c1d5usize);
 
 /// Recovered `l2cap_incoming_request` at 0xc3998d0. Thumb callable address 0xc3998d1.
 pub const CANOPUS_FW_L2CAP_INCOMING_REQUEST_CALLABLE: usize = canopus_thumb_callable(0xc3998d1usize);

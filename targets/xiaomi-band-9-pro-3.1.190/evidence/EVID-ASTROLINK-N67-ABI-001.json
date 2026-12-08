@@ -137,7 +137,7 @@
     "l2cap_accept_handler 0xc39c442: Accepts/rejects incoming LE CoC request and sends credit-based connection response.",
     "l2cap_send_handler 0xc398ee8: Fragments CoC SDU with 2-byte length prefix, pushes fragment nodes, flushes credits.",
     "l2cap_find_channel 0xc398c10: Finds CoC channel matching CID+116 and link.",
-    "l2cap_disconnect_channel 0xc39c2d0: Disconnects CoC channel by CID.",
+    "l2cap_disconnect_channel 0xc39c1d4: Inner policy fn(channel, policy); state 8/9 sends L2CAP disconnect req, 2/131 rejects, others teardown via l2cap_close_event with policy|0x400 (wrapped by handler 0xc39c2d0).",
     "l2cap_queue_push 0xc38e788: Intrusive BT queue push used for registration and send fragment nodes.",
     "l2cap_credit_queue_flush 0xc397e6e: Flushes queued CoC fragments while queue+14 credits > 0.",
     "l2cap_incoming_request 0xc3998d0: Emits event 1 (68-byte incoming request) on LE CoC request.",

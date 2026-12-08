@@ -4,7 +4,7 @@
  * firmware : 3.1.190 (CONBINE_LTALM054_T1190_09161923_release_6006)
  * sha256   : 3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f
  * revision : 1
- * input_digest: 7cda761cd9d1bb99
+ * input_digest: e92cf887ac148d2c
  * STATIC TEST ABI: restricted STATIC_RECOVERED records are
 * emitted as addresses for loader bring-up. This is not an
 * approval and must not be shipped as a production artifact.
@@ -451,7 +451,7 @@ static inline int canopus_fw_bt_discovery_stop(void * a0) {
 
 typedef int (*canopus_fw_l2cap_disconnect_channel_fn)(uintptr_t, uint16_t);
 static inline int canopus_fw_l2cap_disconnect_channel(uintptr_t a0, uint16_t a1) {
-    return ((canopus_fw_l2cap_disconnect_channel_fn)(uintptr_t)0xc39c2d1)(a0, a1);
+    return ((canopus_fw_l2cap_disconnect_channel_fn)(uintptr_t)0xc39c1d5)(a0, a1);
 }
 
 typedef int (*canopus_fw_l2cap_incoming_request_fn)(uintptr_t);

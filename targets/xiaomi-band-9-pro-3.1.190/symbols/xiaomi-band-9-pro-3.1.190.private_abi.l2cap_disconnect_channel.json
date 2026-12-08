@@ -5,8 +5,8 @@
   "name": "l2cap_disconnect_channel",
   "kind": "function",
   "instruction_set": "thumb",
-  "entry_address": "0xc39c2d0",
-  "callable_address": "0xc39c2d1",
+  "entry_address": "0xc39c1d4",
+  "callable_address": "0xc39c1d5",
   "prototype": "int(uintptr_t,uint16_t)",
   "calling_convention": "arm-aapcs",
   "contexts": {
@@ -16,7 +16,7 @@
     "blocking": false
   },
   "ownership": {
-    "argument": "Disconnects CoC channel by CID."
+    "argument": "State8/9 disconnect;2/131 rejects;other teardown with policy|0x400."
   },
   "proof": {
     "static": "recovered",
@@ -33,7 +33,7 @@
     "evidence_ids": [
       "EVID-ASTROLINK-N67-ABI-001"
     ],
-    "source": "Disconnects CoC channel by CID."
+    "source": "State8/9 disconnect;2/131 rejects;other teardown with policy|0x400."
   },
   "notes": "Exact N67 3.1.190 AP IDA recovery. Device validation pending."
 }
