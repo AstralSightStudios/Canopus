@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.private_abi.qjs_new_array_buffer_copy",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "qjs_new_array_buffer_copy",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc1faf94",
+  "callable_address": "0xc1faf95",
+  "prototype": "uint64_t(void *,const uint8_t *,size_t)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "3-arg JS_NewArrayBufferCopy wrapper calling 0xc1fade8 with class 19 and copy=1."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ],
+    "source": "3-arg JS_NewArrayBufferCopy wrapper calling 0xc1fade8 with class 19 and copy=1."
+  },
+  "notes": "Exact N67 3.1.190 AP IDA recovery. Device validation pending."
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.private_abi.qjs_to_cstring_len2",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "qjs_to_cstring_len2",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc1d02ec",
+  "callable_address": "0xc1d02ed",
+  "prototype": "const uint8_t *(void *,size_t *,uint64_t,int)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Extracts UTF-8 C string and length from JS string."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ],
+    "source": "Extracts UTF-8 C string and length from JS string."
+  },
+  "notes": "Exact N67 3.1.190 AP IDA recovery. Device validation pending."
+}

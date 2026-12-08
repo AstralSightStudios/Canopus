@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.private_abi.bts_adapter_ready",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "bts_adapter_ready",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x200d52d4",
+  "type": "uintptr_t",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ],
+    "source": "GAP ready flags bitmask checked for 0x300 == 0x300 in bts_adv_start/bts_ble_*."
+  },
+  "notes": "Exact N67 3.1.190 AP IDA recovery. Device validation pending."
+}

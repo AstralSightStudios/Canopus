@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.private_abi.legacy_set_export",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "legacy_set_export",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc1e1bf0",
+  "callable_address": "0xc1e1bf1",
+  "prototype": "int(void *,void *,const char *,uint64_t)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "JS_SetModuleExport; tail-called by @aiot/core stub 0xc4e9ae4."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ],
+    "source": "JS_SetModuleExport; tail-called by @aiot/core stub 0xc4e9ae4."
+  },
+  "notes": "Exact N67 3.1.190 AP IDA recovery. Device validation pending."
+}

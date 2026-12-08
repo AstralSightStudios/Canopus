@@ -4,7 +4,7 @@
  * firmware : 3.1.190 (CONBINE_LTALM054_T1190_09161923_release_6006)
  * sha256   : 3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f
  * revision : 1
- * input_digest: 5999ed6f78b16ee6
+ * input_digest: 7cda761cd9d1bb99
  * STATIC TEST ABI: restricted STATIC_RECOVERED records are
 * emitted as addresses for loader bring-up. This is not an
 * approval and must not be shipped as a production artifact.
@@ -58,9 +58,17 @@ static inline int canopus_fw_hfp_ag_disconnect(void * a0, const void * a1) {
     return ((canopus_fw_hfp_ag_disconnect_fn)(uintptr_t)0xc2e4631)(a0, a1);
 }
 
+/* Recovered global `bts_service_loop` at 0x200d548c. */
+#define canopus_fw_bts_service_loop ((void *)(uintptr_t)0x200d548cu)
+
 typedef void * (*canopus_fw_lv_image_create_fn)(void *);
 static inline void * canopus_fw_lv_image_create(void * a0) {
     return ((canopus_fw_lv_image_create_fn)(uintptr_t)0xc1bc041)(a0);
+}
+
+typedef uintptr_t (*canopus_fw_ferry_get_app_effect_manager_fn)(void *);
+static inline uintptr_t canopus_fw_ferry_get_app_effect_manager(void * a0) {
+    return ((canopus_fw_ferry_get_app_effect_manager_fn)(uintptr_t)0xc3d6b59)(a0);
 }
 
 typedef uint32_t (*canopus_fw_bt_l2cap_connect_fn)(const void *);
@@ -81,6 +89,11 @@ static inline void canopus_fw_screen_session_stop(void * a0) {
     return ((canopus_fw_screen_session_stop_fn)(uintptr_t)0x0c44ca89)(a0);
 }
 
+typedef uintptr_t (*canopus_fw_l2cap_find_le_psm_fn)(uint16_t, uint8_t);
+static inline uintptr_t canopus_fw_l2cap_find_le_psm(uint16_t a0, uint8_t a1) {
+    return ((canopus_fw_l2cap_find_le_psm_fn)(uintptr_t)0xc396ef9)(a0, a1);
+}
+
 typedef int (*canopus_fw_open_fn)(const char *, int);
 static inline int canopus_fw_open(const char * a0, int a1) {
     return ((canopus_fw_open_fn)(uintptr_t)0x0c37e30d)(a0, a1);
@@ -96,6 +109,7 @@ static inline int canopus_fw_unlink(const char * a0) {
     return ((canopus_fw_unlink_fn)(uintptr_t)0x0c37fe01)(a0);
 }
 
+/* file_write: skipped (return type 'ssize_t' not mappable) */
 typedef void (*canopus_fw_lv_bar_set_range_fn)(void *, int32_t, int32_t);
 static inline void canopus_fw_lv_bar_set_range(void * a0, int32_t a1, int32_t a2) {
     return ((canopus_fw_lv_bar_set_range_fn)(uintptr_t)0x0c25bc79)(a0, a1, a2);
@@ -106,17 +120,31 @@ static inline int canopus_fw_register_driver(const char * a0, const void * a1, v
     return ((canopus_fw_register_driver_fn)(uintptr_t)0xc4f03f1)(a0, a1, a2);
 }
 
+typedef int (*canopus_fw_l2cap_accept_handler_fn)(uintptr_t, uint32_t, void *);
+static inline int canopus_fw_l2cap_accept_handler(uintptr_t a0, uint32_t a1, void * a2) {
+    return ((canopus_fw_l2cap_accept_handler_fn)(uintptr_t)0xc39c443)(a0, a1, a2);
+}
+
 typedef int (*canopus_fw_clock_gettime_fn)(uint32_t, stock_timespec_t *);
 static inline int canopus_fw_clock_gettime(uint32_t a0, stock_timespec_t * a1) {
     return ((canopus_fw_clock_gettime_fn)(uintptr_t)0x0c0bb095)(a0, a1);
 }
 
+/* qjs_free_cstring: skipped (argument type not mappable) */
+/* qjs_free_value: skipped (argument type not mappable) */
 typedef int64_t (*canopus_fw_lseek_fn)(int, int64_t, int);
 static inline int64_t canopus_fw_lseek(int a0, int64_t a1, int a2) {
     return ((canopus_fw_lseek_fn)(uintptr_t)0x0c37e1f5)(a0, a1, a2);
 }
 
+typedef int (*canopus_fw_legacy_advertising_stop_fn)(uintptr_t, int);
+static inline int canopus_fw_legacy_advertising_stop(uintptr_t a0, int a1) {
+    return ((canopus_fw_legacy_advertising_stop_fn)(uintptr_t)0xc3bfb09)(a0, a1);
+}
+
 /* lvx_page_title_create: skipped (argument type not mappable) */
+/* qjs_call: skipped (return type 'uint64_t' not mappable) */
+/* qjs_to_cstring_len2: skipped (return type 'const uint8_t *' not mappable) */
 typedef void (*canopus_fw_heap_free_fn)(void *);
 static inline void canopus_fw_heap_free(void * a0) {
     return ((canopus_fw_heap_free_fn)(uintptr_t)0x0c0f0791)(a0);
@@ -142,6 +170,7 @@ static inline int canopus_fw_sem_post(void * a0) {
     return ((canopus_fw_sem_post_fn)(uintptr_t)0xc15e5bd)(a0);
 }
 
+/* legacy_set_export: skipped (argument type not mappable) */
 typedef int32_t (*canopus_fw_page_finish_fn)(void *);
 static inline int32_t canopus_fw_page_finish(void * a0) {
     return ((canopus_fw_page_finish_fn)(uintptr_t)0x0c44d609)(a0);
@@ -167,9 +196,24 @@ static inline int canopus_fw_rmdir(const char * a0) {
     return ((canopus_fw_rmdir_fn)(uintptr_t)0x0c37f775)(a0);
 }
 
+typedef int (*canopus_fw_legacy_declare_export_fn)(void *, void *, const char *);
+static inline int canopus_fw_legacy_declare_export(void * a0, void * a1, const char * a2) {
+    return ((canopus_fw_legacy_declare_export_fn)(uintptr_t)0xc1e1baf)(a0, a1, a2);
+}
+
+typedef int (*canopus_fw_l2cap_register_psm_handler_fn)(uintptr_t, uint32_t, void *);
+static inline int canopus_fw_l2cap_register_psm_handler(uintptr_t a0, uint32_t a1, void * a2) {
+    return ((canopus_fw_l2cap_register_psm_handler_fn)(uintptr_t)0xc397ce1)(a0, a1, a2);
+}
+
 typedef int (*canopus_fw_screen_turn_on_fn)(const char *, int);
 static inline int canopus_fw_screen_turn_on(const char * a0, int a1) {
     return ((canopus_fw_screen_turn_on_fn)(uintptr_t)0x0c44e76d)(a0, a1);
+}
+
+typedef int (*canopus_fw_l2cap_connect_handler_fn)(uintptr_t, uint32_t, void *);
+static inline int canopus_fw_l2cap_connect_handler(uintptr_t a0, uint32_t a1, void * a2) {
+    return ((canopus_fw_l2cap_connect_handler_fn)(uintptr_t)0xc399a1d)(a0, a1, a2);
 }
 
 typedef void * (*canopus_fw_lvx_font_create_fn)(const char *, int16_t, int16_t);
@@ -177,11 +221,21 @@ static inline void * canopus_fw_lvx_font_create(const char * a0, int16_t a1, int
     return ((canopus_fw_lvx_font_create_fn)(uintptr_t)0xc2665f1)(a0, a1, a2);
 }
 
+/* Recovered global `ferry_application_vtable` at 0x2c714944. */
+#define canopus_fw_ferry_application_vtable ((void *)(uintptr_t)0x2c714944u)
+
+typedef int (*canopus_fw_l2cap_receive_dispatch_fn)(uintptr_t, uint32_t, void *);
+static inline int canopus_fw_l2cap_receive_dispatch(uintptr_t a0, uint32_t a1, void * a2) {
+    return ((canopus_fw_l2cap_receive_dispatch_fn)(uintptr_t)0xc397ae5)(a0, a1, a2);
+}
+
+/* qjs_new_c_function2: skipped (return type 'uint64_t' not mappable) */
 typedef void (*canopus_fw_lv_label_set_text_fn)(void *, const char *);
 static inline void canopus_fw_lv_label_set_text(void * a0, const char * a1) {
     return ((canopus_fw_lv_label_set_text_fn)(uintptr_t)0xc263e09)(a0, a1);
 }
 
+/* qjs_get_global_object: skipped (return type 'uint64_t' not mappable) */
 /* bt_get_bond_state: skipped (argument type not mappable) */
 typedef int (*canopus_fw_service_manager_cleanup_fn)(int);
 static inline int canopus_fw_service_manager_cleanup(int a0) {
@@ -195,6 +249,14 @@ static inline void * canopus_fw_launcher_order_alloc(void * a0) {
 }
 
 /* app_install: skipped (argument type not mappable) */
+typedef void (*canopus_fw_heap_free_native_fn)(void *);
+static inline void canopus_fw_heap_free_native(void * a0) {
+    return ((canopus_fw_heap_free_native_fn)(uintptr_t)0xc0f0791)(a0);
+}
+
+/* Recovered global `bts_adapter_ready` at 0x200d52d4. */
+#define canopus_fw_bts_adapter_ready ((void *)(uintptr_t)0x200d52d4u)
+
 /* Recovered global `launcher_app_instance` at 0x200cb4c0. */
 #define canopus_fw_launcher_app_instance ((void *)(uintptr_t)0x200cb4c0u)
 
@@ -223,11 +285,17 @@ static inline int canopus_fw_service_manager_shutdown(int a0) {
     return ((canopus_fw_service_manager_shutdown_fn)(uintptr_t)0xc3450b5)(a0);
 }
 
+typedef uintptr_t (*canopus_fw_l2cap_find_channel_fn)(uintptr_t, uint16_t);
+static inline uintptr_t canopus_fw_l2cap_find_channel(uintptr_t a0, uint16_t a1) {
+    return ((canopus_fw_l2cap_find_channel_fn)(uintptr_t)0xc398c11)(a0, a1);
+}
+
 typedef int (*canopus_fw_watchface_manager_delete_watchface_fn)(const char *);
 static inline int canopus_fw_watchface_manager_delete_watchface(const char * a0) {
     return ((canopus_fw_watchface_manager_delete_watchface_fn)(uintptr_t)0x0c452f41)(a0);
 }
 
+/* qjs_new_array_buffer_copy: skipped (return type 'uint64_t' not mappable) */
 typedef int32_t (*canopus_fw_ioctl_fn)(int32_t, uint32_t, uintptr_t);
 static inline int32_t canopus_fw_ioctl(int32_t a0, uint32_t a1, uintptr_t a2) {
     return ((canopus_fw_ioctl_fn)(uintptr_t)0xc1fe255)(a0, a1, a2);
@@ -259,6 +327,14 @@ static inline void * canopus_fw_wakelock_create(uint32_t a0, const char * a1) {
     return ((canopus_fw_wakelock_create_fn)(uintptr_t)0x0c44ce61)(a0, a1);
 }
 
+/* Recovered global `legacy_extension_list` at 0x200ad9e4. */
+#define canopus_fw_legacy_extension_list ((void *)(uintptr_t)0x200ad9e4u)
+
+typedef int (*canopus_fw_uv_mutex_init_fn)(void *);
+static inline int canopus_fw_uv_mutex_init(void * a0) {
+    return ((canopus_fw_uv_mutex_init_fn)(uintptr_t)0xc114e59)(a0);
+}
+
 typedef int (*canopus_fw_offload_property_apply_fn)(void *);
 static inline int canopus_fw_offload_property_apply(void * a0) {
     return ((canopus_fw_offload_property_apply_fn)(uintptr_t)0xc3bf4d9)(a0);
@@ -274,6 +350,11 @@ static inline int32_t canopus_fw_lv_obj_get_scroll_y(const void * a0) {
     return ((canopus_fw_lv_obj_get_scroll_y_fn)(uintptr_t)0x0c23bd03)(a0);
 }
 
+typedef int (*canopus_fw_uv_async_init_fn)(void *, void *, void *);
+static inline int canopus_fw_uv_async_init(void * a0, void * a1, void * a2) {
+    return ((canopus_fw_uv_async_init_fn)(uintptr_t)0xc11bc3d)(a0, a1, a2);
+}
+
 /* Recovered global `power_battery_state` at 0x200bd30c. */
 #define canopus_fw_power_battery_state ((void *)(uintptr_t)0x200bd30cu)
 
@@ -285,6 +366,11 @@ static inline int canopus_fw_property_get_int32(const char * a0, int a1) {
 typedef void (*canopus_fw_lv_obj_set_size_fn)(void *, int32_t, int32_t);
 static inline void canopus_fw_lv_obj_set_size(void * a0, int32_t a1, int32_t a2) {
     return ((canopus_fw_lv_obj_set_size_fn)(uintptr_t)0xc23af59)(a0, a1, a2);
+}
+
+typedef int (*canopus_fw_bts_gap_find_by_owner_fn)(uintptr_t);
+static inline int canopus_fw_bts_gap_find_by_owner(uintptr_t a0) {
+    return ((canopus_fw_bts_gap_find_by_owner_fn)(uintptr_t)0xc3b8dc9)(a0);
 }
 
 typedef int (*canopus_fw_lvx_list_item_update_fn)(void *, const char *, const char *, const char *, int32_t, uint8_t);
@@ -307,13 +393,36 @@ static inline uint8_t canopus_fw_mpu_region_allocate(void) {
     return ((canopus_fw_mpu_region_allocate_fn)(uintptr_t)0xc51dae9)();
 }
 
+typedef int (*canopus_fw_nxmutex_lock_fn)(void *);
+static inline int canopus_fw_nxmutex_lock(void * a0) {
+    return ((canopus_fw_nxmutex_lock_fn)(uintptr_t)0xc0e9dfd)(a0);
+}
+
+/* Recovered global `pipe_file_operations` at 0x2c792028. */
+#define canopus_fw_pipe_file_operations ((void *)(uintptr_t)0x2c792028u)
+
 /* bt_pair_request_reply: skipped (argument type not mappable) */
 /* Recovered global `activity_dispatch_table` at 0x2c68cae8. */
 #define canopus_fw_activity_dispatch_table ((void *)(uintptr_t)0x2c68cae8u)
 
+typedef int (*canopus_fw_file_dup2_native_fn)(void *, void *);
+static inline int canopus_fw_file_dup2_native(void * a0, void * a1) {
+    return ((canopus_fw_file_dup2_native_fn)(uintptr_t)0xc37a431)(a0, a1);
+}
+
+typedef int (*canopus_fw_l2cap_open_event_fn)(uintptr_t, uint16_t);
+static inline int canopus_fw_l2cap_open_event(uintptr_t a0, uint16_t a1) {
+    return ((canopus_fw_l2cap_open_event_fn)(uintptr_t)0xc399dc5)(a0, a1);
+}
+
 typedef int (*canopus_fw_bt_l2cap_submit_cid_fn)(void *, uint16_t);
 static inline int canopus_fw_bt_l2cap_submit_cid(void * a0, uint16_t a1) {
     return ((canopus_fw_bt_l2cap_submit_cid_fn)(uintptr_t)0xc18d051)(a0, a1);
+}
+
+typedef int (*canopus_fw_nxmutex_unlock_fn)(void *);
+static inline int canopus_fw_nxmutex_unlock(void * a0) {
+    return ((canopus_fw_nxmutex_unlock_fn)(uintptr_t)0xc0e9e8d)(a0);
 }
 
 typedef int (*canopus_fw_fsync_fn)(int);
@@ -337,6 +446,19 @@ static inline int canopus_fw_bt_discovery_stop(void * a0) {
     return ((canopus_fw_bt_discovery_stop_fn)(uintptr_t)0xc2e8589)(a0);
 }
 
+/* Recovered global `ferry_framework_instance` at 0x200d280c. */
+#define canopus_fw_ferry_framework_instance ((void *)(uintptr_t)0x200d280cu)
+
+typedef int (*canopus_fw_l2cap_disconnect_channel_fn)(uintptr_t, uint16_t);
+static inline int canopus_fw_l2cap_disconnect_channel(uintptr_t a0, uint16_t a1) {
+    return ((canopus_fw_l2cap_disconnect_channel_fn)(uintptr_t)0xc39c2d1)(a0, a1);
+}
+
+typedef int (*canopus_fw_l2cap_incoming_request_fn)(uintptr_t);
+static inline int canopus_fw_l2cap_incoming_request(uintptr_t a0) {
+    return ((canopus_fw_l2cap_incoming_request_fn)(uintptr_t)0xc3998d1)(a0);
+}
+
 typedef int (*canopus_fw_unregister_blockdriver_fn)(const char *);
 static inline int canopus_fw_unregister_blockdriver(const char * a0) {
     return ((canopus_fw_unregister_blockdriver_fn)(uintptr_t)0xc418c11)(a0);
@@ -353,6 +475,7 @@ static inline void * canopus_fw_readdir(void * a0) {
     return ((canopus_fw_readdir_fn)(uintptr_t)0xc0e4199)(a0);
 }
 
+/* qjs_is_function: skipped (argument type not mappable) */
 typedef int (*canopus_fw_mpu_region_configure_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 static inline int canopus_fw_mpu_region_configure(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) {
     return ((canopus_fw_mpu_region_configure_fn)(uintptr_t)0xc51d971)(a0, a1, a2, a3, a4);
@@ -365,6 +488,11 @@ static inline void canopus_fw_screen_session_set_brightness_value(void * a0, int
 }
 
 /* lv_obj_add_event_cb: skipped (argument type not mappable) */
+typedef int (*canopus_fw_l2cap_credit_queue_flush_fn)(uintptr_t, uintptr_t);
+static inline int canopus_fw_l2cap_credit_queue_flush(uintptr_t a0, uintptr_t a1) {
+    return ((canopus_fw_l2cap_credit_queue_flush_fn)(uintptr_t)0xc397e6f)(a0, a1);
+}
+
 typedef void * (*canopus_fw_heap_zalloc_fn)(uint32_t);
 static inline void * canopus_fw_heap_zalloc(uint32_t a0) {
     return ((canopus_fw_heap_zalloc_fn)(uintptr_t)0xc2b9f29)(a0);
@@ -373,6 +501,11 @@ static inline void * canopus_fw_heap_zalloc(uint32_t a0) {
 typedef void (*canopus_fw_lv_bar_set_value_fn)(void *, int32_t, uint32_t);
 static inline void canopus_fw_lv_bar_set_value(void * a0, int32_t a1, uint32_t a2) {
     return ((canopus_fw_lv_bar_set_value_fn)(uintptr_t)0x0c25bc39)(a0, a1, a2);
+}
+
+typedef int (*canopus_fw_file_close_fn)(void *);
+static inline int canopus_fw_file_close(void * a0) {
+    return ((canopus_fw_file_close_fn)(uintptr_t)0xc37a16d)(a0);
 }
 
 /* driver_close_dispatch: skipped (argument type not mappable) */
@@ -386,6 +519,15 @@ static inline void * canopus_fw_heap_mallinfo(void * a0) {
     return ((canopus_fw_heap_mallinfo_fn)(uintptr_t)0xc0ee4a9)(a0);
 }
 
+typedef int (*canopus_fw_l2cap_close_event_fn)(uintptr_t, uint16_t);
+static inline int canopus_fw_l2cap_close_event(uintptr_t a0, uint16_t a1) {
+    return ((canopus_fw_l2cap_close_event_fn)(uintptr_t)0xc39bea5)(a0, a1);
+}
+
+/* Recovered global `legacy_typed_array_element_shifts` at 0x2c661094. */
+#define canopus_fw_legacy_typed_array_element_shifts ((void *)(uintptr_t)0x2c661094u)
+
+/* qjs_define_property_value_str: skipped (argument type not mappable) */
 typedef int32_t (*canopus_fw_screen_state_get_fn)(void);
 static inline int32_t canopus_fw_screen_state_get(void) {
     return ((canopus_fw_screen_state_get_fn)(uintptr_t)0x0c448911)();
@@ -401,14 +543,21 @@ static inline int canopus_fw_service_manager_startup(int a0) {
     return ((canopus_fw_service_manager_startup_fn)(uintptr_t)0xc44a5c5)(a0);
 }
 
+/* fs_getfilep_borrowed: skipped (argument type not mappable) */
 typedef void (*canopus_fw_vibrator_cancel_fn)(int);
 static inline void canopus_fw_vibrator_cancel(int a0) {
     return ((canopus_fw_vibrator_cancel_fn)(uintptr_t)0x0c45dd25)(a0);
 }
 
+/* qjs_typed_array_buffer: skipped (return type 'uint64_t' not mappable) */
 typedef void (*canopus_fw_lv_img_set_src_fn)(void *, const void *);
 static inline void canopus_fw_lv_img_set_src(void * a0, const void * a1) {
     return ((canopus_fw_lv_img_set_src_fn)(uintptr_t)0xc2617d9)(a0, a1);
+}
+
+typedef uintptr_t (*canopus_fw_l2cap_queue_push_fn)(uintptr_t, void *);
+static inline uintptr_t canopus_fw_l2cap_queue_push(uintptr_t a0, void * a1) {
+    return ((canopus_fw_l2cap_queue_push_fn)(uintptr_t)0xc38e789)(a0, a1);
 }
 
 typedef void * (*canopus_fw_launcher_load_app_info_fn)(const void *);
@@ -425,6 +574,16 @@ static inline int32_t canopus_fw_pagemanager_show_app(uint32_t a0, uint32_t a1, 
 /* core_bt_pair_request_callback: skipped (argument type not mappable) */
 /* bt_timer_add: skipped (argument type not mappable) */
 /* bt_get_pairing_state: skipped (argument type not mappable) */
+typedef void * (*canopus_fw_heap_malloc_native_fn)(uint32_t);
+static inline void * canopus_fw_heap_malloc_native(uint32_t a0) {
+    return ((canopus_fw_heap_malloc_native_fn)(uintptr_t)0xc0f1171)(a0);
+}
+
+typedef int (*canopus_fw_legacy_application_init_fn)(uintptr_t, uintptr_t);
+static inline int canopus_fw_legacy_application_init(uintptr_t a0, uintptr_t a1) {
+    return ((canopus_fw_legacy_application_init_fn)(uintptr_t)0xc3e6511)(a0, a1);
+}
+
 typedef int (*canopus_fw_launcher_reset_order_info_fn)(void);
 static inline int canopus_fw_launcher_reset_order_info(void) {
     return ((canopus_fw_launcher_reset_order_info_fn)(uintptr_t)0xc2a4c89)();
@@ -445,6 +604,9 @@ static inline int canopus_fw_interconnect_close(void * a0) {
     return ((canopus_fw_interconnect_close_fn)(uintptr_t)0xc3977b1)(a0);
 }
 
+/* Recovered global `current_task` at 0x200b11d0. */
+#define canopus_fw_current_task ((void *)(uintptr_t)0x200b11d0u)
+
 typedef int (*canopus_fw_lvx_style_apply_fn)(void *, const void *, uint32_t, uint32_t);
 static inline int canopus_fw_lvx_style_apply(void * a0, const void * a1, uint32_t a2, uint32_t a3) {
     return ((canopus_fw_lvx_style_apply_fn)(uintptr_t)0xc2bf7ed)(a0, a1, a2, a3);
@@ -459,6 +621,16 @@ static inline int canopus_fw_unregister_driver(const char * a0) {
 typedef void (*canopus_fw_lvx_object_delete_fn)(void *);
 static inline void canopus_fw_lvx_object_delete(void * a0) {
     return ((canopus_fw_lvx_object_delete_fn)(uintptr_t)0xc4b4c79)(a0);
+}
+
+typedef void (*canopus_fw_uv_close_fn)(void *, void *);
+static inline void canopus_fw_uv_close(void * a0, void * a1) {
+    return ((canopus_fw_uv_close_fn)(uintptr_t)0xc1161e9)(a0, a1);
+}
+
+typedef int (*canopus_fw_gap_register_callbacks_fn)(uintptr_t, const void *, void *);
+static inline int canopus_fw_gap_register_callbacks(uintptr_t a0, const void * a1, void * a2) {
+    return ((canopus_fw_gap_register_callbacks_fn)(uintptr_t)0xc3b9291)(a0, a1, a2);
 }
 
 typedef void * (*canopus_fw_insmod_fn)(const char *, const char *);
@@ -480,6 +652,11 @@ static inline int canopus_fw_power_battery_ready(void) {
 typedef void * (*canopus_fw_lvx_page_content_create_fn)(void *);
 static inline void * canopus_fw_lvx_page_content_create(void * a0) {
     return ((canopus_fw_lvx_page_content_create_fn)(uintptr_t)0xc4177ab)(a0);
+}
+
+typedef int (*canopus_fw_l2cap_unregister_psm_handler_fn)(uintptr_t, uint32_t, void *);
+static inline int canopus_fw_l2cap_unregister_psm_handler(uintptr_t a0, uint32_t a1, void * a2) {
+    return ((canopus_fw_l2cap_unregister_psm_handler_fn)(uintptr_t)0xc39c245)(a0, a1, a2);
 }
 
 typedef int (*canopus_fw_mkdir_fn)(const char *, uint32_t);
@@ -516,9 +693,24 @@ static inline void * canopus_fw_lvx_label_create(void * a0) {
 /* Recovered global `pagemanager_show_app_slot` at 0x200a1dac. */
 #define canopus_fw_pagemanager_show_app_slot ((void *)(uintptr_t)0x200a1dacu)
 
+typedef void (*canopus_fw_uv_mutex_unlock_fn)(void *);
+static inline void canopus_fw_uv_mutex_unlock(void * a0) {
+    return ((canopus_fw_uv_mutex_unlock_fn)(uintptr_t)0xc114f71)(a0);
+}
+
+typedef void (*canopus_fw_uv_mutex_lock_fn)(void *);
+static inline void canopus_fw_uv_mutex_lock(void * a0) {
+    return ((canopus_fw_uv_mutex_lock_fn)(uintptr_t)0xc114f55)(a0);
+}
+
 typedef void * (*canopus_fw_lv_img_create_fn)(void *);
 static inline void * canopus_fw_lv_img_create(void * a0) {
     return ((canopus_fw_lv_img_create_fn)(uintptr_t)0xc25eba1)(a0);
+}
+
+typedef int (*canopus_fw_legacy_scan_stop_fn)(uintptr_t);
+static inline int canopus_fw_legacy_scan_stop(uintptr_t a0) {
+    return ((canopus_fw_legacy_scan_stop_fn)(uintptr_t)0xc3be6c9)(a0);
 }
 
 typedef int (*canopus_fw_closedir_fn)(void *);
@@ -531,9 +723,19 @@ static inline int canopus_fw_close(int a0) {
     return ((canopus_fw_close_fn)(uintptr_t)0x0c37dba5)(a0);
 }
 
+typedef int (*canopus_fw_l2cap_credit_event_fn)(uintptr_t, void *);
+static inline int canopus_fw_l2cap_credit_event(uintptr_t a0, void * a1) {
+    return ((canopus_fw_l2cap_credit_event_fn)(uintptr_t)0xc39c2ef)(a0, a1);
+}
+
 typedef void (*canopus_fw_lv_obj_scroll_to_y_fn)(void *, int32_t, uint32_t);
 static inline void canopus_fw_lv_obj_scroll_to_y(void * a0, int32_t a1, uint32_t a2) {
     return ((canopus_fw_lv_obj_scroll_to_y_fn)(uintptr_t)0xc242ca1)(a0, a1, a2);
+}
+
+typedef void * (*canopus_fw_uv_get_default_loop_fn)(void);
+static inline void * canopus_fw_uv_get_default_loop(void) {
+    return ((canopus_fw_uv_get_default_loop_fn)(uintptr_t)0xc116921)();
 }
 
 typedef int32_t (*canopus_fw_read_fn)(int, void *, uint32_t);
@@ -565,13 +767,17 @@ static inline int canopus_fw_rmmod(void * a0) {
     return ((canopus_fw_rmmod_fn)(uintptr_t)0xc0ca221)(a0);
 }
 
+/* legacy_advertising_start: skipped (argument type not mappable) */
+/* qjs_get_array_buffer: skipped (return type 'const uint8_t *' not mappable) */
 /* driver_open_dispatch: skipped (argument type not mappable) */
 /* bt_adapter_register: skipped (argument type not mappable) */
+/* qjs_new_object: skipped (return type 'uint64_t' not mappable) */
 typedef int (*canopus_fw_inode_unlock_fn)(void);
 static inline int canopus_fw_inode_unlock(void) {
     return ((canopus_fw_inode_unlock_fn)(uintptr_t)0xc379cf1)();
 }
 
+/* qjs_get_exception_rt: skipped (return type 'uint64_t' not mappable) */
 typedef void (*canopus_fw_screen_session_restore_default_fn)(void *);
 static inline void canopus_fw_screen_session_restore_default(void * a0) {
     return ((canopus_fw_screen_session_restore_default_fn)(uintptr_t)0x0c44cc0d)(a0);
@@ -624,13 +830,26 @@ static inline void canopus_fw_mm_free_default(void * a0) {
     return ((canopus_fw_mm_free_default_fn)(uintptr_t)0xc0f0791)(a0);
 }
 
+typedef int (*canopus_fw_l2cap_send_handler_fn)(uintptr_t, uint32_t, void *);
+static inline int canopus_fw_l2cap_send_handler(uintptr_t a0, uint32_t a1, void * a2) {
+    return ((canopus_fw_l2cap_send_handler_fn)(uintptr_t)0xc398ee9)(a0, a1, a2);
+}
+
 typedef int (*canopus_fw_bt_queue_external_fn)(void *, void *, void *, void *, uint8_t);
 static inline int canopus_fw_bt_queue_external(void * a0, void * a1, void * a2, void * a3, uint8_t a4) {
     return ((canopus_fw_bt_queue_external_fn)(uintptr_t)0xc396b89)(a0, a1, a2, a3, a4);
 }
 
+typedef void (*canopus_fw_legacy_application_destroy_fn)(uintptr_t);
+static inline void canopus_fw_legacy_application_destroy(uintptr_t a0) {
+    return ((canopus_fw_legacy_application_destroy_fn)(uintptr_t)0xc3e5d31)(a0);
+}
+
 /* Recovered global `launcher_item_list` at 0x200a3938. */
 #define canopus_fw_launcher_item_list ((void *)(uintptr_t)0x200a3938u)
+
+/* Recovered global `ferry_framework_vtable` at 0x2c6ef9b0. */
+#define canopus_fw_ferry_framework_vtable ((void *)(uintptr_t)0x2c6ef9b0u)
 
 /* inode_reserve: skipped (argument type not mappable) */
 /* interconnect_send: skipped (argument type not mappable) */
@@ -644,15 +863,22 @@ static inline int canopus_fw_bt_discovery_start(void * a0, int a1) {
     return ((canopus_fw_bt_discovery_start_fn)(uintptr_t)0xc1f0603)(a0, a1);
 }
 
+/* qjs_new_string_len: skipped (return type 'uint64_t' not mappable) */
 typedef void (*canopus_fw_lv_obj_align_to_fn)(void *, void *, uint32_t, int32_t, int32_t);
 static inline void canopus_fw_lv_obj_align_to(void * a0, void * a1, uint32_t a2, int32_t a3, int32_t a4) {
     return ((canopus_fw_lv_obj_align_to_fn)(uintptr_t)0x0c23c8b9)(a0, a1, a2, a3, a4);
 }
 
+/* Recovered global `uv_loop_key` at 0x20098244. */
+#define canopus_fw_uv_loop_key ((void *)(uintptr_t)0x20098244u)
+
 typedef int32_t (*canopus_fw_lv_obj_set_local_style_prop_fn)(void *, uint32_t, void *, uint32_t);
 static inline int32_t canopus_fw_lv_obj_set_local_style_prop(void * a0, uint32_t a1, void * a2, uint32_t a3) {
     return ((canopus_fw_lv_obj_set_local_style_prop_fn)(uintptr_t)0xc242e8b)(a0, a1, a2, a3);
 }
+
+/* Recovered global `bt_l2cap_owner` at 0x200d4e88. */
+#define canopus_fw_bt_l2cap_owner ((void *)(uintptr_t)0x200d4e88u)
 
 typedef int (*canopus_fw_rename_fn)(const char *, const char *);
 static inline int canopus_fw_rename(const char * a0, const char * a1) {
@@ -660,6 +886,11 @@ static inline int canopus_fw_rename(const char * a0, const char * a1) {
 }
 
 /* bt_create_bond_private: skipped (argument type not mappable) */
+typedef int (*canopus_fw_uv_async_send_fn)(void *);
+static inline int canopus_fw_uv_async_send(void * a0) {
+    return ((canopus_fw_uv_async_send_fn)(uintptr_t)0xc11ba61)(a0);
+}
+
 typedef void (*canopus_fw_lvx_object_set_size_fn)(void *, int32_t, int32_t);
 static inline void canopus_fw_lvx_object_set_size(void * a0, int32_t a1, int32_t a2) {
     return ((canopus_fw_lvx_object_set_size_fn)(uintptr_t)0xc4b4751)(a0, a1, a2);
@@ -693,6 +924,11 @@ static inline int canopus_fw_app_launcher_data_init(void) {
     return ((canopus_fw_app_launcher_data_init_fn)(uintptr_t)0xc2645a5)();
 }
 
+typedef int (*canopus_fw_legacy_extension_init_dispatch_fn)(void *, uintptr_t);
+static inline int canopus_fw_legacy_extension_init_dispatch(void * a0, uintptr_t a1) {
+    return ((canopus_fw_legacy_extension_init_dispatch_fn)(uintptr_t)0xc3e027d)(a0, a1);
+}
+
 typedef int (*canopus_fw_controller_crash_dump_fn)(void);
 static inline int canopus_fw_controller_crash_dump(void) {
     return ((canopus_fw_controller_crash_dump_fn)(uintptr_t)0xc527225)();
@@ -708,6 +944,7 @@ static inline void * canopus_fw_lvx_list_row_trailing(void * a0) {
     return ((canopus_fw_lvx_list_row_trailing_fn)(uintptr_t)0xc53fb91)(a0);
 }
 
+/* qjs_typed_array_validate: skipped (argument type not mappable) */
 typedef int (*canopus_fw_screen_get_state_fn)(void);
 static inline int canopus_fw_screen_get_state(void) {
     return ((canopus_fw_screen_get_state_fn)(uintptr_t)0x0c448911)();
@@ -736,6 +973,8 @@ static inline void * canopus_fw_heap_malloc(uint32_t a0) {
     return ((canopus_fw_heap_malloc_fn)(uintptr_t)0x0c0f1171)(a0);
 }
 
+/* legacy_scan_start: skipped (argument type not mappable) */
+/* nxsched_foreach: skipped (argument type not mappable) */
 /* ---- excluded symbols ----
  * bt_adapter_get_instance: WITHDRAWN - no veneer may ever be generated
  * bt_adapter_get_scan_mode: restricted - not exported until context/ownership approved

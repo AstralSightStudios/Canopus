@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.private_abi.l2cap_credit_event",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "l2cap_credit_event",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc39c2ee",
+  "callable_address": "0xc39c2ef",
+  "prototype": "int(uintptr_t,void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Adds remote credits to queue+14, flushes, emits event 17 (CID+0, added+2)."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N67-ABI-001"
+    ],
+    "source": "Adds remote credits to queue+14, flushes, emits event 17 (CID+0, added+2)."
+  },
+  "notes": "Exact N67 3.1.190 AP IDA recovery. Device validation pending."
+}
