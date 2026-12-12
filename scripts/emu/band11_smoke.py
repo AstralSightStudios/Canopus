@@ -10,16 +10,18 @@ missing):
   * Facetory's package_lua_watchface example built from a revision that includes
     the upstream Lua layout fix (commit d8e1741; FACETORY_PACKAGER=<binary>),
   * the AstroBox bridge (MAB_SMOKE).
-Usage: band11_smoke.py [155|179] [--services | --module PROJECT_DIR [--activate]]
+Usage: band11_smoke.py [155|179] [--region tc|cn] [--services | --module PROJECT_DIR [--activate]]
 """
+import hashlib
 import argparse, os, re, subprocess, sys, tempfile, time, tomllib, zlib, struct, shutil
 from pathlib import Path
 
-from emu_config import BRIDGE, MIRAGECTL, PACKAGER, run_capture
+from emu_config import BRIDGE, LIBRARY, MIRAGECTL, PACKAGER, run_capture
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = {"155": "miwear.watch.q66tc_v4.100.155_full_f1c824fe",
             "179": "miwear.watch.q66tc_v4.100.179_full_a93678a9"}
+CN_FIRMWARE = {"179": "miwear.watch.q66cn_v4.100.179_full_a93678a9"}
 DEVICE = os.environ.get("CANOPUS_SMOKE_DEVICE", f"canopus-native-b11-{os.getpid()}")
 W, H = 212, 520
 PAIR_CONFIRM = (106, 478)   # check mark on the pairing dialog
@@ -50,6 +52,17 @@ def validate_report(report, probe, expected_skips=EXPECTED_SERVICES_SKIPS):
     if set(skip_lines) != set(expected_skips) or skipped != len(expected_skips):
         raise RuntimeError("Unexpected skipped services: " + repr(skip_lines))
     return passed, total, skipped
+
+
+def select_firmware(target, region, listing):
+    firmware = (CN_FIRMWARE if region == "cn" else FIRMWARE)[target]
+    return firmware if firmware in listing.splitlines() else None
+
+
+def verify_ap(path, expected):
+    with path.open("rb") as image:
+        if hashlib.file_digest(image, "sha256").hexdigest() != expected:
+            raise ValueError(f"Firmware AP SHA-256 mismatch: {path}")
 
 
 def ctl(*args, check=True):
@@ -95,6 +108,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", default="155", choices=["155", "179"],
                         help="Target firmware version (default: 155)")
+    parser.add_argument("--region", choices=["tc", "cn"], default="tc",
+                        help="Firmware region (default: tc). CN requires 179 and MIRAGE_LIBRARY")
     parser.add_argument("--services", action="store_true",
                         help="Run full microkernel services test suite instead of hello-portable SCAN")
     parser.add_argument("--module", type=Path,
@@ -108,13 +123,19 @@ def main():
     args = parser.parse_args()
 
     target = args.target
+    if args.region == "cn" and (target not in CN_FIRMWARE or not os.environ.get("MIRAGE_LIBRARY")):
+        parser.error("--region cn requires target 179 and an explicit MIRAGE_LIBRARY")
     if not (ROOT / f"targets/xiaomi-band-11-4.100.{target}/evidence/l2-sram-probe.json").exists():
         print(f"No L2 backend configuration for Band 11 .{target}; skipping")
         sys.exit(77)
-    fw = FIRMWARE[target]
-    if not MIRAGECTL.exists() or not PACKAGER.exists() or not BRIDGE.exists() or fw not in ctl("firmware", "list"):
+    fw = select_firmware(target, args.region, ctl("firmware", "list")) if MIRAGECTL.exists() else None
+    if not fw or not PACKAGER.exists() or not BRIDGE.exists():
         print("Mirage, the firmware, the Facetory packager or the bridge is missing; skipping")
         sys.exit(77)
+    if args.region == "cn":
+        target_file = ROOT / f"targets/xiaomi-band-11-4.100.{target}/target.toml"
+        verify_ap(LIBRARY / "Firmwares" / fw / "vela_ap.bin",
+                  tomllib.loads(target_file.read_text())["firmware_sha256"])
     work = Path(tempfile.mkdtemp(prefix="canopus-b11-"))
     tid = f"xiaomi-band-11-4.100.{target}"
     # 1. production installer for this firmware
