@@ -17,6 +17,7 @@ import argparse, os, re, subprocess, sys, tempfile, time, tomllib, zlib, struct,
 from pathlib import Path
 
 from emu_config import BRIDGE, LIBRARY, MIRAGECTL, PACKAGER, run_capture
+from ui_pages import png_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = {"155": "miwear.watch.q66tc_v4.100.155_full_f1c824fe",
@@ -90,18 +91,62 @@ def bridge(port, key, addr, state, *methods):
     """Run bridge methods while confirming the pairing dialog on the band."""
     proc = subprocess.Popen([str(BRIDGE), str(port), key, str(state), *methods], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, env=dict(os.environ, MAB_BAND=addr))
+    out = None
     if not (Path(state) / "link-keys").exists():
-        time.sleep(8)
-        ctl("tap", DEVICE, 106, 260, check=False)
-        for _ in range(6):
-            time.sleep(4)
-            ctl("tap", DEVICE, *PAIR_CONFIRM, check=False)
-    out, _ = proc.communicate(timeout=300)
+        # Stop tapping as soon as the bridge exits. Late confirmation taps
+        # otherwise reach the newly installed watchface or another app.
+        for delay, point in [(8, (106, 260))] + [(4, PAIR_CONFIRM)] * 6:
+            try:
+                out, _ = proc.communicate(timeout=delay)
+                break
+            except subprocess.TimeoutExpired:
+                ctl("tap", DEVICE, *point, check=False)
+    if out is None:
+        out, _ = proc.communicate(timeout=300)
     log_path = Path(state).parent / f"bridge-{time.time_ns()}.log"
     log_path.write_text(out)
     if proc.returncode != 0 or '"ok":false' in out:
         raise RuntimeError(f"bridge failed (full log: {log_path}):\n" + out[-3000:])
     return out
+
+
+def installer_page(path):
+    rows, bpp = png_rows(path)
+    # The status card and action rows have a gap. The installation log
+    # instead has one continuous dark panel with blue progress messages.
+    def rgb(x, y):
+        return rows[y][x * bpp:x * bpp + 3]
+
+    if min(rgb(20, 100)) > 60 and min(rgb(20, 237)) > 20 and max(rgb(20, 275)) < 10:
+        return "ready"
+    if min(rgb(106, 275)) > 8:
+        for y in range(80, 400, 3):
+            red, _, blue = rgb(20, y)
+            if blue > 150 and blue > red + 60:
+                return "log"
+    return None
+
+
+def start_installer(work):
+    shot = work / "installer-before.png"
+    for attempt in range(4):
+        ctl("screenshot", DEVICE, shot)
+        page = installer_page(shot)
+        if page == "log":
+            return  # A wake tap already started the installer.
+        if page == "ready":
+            ctl("tap", DEVICE, *RUN_BUTTON)
+            return
+        if attempt == 0:
+            ctl("tap", DEVICE, 106, 260)
+        elif attempt < 3:
+            # Home can wake back into Sleep. Swipe from the left edge to
+            # dismiss the foreground app before trying the install action.
+            ctl("swipe", DEVICE, 5, 260, 202, 260, 300)
+        else:
+            break
+        time.sleep(1.5)
+    raise RuntimeError(f"Installer watchface not visible: {shot}")
 
 
 def main():
@@ -183,18 +228,7 @@ def main():
     bridge(port, key, addr, state, 'install={"path":"%s","kind":"watchface"}' % (work / "installer.bin"),
            'setWatchface={"id":"000000000031"}', "watchfaces")
     time.sleep(10)
-    # Pairing can leave a different app in front. Home on a lit Band 11
-    # turns the panel off and returns to the watchface at the next wake.
-    ctl("tap", DEVICE, 106, 260)
-    time.sleep(1.5)
-    ctl("button", DEVICE, "home")
-    time.sleep(1.5)
-    ctl("tap", DEVICE, 106, 260)
-    time.sleep(1.5)
-    ctl("tap", DEVICE, 106, 20)
-    time.sleep(1.5)
-    ctl("screenshot", DEVICE, work / "installer-before.png")
-    ctl("tap", DEVICE, *RUN_BUTTON)
+    start_installer(work)
     # The installer advances on UI timers. Keep the panel awake during installation
     # with the same inert header taps as ui_pages.Band11.
     for _ in range(15):
