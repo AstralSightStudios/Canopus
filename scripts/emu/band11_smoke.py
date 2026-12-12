@@ -25,7 +25,7 @@ CN_FIRMWARE = {"179": "miwear.watch.q66cn_v4.100.179_full_a93678a9"}
 DEVICE = os.environ.get("CANOPUS_SMOKE_DEVICE", f"canopus-native-b11-{os.getpid()}")
 W, H = 212, 520
 PAIR_CONFIRM = (106, 478)   # check mark on the pairing dialog
-RUN_BUTTON = (106, 383)     # installer page: title, status, then Run / Clear Env
+RUN_BUTTON = (106, 237)     # install action row below the status card
 
 EXPECTED_SERVICES_SKIPS = set()
 
@@ -183,10 +183,24 @@ def main():
     bridge(port, key, addr, state, 'install={"path":"%s","kind":"watchface"}' % (work / "installer.bin"),
            'setWatchface={"id":"000000000031"}', "watchfaces")
     time.sleep(10)
+    # Pairing can leave a different app in front. Home on a lit Band 11
+    # turns the panel off and returns to the watchface at the next wake.
     ctl("tap", DEVICE, 106, 260)
-    time.sleep(3)
+    time.sleep(1.5)
+    ctl("button", DEVICE, "home")
+    time.sleep(1.5)
+    ctl("tap", DEVICE, 106, 260)
+    time.sleep(1.5)
+    ctl("tap", DEVICE, 106, 20)
+    time.sleep(1.5)
+    ctl("screenshot", DEVICE, work / "installer-before.png")
     ctl("tap", DEVICE, *RUN_BUTTON)
-    time.sleep(45)
+    # The installer advances on UI timers. Keep the panel awake during installation
+    # with the same inert header taps as ui_pages.Band11.
+    for _ in range(15):
+        time.sleep(3)
+        ctl("tap", DEVICE, 106, 30)
+    ctl("screenshot", DEVICE, work / "installer-after.png")
     # 4. deliver the module like the phone does, then verify/activate from a second face
     bridge(port, key, addr, state, 'install={"path":"%s","kind":"canopus"}' % package,
            'install={"path":"%s","kind":"watchface"}' % (work / "e2e.bin"),
