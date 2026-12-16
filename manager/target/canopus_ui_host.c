@@ -152,6 +152,20 @@ static void host_align_to(void *object, void *base, uint32_t align,
 #endif /* CANOPUS_MGR_BAND11 */
 }
 
+#if defined(FW_UI_OBJECT_SCROLL_TO) || defined(FW_UI_OBJECT_SCROLL_TO_Y)
+#define HOST_HAS_SCROLL_TO_Y 1
+static void host_scroll_to_y(void *object, int32_t y)
+{
+#ifdef FW_UI_OBJECT_SCROLL_TO
+    ((void (*)(void *, int32_t, int32_t, uint32_t))(uintptr_t)
+         FW_UI_OBJECT_SCROLL_TO)(object, 0, y, 0u);
+#else
+    ((void (*)(void *, int32_t, uint32_t))(uintptr_t)
+         FW_UI_OBJECT_SCROLL_TO_Y)(object, y, 0u);
+#endif
+}
+#endif
+
 static void host_add_event(void *object, void (*callback)(void *),
                            uint32_t code, void *user_data)
 {
@@ -1136,7 +1150,7 @@ static int32_t host_validate(const struct canopus_ui_snapshot_v1 *s)
              s->layouts[i].padding_top != 0 || s->layouts[i].padding_bottom != 0))
             return CANOPUS_UI_ERR_UNSUPPORTED;
         if (s->layouts[i].grow != 0 || s->layouts[i].shrink != 1) return CANOPUS_UI_ERR_UNSUPPORTED;
-#ifndef FW_UI_OBJECT_SCROLL_TO_Y
+#ifndef HOST_HAS_SCROLL_TO_Y
         if (v->scroll_y != 0) return CANOPUS_UI_ERR_UNSUPPORTED;
 #endif
     }
@@ -1630,7 +1644,7 @@ publish_node:
         slot->visible = (uint8_t)show; slot->dirty = 0;
         slot->binding.generation = snapshot->generation; slot->binding.key = n->key; slot->binding.event_id = n->event_id;
     }
-#ifdef FW_UI_OBJECT_SCROLL_TO_Y
+#ifdef HOST_HAS_SCROLL_TO_Y
     /* Position only after every child and native extent marker is published;
      * native scroll_to updates layout and clamps against those child bounds. */
     for (i = 0; i < snapshot->node_count; i++) {
@@ -1642,12 +1656,10 @@ publish_node:
             ((v->flags & CANOPUS_UI_VISUAL_FLAG_VIRTUAL_CONTENT &&
               (old == NULL || previous->visuals[oi].scroll_y != v->scroll_y)) ||
              (n->type == CANOPUS_UI_NODE_NAVIGATION_PAGE && fresh[i])))
-            ((void (*)(void *,int32_t,uint32_t))(uintptr_t)FW_UI_OBJECT_SCROLL_TO_Y)(view->nodes[map[i]].object,v->scroll_y,0);
+            host_scroll_to_y(view->nodes[map[i]].object, v->scroll_y);
     }
-#endif
-#ifdef FW_UI_OBJECT_SCROLL_TO_Y
     if (content_candidate != NULL && !(snapshot->visuals[0].flags & CANOPUS_UI_VISUAL_FLAG_VIRTUAL_CONTENT))
-        ((void (*)(void *,int32_t,uint32_t))(uintptr_t)FW_UI_OBJECT_SCROLL_TO_Y)(view->content_root,retained_scroll,0u);
+        host_scroll_to_y(view->content_root, retained_scroll);
 #else
     (void)retained_scroll;
 #endif
