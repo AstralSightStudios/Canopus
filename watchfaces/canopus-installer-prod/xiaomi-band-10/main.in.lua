@@ -382,6 +382,7 @@ local function click_install()
             checkpoint(tr("dev_exists_skip"), "ok")
         end
         check(stage_manager_icon())
+        check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
         for _, step in ipairs(steps) do
             checkpoint(tr("step_running", step.progress))
             local ok, message = execute_step(step.command, step.arg0)

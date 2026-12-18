@@ -14,9 +14,18 @@ end
 
 local function normalize_lang_tag(val)
     if type(val) ~= "string" then return nil end
-    local head = val:match("^%s*([A-Za-z]+)")
-    if not head then return nil end
-    if head:lower() == "zh" then return "zh" end
+    local trimmed = val:match("^%s*([A-Za-z][A-Za-z_%-]*)")
+    if not trimmed then return nil end
+    local low = trimmed:lower()
+    if low == "tw" then return "tw" end
+    if low:match("^ja") then return "ja" end
+    if low:match("^zh") then
+        if low:match("^zh[_%-]tw") or low:match("^zh[_%-]hk") or
+           low:match("^zh[_%-]mo") or low:match("^zh[_%-]hant") then
+            return "tw"
+        end
+        return "zh"
+    end
     return "en"
 end
 
@@ -35,7 +44,7 @@ local function detect_lang()
             if not s then break end
             local window = db:sub(e + 1, e + 64)
             local tag = window:match("([a-z][a-z]_[A-Z][A-Z])") or
-                        window:match("([a-z][a-z]%-[A-Z][A-Z])")
+                        window:match("([a-z][a-z]%-[A-Za-z][A-Za-z%-]*)")
             if tag then last_tag = tag end
             pos = e + 1
         end
@@ -261,13 +270,223 @@ local I18N = {
         env_cleared = "环境已清理",
         clear_failed_title = "清理失败",
     },
+    tw = {
+        checking = "檢查中",
+        install_canopus = "安裝 Canopus",
+        open_canopus = "開啟 Canopus",
+        clear_env = "清理環境",
+        view_logs = "查看日誌",
+        tap_again_confirm = "再次點擊確認",
+        install_logs = "安裝日誌",
+        back = "返回",
+        running_do_not_sleep = "執行中，請勿熄屏",
+        back_home = "返回首頁",
+
+        check_stage1 = "檢查第一階段載入資源",
+        check_stage2 = "檢查第二階段載入資源",
+        check_supervisor = "檢查 Supervisor 資源",
+        check_sup_format = "檢查 Supervisor 格式與大小",
+        read_mgr_icon = "讀取並校驗管理器圖示",
+        write_mgr_icon = "寫入管理器圖示",
+        create_mgr_dir = "建立管理器資源目錄",
+        rewrite_mgr_icon = "重新寫入管理器圖示",
+        verify_mgr_icon = "回讀校驗管理器圖示",
+        prep_ext_dir = "準備外部模組安裝目錄",
+        mgr_icon_ready = "管理器圖示已就緒",
+        prep_boot_payload = "準備固化啟動載荷",
+        boot_payload_written = "固化啟動載荷已寫入",
+        read_dev_config = "讀取裝置安裝配置",
+        recheck_sup_file = "複核 Supervisor 檔案",
+        check_env_loaded = "檢查運行環境是否已載入",
+        verify_env_ready = "確認運行環境已就緒",
+        sup_ready = "Supervisor 已就緒 (/dev/canopus)",
+        dev_exists_skip = "偵測到 /dev/canopus 已存在，跳過載入",
+        load_insmod = "正在載入運行環境 (insmod)",
+        load_mw_exec = "正在載入運行環境 (mw/exec)",
+        load_runtime = "正在載入運行環境",
+        no_canopus_dev = "未偵測到 /dev/canopus",
+        missing_res = "缺少安裝資源",
+        load_fw_mismatch = "載入失敗，請確認韌體版本相符",
+        prep_boot_files = "準備固化啟動檔案",
+        boot_files_checked = "固化啟動檔案已檢查",
+        partial_error = "部分異常",
+
+        step_register_mgr = "註冊管理器",
+        step_publish_icon = "發布桌面圖示",
+        step_restore_mods = "載入已啟用模組",
+        step_register_pages = "註冊模組頁面",
+        step_update_apps = "更新應用列表",
+        step_done = "%s完成",
+        step_running = "正在%s",
+        step_warn = "%s警告: %s",
+
+        err_26 = "模組桌面入口發布失敗，可在管理器中查看",
+        err_21 = "記憶體不足：模組映像過大，請縮小模組體積",
+        err_22 = "模組啟動失敗，已自動還原到上一版本",
+        err_25 = "模組連續崩潰，已被安全隔離並停用",
+        err_11 = "註冊表資料異常，已自動保護",
+        err_6 = "模組載入失敗，請檢查模組與裝置韌體是否相容",
+
+        start_failed = "啟動失敗",
+        timer_unavail = "計時器不可用",
+        log_timer_err = "無法啟動進度顯示: %s",
+        exec_failed = "執行失敗",
+        check_logs = "查看日誌排查",
+        open_failed = "開啟失敗",
+        log_open_err = "無法開啟 Canopus 管理器: %s",
+        install_blocked = "已阻止安裝",
+        log_cand_rejected = "目前 stage-0 候選位址已被拒絕，禁止載入。",
+        load_blocked = "禁止載入",
+        cand_rejected = "候選位址已拒",
+        installing = "正在安裝",
+        target_fmt = "目標: %s",
+        install_done_msg = "安裝完成，請從應用列表開啟「Canopus 管理器」",
+        install_done_warn_msg = "管理器已就緒，部分模組載入異常，請開啟「Canopus 管理器」查看",
+        clearing = "正在清理",
+        op_clear_data = "操作: 清理 /data/canopus",
+        removing_data = "正在刪除 /data/canopus",
+        clear_cmd_failed = "清理指令執行失敗",
+        data_removed = "/data/canopus 已移除",
+        cleared_reboot_msg = "環境已清理，請重啟手環後再重新安裝",
+        cleared_ready_msg = "環境已清理，可直接重新安裝",
+
+        fw_unsupported = "韌體不支援",
+        unknown_ver = "未知版本",
+        ver_mismatch = "版本不相符",
+        status_running = "運行中",
+        status_not_installed = "未安裝",
+        pkg_error = "安裝包異常",
+        res_incomplete = "資源不完整",
+        install_done_title = "安裝完成",
+        install_warn_title = "安裝完成（有警告）",
+        warn_non_critical = "部分非關鍵步驟存在警告，可進入管理器排查。",
+        status_mod_warn = "請進管理器排查",
+        log_back_hint = "可點擊下方按鈕返回首頁",
+        install_failed_title = "安裝失敗",
+        failed_step_fmt = "失敗步驟: %s",
+        init_step = "初始化",
+        reboot_retry_hint = "請重啟手環後再試",
+        reboot_retry_sub = "請重啟後重試",
+        clear_done_title = "清理完成",
+        need_reboot = "需重啟",
+        env_cleared = "環境已清理",
+        clear_failed_title = "清理失敗",
+    },
+    ja = {
+        checking = "確認中",
+        install_canopus = "Canopus を導入",
+        open_canopus = "Canopus を開く",
+        clear_env = "環境を消去",
+        view_logs = "ログを見る",
+        tap_again_confirm = "もう一度タップで確認",
+        install_logs = "導入ログ",
+        back = "戻る",
+        running_do_not_sleep = "実行中、画面を点灯したままに",
+        back_home = "ホームへ戻る",
+
+        check_stage1 = "Stage-1 ローダーを確認中",
+        check_stage2 = "Stage-2 ローダーを確認中",
+        check_supervisor = "Supervisor リソースを確認中",
+        check_sup_format = "Supervisor 形式とサイズを確認中",
+        read_mgr_icon = "マネージャーアイコンを読込中",
+        write_mgr_icon = "マネージャーアイコンを書込中",
+        create_mgr_dir = "マネージャーディレクトリを作成中",
+        rewrite_mgr_icon = "マネージャーアイコンを再書込中",
+        verify_mgr_icon = "マネージャーアイコンを検証中",
+        prep_ext_dir = "モジュールディレクトリを準備中",
+        mgr_icon_ready = "アイコンの準備完了",
+        prep_boot_payload = "起動ペイロードを準備中",
+        boot_payload_written = "起動ペイロードを書込済み",
+        read_dev_config = "デバイス設定を読込中",
+        recheck_sup_file = "Supervisor ファイルを再確認中",
+        check_env_loaded = "実行環境の状態を確認中",
+        verify_env_ready = "実行環境の準備完了を確認中",
+        sup_ready = "Supervisor 準備完了 (/dev/canopus)",
+        dev_exists_skip = "/dev/canopus 検出済み、読込をスキップ",
+        load_insmod = "実行環境を読込中 (insmod)",
+        load_mw_exec = "実行環境を読込中 (mw/exec)",
+        load_runtime = "実行環境を読込中",
+        no_canopus_dev = "/dev/canopus が見つかりません",
+        missing_res = "リソース不足",
+        load_fw_mismatch = "読込失敗、FW バージョンを確認してください",
+        prep_boot_files = "起動ファイルを準備中",
+        boot_files_checked = "起動ファイルを確認済み",
+        partial_error = "一部エラー",
+
+        step_register_mgr = "マネージャー登録",
+        step_publish_icon = "ランチャーアイコン公開",
+        step_restore_mods = "有効モジュール復元",
+        step_register_pages = "モジュールページ登録",
+        step_update_apps = "アプリ一覧更新",
+        step_done = "%s 完了",
+        step_running = "%s 中...",
+        step_warn = "%s 警告: %s",
+
+        err_26 = "モジュール入口の公開に失敗、マネージャーで確認してください",
+        err_21 = "メモリ不足：モジュールイメージが大きすぎます",
+        err_22 = "起動失敗のため前のバージョンへ戻しました",
+        err_25 = "連続クラッシュのためモジュールを無効化しました",
+        err_11 = "レジストリ異常を検出し自動保護しました",
+        err_6 = "読込失敗、FW との互換性を確認してください",
+
+        start_failed = "開始失敗",
+        timer_unavail = "タイマー利用不可",
+        log_timer_err = "進捗タイマー開始失敗: %s",
+        exec_failed = "実行失敗",
+        check_logs = "ログを確認してください",
+        open_failed = "起動失敗",
+        log_open_err = "Canopus マネージャーを開けません: %s",
+        install_blocked = "導入をブロック",
+        log_cand_rejected = "stage-0 候補アドレスが拒否されました。",
+        load_blocked = "ブロック済み",
+        cand_rejected = "候補アドレス拒否",
+        installing = "導入中",
+        target_fmt = "対象: %s",
+        install_done_msg = "導入完了。アプリ一覧から「Canopus マネージャー」を開いてください。",
+        install_done_warn_msg = "準備完了（一部警告あり）。「Canopus マネージャー」で確認してください。",
+        clearing = "消去中",
+        op_clear_data = "操作: /data/canopus を削除",
+        removing_data = "/data/canopus を削除中",
+        clear_cmd_failed = "消去コマンド失敗",
+        data_removed = "/data/canopus を削除しました",
+        cleared_reboot_msg = "消去完了。再起動後に再導入してください。",
+        cleared_ready_msg = "消去完了。再導入できます。",
+
+        fw_unsupported = "FW 非対応",
+        unknown_ver = "不明",
+        ver_mismatch = "バージョン不一致",
+        status_running = "稼働中",
+        status_not_installed = "未導入",
+        pkg_error = "パッケージ異常",
+        res_incomplete = "リソース不足",
+        install_done_title = "導入完了",
+        install_warn_title = "導入完了（警告あり）",
+        warn_non_critical = "非重要な警告が発生しました。マネージャーで確認してください。",
+        status_mod_warn = "マネージャーで確認",
+        log_back_hint = "下のボタンでホームへ戻ります",
+        install_failed_title = "導入失敗",
+        failed_step_fmt = "失敗ステップ: %s",
+        init_step = "初期化",
+        reboot_retry_hint = "バンドを再起動して再試行してください",
+        reboot_retry_sub = "再起動して再試行",
+        clear_done_title = "消去完了",
+        need_reboot = "要再起動",
+        env_cleared = "環境を消去済み",
+        clear_failed_title = "消去失敗",
+    },
 }
 
 M.lang = detect_lang()
+for k in pairs(I18N) do
+    if k ~= M.lang then
+        I18N[k] = nil
+    end
+end
+collectgarbage("collect")
 
 function M.tr(key, ...)
-    local dict = I18N[M.lang] or I18N.en
-    local tpl = dict[key] or I18N.en[key] or tostring(key)
+    local dict = I18N[M.lang]
+    local tpl = (dict and dict[key]) or tostring(key)
     if select("#", ...) > 0 then
         local ok, formatted = pcall(string.format, tpl, ...)
         if ok then return formatted end
@@ -277,8 +496,30 @@ end
 
 function M.refresh_lang()
     local cached = normalize_lang_tag(read_text_file("/data/canopus/lang"))
-    if cached then M.lang = cached end
+    if cached and I18N[cached] then M.lang = cached end
     return M.lang
+end
+
+function M.stage_i18n_pack(script_path)
+    if type(io) ~= "table" or type(io.open) ~= "function" then return true end
+    local src = read_text_file((script_path or "") .. "canopus_i18n.bin")
+    if type(src) ~= "string" or #src < 12 then
+        return true
+    end
+    local dst_path = "/data/canopus/i18n.bin"
+    if read_text_file(dst_path) == src then
+        return true
+    end
+    local out = io.open(dst_path, "wb")
+    if not out then
+        return false, "cannot stage i18n.bin"
+    end
+    local ok_w, res_w = pcall(out.write, out, src)
+    local ok_c, res_c = pcall(out.close, out)
+    if not ok_w or res_w == nil or not ok_c or res_c == nil then
+        return false, "i18n.bin write failed"
+    end
+    return true
 end
 
 local STATUS_THEMES = {

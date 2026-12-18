@@ -150,9 +150,10 @@ enum canopus_str_id {
     CANOPUS_STR_TITLE_MODULES,
     CANOPUS_STR_TITLE_DEVICE_INFO,
 
+    CANOPUS_STR_DEVICE_COUNT,
 #ifdef CANOPUS_HOST
     /* Legacy host text UI (canopus_manager.c) */
-    CANOPUS_STR_TXT_HEADER,
+    CANOPUS_STR_TXT_HEADER = CANOPUS_STR_DEVICE_COUNT,
     CANOPUS_STR_TXT_TARGET,
     CANOPUS_STR_TXT_FIRMWARE,
     CANOPUS_STR_TXT_FRAMEWORK,
@@ -176,6 +177,19 @@ enum canopus_str_id {
 
     CANOPUS_STR_COUNT
 };
+
+#define CANOPUS_I18N_PACK_PATH "/data/canopus/i18n.bin"
+#define CANOPUS_I18N_PACK_MAGIC 0x38314943u /* "CI18" */
+
+/* Loads only the requested locale pool from CANOPUS_I18N_PACK_PATH
+ * (falling back to English) into the static single-language buffer. */
+void canopus_i18n_load(
+    uint32_t locale,
+    int (*file_open)(void *cookie, const char *path, uint32_t flags),
+    int (*file_read)(void *cookie, int fd, void *buf, uint32_t size),
+    int (*file_close)(void *cookie, int fd),
+    void *cookie,
+    uint32_t read_flag);
 
 /* Returns the localized UTF-8 string for `id`. Unknown/unsupported locales
  * fall back to English (CANOPUS_LOCALE_EN_US). */

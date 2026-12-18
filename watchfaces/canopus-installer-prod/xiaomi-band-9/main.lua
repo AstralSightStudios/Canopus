@@ -732,16 +732,29 @@ local function device_error()
     return reply and signed32(u32le(reply, CPC2_HEADER + 24)) or 0
 end
 
-local function detect_zh_lang()
-    if type(io) ~= "table" or type(io.open) ~= "function" then return false end
-    local function tag_is_zh(s)
-        local h = type(s) == "string" and s:match("^%s*([A-Za-z]+)")
-        return h and h:lower() == "zh" or false
+local function detect_lang()
+    if type(io) ~= "table" or type(io.open) ~= "function" then return "en" end
+    local function norm_tag(s)
+        if type(s) ~= "string" then return nil end
+        local t = s:match("^%s*([A-Za-z][A-Za-z_%-]*)")
+        if not t then return nil end
+        local low = t:lower()
+        if low == "tw" then return "tw" end
+        if low:match("^ja") then return "ja" end
+        if low:match("^zh") then
+            if low:match("^zh[_%-]tw") or low:match("^zh[_%-]hk") or
+               low:match("^zh[_%-]mo") or low:match("^zh[_%-]hant") then
+                return "tw"
+            end
+            return "zh"
+        end
+        return "en"
     end
     local f = io.open("/data/canopus/lang", "rb")
     if f then
         local d = f:read("*a"); f:close()
-        if type(d) == "string" and #d > 0 then return tag_is_zh(d) end
+        local lang = norm_tag(d)
+        if lang then return lang end
     end
     f = io.open("/data/persist.db", "rb")
     if f then
@@ -751,30 +764,51 @@ local function detect_zh_lang()
             while true do
                 local s, e = d:find("persist.locale", pos, true)
                 if not s then break end
-                local tag = d:sub(e + 1, e + 64):match("([a-z][a-z]_[A-Z][A-Z])")
+                local win = d:sub(e + 1, e + 64)
+                local tag = win:match("([a-z][a-z]_[A-Z][A-Z])") or
+                            win:match("([a-z][a-z]%-[A-Za-z][A-Za-z%-]*)")
                 if tag then last_tag = tag end
                 pos = e + 1
             end
-            if last_tag then return tag_is_zh(last_tag) end
+            local lang = norm_tag(last_tag)
+            if lang then return lang end
         end
     end
-    return false
+    return "en"
 end
 
-local IS_ZH = detect_zh_lang()
-local ERROR_HINTS = IS_ZH and {
-    [-21] = "内存不足：模块镜像过大，请缩小模块体积",
-    [-22] = "模块启动失败，已自动回退到上一版本",
-    [-25] = "模块连续崩溃，已被安全隔离并停用",
-    [-11] = "注册表数据异常，已自动保护",
-    [-6]  = "模块加载失败，请检查模块与设备固件是否兼容",
-} or {
-    [-21] = "Out of memory: module image too large",
-    [-22] = "Module failed to start, rolled back",
-    [-25] = "Module crash-looped and was disabled",
-    [-11] = "Registry corrupted, protected automatically",
-    [-6]  = "Module load failed; check firmware compatibility",
+local LANG = detect_lang()
+local ERROR_HINTS_MAP = {
+    zh = {
+        [-21] = "内存不足：模块镜像过大，请缩小模块体积",
+        [-22] = "模块启动失败，已自动回退到上一版本",
+        [-25] = "模块连续崩溃，已被安全隔离并停用",
+        [-11] = "注册表数据异常，已自动保护",
+        [-6]  = "模块加载失败，请检查模块与设备固件是否兼容",
+    },
+    tw = {
+        [-21] = "記憶體不足：模組映像過大，請縮小模組體積",
+        [-22] = "模組啟動失敗，已自動還原到上一版本",
+        [-25] = "模組連續崩潰，已被安全隔離並停用",
+        [-11] = "註冊表資料異常，已自動保護",
+        [-6]  = "模組載入失敗，請檢查模組與裝置韌體是否相容",
+    },
+    ja = {
+        [-21] = "メモリ不足：モジュールイメージが大きすぎます",
+        [-22] = "起動失敗のため前のバージョンへ戻しました",
+        [-25] = "連続クラッシュのためモジュールを無効化しました",
+        [-11] = "レジストリ異常を検出し自動保護しました",
+        [-6]  = "読込失敗、FW との互換性を確認してください",
+    },
+    en = {
+        [-21] = "Out of memory: module image too large",
+        [-22] = "Module failed to start, rolled back",
+        [-25] = "Module crash-looped and was disabled",
+        [-11] = "Registry corrupted, protected automatically",
+        [-6]  = "Module load failed; check firmware compatibility",
+    },
 }
+local ERROR_HINTS = ERROR_HINTS_MAP[LANG] or ERROR_HINTS_MAP.en
 
 local function execute_step(command, arg0)
     local reply, message = exchange(command,
@@ -955,6 +989,13 @@ local function run_installer()
     if not icon_ok then
         set_status("Run failed: " .. tostring(icon_error), '#ff9a9a')
         return
+    end
+    do
+        local src = read_all(SCRIPT_PATH .. "canopus_i18n.bin", "rb")
+        if type(src) == "string" and #src >= 12 and read_all("/data/canopus/i18n.bin", "rb") ~= src then
+            local f = io.open("/data/canopus/i18n.bin", "wb")
+            if f then f:write(src); f:close() end
+        end
     end
     run_phase = 1
     set_status("Supervisor loaded; installing...")

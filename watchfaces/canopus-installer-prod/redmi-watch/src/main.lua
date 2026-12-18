@@ -302,6 +302,7 @@ local function click_install()
         end
         checkpoint(tr("read_mgr_icon"))
         check(stage_manager_icon())
+        check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
         checkpoint(tr("mgr_icon_ready"), "ok")
         for _, step in ipairs(steps) do
             checkpoint(tr("step_running", step.progress))

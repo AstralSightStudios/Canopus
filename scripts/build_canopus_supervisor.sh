@@ -168,9 +168,9 @@ for s in \
     [ "$s" != manager/service/canopus_supervisor_platform.c ] || SOURCE_FLAGS="-Oz"
     [ "$s" != manager/ui/canopus_i18n.c ] || SOURCE_FLAGS="-Oz"
     [ "$s" != manager/ui/canopus_manager_native.c ] || SOURCE_FLAGS="-Oz"
-    # The Band 10 and Band 9 Pro platform and runtime fit the existing file/resident budgets at -Oz
+    # The Band 10, Band 9 Pro, and Band 11 platform and runtime fit the existing file/resident budgets at -Oz
     case "$PROD_FAMILY" in
-        xiaomi-band-10|xiaomi-band-9-pro|xiaomi-band-10-pro) SOURCE_FLAGS="-Oz" ;;
+        xiaomi-band-10|xiaomi-band-9-pro|xiaomi-band-10-pro|xiaomi-band-11) SOURCE_FLAGS="-Oz" ;;
     esac
     $CC $TARGET_FLAGS $SOURCE_FLAGS $INC -c "$ROOT/$s" -o "$OUT/${base%.c}.o"
 done

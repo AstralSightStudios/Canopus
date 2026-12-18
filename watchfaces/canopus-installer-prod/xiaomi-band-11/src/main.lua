@@ -434,6 +434,7 @@ local function click_install()
             checkpoint(tr("dev_exists_skip"), "ok")
         end
         check(stage_manager_icon())
+        check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
         check(stage_boot_files(target_id))
         return run_all_steps()
     end)
