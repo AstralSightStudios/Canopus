@@ -5,6 +5,7 @@
  * unload path to a resident module.
  */
 #include "canopus_manager.h"
+#include "canopus_i18n.h"
 #include "canopus_runtime.h"
 #include "canopus_memory.h"
 
@@ -14,23 +15,23 @@
  * module so the boot-resident footprint stays below the loader limit. */
 #define CLASS_REMOVABLE_ONLY(c) ((c) == CANOPUS_LIFECYCLE_REMOVABLE)
 
-static const char *manager_state_name(uint32_t state)
+static const char *manager_state_name(uint32_t locale, uint32_t state)
 {
     switch (state) {
-    case CANOPUS_STATE_DISCOVERED: return "已发现";
-    case CANOPUS_STATE_VERIFIED: return "已验证";
-    case CANOPUS_STATE_INSTALLED: return "已安装";
-    case CANOPUS_STATE_DISABLED: return "已禁用";
-    case CANOPUS_STATE_ENABLED: return "已启用";
-    case CANOPUS_STATE_LOADING: return "加载中";
-    case CANOPUS_STATE_PREPARING: return "准备中";
-    case CANOPUS_STATE_READY: return "就绪";
-    case CANOPUS_STATE_ACTIVE: return "运行中";
-    case CANOPUS_STATE_STOPPING: return "停止中";
-    case CANOPUS_STATE_DRAINING: return "排空中";
-    case CANOPUS_STATE_UNLOADED: return "已卸载";
-    case CANOPUS_STATE_BOOT_RESIDENT: return "启动时常驻";
-    case CANOPUS_STATE_DISABLED_NEXT_BOOT: return "下次启动时禁用";
+    case CANOPUS_STATE_DISCOVERED: return canopus_tr(locale, CANOPUS_STR_STATE_DISCOVERED);
+    case CANOPUS_STATE_VERIFIED: return canopus_tr(locale, CANOPUS_STR_STATE_VERIFIED);
+    case CANOPUS_STATE_INSTALLED: return canopus_tr(locale, CANOPUS_STR_STATE_INSTALLED);
+    case CANOPUS_STATE_DISABLED: return canopus_tr(locale, CANOPUS_STR_STATE_DISABLED);
+    case CANOPUS_STATE_ENABLED: return canopus_tr(locale, CANOPUS_STR_STATE_ENABLED);
+    case CANOPUS_STATE_LOADING: return canopus_tr(locale, CANOPUS_STR_STATE_LOADING);
+    case CANOPUS_STATE_PREPARING: return canopus_tr(locale, CANOPUS_STR_STATE_PREPARING);
+    case CANOPUS_STATE_READY: return canopus_tr(locale, CANOPUS_STR_STATE_READY);
+    case CANOPUS_STATE_ACTIVE: return canopus_tr(locale, CANOPUS_STR_STATE_ACTIVE);
+    case CANOPUS_STATE_STOPPING: return canopus_tr(locale, CANOPUS_STR_STATE_STOPPING);
+    case CANOPUS_STATE_DRAINING: return canopus_tr(locale, CANOPUS_STR_STATE_DRAINING);
+    case CANOPUS_STATE_UNLOADED: return canopus_tr(locale, CANOPUS_STR_STATE_UNLOADED);
+    case CANOPUS_STATE_BOOT_RESIDENT: return canopus_tr(locale, CANOPUS_STR_STATE_BOOT_RESIDENT);
+    case CANOPUS_STATE_DISABLED_NEXT_BOOT: return canopus_tr(locale, CANOPUS_STR_STATE_DISABLED_NEXT_BOOT);
     default: return canopus_state_name(state);
     }
 }
@@ -136,21 +137,22 @@ int canopus_manager_render_device(const struct canopus_manager_model_v1 *m,
                                   char *out, uint32_t cap)
 {
     struct canopus_text_writer_v1 w;
+    uint32_t locale = m->locale;
     if (canopus_text_writer_init(&w, out, cap) != 0) {
         return -1;
     }
-    canopus_text_writer_append(&w, "== Canopus 管理器 ==\n");
-    canopus_text_writer_append(&w, "目标设备 : ");
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_HEADER));
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_TARGET));
     canopus_text_writer_append(&w, m->target_id);
-    canopus_text_writer_append(&w, "\n固件     : ");
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_FIRMWARE));
     canopus_text_writer_append(&w, m->firmware_version);
     canopus_text_writer_append(&w, " (");
     canopus_text_writer_append(&w, m->firmware_build);
-    canopus_text_writer_append(&w, ")\n框架     : v");
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_FRAMEWORK));
     writer_append_u32(&w, m->framework_revision);
     canopus_text_writer_append(&w, "\n");
     if (m->safe_mode) {
-        canopus_text_writer_append(&w, "** 安全模式 **\n");
+        canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_SAFE_BANNER));
     }
     return w.truncated ? CANOPUS_TEXT_TRUNCATED : 0;
 }
@@ -159,20 +161,22 @@ int canopus_manager_render_module_list(const struct canopus_manager_model_v1 *m,
                                        char *out, uint32_t cap)
 {
     uint32_t i;
+    uint32_t locale = m->locale;
     struct canopus_text_writer_v1 w;
     if (canopus_text_writer_init(&w, out, cap) != 0) {
         return -1;
     }
-    canopus_text_writer_append(&w, "== 模块 ==\n");
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_MODULES_HEADER));
     for (i = 0; i < m->module_count; i++) {
         const struct canopus_manager_module_v1 *mod = &m->modules[i];
         canopus_text_writer_append(&w, " ");
         canopus_text_writer_append(&w, i == m->selected ? "* " : "  ");
-        canopus_text_writer_append(&w,
-                                   mod->module_id[0] ? mod->module_id : "（未命名）");
+        canopus_text_writer_append(
+            &w, mod->module_id[0] ? mod->module_id
+                                  : canopus_tr(locale, CANOPUS_STR_TXT_UNNAMED_MODULE));
         canopus_text_writer_append(&w, "  ");
-        canopus_text_writer_append(&w, manager_state_name(mod->state));
-        canopus_text_writer_append(&w, " 版本");
+        canopus_text_writer_append(&w, manager_state_name(locale, mod->state));
+        canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_MOD_VERSION_SEP));
         writer_append_u32(&w, mod->version);
         canopus_text_writer_append(&w, "\n");
     }
@@ -184,40 +188,47 @@ int canopus_manager_render_module_detail(const struct canopus_manager_model_v1 *
 {
     const struct canopus_manager_module_v1 *mod;
     struct canopus_text_writer_v1 w;
+    uint32_t locale = m->locale;
     if (canopus_text_writer_init(&w, out, cap) != 0 ||
         m->selected >= m->module_count) {
         return -1;
     }
     mod = &m->modules[m->selected];
-    canopus_text_writer_append(&w, "== 模块 ==\n");
-    canopus_text_writer_append(&w,
-                               mod->module_id[0] ? mod->module_id : "（未命名）");
-    canopus_text_writer_append(&w, "\n状态     : ");
-    canopus_text_writer_append(&w, manager_state_name(mod->state));
-    canopus_text_writer_append(&w, "\n类别     : ");
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_DETAIL_HEADER));
     canopus_text_writer_append(
-        &w, mod->lifecycle_class == CANOPUS_LIFECYCLE_REMOVABLE ? "可移除" :
-            mod->lifecycle_class == CANOPUS_LIFECYCLE_RESIDENT_AFTER_ACTIVATION ? "激活后常驻" :
-            mod->lifecycle_class == CANOPUS_LIFECYCLE_ALWAYS_RESIDENT ? "始终常驻" :
-            "需补丁/重启");
-    canopus_text_writer_append(&w, "\n风险     : ");
-    writer_append_u32(&w, mod->risk);
+        &w, mod->module_id[0] ? mod->module_id
+                              : canopus_tr(locale, CANOPUS_STR_TXT_UNNAMED_MODULE));
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_STATE_ROW));
+    canopus_text_writer_append(&w, manager_state_name(locale, mod->state));
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_CLASS_ROW));
+    canopus_text_writer_append(
+        &w, mod->lifecycle_class == CANOPUS_LIFECYCLE_REMOVABLE
+            ? canopus_tr(locale, CANOPUS_STR_LIFE_REMOVABLE)
+            : mod->lifecycle_class == CANOPUS_LIFECYCLE_RESIDENT_AFTER_ACTIVATION
+            ? canopus_tr(locale, CANOPUS_STR_LIFE_RESIDENT_AFTER_ACT)
+            : mod->lifecycle_class == CANOPUS_LIFECYCLE_ALWAYS_RESIDENT
+            ? canopus_tr(locale, CANOPUS_STR_LIFE_ALWAYS_RESIDENT)
+            : canopus_tr(locale, CANOPUS_STR_LIFE_PATCH_REBOOT));
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_VERSION_ROW));
+    writer_append_u32(&w, mod->version);
     canopus_text_writer_append(&w, "\n");
 
     /* available operations for THIS class — never a fake unload. */
-    canopus_text_writer_append(&w, "操作: ");
+    canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_OPS_ROW));
     if (canopus_manager_can_rollback(m, m->selected)) {
-        canopus_text_writer_append(&w, "[回滚] ");
+        canopus_text_writer_append(&w, canopus_tr(locale, CANOPUS_STR_TXT_OP_ROLLBACK));
     }
     if (canopus_manager_can_disable(m, m->selected)) {
-        canopus_text_writer_append(&w,
-                                   CLASS_REMOVABLE_ONLY(mod->lifecycle_class) ?
-                                   "[禁用] " : "[下次启动禁用] ");
+        canopus_text_writer_append(
+            &w, CLASS_REMOVABLE_ONLY(mod->lifecycle_class)
+                ? canopus_tr(locale, CANOPUS_STR_TXT_OP_DISABLE)
+                : canopus_tr(locale, CANOPUS_STR_TXT_OP_DISABLE_NEXT_BOOT));
     }
     if (canopus_manager_can_remove(m, m->selected)) {
-        canopus_text_writer_append(&w,
-                                   CLASS_REMOVABLE_ONLY(mod->lifecycle_class) ?
-                                   "[移除] " : "[移除并重启] ");
+        canopus_text_writer_append(
+            &w, CLASS_REMOVABLE_ONLY(mod->lifecycle_class)
+                ? canopus_tr(locale, CANOPUS_STR_TXT_OP_REMOVE)
+                : canopus_tr(locale, CANOPUS_STR_TXT_OP_REMOVE_REBOOT));
     }
     canopus_text_writer_append(&w, "\n");
     return w.truncated ? CANOPUS_TEXT_TRUNCATED : 0;

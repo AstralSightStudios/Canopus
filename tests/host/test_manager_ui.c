@@ -68,6 +68,7 @@ TEST(device_page_shows_identity)
     char buf[256];
     reset_transport();
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     canopus_manager_set_identity(&m, "xiaomi-band-10-pro-3.101.030",
                                  "3.101.030", "CONBINE_LTALM078", 5);
     CHECK(canopus_manager_render_device(&m, buf, sizeof(buf)) == 0);
@@ -82,6 +83,7 @@ TEST(device_page_shows_safe_mode)
     struct canopus_manager_model_v1 m;
     char buf[256];
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     canopus_manager_set_identity(&m, "tgt", "v", "b", 1);
     m.safe_mode = 1;
     CHECK(canopus_manager_render_device(&m, buf, sizeof(buf)) == 0);
@@ -95,6 +97,7 @@ TEST(module_list_lists_state)
     struct canopus_manager_model_v1 m;
     char buf[512];
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     add_resident(&m, "mod.bt");
     CHECK(canopus_manager_render_module_list(&m, buf, sizeof(buf)) == 0);
@@ -111,6 +114,7 @@ TEST(removable_detail_offers_disable_and_remove)
     struct canopus_manager_model_v1 m;
     char buf[512];
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     CHECK(canopus_manager_goto(&m, CANOPUS_MANAGER_VIEW_MODULE_DETAIL, 0) == 0);
     CHECK(canopus_manager_render_module_detail(&m, buf, sizeof(buf)) == 0);
@@ -127,6 +131,7 @@ TEST(resident_detail_has_no_fake_unload)
     struct canopus_manager_model_v1 m;
     char buf[512];
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_resident(&m, "mod.bt");
     CHECK(canopus_manager_goto(&m, CANOPUS_MANAGER_VIEW_MODULE_DETAIL, 0) == 0);
     CHECK(canopus_manager_render_module_detail(&m, buf, sizeof(buf)) == 0);
@@ -148,6 +153,7 @@ TEST(disable_sends_command_for_both_classes)
     struct canopus_manager_model_v1 m;
     reset_transport();
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     add_resident(&m, "mod.bt");
 
@@ -171,6 +177,7 @@ TEST(safe_mode_blocks_activation_ops)
     struct canopus_manager_model_v1 m;
     reset_transport();
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     add_resident(&m, "mod.bt");
     m.safe_mode = 1;
@@ -192,6 +199,7 @@ TEST(request_ids_are_monotonic_and_never_zero)
     uint32_t i;
     reset_transport();
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     /* each command gets a fresh, strictly increasing id starting at 1 */
     for (i = 0; i < 5; i++) {
@@ -208,6 +216,7 @@ TEST(remove_resident_returns_disallowed_until_reboot_semantics)
     struct canopus_manager_model_v1 m;
     reset_transport();
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     add_resident(&m, "mod.bt");
 
@@ -225,6 +234,7 @@ TEST(rollback_needs_previous_slot)
     struct canopus_manager_model_v1 m;
     reset_transport();
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");   /* has_previous = 1 */
     add_resident(&m, "mod.bt");       /* has_previous = 0 */
 
@@ -259,6 +269,7 @@ TEST(goto_rejects_bad_view_and_index)
 {
     struct canopus_manager_model_v1 m;
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     CHECK(canopus_manager_goto(&m, 999, 0) == -1);
     CHECK(canopus_manager_goto(&m, CANOPUS_MANAGER_VIEW_MODULE_DETAIL, 5) == -1);
@@ -270,6 +281,7 @@ TEST(render_truncation_reports_error)
     struct canopus_manager_model_v1 m;
     char small[8];
     canopus_manager_init(&m, fake_transport, 0);
+    m.locale = CANOPUS_LOCALE_ZH_CN;
     add_removable(&m, "mod.hello");
     /* A 8-byte buffer cannot hold the module list: the API must report the
      * truncation (CANOPUS_TEXT_TRUNCATED) instead of claiming success. */
@@ -303,6 +315,24 @@ TEST(render_never_writes_outside_buffer)
     CHECK(storage[15] == '\0');
 }
 
+TEST(default_locale_falls_back_to_english)
+{
+    struct canopus_manager_model_v1 m;
+    char buf[512];
+    canopus_manager_init(&m, fake_transport, 0);
+    canopus_manager_set_identity(&m, "tgt", "1.0", "b1", 5);
+    m.safe_mode = 1;
+    CHECK(canopus_manager_render_device(&m, buf, sizeof(buf)) == 0);
+    CHECK(strstr(buf, "== Canopus Manager ==") != 0);
+    CHECK(strstr(buf, "Target   : tgt") != 0);
+    CHECK(strstr(buf, "** Safe Mode **") != 0);
+    add_removable(&m, "mod.hello");
+    CHECK(canopus_manager_goto(&m, CANOPUS_MANAGER_VIEW_MODULE_DETAIL, 0) == 0);
+    CHECK(canopus_manager_render_module_detail(&m, buf, sizeof(buf)) == 0);
+    CHECK(strstr(buf, "Class    : Removable") != 0);
+    CHECK(strstr(buf, "[Disable]") != 0);
+}
+
 static const struct test_registry manager_tests[] = {
     { "device_page_shows_identity", device_page_shows_identity_wrapper },
     { "device_page_shows_safe_mode", device_page_shows_safe_mode_wrapper },
@@ -319,6 +349,7 @@ static const struct test_registry manager_tests[] = {
     { "goto_rejects_bad_view_and_index", goto_rejects_bad_view_and_index_wrapper },
     { "render_truncation_reports_error", render_truncation_reports_error_wrapper },
     { "render_never_writes_outside_buffer", render_never_writes_outside_buffer_wrapper },
+    { "default_locale_falls_back_to_english", default_locale_falls_back_to_english_wrapper },
 };
 #define MANAGER_TESTS_LEN (sizeof(manager_tests) / sizeof(manager_tests[0]))
 

@@ -38,6 +38,7 @@ PORTABLE_SRCS = \
 	../../manager/service/canopus_supervisor_connect.c \
 	../../manager/service/canopus_supervisor_services.c \
 	../../manager/package/canopus_installer_bundle.c \
+	../../manager/ui/canopus_i18n.c \
 	../../manager/ui/canopus_manager.c \
 	../../manager/ui/canopus_manager_native.c \
 	../../manager/native-app/canopus_manager_app.c \

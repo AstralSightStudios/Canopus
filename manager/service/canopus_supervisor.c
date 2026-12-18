@@ -1348,6 +1348,38 @@ static uint32_t render_v2_query_payload(
         return 4u;
     }
     if (req->command == CANOPUS_CMD_QUERY_DEVICE) {
+        uint32_t locale = CANOPUS_LOCALE_UNKNOWN;
+        if (sup->platform != 0 && sup->platform->get_property != 0) {
+            char prop[32];
+            int len = sup->platform->get_property(
+                sup->platform_cookie, "persist.locale", prop, sizeof(prop));
+            if (len <= 0) {
+                len = sup->platform->get_property(
+                    sup->platform_cookie, "ro.system.language", prop, sizeof(prop));
+            }
+            if (len > 0) {
+                locale = (len >= 2 && prop[0] == 'z' && prop[1] == 'h')
+                    ? CANOPUS_LOCALE_ZH_CN
+                    : CANOPUS_LOCALE_EN_US;
+            }
+        }
+        if (locale != CANOPUS_LOCALE_UNKNOWN &&
+            sup->platform != 0 && sup->platform->file_open != 0 &&
+            sup->platform->file_write != 0 && sup->platform->file_close != 0) {
+            static uint32_t last_synced_locale = CANOPUS_LOCALE_UNKNOWN;
+            if (locale != last_synced_locale) {
+                int fd = sup->platform->file_open(
+                    sup->platform_cookie, "/data/canopus/lang", CANOPUS_FS_WRITE);
+                if (fd >= 0) {
+                    const char *tag =
+                        (locale == CANOPUS_LOCALE_ZH_CN) ? "zh" : "en";
+                    (void)sup->platform->file_write(
+                        sup->platform_cookie, fd, tag, 2u);
+                    (void)sup->platform->file_close(sup->platform_cookie, fd);
+                    last_synced_locale = locale;
+                }
+            }
+        }
         canopus_memset(out, 0, CANOPUS_QUERY_DEVICE_SIZE);
         put_wire_u32(out, 0u, CANOPUS_QUERY_DEVICE_MAGIC);
         put_wire_u32(out, 4u, CANOPUS_QUERY_DEVICE_SIZE);
@@ -1357,7 +1389,7 @@ static uint32_t render_v2_query_payload(
         put_wire_u32(out, 20u, sup->safe_mode_reason);
         put_wire_u32(out, 24u, (uint32_t)sup->error_code);
         put_wire_u32(out, 28u, sup->flags);
-        put_wire_u32(out, 32u, 0u);
+        put_wire_u32(out, 32u, locale);
         if (sup->platform != 0 && sup->platform->target_id != 0) {
             canopus_memcpy(out + 36u, sup->platform->target_id,
                 canopus_strnlen(sup->platform->target_id, 47u));

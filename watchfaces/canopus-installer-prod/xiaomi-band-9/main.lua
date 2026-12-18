@@ -732,12 +732,48 @@ local function device_error()
     return reply and signed32(u32le(reply, CPC2_HEADER + 24)) or 0
 end
 
-local ERROR_HINTS = {
+local function detect_zh_lang()
+    if type(io) ~= "table" or type(io.open) ~= "function" then return false end
+    local function tag_is_zh(s)
+        local h = type(s) == "string" and s:match("^%s*([A-Za-z]+)")
+        return h and h:lower() == "zh" or false
+    end
+    local f = io.open("/data/canopus/lang", "rb")
+    if f then
+        local d = f:read("*a"); f:close()
+        if type(d) == "string" and #d > 0 then return tag_is_zh(d) end
+    end
+    f = io.open("/data/persist.db", "rb")
+    if f then
+        local d = f:read("*a"); f:close()
+        if type(d) == "string" then
+            local pos, last_tag = 1, nil
+            while true do
+                local s, e = d:find("persist.locale", pos, true)
+                if not s then break end
+                local tag = d:sub(e + 1, e + 64):match("([a-z][a-z]_[A-Z][A-Z])")
+                if tag then last_tag = tag end
+                pos = e + 1
+            end
+            if last_tag then return tag_is_zh(last_tag) end
+        end
+    end
+    return false
+end
+
+local IS_ZH = detect_zh_lang()
+local ERROR_HINTS = IS_ZH and {
     [-21] = "内存不足：模块镜像过大，请缩小模块体积",
     [-22] = "模块启动失败，已自动回退到上一版本",
     [-25] = "模块连续崩溃，已被安全隔离并停用",
     [-11] = "注册表数据异常，已自动保护",
     [-6]  = "模块加载失败，请检查模块与设备固件是否兼容",
+} or {
+    [-21] = "Out of memory: module image too large",
+    [-22] = "Module failed to start, rolled back",
+    [-25] = "Module crash-looped and was disabled",
+    [-11] = "Registry corrupted, protected automatically",
+    [-6]  = "Module load failed; check firmware compatibility",
 }
 
 local function execute_step(command, arg0)

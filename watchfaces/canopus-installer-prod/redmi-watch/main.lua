@@ -703,6 +703,284 @@ local installer_ui = (function()
 -- KernelSU-style secondary scrollable log view.
 local M = {}
 
+local function read_text_file(path)
+    if type(io) ~= "table" or type(io.open) ~= "function" then return nil end
+    local ok, f = pcall(io.open, path, "rb")
+    if not ok or not f then return nil end
+    local data = f:read("*a")
+    f:close()
+    return data
+end
+
+local function normalize_lang_tag(val)
+    if type(val) ~= "string" then return nil end
+    local head = val:match("^%s*([A-Za-z]+)")
+    if not head then return nil end
+    if head:lower() == "zh" then return "zh" end
+    return "en"
+end
+
+local function detect_lang()
+    local cached = read_text_file("/data/canopus/lang")
+    local lang = normalize_lang_tag(cached)
+    if lang then return lang end
+
+    -- Scan persist.db for the latest persist.locale value when readable.
+    local db = read_text_file("/data/persist.db")
+    if type(db) == "string" and #db > 0 then
+        local pos = 1
+        local last_tag = nil
+        while true do
+            local s, e = db:find("persist.locale", pos, true)
+            if not s then break end
+            local window = db:sub(e + 1, e + 64)
+            local tag = window:match("([a-z][a-z]_[A-Z][A-Z])") or
+                        window:match("([a-z][a-z]%-[A-Z][A-Z])")
+            if tag then last_tag = tag end
+            pos = e + 1
+        end
+        lang = normalize_lang_tag(last_tag)
+        if lang then return lang end
+    end
+
+    for _, prop_path in ipairs({ "/etc/build.prop", "/nv/app_nv.prop", "/misc/factory.prop" }) do
+        local prop = read_text_file(prop_path)
+        if type(prop) == "string" then
+            local val = prop:match("ro%.system%.language%s*=%s*([^\r\n]+)") or
+                        prop:match("persist%.locale%s*=%s*([^\r\n]+)")
+            lang = normalize_lang_tag(val)
+            if lang then return lang end
+        end
+    end
+    return "en"
+end
+
+local I18N = {
+    en = {
+        checking = "Checking",
+        install_canopus = "Install Canopus",
+        open_canopus = "Open Canopus",
+        clear_env = "Clear Env",
+        view_logs = "View Logs",
+        tap_again_confirm = "Tap again to confirm",
+        install_logs = "Install Logs",
+        back = "Back",
+        running_do_not_sleep = "Running, keep screen on",
+        back_home = "Back to Home",
+
+        -- Shared installer stages & messages
+        check_stage1 = "Checking stage-1 loader",
+        check_stage2 = "Checking stage-2 loader",
+        check_supervisor = "Checking Supervisor resource",
+        check_sup_format = "Checking Supervisor format & size",
+        read_mgr_icon = "Reading manager icon",
+        write_mgr_icon = "Writing manager icon",
+        create_mgr_dir = "Creating manager directory",
+        rewrite_mgr_icon = "Rewriting manager icon",
+        verify_mgr_icon = "Verifying manager icon",
+        prep_ext_dir = "Preparing module directory",
+        mgr_icon_ready = "Manager icon ready",
+        prep_boot_payload = "Preparing boot payload",
+        boot_payload_written = "Boot payload written",
+        read_dev_config = "Reading device install config",
+        recheck_sup_file = "Rechecking Supervisor file",
+        check_env_loaded = "Checking runtime environment",
+        verify_env_ready = "Verifying runtime ready",
+        sup_ready = "Supervisor ready (/dev/canopus)",
+        dev_exists_skip = "Found /dev/canopus, skipping load",
+        load_insmod = "Loading runtime (insmod)",
+        load_mw_exec = "Loading runtime (mw/exec)",
+        load_runtime = "Loading runtime",
+        no_canopus_dev = "/dev/canopus not found",
+        missing_res = "Missing resources",
+        load_fw_mismatch = "Load failed, check firmware version",
+        prep_boot_files = "Preparing boot files",
+        boot_files_checked = "Boot files verified",
+        partial_error = "Partial Error",
+
+        step_register_mgr = "Registering Manager",
+        step_publish_icon = "Publishing launcher icon",
+        step_restore_mods = "Restoring enabled modules",
+        step_register_pages = "Registering module pages",
+        step_update_apps = "Updating app list",
+        step_done = "%s done",
+        step_running = "%s...",
+        step_warn = "%s warning: %s",
+
+        err_26 = "Failed to publish module entry; check Manager",
+        err_21 = "Out of memory: module image too large",
+        err_22 = "Module failed to start, rolled back",
+        err_25 = "Module crash-looped and was disabled",
+        err_11 = "Registry corrupted, protected automatically",
+        err_6 = "Module load failed; check firmware compatibility",
+
+        start_failed = "Start Failed",
+        timer_unavail = "Timer unavailable",
+        log_timer_err = "Cannot start progress timer: %s",
+        exec_failed = "Exec Failed",
+        check_logs = "Check logs",
+        open_failed = "Open Failed",
+        log_open_err = "Cannot open Canopus Manager: %s",
+        install_blocked = "Install Blocked",
+        log_cand_rejected = "Stage-0 candidate address rejected.",
+        load_blocked = "Blocked",
+        cand_rejected = "Candidate rejected",
+        installing = "Installing",
+        target_fmt = "Target: %s",
+        install_done_msg = "Installed. Open 'Canopus Manager' from app list.",
+        install_done_warn_msg = "Manager ready with module warnings; check 'Canopus Manager'.",
+        clearing = "Clearing",
+        op_clear_data = "Action: remove /data/canopus",
+        removing_data = "Removing /data/canopus",
+        clear_cmd_failed = "Clear command failed",
+        data_removed = "/data/canopus removed",
+        cleared_reboot_msg = "Cleared. Reboot band before reinstalling.",
+        cleared_ready_msg = "Cleared. Ready to reinstall.",
+
+        fw_unsupported = "Unsupported FW",
+        unknown_ver = "Unknown",
+        ver_mismatch = "Version mismatch",
+        status_running = "Running",
+        status_not_installed = "Not Installed",
+        pkg_error = "Package Error",
+        res_incomplete = "Missing resources",
+        install_done_title = "Installed",
+        install_warn_title = "Installed (Warnings)",
+        warn_non_critical = "Non-critical warnings occurred; check Manager.",
+        status_mod_warn = "Check Manager",
+        log_back_hint = "Tap below to return home",
+        install_failed_title = "Install Failed",
+        failed_step_fmt = "Failed step: %s",
+        init_step = "Init",
+        reboot_retry_hint = "Please reboot band and retry",
+        reboot_retry_sub = "Reboot & retry",
+        clear_done_title = "Cleared",
+        need_reboot = "Reboot Needed",
+        env_cleared = "Env cleared",
+        clear_failed_title = "Clear Failed",
+    },
+    zh = {
+        checking = "检查中",
+        install_canopus = "安装 Canopus",
+        open_canopus = "打开 Canopus",
+        clear_env = "清理环境",
+        view_logs = "查看日志",
+        tap_again_confirm = "再次点击确认",
+        install_logs = "安装日志",
+        back = "返回",
+        running_do_not_sleep = "执行中，请勿熄屏",
+        back_home = "返回首页",
+
+        check_stage1 = "检查第一阶段加载资源",
+        check_stage2 = "检查第二阶段加载资源",
+        check_supervisor = "检查 Supervisor 资源",
+        check_sup_format = "检查 Supervisor 格式与大小",
+        read_mgr_icon = "读取并校验管理器图标",
+        write_mgr_icon = "写入管理器图标",
+        create_mgr_dir = "创建管理器资源目录",
+        rewrite_mgr_icon = "重新写入管理器图标",
+        verify_mgr_icon = "回读校验管理器图标",
+        prep_ext_dir = "准备外部模块安装目录",
+        mgr_icon_ready = "管理器图标已就绪",
+        prep_boot_payload = "准备固化启动载荷",
+        boot_payload_written = "固化启动载荷已写入",
+        read_dev_config = "读取设备安装配置",
+        recheck_sup_file = "复核 Supervisor 文件",
+        check_env_loaded = "检查运行环境是否已加载",
+        verify_env_ready = "确认运行环境已就绪",
+        sup_ready = "Supervisor 已就绪 (/dev/canopus)",
+        dev_exists_skip = "检测到 /dev/canopus 已存在，跳过加载",
+        load_insmod = "正在载入运行环境 (insmod)",
+        load_mw_exec = "正在载入运行环境 (mw/exec)",
+        load_runtime = "正在载入运行环境",
+        no_canopus_dev = "未检测到 /dev/canopus",
+        missing_res = "缺少安装资源",
+        load_fw_mismatch = "载入失败，请确认固件版本匹配",
+        prep_boot_files = "准备固化启动文件",
+        boot_files_checked = "固化启动文件已检查",
+        partial_error = "部分异常",
+
+        step_register_mgr = "注册管理器",
+        step_publish_icon = "发布桌面图标",
+        step_restore_mods = "加载已启用模块",
+        step_register_pages = "注册模块页面",
+        step_update_apps = "更新应用列表",
+        step_done = "%s完成",
+        step_running = "正在%s",
+        step_warn = "%s警告: %s",
+
+        err_26 = "模块桌面入口发布失败，可在管理器中查看",
+        err_21 = "内存不足：模块镜像过大，请缩小模块体积",
+        err_22 = "模块启动失败，已自动回退到上一版本",
+        err_25 = "模块连续崩溃，已被安全隔离并停用",
+        err_11 = "注册表数据异常，已自动保护",
+        err_6 = "模块加载失败，请检查模块与设备固件是否兼容",
+
+        start_failed = "启动失败",
+        timer_unavail = "定时器不可用",
+        log_timer_err = "无法启动进度显示: %s",
+        exec_failed = "执行失败",
+        check_logs = "查看日志排查",
+        open_failed = "打开失败",
+        log_open_err = "无法打开 Canopus 管理器: %s",
+        install_blocked = "已阻止安装",
+        log_cand_rejected = "当前 stage-0 候选地址已被拒绝，禁止加载。",
+        load_blocked = "禁止加载",
+        cand_rejected = "候选地址已拒",
+        installing = "正在安装",
+        target_fmt = "目标: %s",
+        install_done_msg = "安装完成，请从应用列表打开「Canopus 管理器」",
+        install_done_warn_msg = "管理器已就绪，部分模块加载异常，请打开「Canopus 管理器」查看",
+        clearing = "正在清理",
+        op_clear_data = "操作: 清理 /data/canopus",
+        removing_data = "正在删除 /data/canopus",
+        clear_cmd_failed = "清理命令执行失败",
+        data_removed = "/data/canopus 已移除",
+        cleared_reboot_msg = "环境已清理，请重启手环后再重新安装",
+        cleared_ready_msg = "环境已清理，可直接重新安装",
+
+        fw_unsupported = "固件不支持",
+        unknown_ver = "未知版本",
+        ver_mismatch = "版本不匹配",
+        status_running = "运行中",
+        status_not_installed = "未安装",
+        pkg_error = "安装包异常",
+        res_incomplete = "资源不完整",
+        install_done_title = "安装完成",
+        install_warn_title = "安装完成（有警告）",
+        warn_non_critical = "部分非关键步骤存在警告，可进入管理器排查。",
+        status_mod_warn = "请进管理器排查",
+        log_back_hint = "可点击下方按钮返回首页",
+        install_failed_title = "安装失败",
+        failed_step_fmt = "失败步骤: %s",
+        init_step = "初始化",
+        reboot_retry_hint = "请重启手环后再试",
+        reboot_retry_sub = "请重启后重试",
+        clear_done_title = "清理完成",
+        need_reboot = "需重启",
+        env_cleared = "环境已清理",
+        clear_failed_title = "清理失败",
+    },
+}
+
+M.lang = detect_lang()
+
+function M.tr(key, ...)
+    local dict = I18N[M.lang] or I18N.en
+    local tpl = dict[key] or I18N.en[key] or tostring(key)
+    if select("#", ...) > 0 then
+        local ok, formatted = pcall(string.format, tpl, ...)
+        if ok then return formatted end
+    end
+    return tpl
+end
+
+function M.refresh_lang()
+    local cached = normalize_lang_tag(read_text_file("/data/canopus/lang"))
+    if cached then M.lang = cached end
+    return M.lang
+end
+
 local STATUS_THEMES = {
     idle = { bg = 0x676767, sub = 0xe2e2e2, asset = "status_idle.bin" },
     ok = { bg = 0x1da362, sub = 0xc6e8d8, asset = "status_ok.bin" },
@@ -952,7 +1230,7 @@ function M.create(lvgl, opts)
     local text_col_w = layout.text_col_w
     local status_title = lvgl.Label(status_card, {
         text_font = make_font(layout.title_font, true),
-        text = "检查中",
+        text = M.tr("checking"),
         text_color = 0xffffff,
         w = text_col_w,
         align = pos(layout.text_x, layout.title_y),
@@ -992,9 +1270,9 @@ function M.create(lvgl, opts)
         }
     end
 
-    local install_row = create_action_row(install_y, "安装 Canopus", 0xffffff)
-    local clear_row = create_action_row(clear_y, "清理环境", 0xff5c5c)
-    local log_row = create_action_row(log_y, "查看日志", 0xffffff)
+    local install_row = create_action_row(install_y, M.tr("install_canopus"), 0xffffff)
+    local clear_row = create_action_row(clear_y, M.tr("clear_env"), 0xff5c5c)
+    local log_row = create_action_row(log_y, M.tr("view_logs"), 0xffffff)
     log_row.enabled = false
     log_row.title:set { text_color = 0x666666 }
 
@@ -1016,7 +1294,7 @@ function M.create(lvgl, opts)
         clear_armed = false
         clear_row.obj:set { bg_color = 0x222222 }
         clear_row.title:set {
-            text = "清理环境",
+            text = M.tr("clear_env"),
             text_color = clear_row.enabled and clear_row.default_color or 0x666666,
         }
     end
@@ -1025,7 +1303,7 @@ function M.create(lvgl, opts)
         cancel_clear_timer()
         clear_armed = true
         clear_row.obj:set { bg_color = 0x3b2316 }
-        clear_row.title:set { text = "再次点击确认", text_color = 0xffbd44 }
+        clear_row.title:set { text = M.tr("tap_again_confirm"), text_color = 0xffbd44 }
         if type(lvgl.Timer) == "function" then
             local ok, created = pcall(lvgl.Timer, {
                 period = CLEAR_CONFIRM_MS,
@@ -1071,7 +1349,7 @@ function M.create(lvgl, opts)
     if FLAG.SCROLLABLE then log_page:clear_flag(FLAG.SCROLLABLE) end
     if FLAG.HIDDEN then log_page:add_flag(FLAG.HIDDEN) end
 
-    local log_title = create_header(log_page, "安装日志", false)
+    local log_title = create_header(log_page, M.tr("install_logs"), false)
 
     local scroll_y = layout.scroll_y
     local scroll_h = layout.scroll_h
@@ -1110,7 +1388,7 @@ function M.create(lvgl, opts)
     if FLAG.CLICKABLE then log_back_btn:add_flag(FLAG.CLICKABLE) end
     local log_back_label = lvgl.Label(log_back_btn, {
         text_font = make_font(layout.back_font, true),
-        text = "返回",
+        text = M.tr("back"),
         text_color = 0xffffff,
         align = ALIGN.CENTER or 0,
     })
@@ -1167,6 +1445,16 @@ function M.create(lvgl, opts)
     local api = {
         rootbase = rootbase,
         wide = wide,
+        tr = M.tr,
+        refresh_lang = function()
+            local prev = M.lang
+            local cur = M.refresh_lang()
+            if cur ~= prev then
+                clear_row.title:set { text = M.tr("clear_env") }
+                log_row.title:set { text = M.tr("view_logs") }
+            end
+            return cur
+        end,
     }
 
     function api.set_status(kind, title_text, sub_text)
@@ -1201,7 +1489,7 @@ function M.create(lvgl, opts)
         elseif not clear_armed then
             clear_row.obj:set { bg_color = 0x222222 }
             clear_row.title:set {
-                text = "清理环境",
+                text = M.tr("clear_env"),
                 text_color = clear_row.enabled and clear_row.default_color or 0x666666,
             }
         end
@@ -1233,11 +1521,11 @@ function M.create(lvgl, opts)
         log_busy = busy and true or false
         if log_busy then
             log_back_btn:set { bg_color = 0x1a1a1a }
-            log_back_label:set { text = "执行中，请勿熄屏", text_color = 0x777777 }
+            log_back_label:set { text = M.tr("running_do_not_sleep"), text_color = 0x777777 }
             if FLAG.CLICKABLE then log_back_btn:clear_flag(FLAG.CLICKABLE) end
         else
             log_back_btn:set { bg_color = 0x222222 }
-            log_back_label:set { text = "返回首页", text_color = 0xffffff }
+            log_back_label:set { text = M.tr("back_home"), text_color = 0xffffff }
             if FLAG.CLICKABLE then log_back_btn:add_flag(FLAG.CLICKABLE) end
         end
     end
@@ -1463,12 +1751,16 @@ local function device_error()
     return reply and signed32(u32le(reply, CPC2_HEADER + 24)) or 0
 end
 
+local function tr(key, ...)
+    return installer_ui.tr(key, ...)
+end
+
 local ERROR_HINTS = {
-    [-21] = "内存不足：模块镜像过大，请缩小模块体积",
-    [-22] = "模块启动失败，已自动回退到上一版本",
-    [-25] = "模块连续崩溃，已被安全隔离并停用",
-    [-11] = "注册表数据异常，已自动保护",
-    [-6]  = "模块加载失败，请检查模块与设备固件是否兼容",
+    [-21] = tr("err_21"),
+    [-22] = tr("err_22"),
+    [-25] = tr("err_25"),
+    [-11] = tr("err_11"),
+    [-6]  = tr("err_6"),
 }
 
 local function execute_step(command, arg0)
@@ -1488,15 +1780,15 @@ end
 -- third-party module fails activation during restore.
 local steps = {
     { command = CMD_INSTALL, arg0 = 0,
-      progress = "注册管理器", critical = true },
+      progress = tr("step_register_mgr"), critical = true },
     { command = CMD_INSTALL, arg0 = 2,
-      progress = "发布桌面图标", critical = true },
+      progress = tr("step_publish_icon"), critical = true },
     { command = CMD_RESTORE_AFTER_BOOT, arg0 = 0,
-      progress = "加载已启用模块", critical = false },
+      progress = tr("step_restore_mods"), critical = false },
     { command = CMD_INSTALL, arg0 = 1,
-      progress = "注册模块页面", critical = false },
+      progress = tr("step_register_pages"), critical = false },
     { command = CMD_INSTALL, arg0 = 2,
-      progress = "更新应用列表", critical = false },
+      progress = tr("step_update_apps"), critical = false },
 }
 
 local loader = staged_loader.create({
@@ -1525,8 +1817,8 @@ local function open_manager()
 end
 
 local function primary_label()
-    if primary_mode == "open" then return "打开 Canopus" end
-    return "安装 Canopus"
+    if primary_mode == "open" then return tr("open_canopus") end
+    return tr("install_canopus")
 end
 
 local function update_rows()
@@ -1544,10 +1836,10 @@ local function start_operation(name, work)
     if not ok then
         operation = nil
         primary_mode = "disabled"
-        ui.set_log_title("启动失败")
-        ui.append_log("无法启动进度显示: " .. tostring(message), "err")
+        ui.set_log_title(tr("start_failed"))
+        ui.append_log(tr("log_timer_err", tostring(message)), "err")
         ui.set_log_busy(false)
-        ui.set_status("err", "执行失败", "查看日志排查")
+        ui.set_status("err", tr("exec_failed"), tr("check_logs"))
         update_rows()
         return false
     end
@@ -1559,39 +1851,39 @@ local function click_install()
     if primary_mode == "open" then
         local ok, message = open_manager()
         if not ok then
-            ui.open_log("打开失败", not ui.has_logs())
+            ui.open_log(tr("open_failed"), not ui.has_logs())
             ui.set_log_busy(false)
-            ui.append_log("无法打开 Canopus 管理器: " .. tostring(message), "err")
+            ui.append_log(tr("log_open_err", tostring(message)), "err")
             update_rows()
         end
         return
     end
     module_warning = nil
-    ui.open_log("正在安装", true)
+    ui.open_log(tr("installing"), true)
     ui.set_log_busy(true)
     ui.append_log("Canopus " .. VERSION_LABEL, "dim")
-    ui.append_log("目标: " .. tostring(target_id), "dim")
+    ui.append_log(tr("target_fmt", tostring(target_id)), "dim")
     start_operation("run", function()
         if loader.device_status() == "DEVICE_REJECTED" then
             error("stage-0 candidate rejected", 0)
         end
-        checkpoint("复核 Supervisor 文件")
+        checkpoint(tr("recheck_sup_file"))
         check(loader.verify_supervisor())
-        checkpoint("检查运行环境是否已载入")
+        checkpoint(tr("check_env_loaded"))
         if not supervisor_present() then
-            checkpoint("正在载入运行环境 (mw/exec)")
+            checkpoint(tr("load_mw_exec"))
             local loaded, load_error = loader.load_supervisor()
             check(loaded and supervisor_present(),
-                tostring(load_error or "未检测到 /dev/canopus"))
-            checkpoint("Supervisor 已就绪 (/dev/canopus)", "ok")
+                tostring(load_error or tr("no_canopus_dev")))
+            checkpoint(tr("sup_ready"), "ok")
         else
-            checkpoint("检测到 /dev/canopus 已存在，跳过载入", "ok")
+            checkpoint(tr("dev_exists_skip"), "ok")
         end
-        checkpoint("准备管理器图标")
+        checkpoint(tr("read_mgr_icon"))
         check(stage_manager_icon())
-        checkpoint("管理器图标已就绪", "ok")
+        checkpoint(tr("mgr_icon_ready"), "ok")
         for _, step in ipairs(steps) do
-            checkpoint("正在" .. step.progress)
+            checkpoint(tr("step_running", step.progress))
             local ok, message = execute_step(step.command, step.arg0)
             if not ok then
                 if step.critical then
@@ -1600,30 +1892,30 @@ local function click_install()
                     print("[canopus-installer-prod:redmi-watch] non-critical step failed: "
                         .. tostring(message))
                     module_warning = message
-                    checkpoint(step.progress .. "警告: " .. tostring(message), "warn")
+                    checkpoint(tr("step_warn", step.progress, tostring(message)), "warn")
                 end
             else
-                checkpoint(step.progress .. "完成", "ok")
+                checkpoint(tr("step_done", step.progress), "ok")
             end
         end
-        return "安装完成，请从应用列表打开「Canopus 管理器」"
+        return tr("install_done_msg")
     end)
 end
 
 local function click_clear()
     if operation or not resources_available then return end
-    ui.open_log("正在清理", true)
+    ui.open_log(tr("clearing"), true)
     ui.set_log_busy(true)
     ui.append_log("Canopus " .. VERSION_LABEL, "dim")
-    ui.append_log("操作: 清理 /data/canopus", "dim")
+    ui.append_log(tr("op_clear_data"), "dim")
     start_operation("clear", function()
-        checkpoint("正在删除 /data/canopus")
-        check(run("rm -rf /data/canopus"), "清理命令执行失败")
-        checkpoint("/data/canopus 已移除", "ok")
+        checkpoint(tr("removing_data"))
+        check(run("rm -r /data/canopus"), tr("clear_cmd_failed"))
+        checkpoint(tr("data_removed"), "ok")
         if supervisor_present() then
-            return "环境已清理，请重启手表后再重新安装"
+            return tr("cleared_reboot_msg")
         end
-        return "环境已清理，可直接重新安装"
+        return tr("cleared_ready_msg")
     end)
 end
 
@@ -1635,8 +1927,8 @@ ui = installer_ui.create(lvgl, {
 })
 
 if not resources_available then
-    ui.set_status("err", "固件不支持", firmware_version or "未知版本")
-    ui.set_install_row("安装 Canopus", false)
+    ui.set_status("err", tr("fw_unsupported"), firmware_version or tr("unknown_ver"))
+    ui.set_install_row(tr("install_canopus"), false)
     ui.set_clear_enabled(false)
     ui.set_log_enabled(false)
     return
@@ -1654,39 +1946,39 @@ end, function(success, message)
     if completed == "run" then
         if success then
             primary_mode = "open"
-            ui.set_log_title("安装完成")
+            ui.set_log_title(tr("install_done_title"))
             if module_warning then
-                ui.append_log("部分非关键步骤存在警告，可进入管理器排查。", "warn")
-                ui.set_status("warn", "部分异常", "请进管理器排查")
+                ui.append_log(tr("warn_non_critical"), "warn")
+                ui.set_status("warn", tr("partial_error"), tr("status_mod_warn"))
             else
-                ui.set_status("ok", "运行中", VERSION_LABEL)
+                ui.set_status("ok", tr("status_running"), VERSION_LABEL)
             end
             ui.append_log(tostring(message), "ok")
-            ui.append_log("可点击下方按钮返回首页", "dim")
+            ui.append_log(tr("log_back_hint"), "dim")
         else
             primary_mode = "disabled"
-            ui.set_log_title("安装失败")
-            ui.append_log("失败步骤: " .. tostring(current_step or "初始化"), "err")
+            ui.set_log_title(tr("install_failed_title"))
+            ui.append_log(tr("failed_step_fmt", tostring(current_step or tr("init_step"))), "err")
             ui.append_log(tostring(message), "err")
-            ui.append_log("请重启手表后再试", "warn")
-            ui.set_status("err", "安装失败", "请重启后重试")
+            ui.append_log(tr("reboot_retry_hint"), "warn")
+            ui.set_status("err", tr("install_failed_title"), tr("reboot_retry_sub"))
         end
     elseif completed == "clear" then
         if success then
-            ui.set_log_title("清理完成")
+            ui.set_log_title(tr("clear_done_title"))
             ui.append_log(tostring(message), "ok")
             if supervisor_present() then
                 primary_mode = "disabled"
-                ui.set_status("warn", "需重启", "环境已清理")
+                ui.set_status("warn", tr("need_reboot"), tr("env_cleared"))
             else
                 primary_mode = "install"
-                ui.set_status("idle", "未安装", VERSION_LABEL)
+                ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
             end
         else
-            ui.set_log_title("清理失败")
+            ui.set_log_title(tr("clear_failed_title"))
             ui.append_log(tostring(message), "err")
             primary_mode = supervisor_present() and "open" or "install"
-            ui.set_status("err", "清理失败", "查看日志排查")
+            ui.set_status("err", tr("clear_failed_title"), tr("check_logs"))
         end
     end
     update_rows()
@@ -1699,9 +1991,9 @@ end)
 
 if supervisor_present() then
     primary_mode = "open"
-    ui.set_status("ok", "运行中", VERSION_LABEL)
+    ui.set_status("ok", tr("status_running"), VERSION_LABEL)
 else
     primary_mode = "install"
-    ui.set_status("idle", "未安装", VERSION_LABEL)
+    ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
 end
 update_rows()

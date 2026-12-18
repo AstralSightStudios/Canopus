@@ -134,6 +134,7 @@ for s in \
     manager/protocol/canopus_protocol.c \
     manager/client/canopus_client.c \
     manager/package/canopus_installer_bundle.c \
+    manager/ui/canopus_i18n.c \
     manager/ui/canopus_manager.c \
     manager/ui/canopus_manager_native.c \
     runtime/ui/canopus_ui.c \
@@ -165,6 +166,8 @@ for s in \
     # flash-HAL writer enabled, Band 11 4.100.155/.179 exceed their file budget otherwise.
     [ "$s" != manager/service/canopus_supervisor_boot.c ] || SOURCE_FLAGS="-Oz"
     [ "$s" != manager/service/canopus_supervisor_platform.c ] || SOURCE_FLAGS="-Oz"
+    [ "$s" != manager/ui/canopus_i18n.c ] || SOURCE_FLAGS="-Oz"
+    [ "$s" != manager/ui/canopus_manager_native.c ] || SOURCE_FLAGS="-Oz"
     # The Band 10 and Band 9 Pro platform and runtime fit the existing file/resident budgets at -Oz
     case "$PROD_FAMILY" in
         xiaomi-band-10|xiaomi-band-9-pro|xiaomi-band-10-pro) SOURCE_FLAGS="-Oz" ;;
@@ -187,6 +190,7 @@ ld.lld -r -T "$ROOT/scripts/canopus_supervisor_sections.ld" \
     "$OUT/canopus_protocol.o" \
     "$OUT/canopus_client.o" \
     "$OUT/canopus_installer_bundle.o" \
+    "$OUT/canopus_i18n.o" \
     "$OUT/canopus_manager.o" \
     "$OUT/canopus_manager_native.o" \
     "$OUT/canopus_ui.o" \

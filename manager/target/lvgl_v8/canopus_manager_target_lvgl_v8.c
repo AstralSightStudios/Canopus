@@ -642,6 +642,7 @@ static int target_refresh_model(void)
     manager_model.error_code = device.error_code;
     manager_model.supervisor_flags = device.flags;
     manager_model.reported_module_count = device.module_count;
+    manager_model.locale = device.locale;
     manager_model.module_query_error = 0;
     manager_model.module_query_error_slot = 0u;
     manager_model.module_count = 0u;
