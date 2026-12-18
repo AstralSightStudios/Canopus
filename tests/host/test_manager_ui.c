@@ -364,6 +364,7 @@ TEST(zh_tw_and_ja_jp_locales_render_correctly)
 }
 
 static FILE *g_pack_fp = 0;
+static int g_pack_open_ok = 0;
 
 static int host_pack_open(void *cookie, const char *path, uint32_t flags)
 {
@@ -373,7 +374,14 @@ static int host_pack_open(void *cookie, const char *path, uint32_t flags)
         return -1;
     }
     g_pack_fp = fopen("../../watchfaces/canopus-installer/canopus_i18n.bin", "rb");
-    return g_pack_fp != 0 ? 1 : -1;
+    if (g_pack_fp == 0) {
+        g_pack_fp = fopen("watchfaces/canopus-installer/canopus_i18n.bin", "rb");
+    }
+    if (g_pack_fp != 0) {
+        g_pack_open_ok++;
+        return 1;
+    }
+    return -1;
 }
 
 static int host_pack_read(void *cookie, int fd, void *buf, uint32_t size)
@@ -397,19 +405,24 @@ static int host_pack_close(void *cookie, int fd)
 
 TEST(demand_loaded_i18n_pack_works_for_all_locales)
 {
+    g_pack_open_ok = 0;
     canopus_i18n_load(CANOPUS_LOCALE_EN_US, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK(g_pack_open_ok == 1);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_EN_US, CANOPUS_STR_ACT_DEVICE_INFO), "Device Info") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_EN_US, CANOPUS_STR_TITLE_DEVICE_INFO), "Device Info") == 0);
 
     canopus_i18n_load(CANOPUS_LOCALE_ZH_CN, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK(g_pack_open_ok == 2);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_CN, CANOPUS_STR_ACT_DEVICE_INFO), "设备信息") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_CN, CANOPUS_STR_TITLE_DEVICE_INFO), "设备信息") == 0);
 
     canopus_i18n_load(CANOPUS_LOCALE_ZH_TW, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK(g_pack_open_ok == 3);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_TW, CANOPUS_STR_ACT_DEVICE_INFO), "裝置資訊") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_TW, CANOPUS_STR_TITLE_DEVICE_INFO), "裝置資訊") == 0);
 
     canopus_i18n_load(CANOPUS_LOCALE_JA_JP, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK(g_pack_open_ok == 4);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_JA_JP, CANOPUS_STR_ACT_DEVICE_INFO), "デバイス情報") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_JA_JP, CANOPUS_STR_TITLE_DEVICE_INFO), "デバイス情報") == 0);
 }

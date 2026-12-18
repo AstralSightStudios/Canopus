@@ -359,6 +359,10 @@ struct canopus_supervisor_v1 {
     /* platform hooks (see canopus_supervisor_platform.h) */
     const struct canopus_sup_platform_v1 *platform;
     void *platform_cookie;
+    /* Detected system locale cache and i18n pack load state. */
+    uint32_t locale;
+    uint32_t synced_locale;
+    uint8_t  i18n_load_attempted;
 };
 
 uint32_t canopus_supervisor_upload(struct canopus_supervisor_v1 *sup,

@@ -758,21 +758,26 @@ local function detect_lang()
     end
     f = io.open("/data/persist.db", "rb")
     if f then
-        local d = f:read("*a"); f:close()
-        if type(d) == "string" then
-            local pos, last_tag = 1, nil
+        local carry, last_tag = "", nil
+        while true do
+            local chunk = f:read(4096)
+            if type(chunk) ~= "string" or #chunk == 0 then break end
+            local buf = carry .. chunk
+            local pos = 1
             while true do
-                local s, e = d:find("persist.locale", pos, true)
+                local s, e = buf:find("persist.locale", pos, true)
                 if not s then break end
-                local win = d:sub(e + 1, e + 64)
+                local win = buf:sub(e + 1, e + 64)
                 local tag = win:match("([a-z][a-z]_[A-Z][A-Z])") or
                             win:match("([a-z][a-z]%-[A-Za-z][A-Za-z%-]*)")
                 if tag then last_tag = tag end
                 pos = e + 1
             end
-            local lang = norm_tag(last_tag)
-            if lang then return lang end
+            carry = (#buf > 96) and buf:sub(-96) or buf
         end
+        f:close()
+        local lang = norm_tag(last_tag)
+        if lang then return lang end
     end
     return "en"
 end

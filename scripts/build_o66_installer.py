@@ -84,9 +84,8 @@ def bundle_resources(output, sources):
         if 'manager_icon.bin' in resources and resources['manager_icon.bin'] != icon:
             raise ValueError('manager icon differs between installer targets')
         resources['manager_icon.bin'] = icon
-    resources['canopus_i18n.bin'] = (
-        Path(__file__).resolve().parents[1] / 'watchfaces/canopus-installer/canopus_i18n.bin'
-    ).read_bytes()
+    import build_i18n_pack
+    resources['canopus_i18n.bin'] = build_i18n_pack.build_pack_bytes()
     resources.update(generate_installer_ui_assets.generate_assets('narrow'))
     out = Path(output)
     out.mkdir(parents=True, exist_ok=True)

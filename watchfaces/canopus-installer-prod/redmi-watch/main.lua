@@ -734,22 +734,32 @@ local function detect_lang()
     local lang = normalize_lang_tag(cached)
     if lang then return lang end
 
-    -- Scan persist.db for the latest persist.locale value when readable.
-    local db = read_text_file("/data/persist.db")
-    if type(db) == "string" and #db > 0 then
-        local pos = 1
-        local last_tag = nil
-        while true do
-            local s, e = db:find("persist.locale", pos, true)
-            if not s then break end
-            local window = db:sub(e + 1, e + 64)
-            local tag = window:match("([a-z][a-z]_[A-Z][A-Z])") or
-                        window:match("([a-z][a-z]%-[A-Za-z][A-Za-z%-]*)")
-            if tag then last_tag = tag end
-            pos = e + 1
+    -- Stream persist.db in small chunks so large files do not spike Lua RAM.
+    if type(io) == "table" and type(io.open) == "function" then
+        local ok, f = pcall(io.open, "/data/persist.db", "rb")
+        if ok and f then
+            local carry = ""
+            local last_tag = nil
+            while true do
+                local chunk = f:read(4096)
+                if type(chunk) ~= "string" or #chunk == 0 then break end
+                local buf = carry .. chunk
+                local pos = 1
+                while true do
+                    local s, e = buf:find("persist.locale", pos, true)
+                    if not s then break end
+                    local window = buf:sub(e + 1, e + 64)
+                    local tag = window:match("([a-z][a-z]_[A-Z][A-Z])") or
+                                window:match("([a-z][a-z]%-[A-Za-z][A-Za-z%-]*)")
+                    if tag then last_tag = tag end
+                    pos = e + 1
+                end
+                carry = (#buf > 96) and buf:sub(-96) or buf
+            end
+            f:close()
+            lang = normalize_lang_tag(last_tag)
+            if lang then return lang end
         end
-        lang = normalize_lang_tag(last_tag)
-        if lang then return lang end
     end
 
     for _, prop_path in ipairs({ "/etc/build.prop", "/nv/app_nv.prop", "/misc/factory.prop" }) do
@@ -1194,9 +1204,9 @@ function M.tr(key, ...)
     return tpl
 end
 
+-- Inactive language tables are discarded at load time to save RAM, so
+-- runtime language changes take effect on the next installer launch.
 function M.refresh_lang()
-    local cached = normalize_lang_tag(read_text_file("/data/canopus/lang"))
-    if cached and I18N[cached] then M.lang = cached end
     return M.lang
 end
 
@@ -1204,7 +1214,7 @@ function M.stage_i18n_pack(script_path)
     if type(io) ~= "table" or type(io.open) ~= "function" then return true end
     local src = read_text_file((script_path or "") .. "canopus_i18n.bin")
     if type(src) ~= "string" or #src < 12 then
-        return true
+        return false, "missing canopus_i18n.bin"
     end
     local dst_path = "/data/canopus/i18n.bin"
     if read_text_file(dst_path) == src then

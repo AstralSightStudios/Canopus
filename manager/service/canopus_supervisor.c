@@ -488,6 +488,94 @@ int canopus_supervisor_register_descriptor(
     return -1;
 }
 
+static char sup_ascii_lower(char c)
+{
+    return (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+}
+
+static uint32_t sup_detect_locale(const struct canopus_supervisor_v1 *sup)
+{
+    char prop[32];
+    int len;
+    if (sup->platform == 0 || sup->platform->get_property == 0) {
+        return CANOPUS_LOCALE_UNKNOWN;
+    }
+    len = sup->platform->get_property(
+        sup->platform_cookie, "persist.locale", prop, sizeof(prop));
+    if (len <= 0) {
+        len = sup->platform->get_property(
+            sup->platform_cookie, "ro.system.language", prop, sizeof(prop));
+    }
+    if (len <= 0) {
+        return CANOPUS_LOCALE_UNKNOWN;
+    }
+    if (len >= 2 && sup_ascii_lower(prop[0]) == 'j' && sup_ascii_lower(prop[1]) == 'a') {
+        return CANOPUS_LOCALE_JA_JP;
+    }
+    if (len >= 2 && sup_ascii_lower(prop[0]) == 'z' && sup_ascii_lower(prop[1]) == 'h') {
+        if (len >= 5 && (prop[2] == '_' || prop[2] == '-')) {
+            char c3 = sup_ascii_lower(prop[3]);
+            char c4 = sup_ascii_lower(prop[4]);
+            if ((c3 == 't' && c4 == 'w') ||
+                (c3 == 'h' && c4 == 'k') ||
+                (c3 == 'm' && c4 == 'o')) {
+                return CANOPUS_LOCALE_ZH_TW;
+            }
+            if (len >= 7 && c3 == 'h' && c4 == 'a' &&
+                sup_ascii_lower(prop[5]) == 'n' &&
+                sup_ascii_lower(prop[6]) == 't') {
+                return CANOPUS_LOCALE_ZH_TW;
+            }
+        }
+        return CANOPUS_LOCALE_ZH_CN;
+    }
+    return CANOPUS_LOCALE_EN_US;
+}
+
+static void sup_sync_i18n(struct canopus_supervisor_v1 *sup, uint32_t locale)
+{
+    if (sup->platform == 0) {
+        sup->locale = locale;
+        return;
+    }
+    if (locale != CANOPUS_LOCALE_UNKNOWN &&
+        locale != sup->synced_locale &&
+        sup->platform->file_open != 0 &&
+        sup->platform->file_write != 0 &&
+        sup->platform->file_close != 0) {
+        int fd = sup->platform->file_open(
+            sup->platform_cookie, "/data/canopus/lang", CANOPUS_FS_WRITE);
+        if (fd >= 0) {
+            const char *tag = "en";
+            if (locale == CANOPUS_LOCALE_ZH_CN) {
+                tag = "zh";
+            } else if (locale == CANOPUS_LOCALE_ZH_TW) {
+                tag = "tw";
+            } else if (locale == CANOPUS_LOCALE_JA_JP) {
+                tag = "ja";
+            }
+            (void)sup->platform->file_write(
+                sup->platform_cookie, fd, tag, 2u);
+            (void)sup->platform->file_close(sup->platform_cookie, fd);
+            sup->synced_locale = locale;
+        }
+    }
+    if ((!sup->i18n_load_attempted || locale != sup->locale) &&
+        sup->platform->file_open != 0 &&
+        sup->platform->file_read != 0 &&
+        sup->platform->file_close != 0) {
+        canopus_i18n_load(
+            locale,
+            sup->platform->file_open,
+            sup->platform->file_read,
+            sup->platform->file_close,
+            sup->platform_cookie,
+            CANOPUS_FS_READ);
+        sup->i18n_load_attempted = 1u;
+    }
+    sup->locale = locale;
+}
+
 int canopus_supervisor_init(struct canopus_supervisor_v1 *sup,
                             uint32_t framework_revision,
                             const struct canopus_sup_platform_v1 *platform,
@@ -506,6 +594,7 @@ int canopus_supervisor_init(struct canopus_supervisor_v1 *sup,
     sup->last_kind = 0; /* no CPC2 response pending */
     canopus_pending_init(&sup->pending);
     canopus_supervisor_services_bind(sup);
+    sup_sync_i18n(sup, sup_detect_locale(sup));
     return 0;
 }
 
@@ -1349,70 +1438,9 @@ static uint32_t render_v2_query_payload(
         return 4u;
     }
     if (req->command == CANOPUS_CMD_QUERY_DEVICE) {
-        uint32_t locale = CANOPUS_LOCALE_UNKNOWN;
-        if (sup->platform != 0 && sup->platform->get_property != 0) {
-            char prop[32];
-            int len = sup->platform->get_property(
-                sup->platform_cookie, "persist.locale", prop, sizeof(prop));
-            if (len <= 0) {
-                len = sup->platform->get_property(
-                    sup->platform_cookie, "ro.system.language", prop, sizeof(prop));
-            }
-            if (len > 0) {
-                if (len >= 2 && prop[0] == 'j' && prop[1] == 'a') {
-                    locale = CANOPUS_LOCALE_JA_JP;
-                } else if (len >= 2 && prop[0] == 'z' && prop[1] == 'h') {
-                    int is_hant = 0;
-                    if (len >= 5 && (prop[2] == '_' || prop[2] == '-')) {
-                        char c3 = prop[3], c4 = prop[4];
-                        if (((c3 == 'T' || c3 == 't') && (c4 == 'W' || c4 == 'w')) ||
-                            ((c3 == 'H' || c3 == 'h') && (c4 == 'K' || c4 == 'k')) ||
-                            ((c3 == 'M' || c3 == 'm') && (c4 == 'O' || c4 == 'o'))) {
-                            is_hant = 1;
-                        } else if (len >= 7 && (c3 == 'H' || c3 == 'h') &&
-                                   prop[4] == 'a' && prop[5] == 'n' && prop[6] == 't') {
-                            is_hant = 1;
-                        }
-                    }
-                    locale = is_hant ? CANOPUS_LOCALE_ZH_TW : CANOPUS_LOCALE_ZH_CN;
-                } else {
-                    locale = CANOPUS_LOCALE_EN_US;
-                }
-            }
-        }
-        if (locale != CANOPUS_LOCALE_UNKNOWN &&
-            sup->platform != 0 && sup->platform->file_open != 0 &&
-            sup->platform->file_write != 0 && sup->platform->file_close != 0) {
-            static uint32_t last_synced_locale = CANOPUS_LOCALE_UNKNOWN;
-            if (locale != last_synced_locale) {
-                int fd = sup->platform->file_open(
-                    sup->platform_cookie, "/data/canopus/lang", CANOPUS_FS_WRITE);
-                if (fd >= 0) {
-                    const char *tag = "en";
-                    if (locale == CANOPUS_LOCALE_ZH_CN) {
-                        tag = "zh";
-                    } else if (locale == CANOPUS_LOCALE_ZH_TW) {
-                        tag = "tw";
-                    } else if (locale == CANOPUS_LOCALE_JA_JP) {
-                        tag = "ja";
-                    }
-                    (void)sup->platform->file_write(
-                        sup->platform_cookie, fd, tag, 2u);
-                    (void)sup->platform->file_close(sup->platform_cookie, fd);
-                    last_synced_locale = locale;
-                }
-            }
-        }
-        if (sup->platform != 0 && sup->platform->file_open != 0 &&
-            sup->platform->file_read != 0 && sup->platform->file_close != 0) {
-            canopus_i18n_load(
-                locale,
-                sup->platform->file_open,
-                sup->platform->file_read,
-                sup->platform->file_close,
-                sup->platform_cookie,
-                CANOPUS_FS_READ);
-        }
+        uint32_t locale = (sup->locale != CANOPUS_LOCALE_UNKNOWN)
+            ? sup->locale
+            : sup_detect_locale(sup);
         canopus_memset(out, 0, CANOPUS_QUERY_DEVICE_SIZE);
         put_wire_u32(out, 0u, CANOPUS_QUERY_DEVICE_MAGIC);
         put_wire_u32(out, 4u, CANOPUS_QUERY_DEVICE_SIZE);

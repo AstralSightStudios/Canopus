@@ -282,8 +282,15 @@ void canopus_i18n_load(
         pick_off < cur_pos ||
         pick_len == 0u ||
         pick_len > (uint32_t)sizeof(s_pool) ||
-        skip_bytes(file_read, cookie, fd, pick_off - cur_pos) != 0 ||
-        read_exact(file_read, cookie, fd, s_pool, pick_len) != 0) {
+        skip_bytes(file_read, cookie, fd, pick_off - cur_pos) != 0) {
+        (void)file_close(cookie, fd);
+        return;
+    }
+    /* Invalidate before overwriting s_pool so a failed load can never leave
+     * stale s_offsets pointing into half-written or new pool bytes. */
+    s_pool_valid = 0u;
+    s_loaded_locale = CANOPUS_LOCALE_UNKNOWN;
+    if (read_exact(file_read, cookie, fd, s_pool, pick_len) != 0) {
         (void)file_close(cookie, fd);
         return;
     }

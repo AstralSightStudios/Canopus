@@ -91,6 +91,7 @@ $(BIN): $(RUNTIME_SRCS) $(TEST_SRCS) ../../sdk/c/canopus_abi.h ../../sdk/c/canop
 	$(CC) $(CFLAGS) $(INC) $(RUNTIME_SRCS) $(TEST_SRCS) -o $(BIN)
 
 run: $(BIN) $(SLEEP_BIN)
+	python3 ../../scripts/build_i18n_pack.py
 	$(abspath $(BIN))
 	$(abspath $(SLEEP_BIN))
 

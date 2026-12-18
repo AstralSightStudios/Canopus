@@ -254,6 +254,7 @@ MANAGER_ICON_SOURCE="$ROOT/watchfaces/canopus-installer/manager_icon.bin"
     exit 1
 }
 mkdir -p "$PROD_FAMILY_STAGE"
+python3 "$ROOT/scripts/build_i18n_pack.py"
 if [ "$TARGET_ID" = xiaomi-band-9-pro-3.1.190 ]; then
     # The v8 firmware generation reads an lv_img_header_t, not the v9 header.
     python3 "$ROOT/scripts/convert_manager_icon.py" "$MANAGER_ICON_SOURCE" "$PROD_FAMILY_STAGE/manager_icon.bin"
