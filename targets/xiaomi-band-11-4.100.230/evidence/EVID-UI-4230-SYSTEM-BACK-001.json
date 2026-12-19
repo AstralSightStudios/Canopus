@@ -1,0 +1,22 @@
+{
+    "schema": 1,
+    "evidence_id": "EVID-UI-4230-SYSTEM-BACK-001",
+    "target_id": "xiaomi-band-11-4.100.230",
+    "status": "STATIC_RECOVERED",
+    "approval_state": "PENDING",
+    "device": "not_probed",
+    "observations": [
+        "System-back handler ported from .179 (raw VA 0xc5d9fa8, IDA interval sha256 8d73465766654c5d801bdc6613fefa68c5a3da412e9e0c401568c49b560b0082, documented in docs/investigations/native-system-back.md) identified in the .230 AP at raw VA 0xc5db4a8, function interval [0xc69b4a8, 0xc69b822) in IDA space (raw + 0xC0000); word-level similarity 0.89 over the 0x37a-byte interval; interval sha256 8505f664297b8402ebe6c54fd052026ff2b8c1eff01a655193213c3da0f6b7e6.",
+        "Callback contract preserved: descriptor+0x68 function pointer called with R0=descriptor, R1=event+4 (0xc69b51a LDR R3,[R0,#0x68]; CBZ; 0xc69b51e ADDS R1,R4,#4; 0xc69b520 BLX R3); nonzero consumes the gesture and logs 'page handles back pressed by i...'; zero falls to the default path.",
+        "Completed-back phase identical to .179/.155: 0xc69b538 LDRH R3,[R4,#0xC]; 0xc69b53a CMP R3,#0x48; 0xc69b53c BNE default. module_page_back_completed_phase() needs no change for .230; only the target-id disjunction must include it."
+    ],
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "handler_interval": {
+        "start_va": "0xc69b4a8",
+        "end_va": "0xc69b822",
+        "raw_start_va": "0xc5db4a8",
+        "source_179_raw_va": "0xc5d9fa8",
+        "sha256": "8505f664297b8402ebe6c54fd052026ff2b8c1eff01a655193213c3da0f6b7e6",
+        "completed_back_phase": 72
+    }
+}

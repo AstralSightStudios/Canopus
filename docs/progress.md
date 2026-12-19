@@ -293,6 +293,15 @@ Toast API 已按用户要求移除，原节点编号 11 与能力位 16 停用�
 
 2026-09-16：Band 11 框架 prod 合并为一个目录/入口，同时携带 139/155 的四件 native 资源，根层共1个Lua+9个bin。两个版本的真实Lua C帧选择、错误build/重复身份拒绝、ARM启动及通知回归通过。Bluetooth Audio、Lyra Player 增加155 feature/profile，原生页面销毁槽位与Lyra屏幕布局/释放事件分支覆盖155；两模块prod同目录支持139/155，真实155签名产物过verifier、安装通知和ARM模块加载测试。RF/音频/真实显示仍DEVICE-PENDING。
 
+## 2026-12-19 Band 11 `4.100.230` 适配
+
+- 新增 `xiaomi-band-11-4.100.230`（q66cn，OTA 容器 `miwear.watch.q66ys_v4.100.230_full_8935222e.bin`，AP SHA `44388c5a…5f7c`，build `user-4.100.230-cn-202612072300`）：从已审核的 `.179` pack 移植，26,835 个互斥完整函数体锚点，302/305 函数与 24/25 全局命中；反编译对比 264 IDENTICAL / 36 SIMILAR / 2 DIFFERENT（两个 DIFFERENT 全文审阅后接受）。全部记录保持 `restricted / PENDING / not_probed`（270 STATIC_RECOVERED、48 ACCEPTED-CANDIDATE、16 MANUAL-STATIC_RECOVERED、1 MANUAL-CANDIDATE、insmod FORBIDDEN）。
+- 关键 ABI 结论：`miwear_transport_l2_rx`（`0xc98e961`）是五参 payload 形态（伪码与 `.179` 逐 token 相同），`.188` 的六参 packet-owner 形态（`RX_PACKET_DATA_OFFSET 0x11`）不适用于本镜像；88 字节 owner timer、Umem heap start `0x3c356b40`、身份串 `0xca0cb76/0xca0cbee` 均独立验证。L2 后端地址见 `evidence/l2-sram-probe.json`，布局审核见 `EVID-UI-4230-LAYOUT-INPUT-001`。
+- Host 验证：`canopus target generate --all --check`（12 targets）与全量 `./scripts/ci.sh`（`gate_0`–`gate_8`）通过；`.230` Supervisor 构建 verifier PASS（122,412 B / resident 183,834 / 0 undefined），生产安装器 staging 完成。
+- Mirage（q66，`.230`）：原始 OTA 中的 `vela_ap.bin`、模拟器加载的 AP 与 `target.toml` 的 SHA-256 一致。独立实例通过 AstroBox 安装并切换普通 Lua 表盘，212×520 渲染和连续两次点击回调正常。冷启动后唤醒仍显示该表盘，首次点击响应正常。
+- **Canopus 端到端已在 Mirage 闭环**。首跑失败于安装器第 6/11 项 `firmware instruction fingerprint mismatch`：根因是 `.230` pack 的 `fingerprint_words` 后 6 项直接复制了 `.188` 的地址——设备 VA 空间满足 file_off = VA − 0x0c0c0000，这些 VA 在 `.230` 镜像里是无关字节。按 `.179` 角色集做 word+context 唯一匹配修正：pair `0xc91dea0/0xc91dea4`、quad `0xc92fb78..88`，与 pack symbol（`mm_memalign 0xc3507e8`、`register_driver 0xc9148c4`、`app_install 0xc6aac98` 的 prologue 词逐个一致）交叉验证，11/11 词在 `.230` 原始 AP 镜像中核实；未弱化任何校验。修正后完整 phone-flow 冒烟通过：安装器加载 Supervisor（`result=0 exec_ok=true`）、加密 CPC2 安装 `hello_portable`（`installed err=0 count=1`，inbox 含 `.cmi/.ko`，`slot0=state:3`）。仅 emulator 证据，真机验证 pending，不提升任何能力状态。
+- **system-back 移植**（EVID-UI-4230-SYSTEM-BACK-001，static）：`.230` 的 system-back 处理器在 raw VA `0xc5db4a8`（i64 0xc69b4a8，区间 sha256 `8505f664…f6b7e6`，word 相似度 0.89 vs `.179` 0xc5d9fa8）；descriptor+0x68 回调契约与完成相位 `LDRH [R4,#0xC]; CMP #0x48` 逐字节与 `.179/.155` 相同。`module_page_back_completed_phase()` 加入 `.230`（`manager/target/canopus_manager_target.c`），`test_module_page_back.py` 矩阵覆盖 `.230`（14 项 Unicorn host 测试通过），band11 execute-recovery Lua 测试扩展到 `.230` build。全量 `scripts/ci.sh` 通过。仍无设备证据，不提升状态。
+
 ## 2026-11-30 Band 10 `3.1.33` 与 Band 11 `4.100.188` 适配
 
 - 新增 `xiaomi-band-10-3.1.33`（o66，SHA `f8d5e314…9df7`）：从 `xiaomi-band-10-3.1.28` 移植并对照 `3.1.33` 固件核对（`EVID-O66-3133-PORT-001`、`EVID-O66-3133-RUNTIME-001`），生成 C/Rust target 绑定；全部记录保持 `restricted / PENDING / not_probed`。

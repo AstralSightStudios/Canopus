@@ -18,6 +18,7 @@ TARGETS = (
     "xiaomi-band-11-4.100.155",
     "xiaomi-band-11-4.100.179",
     "xiaomi-band-11-4.100.188",
+    "xiaomi-band-11-4.100.230",
     "xiaomi-band-10-pro-3.101.043",
 )
 PAYLOAD = 0x203F1001  # Borrowed payload need not be uint16-aligned.

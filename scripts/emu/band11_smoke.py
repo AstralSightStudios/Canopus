@@ -10,7 +10,7 @@ missing):
   * Facetory's package_lua_watchface example built from a revision that includes
     the upstream Lua layout fix (commit d8e1741; FACETORY_PACKAGER=<binary>),
   * the AstroBox bridge (MAB_SMOKE).
-Usage: band11_smoke.py [155|179] [--region tc|cn] [--services | --module PROJECT_DIR [--activate]]
+Usage: band11_smoke.py [155|179|230] [--region tc|cn] [--services | --module PROJECT_DIR [--activate]]
 """
 import hashlib
 import argparse, os, re, subprocess, sys, tempfile, time, tomllib, zlib, struct, shutil
@@ -21,7 +21,8 @@ from ui_pages import png_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = {"155": "miwear.watch.q66tc_v4.100.155_full_f1c824fe",
-            "179": "miwear.watch.q66tc_v4.100.179_full_a93678a9"}
+            "179": "miwear.watch.q66tc_v4.100.179_full_a93678a9",
+            "230": "miwear.watch.q66ys_v4.100.230_full_8935222e"}
 CN_FIRMWARE = {"179": "miwear.watch.q66cn_v4.100.179_full_a93678a9"}
 DEVICE = os.environ.get("CANOPUS_SMOKE_DEVICE", f"canopus-native-b11-{os.getpid()}")
 W, H = 212, 520
@@ -151,7 +152,7 @@ def start_installer(work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", nargs="?", default="155", choices=["155", "179"],
+    parser.add_argument("target", nargs="?", default="155", choices=["155", "179", "230"],
                         help="Target firmware version (default: 155)")
     parser.add_argument("--region", choices=["tc", "cn"], default="tc",
                         help="Firmware region (default: tc). CN requires 179 and MIRAGE_LIBRARY")

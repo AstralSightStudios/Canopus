@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.230.private_abi.font_reload_count_cache_init",
+  "target_id": "xiaomi-band-11-4.100.230",
+  "name": "font_reload_count_cache_init",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3a9e0c",
+  "callable_address": "0xc3a9e0d",
+  "calling_convention": "arm-aapcs",
+  "prototype": "int(void *cache)",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Initializes caller-allocated zeroed 64-byte count-cache storage. Requires nonzero node size, comparison and destructor; installs RB/list fields and size callback without allocating. Does NOT make unsafe generic constructor 0x0c3a7a30 acceptable.",
+    "return_value": "See restricted adapter use contract; no general public callable approval."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.230 image/IDB compared with xiaomi-band-11-4.100.179: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

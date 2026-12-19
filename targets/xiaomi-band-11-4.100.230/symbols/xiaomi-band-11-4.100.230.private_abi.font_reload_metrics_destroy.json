@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.230.private_abi.font_reload_metrics_destroy",
+  "target_id": "xiaomi-band-11-4.100.230",
+  "name": "font_reload_metrics_destroy",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc39fd94",
+  "callable_address": "0xc39fd95",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "identity-check-or-native-callback-installation-only"
+    ]
+  },
+  "ownership": {
+    "argument": "Checked/installed as 32-byte metrics-cache destructor at cache+24. Exact six-byte body is push {r7,lr}; add r7,sp,#0; pop {r7,pc} (no payload free).",
+    "return_value": "See restricted adapter use contract; no general public callable approval."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.230 image/IDB compared with xiaomi-band-11-4.100.179: empty function (push {r7, lr}; add r7, sp, #0; pop {r7, pc}) sitting directly before font_reload_metrics_compare (0xc39fd9a), exactly as in the source image; the matcher's pick 0xc326e0e is one of many identical empty bodies and is rejected."
+  },
+  "notes": "empty function (push {r7, lr}; add r7, sp, #0; pop {r7, pc}) sitting directly before font_reload_metrics_compare (0xc39fd9a), exactly as in the source image; the matcher's pick 0xc326e0e is one of many identical empty bodies and is rejected. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

@@ -19,7 +19,7 @@ import generate_installer_ui_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "xiaomi-band-11-4.100.139"
-TARGETS = (TARGET, "xiaomi-band-11-4.100.155", "xiaomi-band-11-4.100.179", "xiaomi-band-11-4.100.188")
+TARGETS = (TARGET, "xiaomi-band-11-4.100.155", "xiaomi-band-11-4.100.179", "xiaomi-band-11-4.100.188", "xiaomi-band-11-4.100.230")
 FAMILY = ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-11"
 COMMON = ROOT / "watchfaces/canopus-installer-prod/common"
 STATIC_ASSETS = ("main.lua", "manager_icon.bin", "canopus_i18n.bin") + generate_installer_ui_assets.ASSET_NAMES

@@ -1,0 +1,16 @@
+{
+    "schema": 1,
+    "evidence_id": "EVID-UI-4230-LAYOUT-INPUT-001",
+    "target_id": "xiaomi-band-11-4.100.230",
+    "status": "STATIC_RECOVERED",
+    "approval_state": "PENDING",
+    "device": "not_probed",
+    "observations": [
+        "Mutually unique complete-body anchors .179 event_get_indev 0xc37fc70 -> .230 0xc37fca0, indev_get_point 0xc399b90 -> 0xc399c28, update_layout 0xc383f00 -> 0xc384c4c, align_to 0xc383f3c -> 0xc3877b0. Raw .230 align_to reads signed coordinate words at object+28 (LDR Rn,[Rx,#0x28] throughout 0xc3878a4..0xc387ad8); event_get_indev reads the uint16 code at event+8 (LDRH R3,[R0,#8]) and the parameter at +16 (LDR R0,[R0,#0x10]); indev_get_point reads the point words at indev+0x38/+0x3c. Native style IDs and event constants are preserved by normalized full-body anchors and the reviewed port. No physical-device approval.",
+        "Native style initialization 0xc4fe960 is a mutually unique complete-body anchor of .179 0xc4fe910. Exact .230 instructions at 0xc4feaa4 and 0xc4feab0 supply property 95 (MOVS R1, #0x5F) to the private style helper 0xc3a865c, itself a unique full-body anchor of .179 0xc3a85c4. The private object style dispatcher is 0xc387bf8 (lv_obj_set_local_style_prop, CANDIDATE)."
+    ],
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "style_properties": {
+        "opacity": 95
+    }
+}

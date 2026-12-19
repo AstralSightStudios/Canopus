@@ -1,0 +1,54 @@
+{
+    "schema": 1,
+    "target_id": "xiaomi-band-11-4.100.230",
+    "status": "STATIC_RECOVERED",
+    "device": "not_probed",
+    "approval_state": "PENDING",
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "addresses": {
+        "RX": "0x0C98E961",
+        "SEND": "0x0C98EC91",
+        "SESSION": "0x0C98F7D1",
+        "CRYPTO": "0x0C98C1D5",
+        "CONNECTIONS": "0x200A5028",
+        "TIMER": "0xc3abd21",
+        "TIMER_DELETE": "0xc3abe71",
+        "OWNER_LOOP": "0x200c3070",
+        "BT_LOOP": "0x200d9490",
+        "OWNER_TIMER_INIT": "0x0c3f0935",
+        "OWNER_TIMER_START": "0x0c3f0a6f",
+        "OWNER_TIMER_SIZE": "0x58"
+    },
+    "abi": {
+        "rx": "void(uint16_t handle, uint8_t channel, uint8_t opcode, void *payload, uint16_t len)",
+        "session": "void *(uint16_t handle)",
+        "crypto": "int(void *session, int encrypt, uint16_t len, const void *in, void *out)",
+        "send": "int(void *session, const struct l2_packet *)",
+        "list": "head+4 -> prev link; node+12 -> connection; connection+12 -> rx callback",
+        "packet": "channel +0, opcode +1, payload +4, len +8, callbacks/cookies +12/+16/+20/+24 (28 bytes)"
+    },
+    "evidence": [
+        "All addresses translate through the audited .179-to-.230 port: the five L2 functions are token-identical decompiled bodies (review-179-to-230.json) and the four globals are accessor-mapped uniquely (map-data-179-to-230.json, ratio 1.0).",
+        "miwear_transport_l2_rx 0xc98e960 keeps the .179 five-argument payload form: it decrypts payload in place via miwear_session_crypto_ctr 0xc98c1d4. The .188 packet-owner form does NOT apply to this image.",
+        "miwear_session_lookup 0xc98f7d0 walks the session list head 0x200a5050 (nodes linked at +4, handle compared at +14); the supervisor-visible connection list pointer lives at 0x200a5028 (runner-up 0x200a502c rejected, 32 vs 19 supporting sites).",
+        "l2_owner_timer_init 0xc3f0935 and start 0xc3f0a6f are token-identical to .179; the owner timer storage stays 88 bytes (0x58) with the .179 field layout (flags+44, cb+48, heap node+52, timeout+64, repeat+72, id+80).",
+        "Encrypted receive uses crypto(session, 0, len, input, output); nonzero return must not dispatch a command.",
+        "An LVGL bootstrap initializes a resident libuv timer on the UI owner loop *0x200c3070; Bluetooth RX only decrypts/enqueues on *0x200d9490.",
+        "No emulator or physical-device validation exists for .230 yet; nothing carries over from .179/.188 runs."
+    ],
+    "constraints": [
+        "Normal builds automatically include this exact target's L2 backend. No extra enable flag is required; generated veneer and symbol approval states are unchanged.",
+        "SRAM callback replacement only; Cortex-M33 Flash patching is not used.",
+        "Only encrypted requests on 0x43 are accepted. No physical-device validation.",
+        "The owner-source replacement is experimental and remains PENDING. UI/LVGL must run once to bootstrap it; do not use forbidden thread/work-queue symbols as a workaround. No physical-device or production approval."
+    ],
+    "owner_source": {
+        "status": "STATIC_RECOVERED",
+        "approval_state": "PENDING",
+        "init": "0xc3f0934: int(void *loop, void *timer); token-identical body to .179 0xc3f089c.",
+        "start": "0xc3f0a6e: int(void *timer, void (*callback)(void *), uint64_t timeout, uint64_t repeat); token-identical body to .179 0xc3f09d6.",
+        "storage": "88 bytes, 8-byte alignment; field layout matches the .179 audit because the init/start bodies are token-identical.",
+        "context": "Owner-only list/heap mutation. UI loop pointer 0x200c3070 and Bluetooth loop pointer 0x200d9490 are accessor-derived and unique. No threads/work queues and no symbol promotion.",
+        "runtime_validation": "none for .230; pending"
+    }
+}

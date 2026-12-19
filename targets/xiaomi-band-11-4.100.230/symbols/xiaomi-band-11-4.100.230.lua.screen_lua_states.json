@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.230.lua.screen_lua_states",
+  "target_id": "xiaomi-band-11-4.100.230",
+  "name": "screen_lua_states",
+  "kind": "data",
+  "instruction_set": "n/a",
+  "entry_address": "0x200d2bac",
+  "type": "lua_State *[3]",
+  "contexts": {
+    "allowed": [
+      "any-task"
+    ]
+  },
+  "ownership": {
+    "argument": "Firmware-owned table of borrowed lua_State pointers; Canopus only clears the slot that holds the calling interpreter's own state.",
+    "return_value": "No ownership transfer."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.230 image/IDB compared with xiaomi-band-11-4.100.179: accessor-mapping derivation: all 5 (function, instruction offset) sites of .179 0x200d2b4c translate through matched functions and reproduce 0x200d2bac uniquely (ratio 1.0)."
+  },
+  "notes": "accessor-mapping derivation: all 5 (function, instruction offset) sites of .179 0x200d2b4c translate through matched functions and reproduce 0x200d2bac uniquely (ratio 1.0). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

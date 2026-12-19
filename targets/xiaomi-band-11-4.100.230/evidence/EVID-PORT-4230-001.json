@@ -1,0 +1,48 @@
+{
+    "schema": 1,
+    "evidence_id": "EVID-PORT-4230-001",
+    "target_id": "xiaomi-band-11-4.100.230",
+    "question": "Which exact .230 functions, globals and native ABI correspond to the reviewed .179 target?",
+    "candidate_symbols": [],
+    "prototype_hypothesis": "Per-symbol prototypes are retained only where the static source record and the exact target evidence agree; nothing is inherited as approved.",
+    "callsite_evidence": [
+        "IDB input SHA256 equals 44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c (build user-4.100.230-cn-202612072300, OTA container miwear.watch.q66ys_v4.100.230_full_8935222e.bin); 35,159 functions and 16,125 data objects extracted.",
+        "26,835 mutually unique full instruction bodies seed the match; 302 of 305 function symbols and 24 of 25 global symbols were matched (tools/fw-match/ensemble_match.py, ensemble-179-to-230.json).",
+        "Decompiler-level review (port_review.py dump/compare, review-179-to-230.json): 264 IDENTICAL, 36 SIMILAR, 2 DIFFERENT. The two DIFFERENT pairs (miwear_session_lookup 0xc98e330 -> 0xc98f7d0, calendar_font_destroy 0xc492504 -> 0xc49258c) were reviewed by full pseudocode diff and accepted as semantically identical with relocated globals and type-rendering differences only.",
+        "Each accepted function match is checked beyond the matcher score: equal normalized body or identical decompiled pseudocode, every anchored callee maps to the matching callee, and anchor / caller-population / positional support (port-179-to-230.json). The matcher's pick for font_reload_metrics_destroy (0xc326e0e, one of many identical empty bodies) was rejected; the empty function directly before font_reload_metrics_compare (0xc39fd94) replaces it.",
+        "ROM thunks are paired by their literal jump target: app_flash_erase -> 0x27A40D (0xc7210f8), app_flash_flush -> 0x27A3E1 (0xc7211c8), app_flash_program -> 0x27A5D1 (0xc721130), hal_cache_invalidate -> 0x275815 (0xc721158); each DCD literal is unique across the whole .230 image and equals the .179 target. Cache leaves are interior offsets of full-fingerprint-equal 20/28/34-byte bodies (0xc92fb74/0xc91de90/0xc0c1800).",
+        "Data objects are re-derived independently through their accessor sites (tools/fw-match/map_data.py): kmem 0x200b0098, umem slot 0x200b2460, MPU bitmap 0x200f40e0, bt shared adapter 0x200c2b00, screen state 0x200c23e0, system state 0x200c16c4, gap host receive slot 0x200bd950, l2 connection list 0x200a5028, UI owner loop 0x200c3070, Bluetooth loop 0x200d9490, Lua screen states 0x200d2bac all agree and are unique (l2-sram-probe.json, map-data-179-to-230.json).",
+        "The boot task body fingerprint (2796 bytes, 0xc3588dc -> 0xc358090) is equal and the DCD literal 0x3c356b40 is unique inside the .230 boot task: Umem heap start is unchanged from .155/.179/.188.",
+        "Identity tokens: version 4.100.230 at 0xca0cb76 and build id user-4.100.230-cn-202612072300 at 0xca0cbee, both LF-terminated build.prop values located with the file-offset mapping verified against the .179 records.",
+        "Lua recovery entries are mutually unique full-body anchors: pmain 0xc6d2c84, pmain_error_handler 0xc6ce5a4, os_execute 0xc717640, luaopen_os 0xc713d1c, system 0xc370774, io_open 0xc717268."
+    ],
+    "control_flow_evidence": [
+        "No whole-firmware address delta is applied. Native C macros come from the .230 symbol records and loader/native-bindings.json; Lua fingerprints are tied to .230 addresses and raw bytes.",
+        "Fingerprint correction (2026-12-19): the initial fingerprint_words for 0xc927704/0xc927708/0xc9393d8..e8 were copied from .188 where the same words sit at .188 addresses; in the .230 image those VAs hold unrelated bytes and on-device the loader reported mismatch at check 6/11 (firmware instruction fingerprint mismatch). Device VAs follow file_off = VA - 0x0c0c0000; the corrected .230 words were located by unique word+context matches against the .179 role set (0xc91dea0/0xc91dea4 pair, c92fb78..88 quad) and pack symbol entries (mm_memalign 0xc3507e8, register_driver 0xc9148c4, app_install 0xc6aac98 carry the same prologue words as their .179 analogs). All 11 corrected words verified in the .230 raw AP; no check weakened.
+        "miwear_transport_l2_rx (0xc98e960) decompiled body is token-identical to .179 0xc98d4c0: five arguments, payload passed directly and decrypted via miwear_session_crypto_ctr (0xc98c1d4). The .188 six-argument packet-owner form (payload = owner + 17 + offset, L2_PROBE_RX_PACKET_DATA_OFFSET) does NOT apply to this image.",
+        "l2_owner_timer_init/start bodies are token-identical to .179; the 88-byte (0x58) owner timer layout is unchanged. UI timer storage 0x200c1370 and owner loops are accessor-derived.",
+        "The L2 backend addresses (RX/SEND/SESSION/CRYPTO functions, connection list, UI and Bluetooth loops, owner timer init/start) are recorded in evidence/l2-sram-probe.json."
+    ],
+    "ownership_analysis": "Notification user contexts, module ownership, VFS/heap/cache semantics and UI descriptors keep the independently checked same-model ABI of the .179 audit. Functions whose body differs from the source stay CANDIDATE (48 ACCEPTED-CANDIDATE records, mirroring the .188 practice).",
+    "unsafe_assumptions": [
+        "Static matching does not prove uncertain source names, runtime RF/display behaviour or physical cache/MPU behaviour. Device verification is pending.",
+        "No approval, device proof or capability state of .179 or .188 carries over; every record is restricted and PENDING.",
+        "lv_obj_area_is_visible keeps no record (CANDIDATE in .179 as well; body differs)."
+    ],
+    "recommended_probe": "Use only the .230-specific installer after it verified the firmware identity. Register the Manager, dismiss a notification, install/enable/disable a module and verify recovery after reboot.",
+    "reviewers": [],
+    "verdict": "STATIC_RECOVERED",
+    "created": "2026-12-19T00:00:00Z",
+    "artifacts": [
+        "targets/fw-corpus/xiaomi-band-11-4.100.179.json",
+        "targets/fw-corpus/xiaomi-band-11-4.100.230.json",
+        "build/ensemble-179-to-230.json",
+        "build/review-179-to-230.json",
+        "build/port230/port.json",
+        "build/overrides-230.json",
+        "build/dump-179.json",
+        "build/dump-230.json",
+        "build/pairs-179-to-230.json",
+        "build/map-data-179-to-230.json"
+    ]
+}

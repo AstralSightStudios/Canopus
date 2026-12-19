@@ -94,6 +94,10 @@ fn additional_target_artifacts_regenerate_identically() {
             "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_11_4_100_179.rs",
         ),
         (
+            "xiaomi-band-11-4.100.230",
+            "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_11_4_100_230.rs",
+        ),
+        (
             "xiaomi-band-9-3.1.32",
             "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_9_3_1_32.rs",
         ),
@@ -229,6 +233,47 @@ fn stock_modlib_supervisor_platform_remains_complete() {
     .generate();
 
     assert!(config.contains("#define CANOPUS_SUP_PLATFORM_COMPLETE 1"));
+}
+
+/// A port never inherits trust: .230 was matched against the reviewed .179 pack, so
+/// every record must start over as restricted, PENDING, not probed and without a
+/// promotion record, whatever the .179 or .188 sources had earned.
+#[test]
+fn band11_230_carries_no_approval_from_179() {
+    let dir = repo_root().join("targets/xiaomi-band-11-4.100.230");
+    let pack = canopus_core::registry::load_target_pack(&dir.join("target.toml")).unwrap();
+    let (symbols, _) = load_records(&dir).unwrap();
+    assert!(symbols.len() > 250, "the port lost records");
+    for symbol in &symbols {
+        assert!(
+            !symbol.approved_for_codegen(),
+            "{} is approved",
+            symbol.name
+        );
+        assert_ne!(symbol.status, "DEVICE_PROVEN", "{}", symbol.name);
+        assert_ne!(symbol.policy, "managed", "{} is managed", symbol.name);
+        assert!(
+            symbol.promotion.is_none(),
+            "{} carries a promotion",
+            symbol.name
+        );
+        assert_ne!(
+            symbol.proof.device.as_deref(),
+            Some("proven"),
+            "{}",
+            symbol.name
+        );
+        assert_eq!(symbol.target_id, pack.target_id);
+        assert_eq!(
+            symbol.provenance.firmware_sha256, pack.firmware_sha256,
+            "{}",
+            symbol.name
+        );
+    }
+    assert_eq!(
+        pack.firmware_sha256,
+        "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c"
+    );
 }
 
 /// A port never inherits trust: .179 was matched against the reviewed .155 pack, so
@@ -464,6 +509,7 @@ fn native_opacity_requires_an_exact_target_review() {
             "xiaomi-band-11-4.100.155" => Some(("EVID-UI-4155-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c3872b5)),
             "xiaomi-band-11-4.100.179" => Some(("EVID-UI-4179-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c383435)),
             "xiaomi-band-11-4.100.188" => Some(("EVID-UI-4188-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c387bf9)),
+            "xiaomi-band-11-4.100.230" => Some(("EVID-UI-4230-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c3872b5)),
             _ => None,
         };
         let outputs = canopus_core::generate::outputs_for(&targets, &pack).unwrap();

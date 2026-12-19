@@ -217,6 +217,18 @@ local PROFILES = {
     os_execute = 0xc71d8f0,
     io_open = 0xc71d518,
   },
+  ["4.100.230"] = {
+    target_id = "xiaomi-band-11-4.100.230",
+    firmware_sha256 = "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    firmware_version = "4.100.230",
+    firmware_build = "user-4.100.230-cn-202612072300",
+    lua_version = "Lua 5.4",
+    identity_path = "/etc/build.prop",
+    pmain = 0xc6d2c84,
+    pmain_error_handler = 0xc6ce5a4,
+    os_execute = 0xc717640,
+    io_open = 0xc717268,
+  },
 }
 local native_loader = (function()
 local M = {}

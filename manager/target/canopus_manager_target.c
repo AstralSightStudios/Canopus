@@ -1190,7 +1190,8 @@ static uint16_t module_page_back_completed_phase(void)
 {
     if (strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.155") == 0 ||
         strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.179") == 0 ||
-        strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.188") == 0) {
+        strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.188") == 0 ||
+        strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.230") == 0) {
         return UINT16_C(0x48);
     }
     if (strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-10-pro-3.101.043") == 0) {
