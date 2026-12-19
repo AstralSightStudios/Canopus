@@ -1,5 +1,5 @@
 /*
- * canopus_i18n.h — static zero-allocation UI string table for Canopus Manager.
+ * canopus_i18n.h — Manager strings and CI18 catalog lifecycle.
  */
 #ifndef CANOPUS_I18N_H
 #define CANOPUS_I18N_H
@@ -179,21 +179,10 @@ enum canopus_str_id {
 };
 
 #define CANOPUS_I18N_PACK_PATH "/data/canopus/i18n.bin"
-#define CANOPUS_I18N_PACK_MAGIC 0x38314943u /* "CI18" */
+struct canopus_catalog_io;
+int32_t canopus_i18n_load(uint32_t locale, const struct canopus_catalog_io *io);
+void canopus_i18n_release(const struct canopus_catalog_io *io);
 
-/* Loads only the requested locale pool from CANOPUS_I18N_PACK_PATH
- * (falling back to English) into the static single-language buffer.
- * Returns 0 on success (including cache hit), -1 on failure. */
-int canopus_i18n_load(
-    uint32_t locale,
-    int (*file_open)(void *cookie, const char *path, uint32_t flags),
-    int (*file_read)(void *cookie, int fd, void *buf, uint32_t size),
-    int (*file_close)(void *cookie, int fd),
-    void *cookie,
-    uint32_t read_flag);
-
-/* Returns the localized UTF-8 string for `id`. Unknown/unsupported locales
- * fall back to English (CANOPUS_LOCALE_EN_US). */
 const char *canopus_tr(uint32_t locale, enum canopus_str_id id);
 
 #ifdef __cplusplus

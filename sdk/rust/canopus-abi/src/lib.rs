@@ -677,6 +677,24 @@ pub struct CanopusQuickappObj {
 
 pub const QUICKAPP_FEATURES: u32 = 8;
 
+pub const LOCALE_UNKNOWN: u32 = 0;
+pub const LOCALE_EN_US: u32 = 1;
+pub const LOCALE_ZH_CN: u32 = 2;
+pub const LOCALE_ZH_TW: u32 = 3;
+pub const LOCALE_JA_JP: u32 = 4;
+
+/// `struct canopus_i18n_obj`. Availability depends only on the context size
+/// and the object pointer. The service version table remains unchanged.
+#[repr(C)]
+pub struct CanopusI18nObj {
+    pub locale: unsafe extern "C" fn(ctx: *const ContextV1) -> u32,
+    /// Auto-loads the catalog. The borrowed text expires on release, UI close,
+    /// module cleanup or an explicit load after the locale changes.
+    pub tr: unsafe extern "C" fn(ctx: *const ContextV1, id: u32) -> *const c_char,
+    pub load: unsafe extern "C" fn(ctx: *const ContextV1) -> i32,
+    pub release: unsafe extern "C" fn(ctx: *const ContextV1),
+}
+
 #[repr(C)]
 pub struct CanopusContext {
     pub struct_size: u32,
@@ -701,6 +719,7 @@ pub struct CanopusContext {
     pub connect: *const CanopusConnectObj,
     pub launcher: *const CanopusLauncherObj,
     pub quickapp: *const CanopusQuickappObj,
+    pub i18n: *const CanopusI18nObj,
 }
 
 // Service groups (`CANOPUS_SVC_*`): indexes into `ServicesV1Head::group_version`.
@@ -1018,7 +1037,7 @@ mod layout {
     }
 
     #[test]
-    fn quickapp_feature_layout() {
+    fn quickapp_and_i18n_append_only_layout() {
         let pointer = size_of::<usize>();
         assert_eq!(offset_of!(CanopusQuickappObj, register_feature), 0);
         assert_eq!(size_of::<CanopusQuickappObj>(), pointer);
@@ -1026,6 +1045,11 @@ mod layout {
             offset_of!(CanopusContext, quickapp),
             offset_of!(CanopusContext, launcher) + pointer
         );
+        assert_eq!(
+            offset_of!(CanopusContext, i18n),
+            offset_of!(CanopusContext, quickapp) + pointer
+        );
+        assert_eq!(SVC_GROUP_COUNT, 16);
     }
 
     #[test]
@@ -1065,10 +1089,10 @@ mod layout {
             assert!(!services_has(opaque, SVC_TIME, 1));
         }
 
-        // Full current context exposes `quickapp`.
+        // A pre-i18n context still exposes `quickapp`.
         services.struct_size = size_of::<ServicesV1Head>() as u32;
         ctx.services = (&services as *const ServicesV1Head).cast();
-        ctx.struct_size = size_of::<CanopusContext>() as u32;
+        ctx.struct_size = offset_of!(CanopusContext, i18n) as u32;
         let opaque = (&ctx as *const CanopusContext).cast::<ContextV1>();
         unsafe {
             assert!(services_has(opaque, SVC_QUICKAPP, 1));

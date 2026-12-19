@@ -1,10 +1,7 @@
-/*
- * canopus_i18n.c — static zero-allocation UI string table for Canopus Manager.
- *
- * Strings are packed into one NUL-separated pool per language so the ELF
- * carries 4 base pointers instead of 4 * CANOPUS_STR_COUNT relocated pointers.
- */
+/* The device loads the Manager catalog at render time. The table below also
+ * feeds build_i18n_pack.py and the host-only text UI. */
 #include "canopus_i18n.h"
+#include "../../runtime/i18n/canopus_catalog.h"
 
 #define LANG_EN 0u
 #define LANG_ZH 1u
@@ -166,158 +163,17 @@
 #define CANOPUS_I18N_HOST_LIST(X)
 #endif
 
-#define CANOPUS_I18N_POOL_CAP 2560u
+static struct canopus_catalog manager_catalog;
 
-static uint32_t s_loaded_locale = CANOPUS_LOCALE_UNKNOWN;
-static uint16_t s_offsets[CANOPUS_STR_DEVICE_COUNT];
-static char s_pool[CANOPUS_I18N_POOL_CAP];
-static uint8_t s_pool_valid = 0u;
-
-static uint32_t read_le32(const uint8_t *b)
+int32_t canopus_i18n_load(uint32_t locale, const struct canopus_catalog_io *io)
 {
-    return (uint32_t)b[0] | ((uint32_t)b[1] << 8) |
-           ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
+    return canopus_catalog_load(&manager_catalog, io, CANOPUS_I18N_PACK_PATH,
+                                locale, CANOPUS_STR_DEVICE_COUNT);
 }
 
-static int read_exact(
-    int (*file_read)(void *cookie, int fd, void *buf, uint32_t size),
-    void *cookie, int fd, void *buf, uint32_t size)
+void canopus_i18n_release(const struct canopus_catalog_io *io)
 {
-    uint8_t *dst = (uint8_t *)buf;
-    uint32_t got = 0u;
-    while (got < size) {
-        int n = file_read(cookie, fd, dst + got, size - got);
-        if (n <= 0) {
-            return -1;
-        }
-        got += (uint32_t)n;
-    }
-    return 0;
-}
-
-static int skip_bytes(
-    int (*file_read)(void *cookie, int fd, void *buf, uint32_t size),
-    void *cookie, int fd, uint32_t count)
-{
-    uint8_t scratch[64];
-    while (count > 0u) {
-        uint32_t chunk = count > sizeof(scratch) ? (uint32_t)sizeof(scratch) : count;
-        if (read_exact(file_read, cookie, fd, scratch, chunk) != 0) {
-            return -1;
-        }
-        count -= chunk;
-    }
-    return 0;
-}
-
-int canopus_i18n_load(
-    uint32_t locale,
-    int (*file_open)(void *cookie, const char *path, uint32_t flags),
-    int (*file_read)(void *cookie, int fd, void *buf, uint32_t size),
-    int (*file_close)(void *cookie, int fd),
-    void *cookie,
-    uint32_t read_flag)
-{
-    uint32_t want = (locale == CANOPUS_LOCALE_ZH_CN ||
-                     locale == CANOPUS_LOCALE_ZH_TW ||
-                     locale == CANOPUS_LOCALE_JA_JP)
-                        ? locale
-                        : CANOPUS_LOCALE_EN_US;
-    uint8_t hdr[12];
-    uint32_t magic, str_count, lang_count;
-    uint32_t pick_loc = CANOPUS_LOCALE_UNKNOWN, pick_off = 0u, pick_len = 0u;
-    uint32_t en_off = 0u, en_len = 0u;
-    uint32_t i, cur_pos;
-    int fd;
-
-    if (s_pool_valid && s_loaded_locale == want) {
-        return 0;
-    }
-    if (file_open == 0 || file_read == 0 || file_close == 0) {
-        return -1;
-    }
-    fd = file_open(cookie, CANOPUS_I18N_PACK_PATH, read_flag);
-    if (fd < 0) {
-        return -1;
-    }
-    if (read_exact(file_read, cookie, fd, hdr, sizeof(hdr)) != 0) {
-        (void)file_close(cookie, fd);
-        return -1;
-    }
-    magic = read_le32(hdr);
-    str_count = read_le32(hdr + 4u);
-    lang_count = read_le32(hdr + 8u);
-    if (magic != CANOPUS_I18N_PACK_MAGIC ||
-        str_count != (uint32_t)CANOPUS_STR_DEVICE_COUNT ||
-        lang_count == 0u || lang_count > 16u) {
-        (void)file_close(cookie, fd);
-        return -1;
-    }
-    for (i = 0u; i < lang_count; i++) {
-        uint8_t ent[12];
-        uint32_t eloc, eoff, elen;
-        if (read_exact(file_read, cookie, fd, ent, sizeof(ent)) != 0) {
-            (void)file_close(cookie, fd);
-            return -1;
-        }
-        eloc = read_le32(ent);
-        eoff = read_le32(ent + 4u);
-        elen = read_le32(ent + 8u);
-        if (eloc == want) {
-            pick_loc = eloc;
-            pick_off = eoff;
-            pick_len = elen;
-        } else if (eloc == CANOPUS_LOCALE_EN_US) {
-            en_off = eoff;
-            en_len = elen;
-        }
-    }
-    if (pick_loc == CANOPUS_LOCALE_UNKNOWN && en_len > 0u) {
-        pick_loc = CANOPUS_LOCALE_EN_US;
-        pick_off = en_off;
-        pick_len = en_len;
-    }
-    cur_pos = 12u + lang_count * 12u;
-    if (pick_loc == CANOPUS_LOCALE_UNKNOWN ||
-        pick_off < cur_pos ||
-        pick_len == 0u ||
-        pick_len > (uint32_t)sizeof(s_pool) ||
-        skip_bytes(file_read, cookie, fd, pick_off - cur_pos) != 0) {
-        (void)file_close(cookie, fd);
-        return -1;
-    }
-    /* Invalidate before overwriting s_pool so a failed load can never leave
-     * stale s_offsets pointing into half-written or new pool bytes. */
-    s_pool_valid = 0u;
-    s_loaded_locale = CANOPUS_LOCALE_UNKNOWN;
-    if (read_exact(file_read, cookie, fd, s_pool, pick_len) != 0) {
-        (void)file_close(cookie, fd);
-        return -1;
-    }
-    (void)file_close(cookie, fd);
-
-    if (s_pool[pick_len - 1u] != '\0') {
-        return -1;
-    }
-    {
-        uint32_t off = 0u;
-        for (i = 0u; i < (uint32_t)CANOPUS_STR_DEVICE_COUNT; i++) {
-            if (off >= pick_len) {
-                return -1;
-            }
-            s_offsets[i] = (uint16_t)off;
-            while (off < pick_len && s_pool[off] != '\0') {
-                off++;
-            }
-            if (off >= pick_len) {
-                return -1;
-            }
-            off++;
-        }
-    }
-    s_loaded_locale = pick_loc;
-    s_pool_valid = 1u;
-    return 0;
+    canopus_catalog_release(&manager_catalog, io);
 }
 
 #ifdef CANOPUS_HOST
@@ -351,17 +207,11 @@ const char *canopus_tr(uint32_t locale, enum canopus_str_id id)
     if ((uint32_t)id >= (uint32_t)CANOPUS_STR_COUNT) {
         return "";
     }
-#ifdef CANOPUS_HOST
-    if ((uint32_t)id < (uint32_t)CANOPUS_STR_DEVICE_COUNT && s_pool_valid) {
-        uint32_t want = (locale == CANOPUS_LOCALE_ZH_CN ||
-                         locale == CANOPUS_LOCALE_ZH_TW ||
-                         locale == CANOPUS_LOCALE_JA_JP)
-                            ? locale
-                            : CANOPUS_LOCALE_EN_US;
-        if (want == s_loaded_locale) {
-            return s_pool + s_offsets[(uint32_t)id];
-        }
+    if ((uint32_t)id < manager_catalog.count &&
+        manager_catalog.requested == (locale ? locale : CANOPUS_LOCALE_EN_US)) {
+        return canopus_catalog_get(&manager_catalog, id);
     }
+#ifdef CANOPUS_HOST
     {
         uint32_t lang = LANG_EN;
         if (locale == CANOPUS_LOCALE_ZH_CN) {
@@ -387,10 +237,33 @@ const char *canopus_tr(uint32_t locale, enum canopus_str_id id)
         return k_pools[lang] + s_host_offsets[(uint32_t)id];
     }
 #else
-    (void)locale;
-    if (!s_pool_valid) {
-        return "";
+    /* Keep recovery and destructive confirmations legible without a pack. */
+    switch (id) {
+    case CANOPUS_STR_SEC_SAFE_MODE: return "Safe Mode";
+    case CANOPUS_STR_TXT_SAFE_EXPLANATION: return "Modules paused";
+    case CANOPUS_STR_ACT_EXIT_SAFE_KEEP:
+    case CANOPUS_STR_MSG_EXIT_SAFE_KEEP: return "Exit safe mode";
+    case CANOPUS_STR_ACT_EXIT_SAFE_DISABLE:
+    case CANOPUS_STR_MSG_EXIT_SAFE_DISABLE: return "Exit and disable all";
+    case CANOPUS_STR_ACT_MODULES:
+    case CANOPUS_STR_TITLE_MODULES: return "Modules";
+    case CANOPUS_STR_ACT_ACTIVATE:
+    case CANOPUS_STR_MSG_ACTIVATE: return "Activate";
+    case CANOPUS_STR_ACT_ENABLE:
+    case CANOPUS_STR_MSG_ENABLE: return "Enable";
+    case CANOPUS_STR_ACT_DISABLE:
+    case CANOPUS_STR_MSG_DISABLE: return "Disable";
+    case CANOPUS_STR_ACT_ROLLBACK:
+    case CANOPUS_STR_MSG_ROLLBACK: return "Rollback";
+    case CANOPUS_STR_ACT_REMOVE:
+    case CANOPUS_STR_MSG_REMOVE: return "Remove";
+    case CANOPUS_STR_ACT_INSTALL_PKG:
+    case CANOPUS_STR_MSG_INSTALL: return "Install";
+    case CANOPUS_STR_BTN_CANCEL: return "Cancel";
+    case CANOPUS_STR_BTN_CONFIRM:
+    case CANOPUS_STR_TITLE_CONFIRM:
+    case CANOPUS_STR_DLG_CONFIRM_OP: return "Confirm";
+    default: return "-";
     }
-    return s_pool + s_offsets[(uint32_t)id];
 #endif
 }

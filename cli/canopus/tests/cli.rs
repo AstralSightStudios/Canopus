@@ -136,6 +136,21 @@ fn project_flow_builds_packages_and_refuses_a_stale_elf() {
         .contains("2 artifact(s)")
     );
 
+    let archive = std::fs::read(&package).unwrap();
+    let manifest = canopus_package::verify_archive(&archive).unwrap();
+    let resources = manifest.resources.unwrap();
+    assert_eq!(resources.len(), 1);
+    assert_eq!(resources[0].path, "resources/common/i18n.bin");
+    let pack = std::fs::read(project.join("build/i18n/i18n.bin")).unwrap();
+    assert_eq!(resources[0].sha256, canopus_package::hex_sha256(&pack));
+
+    // Removing the entire directory leaves no newer source for an mtime check.
+    std::fs::rename(project.join("i18n"), project.join("old-locales")).unwrap();
+    let out = canopus(&project, &["package"]);
+    assert!(!out.status.success());
+    assert!(text(&out.stderr).contains("different translation IDs"));
+    std::fs::rename(project.join("old-locales"), project.join("i18n")).unwrap();
+
     // An edited source must not be packaged from the old ELF.
     let source = project.join("src/demo.c");
     let later = SystemTime::now() + Duration::from_secs(60);

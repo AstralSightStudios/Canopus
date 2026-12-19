@@ -19,6 +19,7 @@
 #include "canopus_manager_native.h"
 #include "canopus_memory.h"
 #include "canopus_supervisor.h"
+#include "canopus_i18n.h"
 #include "canopus_supervisor_platform.h"
 
 /* Capability defaults: layout macros (CANOPUS_MGR_APPINFO_1028 / 190) only select
@@ -2892,6 +2893,7 @@ static int manager_page_on_create(struct firmware_page_descriptor *page,
     rc = canopus_manager_native_init(&context->native, &manager_model,
                                      &target_ui_backend_api, &context->backend);
     if (rc != CANOPUS_UI_OK) {
+        if (!manager_active_pages) canopus_i18n_release(&canopus_supervisor_get()->catalog_io);
         diag_mark('n', (char)('0' + (rc < 0 && rc > -10 ? -rc : 9)));
         return -1;
     }
@@ -2977,8 +2979,9 @@ static int manager_page_on_destroy(struct firmware_page_descriptor *page)
         struct canopus_ui_entry_v1 entry;
         const struct canopus_context_v1 *module_ctx;
 
-        if (module_page_entry(context, &entry, &module_ctx) == 0 && entry.on_close != NULL) {
-            entry.on_close(module_ctx, entry.user_data);
+        if (module_page_entry(context, &entry, &module_ctx) == 0) {
+            if (entry.on_close) entry.on_close(module_ctx, entry.user_data);
+            if (module_ctx->i18n) module_ctx->i18n->release(module_ctx);
         }
     }
     canopus_manager_target_record.list_row = 0u;
@@ -3007,6 +3010,7 @@ static int manager_page_on_destroy(struct firmware_page_descriptor *page)
         }
     }
 #endif
+    if (!manager_active_pages) canopus_i18n_release(&canopus_supervisor_get()->catalog_io);
     /* The session stays open across pages: closing it here ran a device
      * round trip inside the page transition, and the stock back gesture from a
      * Manager page reset the watch on 3.1.28. The client is process-wide, so

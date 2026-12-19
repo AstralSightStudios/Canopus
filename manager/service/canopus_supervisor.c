@@ -9,7 +9,6 @@
 #include "canopus_supervisor_boot.h"
 #include "canopus_memory.h"
 #include "canopus_runtime.h"
-#include "canopus_i18n.h"
 
 __attribute__((weak)) void canopus_manager_target_render_diagnostics(
     uint8_t out[36])
@@ -532,12 +531,9 @@ static uint32_t sup_detect_locale(const struct canopus_supervisor_v1 *sup)
     return CANOPUS_LOCALE_EN_US;
 }
 
-static void sup_sync_i18n(struct canopus_supervisor_v1 *sup, uint32_t locale)
+uint32_t canopus_supervisor_refresh_locale(struct canopus_supervisor_v1 *sup)
 {
-    if (sup->platform == 0) {
-        sup->locale = locale;
-        return;
-    }
+    uint32_t locale = sup_detect_locale(sup);
     if (locale != CANOPUS_LOCALE_UNKNOWN &&
         locale != sup->synced_locale &&
         sup->platform->file_open != 0 &&
@@ -560,20 +556,8 @@ static void sup_sync_i18n(struct canopus_supervisor_v1 *sup, uint32_t locale)
             sup->synced_locale = locale;
         }
     }
-    if ((!sup->i18n_load_attempted || locale != sup->locale) &&
-        sup->platform->file_open != 0 &&
-        sup->platform->file_read != 0 &&
-        sup->platform->file_close != 0) {
-        sup->i18n_load_attempted =
-            (canopus_i18n_load(
-                locale,
-                sup->platform->file_open,
-                sup->platform->file_read,
-                sup->platform->file_close,
-                sup->platform_cookie,
-                CANOPUS_FS_READ) == 0) ? 1u : 0u;
-    }
     sup->locale = locale;
+    return locale;
 }
 
 int canopus_supervisor_init(struct canopus_supervisor_v1 *sup,
@@ -593,8 +577,15 @@ int canopus_supervisor_init(struct canopus_supervisor_v1 *sup,
     sup->loading_slot = -1;
     sup->last_kind = 0; /* no CPC2 response pending */
     canopus_pending_init(&sup->pending);
+    if (platform) {
+        sup->catalog_io = (struct canopus_catalog_io){
+            cookie, platform->file_open, platform->file_read, platform->file_seek, platform->file_close,
+            platform->heap_alloc ? platform->heap_alloc : platform->catalog_alloc,
+            platform->heap_release ? platform->heap_release : platform->catalog_release
+        };
+    }
     canopus_supervisor_services_bind(sup);
-    sup_sync_i18n(sup, sup_detect_locale(sup));
+    canopus_supervisor_refresh_locale(sup);
     return 0;
 }
 
@@ -1353,9 +1344,8 @@ int canopus_supervisor_handle_v2_request(struct canopus_supervisor_v1 *sup,
     canopus_snapshot_begin(&sup->snap);
     sup->pending_op = op;
     sup->selected = (int32_t)slot_arg;
-    if (req->command == CANOPUS_CMD_QUERY_DEVICE &&
-        !sup->i18n_load_attempted) {
-        sup_sync_i18n(sup, sup_detect_locale(sup));
+    if (req->command == CANOPUS_CMD_QUERY_DEVICE) {
+        canopus_supervisor_refresh_locale(sup);
     }
     if (req->command != CANOPUS_CMD_QUERY_DEVICE &&
         req->command != CANOPUS_CMD_QUERY_MODULE &&
@@ -1442,9 +1432,7 @@ static uint32_t render_v2_query_payload(
         return 4u;
     }
     if (req->command == CANOPUS_CMD_QUERY_DEVICE) {
-        uint32_t locale = (sup->locale != CANOPUS_LOCALE_UNKNOWN)
-            ? sup->locale
-            : sup_detect_locale(sup);
+        uint32_t locale = sup->locale;
         canopus_memset(out, 0, CANOPUS_QUERY_DEVICE_SIZE);
         put_wire_u32(out, 0u, CANOPUS_QUERY_DEVICE_MAGIC);
         put_wire_u32(out, 4u, CANOPUS_QUERY_DEVICE_SIZE);

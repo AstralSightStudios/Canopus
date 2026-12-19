@@ -1,0 +1,4 @@
+TAP_COUNT = "Taps"
+ADD_ONE = "Tap"
+ADD_HINT = "Tap to add one"
+SWITCH = "Switch"

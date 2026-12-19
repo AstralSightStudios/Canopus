@@ -2875,6 +2875,70 @@ TEST(ui_posts_wait_for_owner_heartbeat_and_cancel_on_release)
     CHECK_EQ(ctx->ui->post(ctx, ui_post_counter, &s_post_calls), CANOPUS_SVC_ERR_UNSUPPORTED);
 }
 
+static const char *test_locale;
+
+static int locale_property(void *cookie, const char *key, char *buf, uint32_t size)
+{
+    (void)cookie;
+    if (strcmp(key, "persist.locale") != 0) return -2;
+    return snprintf(buf, size, "%s", test_locale);
+}
+
+TEST(module_catalog_follows_active_generation_and_releases_on_cleanup)
+{
+    static const uint8_t pack[] = {
+        'C','I','1','8', 2,0,0,0, 2,0,0,0,
+        1,0,0,0, 36,0,0,0, 7,0,0,0,
+        3,0,0,0, 43,0,0,0, 5,0,0,0,
+        'Y','e','s',0,'N','o',0, 'T','W',0,'X',0
+    };
+    struct canopus_supervisor_v1 sup;
+    struct canopus_sup_platform_v1 pf = platform_with_fs;
+    pf.get_property = locale_property;
+    test_locale = "zh-Hant";
+    g_heap_live = 0;
+    setup(&sup, &pf);
+    const struct canopus_context_v1 *ctx = canopus_supervisor_context(&sup, 0);
+    CHECK_EQ(ctx->i18n->locale(ctx), CANOPUS_LOCALE_ZH_TW);
+    CHECK_EQ(g_heap_live, 0);
+    struct canopus_context_v1 old = *ctx;
+    old.struct_size = offsetof(struct canopus_context_v1, i18n);
+    CHECK(!canopus_i18n_service(&old));
+
+    CHECK_EQ(ctx->fs->write_all(ctx, "i18n.bin", pack, sizeof(pack)), sizeof(pack));
+    CHECK(ctx->i18n->load(ctx) < 0);
+    sup.modules[0].active_gen = 1;
+    CHECK_EQ(f_mkdir(0, "/data/canopus/r1.mod.portable"), 0);
+    const char *path = "/data/canopus/r1.mod.portable/i18n.bin";
+    int fd = f_open(0, path, CANOPUS_FS_WRITE);
+    CHECK(fd >= 0);
+    CHECK_EQ(f_write(0, fd, pack, sizeof(pack) - 1), sizeof(pack) - 1);
+    CHECK_EQ(f_close(0, fd), 0);
+    CHECK_EQ(ctx->i18n->load(ctx), CANOPUS_SVC_ERR_IO);
+    CHECK_EQ(g_heap_live, 0);
+
+    fd = f_open(0, path, CANOPUS_FS_WRITE);
+    CHECK(fd >= 0);
+    CHECK_EQ(f_write(0, fd, pack, sizeof(pack)), sizeof(pack));
+    CHECK_EQ(f_close(0, fd), 0);
+    g_transfer_chunk = 2;
+    CHECK(strcmp(canopus_i18n_tr(ctx, 0), "TW") == 0);
+    CHECK_EQ(g_heap_live, 1);
+    g_fail_open = 1;
+    CHECK(strcmp(ctx->i18n->tr(ctx, 1), "X") == 0);
+    CHECK_EQ(ctx->i18n->tr(ctx, 2)[0], 0);
+    g_fail_open = 0;
+    test_locale = "ja-JP";
+    CHECK_EQ(ctx->i18n->load(ctx), 0);
+    CHECK_EQ(g_heap_live, 1);
+    CHECK(strcmp(ctx->i18n->tr(ctx, 1), "No") == 0);
+    ctx->i18n->release(ctx);
+    CHECK_EQ(g_heap_live, 0);
+    CHECK(strcmp(canopus_i18n_tr(ctx, 0), "Yes") == 0);
+    canopus_supervisor_release_services(&sup, 0);
+    CHECK_EQ(g_heap_live, 0);
+}
+
 TEST(bundled_paths_resolve_for_launcher_and_ui_and_abs_private_mkdir_ensures_root)
 {
     struct canopus_supervisor_v1 sup;
@@ -3026,6 +3090,8 @@ static struct test_registry supervisor_services_tests[] = {
       ui_close_page_finishes_only_the_callers_open_page_wrapper },
     { "ui_pages_are_unsupported_without_the_manager_ui_hook",
       ui_pages_are_unsupported_without_the_manager_ui_hook_wrapper },
+    { "module_catalog_follows_active_generation_and_releases_on_cleanup",
+      module_catalog_follows_active_generation_and_releases_on_cleanup_wrapper },
     { "bundled_paths_resolve_for_launcher_and_ui_and_abs_private_mkdir_ensures_root",
       bundled_paths_resolve_for_launcher_and_ui_and_abs_private_mkdir_ensures_root_wrapper },
 };

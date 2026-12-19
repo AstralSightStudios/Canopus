@@ -26,6 +26,13 @@ extern "C" {
 #define CANOPUS_ABI_MAJOR 2u
 #define CANOPUS_ABI_MINOR 0u
 
+/* UI locale IDs shared by the Supervisor protocol and CI18 catalogs. */
+#define CANOPUS_LOCALE_UNKNOWN 0u
+#define CANOPUS_LOCALE_EN_US   1u
+#define CANOPUS_LOCALE_ZH_CN   2u
+#define CANOPUS_LOCALE_ZH_TW   3u
+#define CANOPUS_LOCALE_JA_JP   4u
+
 /* Module descriptor flags. */
 #define CANOPUS_FLAG_HAS_NATIVE_APP        (1u << 0)
 #define CANOPUS_FLAG_NATIVE_APP_INTEGRATED  (1u << 1)

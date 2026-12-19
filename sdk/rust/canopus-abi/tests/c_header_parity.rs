@@ -83,6 +83,11 @@ fn constants_match_the_c_header() {
         ("LAUNCHER_ICON_MAX", LAUNCHER_ICON_MAX as u64),
         ("NATIVE_APP_PAGES_MAX", NATIVE_APP_PAGES_MAX as u64),
         ("QUICKAPP_FEATURES", QUICKAPP_FEATURES as u64),
+        ("LOCALE_UNKNOWN", LOCALE_UNKNOWN as u64),
+        ("LOCALE_EN_US", LOCALE_EN_US as u64),
+        ("LOCALE_ZH_CN", LOCALE_ZH_CN as u64),
+        ("LOCALE_ZH_TW", LOCALE_ZH_TW as u64),
+        ("LOCALE_JA_JP", LOCALE_JA_JP as u64),
     ];
     for (name, rust) in table {
         assert_eq!(c_define(name), *rust, "CANOPUS_{name}");
@@ -197,6 +202,28 @@ fn ui_and_bus_layouts_match_the_c_headers() {
             offset_of!(CanopusContext, quickapp),
         ),
         ("sizeof(struct canopus_quickapp_obj)", size_of::<CanopusQuickappObj>()),
+        ("CANOPUS_SVC_GROUP_COUNT", SVC_GROUP_COUNT as usize),
+        (
+            "offsetof(struct canopus_context_v1, i18n)",
+            offset_of!(CanopusContext, i18n),
+        ),
+        ("sizeof(struct canopus_i18n_obj)", size_of::<CanopusI18nObj>()),
+        (
+            "offsetof(struct canopus_i18n_obj, locale)",
+            offset_of!(CanopusI18nObj, locale),
+        ),
+        (
+            "offsetof(struct canopus_i18n_obj, tr)",
+            offset_of!(CanopusI18nObj, tr),
+        ),
+        (
+            "offsetof(struct canopus_i18n_obj, load)",
+            offset_of!(CanopusI18nObj, load),
+        ),
+        (
+            "offsetof(struct canopus_i18n_obj, release)",
+            offset_of!(CanopusI18nObj, release),
+        ),
         ("sizeof(struct canopus_ui_obj)", size_of::<CanopusUiObj>()),
         (
             "offsetof(struct canopus_ui_obj, node_set_style)",

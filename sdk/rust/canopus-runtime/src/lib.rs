@@ -20,6 +20,7 @@ pub mod display;
 pub mod fs;
 pub mod haptics;
 pub mod hook;
+pub mod i18n;
 pub mod kv;
 pub mod launcher;
 pub mod mem;

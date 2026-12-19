@@ -2,16 +2,25 @@
  * ui_demo.c — UI page example (ADR-CAN-010).
  *
  * The module registers one page entry. While it runs, its detail page in the
- * Manager offers "打开界面"; opening it calls on_open, which builds the first
+ * Manager opens it through on_open, which builds the first
  * tree into the `ui` context the Supervisor hands over. The Supervisor's native
  * backend draws the tree and turns row activations into on_event calls. A second
- * level ("详情页") is a different tree in the same page; the title's back reaches
+ * level is a different tree in the same page. The title's back reaches
  * on_back first, so it can pop to the first level instead of closing.
  */
 #include "canopus_module_entry.h"
 #include "canopus_ui.h"
+#include "canopus_strings.h"
 
 #define UI_MODULE_ID "ui_demo"
+
+/* Older Supervisors return an empty string. Show the key in that case. */
+#define TR(ctx, key) text_or_key(canopus_i18n_tr(ctx, STR_##key), #key)
+
+static const char *text_or_key(const char *text, const char *key)
+{
+    return text[0] ? text : key;
+}
 
 enum { EV_TOGGLE = 1, EV_ADD, EV_DETAIL, EV_BACK };
 enum { ROUTE_MAIN = 0, ROUTE_DETAIL = 1 };
@@ -92,31 +101,34 @@ static int32_t render(const struct canopus_context_v1 *ctx, struct canopus_ui_co
     rc = ctx->ui->tree_begin(ui, &tree);
     if (rc != CANOPUS_UI_OK) return rc;
     {
+        const char *title = TR(ctx, PAGE_TITLE);
         struct canopus_ui_navigation_page_props_v1 page = {
-            sizeof(page), "UI 演示", text_len("UI 演示") };
+            sizeof(page), title, text_len(title) };
         rc = ctx->ui->navigation_page(tree, 1u, &page);
     }
     if (rc == CANOPUS_UI_OK) {
+        const char *title = s_state.route == ROUTE_MAIN ? TR(ctx, STATUS) : TR(ctx, DETAILS);
         struct canopus_ui_section_props_v1 section = {
-            sizeof(section), s_state.route == ROUTE_MAIN ? "状态" : "详情",
-            s_state.route == ROUTE_MAIN ? text_len("状态") : text_len("详情") };
+            sizeof(section), title, text_len(title) };
         rc = ctx->ui->section(tree, 2u, &section);
     }
     if (rc == CANOPUS_UI_OK && s_state.route == ROUTE_MAIN) {
+        const char *label = TR(ctx, SWITCH);
+        const char *hint = TR(ctx, SWITCH_HINT);
         struct canopus_ui_switch_row_props_v1 toggle = {
-            sizeof(toggle), "开关", text_len("开关"), "演示开关", text_len("演示开关"),
+            sizeof(toggle), label, text_len(label), hint, text_len(hint),
             EV_TOGGLE, s_state.checked, 1u };
-        rc = add_status(ctx, tree, 3u, "点击次数", count);
+        rc = add_status(ctx, tree, 3u, TR(ctx, TAP_COUNT), count);
         if (rc == CANOPUS_UI_OK) rc = ctx->ui->switch_row(tree, 4u, &toggle);
-        if (rc == CANOPUS_UI_OK) rc = add_action(ctx, tree, 6u, "点击", "点击一次加一", EV_ADD);
-        if (rc == CANOPUS_UI_OK) rc = add_action(ctx, tree, 7u, "详情页", "进入第二层", EV_DETAIL);
+        if (rc == CANOPUS_UI_OK) rc = add_action(ctx, tree, 6u, TR(ctx, ADD_ONE), TR(ctx, ADD_HINT), EV_ADD);
+        if (rc == CANOPUS_UI_OK) rc = add_action(ctx, tree, 7u, TR(ctx, OPEN_DETAILS), TR(ctx, DETAILS_HINT), EV_DETAIL);
     } else if (rc == CANOPUS_UI_OK) {
+        const char *body = TR(ctx, DETAILS_TEXT);
         struct canopus_ui_text_props_v1 note = {
-            sizeof(note), "这是第二层页面。", text_len("这是第二层页面。"),
-            CANOPUS_UI_TEXT_BODY };
+            sizeof(note), body, text_len(body), CANOPUS_UI_TEXT_BODY };
         rc = ctx->ui->text(tree, 3u, &note);
-        if (rc == CANOPUS_UI_OK) rc = add_status(ctx, tree, 4u, "累计点击", count);
-        if (rc == CANOPUS_UI_OK) rc = add_action(ctx, tree, 5u, "返回", "回到第一层", EV_BACK);
+        if (rc == CANOPUS_UI_OK) rc = add_status(ctx, tree, 4u, TR(ctx, TOTAL_TAPS), count);
+        if (rc == CANOPUS_UI_OK) rc = add_action(ctx, tree, 5u, TR(ctx, BACK), TR(ctx, BACK_HINT), EV_BACK);
     }
     if (rc == CANOPUS_UI_OK) rc = ctx->ui->end(tree);   /* section */
     if (rc == CANOPUS_UI_OK) rc = ctx->ui->end(tree);   /* page */
@@ -169,11 +181,6 @@ static void on_close(const struct canopus_context_v1 *ctx, void *user_data)
     probe(ctx, "close");
 }
 
-static const struct canopus_ui_entry_v1 s_entry = {
-    sizeof(struct canopus_ui_entry_v1), "两层页面演示",
-    on_open, on_event, on_back, on_close, 0, 0, 0, 0,
-};
-
 static int32_t demo_prepare(const struct canopus_context_v1 *ctx)
 {
     (void)ctx;
@@ -183,7 +190,14 @@ static int32_t demo_prepare(const struct canopus_context_v1 *ctx)
 static int32_t demo_activate(const struct canopus_context_v1 *ctx)
 {
     if (ctx->ui == 0) return -1;
-    return ctx->ui->set_entry(ctx, &s_entry);
+    const struct canopus_ui_entry_v1 entry = {
+        sizeof(entry), TR(ctx, ENTRY_LABEL),
+        on_open, on_event, on_back, on_close, 0, 0, 0, 0,
+    };
+    /* set_entry copies the label. Keep the catalog out of RAM until on_open. */
+    int32_t rc = ctx->ui->set_entry(ctx, &entry);
+    if (canopus_i18n_service(ctx)) ctx->i18n->release(ctx);
+    return rc;
 }
 
 static int32_t demo_deactivate(const struct canopus_context_v1 *ctx)

@@ -67,6 +67,14 @@ canopus clean                  # 删除 build/ 与 dist/
 - 模块按 `-Wall -Wextra` 编译；`CANOPUS_WERROR=1` 再加 `-Werror`（`scripts/ci.sh` 会设，仓库里的示例与模板必须零警告）。
   默认不加是因为更新的 clang 会引入新警告，不应让用户的模块因此编不过。
 
+## 模块多语言
+
+`canopus new --ui` 和 `--template rust-ui` 自带 `i18n/`。已有模块可以从一份 `i18n/en-US.toml` 开始，每行一个键值对，例如 `START = "Start"`。按需增加 `zh-CN.toml`、`zh-TW.toml` 或 `ja-JP.toml`，沿用英文键。缺失的条目在构建时补成英文，未提供的语言在设备上回退英文。键名以大写字母开头，只含大写字母、数字和下划线。最多 4096 个键，每种语言含 NUL 最多 65535 字节。
+
+- `canopus build` 按英文键名排序，写入 `build/i18n/`。C 引入 `#include "canopus_strings.h"`，Rust 使用 `include!(env!("CANOPUS_STRINGS_RS"));`。两端的 `STR_START` 都是整数 ID。增删键后请重新构建全部目标。
+- `canopus package --build` 自动打包 `resources/common/i18n.bin`，无需在 `[resources]` 重复声明。请通过支持资源的安装端安装 `.canopus`。旧版 `--installer` 表盘只传模块和收据，无法传送模块语言包。
+- `ctx->i18n` 首次查词时载入当前语言。接口和文案有效期见 `docs/canopus-services-specification.md` §2.15。
+
 ## target、校验与生成物
 
 维护者命令（`target generate`/`validate`、`build-plan`、`symbol`、`type`、`evidence`、`module`、`re`、`emu`、`package build`/`validate`）

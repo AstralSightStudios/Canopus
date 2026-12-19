@@ -3,6 +3,7 @@ local real_io, real_execute = io, os.execute
 local family, version, mode = assert(arg[1]), assert(arg[2]), arg[3] or "ok"
 local directory = arg[4] or ("watchfaces/canopus-installer-prod/" .. family .. "/")
 local objects, timers, calls, files = {}, {}, {}, {}
+files["/data/canopus/lang"] = "zh" -- Match the labels asserted below.
 local removed, response = 0, nil
 local lvgl = {
     FLAG = {SCROLLABLE = 1, CLICKABLE = 2, EVENT_BUBBLE = 4},

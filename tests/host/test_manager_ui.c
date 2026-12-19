@@ -5,6 +5,8 @@
 #include "canopus_i18n.h"
 #include "canopus_runtime.h"
 #include "canopus_memory.h"
+#include "../../runtime/i18n/canopus_catalog.h"
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -403,28 +405,56 @@ static int host_pack_close(void *cookie, int fd)
     return 0;
 }
 
+static int g_pool_live;
+static uint32_t g_pool_size;
+static void *pack_alloc(void *cookie, uint32_t size)
+{
+    (void)cookie;
+    if (g_pool_live) return NULL;
+    g_pool_live++;
+    g_pool_size = size;
+    return malloc(size);
+}
+
+static void pack_release(void *cookie, void *p)
+{
+    (void)cookie;
+    g_pool_live--;
+    free(p);
+}
+
 TEST(demand_loaded_i18n_pack_works_for_all_locales)
 {
+    const struct canopus_catalog_io io = {
+        NULL, host_pack_open, host_pack_read, NULL, host_pack_close, pack_alloc, pack_release
+    };
     g_pack_open_ok = 0;
-    canopus_i18n_load(CANOPUS_LOCALE_EN_US, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK_EQ(canopus_i18n_load(CANOPUS_LOCALE_EN_US, &io), 0);
+    CHECK_EQ(canopus_i18n_load(CANOPUS_LOCALE_EN_US, &io), 0);
+    CHECK_EQ(g_pool_live, 1);
+    uint32_t english_size = g_pool_size;
     CHECK(g_pack_open_ok == 1);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_EN_US, CANOPUS_STR_ACT_DEVICE_INFO), "Device Info") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_EN_US, CANOPUS_STR_TITLE_DEVICE_INFO), "Device Info") == 0);
 
-    canopus_i18n_load(CANOPUS_LOCALE_ZH_CN, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK_EQ(canopus_i18n_load(CANOPUS_LOCALE_ZH_CN, &io), 0);
     CHECK(g_pack_open_ok == 2);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_CN, CANOPUS_STR_ACT_DEVICE_INFO), "设备信息") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_CN, CANOPUS_STR_TITLE_DEVICE_INFO), "设备信息") == 0);
 
-    canopus_i18n_load(CANOPUS_LOCALE_ZH_TW, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK_EQ(canopus_i18n_load(CANOPUS_LOCALE_ZH_TW, &io), 0);
     CHECK(g_pack_open_ok == 3);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_TW, CANOPUS_STR_ACT_DEVICE_INFO), "裝置資訊") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_ZH_TW, CANOPUS_STR_TITLE_DEVICE_INFO), "裝置資訊") == 0);
 
-    canopus_i18n_load(CANOPUS_LOCALE_JA_JP, host_pack_open, host_pack_read, host_pack_close, 0, 0);
+    CHECK_EQ(canopus_i18n_load(CANOPUS_LOCALE_JA_JP, &io), 0);
     CHECK(g_pack_open_ok == 4);
+    CHECK(g_pool_size != english_size);
+    CHECK_EQ(g_pool_live, 1);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_JA_JP, CANOPUS_STR_ACT_DEVICE_INFO), "デバイス情報") == 0);
     CHECK(strcmp(canopus_tr(CANOPUS_LOCALE_JA_JP, CANOPUS_STR_TITLE_DEVICE_INFO), "デバイス情報") == 0);
+    canopus_i18n_release(&io);
+    CHECK_EQ(g_pool_live, 0);
 }
 
 static const struct test_registry manager_tests[] = {

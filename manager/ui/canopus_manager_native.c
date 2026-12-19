@@ -1,6 +1,9 @@
 /* canopus_manager_native.c — wearable Manager rendered as semantic native UI. */
 #include "canopus_manager_native.h"
 #include "canopus_i18n.h"
+#ifndef CANOPUS_HOST
+#include "canopus_supervisor.h"
+#endif
 #include "canopus_memory.h"
 #include "canopus_runtime.h"
 
@@ -769,6 +772,9 @@ int32_t canopus_manager_native_render(struct canopus_manager_native_v1 *native)
         return CANOPUS_UI_ERR_ARGUMENT;
     }
     locale = native->model->locale;
+#ifndef CANOPUS_HOST
+    (void)canopus_i18n_load(locale, &canopus_supervisor_get()->catalog_io);
+#endif
     if (native->confirm_event != 0u) {
         title = canopus_tr(locale, CANOPUS_STR_TITLE_CONFIRM);
     } else if (native->model->view == CANOPUS_MANAGER_VIEW_MODULE_LIST) {

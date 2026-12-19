@@ -6,6 +6,7 @@ compile_error!("canopus supports macOS and Linux; on Windows, use it inside WSL2
 mod commands;
 mod doctor;
 mod env;
+mod i18n;
 mod project;
 mod sdk;
 

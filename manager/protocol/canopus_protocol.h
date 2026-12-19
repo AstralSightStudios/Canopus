@@ -101,12 +101,6 @@ struct canopus_proto_response_v1 {
 #define CANOPUS_QUERY_MODULE_MAGIC 0x43514D31u /* "CQM1" */
 #define CANOPUS_QUERY_MODULE_SIZE  64u
 
-#define CANOPUS_LOCALE_UNKNOWN 0u
-#define CANOPUS_LOCALE_EN_US   1u
-#define CANOPUS_LOCALE_ZH_CN   2u
-#define CANOPUS_LOCALE_ZH_TW   3u
-#define CANOPUS_LOCALE_JA_JP   4u
-
 /* Returns 0 when the request envelope is well-formed for the current ABI. */
 int canopus_proto_validate_request(const struct canopus_proto_request_v1 *r,
                                    uint32_t buffer_capacity);

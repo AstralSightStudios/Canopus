@@ -1,6 +1,15 @@
-/* {{id}} - Canopus module with one UI page: the Manager's "打开界面" opens it. */
+/* {{id}} - Canopus module with one UI page opened from the Manager. */
 #include "canopus_module_entry.h"
 #include "canopus_ui.h"
+#include "canopus_strings.h"
+
+/* The CLI generates STR_* from the i18n files. Older Supervisors show the key. */
+#define TR(ctx, key) text_or_key(canopus_i18n_tr(ctx, STR_##key), #key)
+
+static const char *text_or_key(const char *text, const char *key)
+{
+    return text[0] ? text : key;
+}
 
 enum { EV_ADD = 1, EV_TOGGLE };
 
@@ -29,13 +38,18 @@ static void format_u32(char *out, uint32_t value)
 static int32_t render(const struct canopus_context_v1 *ctx, struct canopus_ui_context_v1 *ui)
 {
     struct canopus_ui_tree_v1 *tree = 0;
+    const char *add_label = TR(ctx, ADD_ONE);
+    const char *hint = TR(ctx, ADD_HINT);
+    const char *switch_label = TR(ctx, SWITCH);
+    const char *count_label = TR(ctx, TAP_COUNT);
     struct canopus_ui_navigation_page_props_v1 page = { sizeof(page), "{{id}}", text_len("{{id}}") };
     struct canopus_ui_action_row_props_v1 add = {
-        sizeof(add), "点击", text_len("点击"), "点击一次加一", text_len("点击一次加一"), EV_ADD, 1u };
+        sizeof(add), add_label, text_len(add_label), hint, text_len(hint), EV_ADD, 1u };
     struct canopus_ui_switch_row_props_v1 toggle = {
-        sizeof(toggle), "开关", text_len("开关"), "", 0u, EV_TOGGLE, s_state.checked, 1u };
+        sizeof(toggle), switch_label, text_len(switch_label), "", 0u, EV_TOGGLE, s_state.checked, 1u };
     char count[12];
-    struct canopus_ui_status_row_props_v1 status = { sizeof(status), "点击次数", text_len("点击次数"), count, 0u };
+    struct canopus_ui_status_row_props_v1 status = {
+        sizeof(status), count_label, text_len(count_label), count, 0u };
     int32_t rc = ctx->ui->tree_begin(ui, &tree);
 
     if (rc != CANOPUS_UI_OK) return rc;

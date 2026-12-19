@@ -16,6 +16,7 @@
  *   ctx->display : Brightness control, wake locks, screen on/off & metrics
  *   ctx->bus     : Inter-module & system pub/sub event bus
  *   ctx->system  : Device model, firmware identity, battery, and reboot
+ *   ctx->i18n    : On-demand translations from the module's bundled i18n.bin
  *   ctx->bt      : WearPacket Layer 2 transport, companion app connectivity
  *   ctx->connect : CanopusConnect text/binary messages with AstroBox plugins
  *   ctx->log     : Categorized structured logging
@@ -463,6 +464,17 @@ struct canopus_notify_obj {
     int32_t (*post_with_icon)(const struct canopus_context_v1 *ctx, const char *title, const char *body, const char *icon_path, int vibrate);
 };
 
+/* Owner task only. tr loads on first use. Returned text is borrowed until
+ * release, a locale-changing load, final UI close, or module cleanup.
+ * load refreshes the system locale and can be used to preload before rendering.
+ * A missing catalog or ID returns "" from tr. load reports the service error. */
+struct canopus_i18n_obj {
+    uint32_t (*locale)(const struct canopus_context_v1 *ctx);
+    const char *(*tr)(const struct canopus_context_v1 *ctx, uint32_t id);
+    int32_t (*load)(const struct canopus_context_v1 *ctx);
+    void (*release)(const struct canopus_context_v1 *ctx);
+};
+
 struct canopus_system_obj {
     const char *(*target_id)(const struct canopus_context_v1 *ctx);
     const char *(*module_id)(const struct canopus_context_v1 *ctx);
@@ -720,7 +732,22 @@ struct canopus_context_v1 {
     const struct canopus_connect_obj   *connect;
     const struct canopus_launcher_obj  *launcher;
     const struct canopus_quickapp_obj  *quickapp;
+    const struct canopus_i18n_obj      *i18n;
 };
+
+/* The 16 legacy group_version bytes are full. Extending that array would
+ * shift all legacy function pointers, so probe this append-only field. */
+static inline const struct canopus_i18n_obj *canopus_i18n_service(const struct canopus_context_v1 *ctx)
+{
+    return ctx && ctx->struct_size >= offsetof(struct canopus_context_v1, i18n) + sizeof(ctx->i18n)
+        ? ctx->i18n : 0;
+}
+
+static inline const char *canopus_i18n_tr(const struct canopus_context_v1 *ctx, uint32_t id)
+{
+    const struct canopus_i18n_obj *svc = canopus_i18n_service(ctx);
+    return svc ? svc->tr(ctx, id) : "";
+}
 
 static inline const char *canopus_fs_data_path(const struct canopus_context_v1 *ctx, char *buffer, uint32_t max_size)
 {

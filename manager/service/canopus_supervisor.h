@@ -21,6 +21,7 @@
 #include "canopus_protocol.h"
 #include "canopus_services.h"
 #include "canopus_installer_bundle.h"
+#include "../../runtime/i18n/canopus_catalog.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -359,10 +360,11 @@ struct canopus_supervisor_v1 {
     /* platform hooks (see canopus_supervisor_platform.h) */
     const struct canopus_sup_platform_v1 *platform;
     void *platform_cookie;
-    /* Detected system locale cache and i18n pack load state. */
+    /* Locale detection is independent of UI catalog allocation. */
     uint32_t locale;
     uint32_t synced_locale;
-    uint8_t  i18n_load_attempted;
+    struct canopus_catalog_io catalog_io;
+    struct canopus_catalog catalogs[CANOPUS_SUP_MODULE_SLOTS];
 };
 
 uint32_t canopus_supervisor_upload(struct canopus_supervisor_v1 *sup,
@@ -442,6 +444,7 @@ int32_t canopus_supervisor_handle_l2_packet(struct canopus_supervisor_v1 *sup,
 /* The module glue owns the singleton; the platform's read/write handlers use
  * it to render status / dispatch commands. */
 struct canopus_supervisor_v1 *canopus_supervisor_get(void);
+uint32_t canopus_supervisor_refresh_locale(struct canopus_supervisor_v1 *sup);
 
 /* Activate enabled slots after metadata was restored by the supervisor's own
  * constructor. This must run from a regular miwear UI callback (Manager or

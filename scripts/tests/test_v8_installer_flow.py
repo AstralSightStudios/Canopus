@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+import build_i18n_pack
 import build_n67_installer
 import build_o66_installer
 
@@ -48,6 +49,7 @@ class V8InstallerFlowTests(unittest.TestCase):
                 icon = (struct.pack("<I", 5 | (1 << 10) | (1 << 21)) if family == "xiaomi-band-9-pro"
                         else bytes.fromhex("191000000100010004000000"))
                 (directory / "manager_icon.bin").write_bytes(icon + bytes(4))
+                (directory / "canopus_i18n.bin").write_bytes(build_i18n_pack.build_pack_bytes())
                 supervisor = bytearray(512)
                 supervisor[:7] = b"\x7fELF\x01\x01\x01"
                 struct.pack_into("<HH", supervisor, 16, 1, 40)

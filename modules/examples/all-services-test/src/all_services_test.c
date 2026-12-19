@@ -528,6 +528,16 @@ static void run_system_and_time_tests(const struct canopus_context_v1 *ctx)
 
     log_test("System: target, module, model, version, uptime, battery, property & reboot ptr", ok);
 
+    /* This probe deliberately ships without a catalog. */
+    if (canopus_i18n_service(ctx)) {
+        uint32_t locale = ctx->i18n->locale(ctx);
+        int32_t rc = ctx->i18n->load(ctx);
+        const char *missing = ctx->i18n->tr(ctx, 0);
+        log_test("I18n: locale and missing catalog",
+                 locale <= CANOPUS_LOCALE_JA_JP && rc < 0 && missing && !*missing);
+        ctx->i18n->release(ctx);
+    }
+
     ok = 1;
     if (!ctx->time) { log_test("Time: object missing", 0); return; }
 

@@ -2466,6 +2466,42 @@ const void *const volatile *canopus_supervisor_quickapp_features(void)
 
 /* ---- table / contexts ------------------------------------------------ */
 
+/* Always open the active generation. A writable private file with the same
+ * name must not supply IDs for a different ELF. */
+static uint32_t svc_i18n_locale(const struct canopus_context_v1 *ctx)
+{
+    return svc_slot_valid(ctx) ? s_sup->locale : CANOPUS_LOCALE_UNKNOWN;
+}
+
+static int32_t svc_i18n_load(const struct canopus_context_v1 *ctx)
+{
+    if (!svc_slot_valid(ctx)) return CANOPUS_SVC_ERR_STATE;
+    const struct canopus_sup_module_v1 *m = &s_sup->modules[ctx->slot];
+    char path[sizeof("/data/canopus/r0./i18n.bin") + CANOPUS_SUP_MODULE_ID_MAX];
+    uint32_t n = canopus_supervisor_resource_dir(path, (const char *)m->module_id, m->active_gen);
+    canopus_memcpy(path + n, "/i18n.bin", sizeof("/i18n.bin"));
+    return canopus_catalog_load(&s_sup->catalogs[ctx->slot], &s_sup->catalog_io, path,
+                                canopus_supervisor_refresh_locale(s_sup), 0);
+}
+
+static const char *svc_i18n_tr(const struct canopus_context_v1 *ctx, uint32_t id)
+{
+    if (!svc_slot_valid(ctx)) return "";
+    struct canopus_catalog *catalog = &s_sup->catalogs[ctx->slot];
+    if (!catalog->offsets && svc_i18n_load(ctx) != 0) return "";
+    return canopus_catalog_get(catalog, id);
+}
+
+static void svc_i18n_release(const struct canopus_context_v1 *ctx)
+{
+    if (svc_slot_valid(ctx))
+        canopus_catalog_release(&s_sup->catalogs[ctx->slot], &s_sup->catalog_io);
+}
+
+static const struct canopus_i18n_obj s_i18n_obj = {
+    svc_i18n_locale, svc_i18n_tr, svc_i18n_load, svc_i18n_release
+};
+
 void canopus_supervisor_services_bind(struct canopus_supervisor_v1 *sup)
 {
     uint32_t i;
@@ -2706,6 +2742,7 @@ void canopus_supervisor_services_bind(struct canopus_supervisor_v1 *sup)
         s_contexts[i].log = &s_log_obj;
         s_contexts[i].notify = (s_services.group_version[CANOPUS_SVC_NOTIFY] != 0u) ? &s_notify_obj : 0;
         s_contexts[i].system = &s_system_obj;
+        s_contexts[i].i18n = &s_i18n_obj;
         s_contexts[i].bt = &s_bt_obj;
         s_contexts[i].haptics = &s_haptics_obj;
         s_contexts[i].display = &s_display_obj;
@@ -2785,6 +2822,8 @@ void canopus_supervisor_release_services(struct canopus_supervisor_v1 *sup,
     for (i = 0u; i < CANOPUS_QUICKAPP_FEATURES; i++) {
         if (s_features[i] != 0 && s_feature_slot[i] == slot) s_features[i] = 0;
     }
+
+    canopus_catalog_release(&sup->catalogs[slot], &sup->catalog_io);
 
     /* Hardware the module still holds: vibration, wake locks, brightness,
      * L2 receive registrations and its CanopusConnect receiver. */

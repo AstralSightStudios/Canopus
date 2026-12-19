@@ -23,6 +23,7 @@ EXPORTS = (
 )
 SOURCES = (
     "runtime/ui/canopus_ui.c", "manager/ui/canopus_manager.c",
+    "runtime/i18n/canopus_catalog.c", "manager/ui/canopus_i18n.c",
     "manager/ui/canopus_manager_native.c", "manager/client/canopus_client.c",
     "manager/protocol/canopus_protocol.c", "runtime/module/canopus_module.c",
     "runtime/lifecycle/canopus_lifecycle.c",

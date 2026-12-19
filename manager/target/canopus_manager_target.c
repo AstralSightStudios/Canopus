@@ -41,6 +41,7 @@
 #include "canopus_ui_host.h"
 #include "canopus_memory.h"
 #include "canopus_supervisor.h"
+#include "canopus_i18n.h"
 #include "canopus_supervisor_platform.h"
 
 #define CANOPUS_TARGET_MANAGER_PAGES 3u /* OVERVIEW, MODULES/DEVICE_INFO, DETAIL */
@@ -867,6 +868,7 @@ static int manager_page_on_create(struct canopus_target_page *page,
     rc = canopus_manager_native_init(&context->native, &manager_model,
                                      &canopus_ui_host_backend, &context->view);
     if (rc != CANOPUS_UI_OK) {
+        if (!manager_active_pages) canopus_i18n_release(&canopus_supervisor_get()->catalog_io);
         canopus_ui_host_detach(&context->view);
         return -1;
     }
@@ -945,6 +947,7 @@ static int manager_page_on_destroy(struct canopus_target_page *page)
     canopus_ui_host_detach(&context->view);
     canopus_memset(&context->native, 0, sizeof(context->native));
     if (manager_active_pages == 0u && manager_session_ready) {
+        canopus_i18n_release(&canopus_supervisor_get()->catalog_io);
         if (manager_client.fd >= 0) {
             (void)canopus_client_close(&manager_client);
         }
@@ -1034,6 +1037,7 @@ static void module_page_release_ui(struct canopus_target_module_page *page, int 
         page->ui = NULL;
     }
     if (mode != MODULE_UI_PAUSE) canopus_ui_host_detach(&page->view);
+    if (mode == MODULE_UI_CLOSE && ctx && ctx->i18n) ctx->i18n->release(ctx);
 }
 
 static void module_page_drop_ui(struct canopus_target_module_page *page)

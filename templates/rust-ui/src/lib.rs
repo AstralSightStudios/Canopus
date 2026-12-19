@@ -1,13 +1,17 @@
-//! {{id}} - Canopus no_std Rust module with one UI page: the Manager's
-//! "打开界面" opens it. The C shim `canopus build` links in registers
+//! {{id}} - Canopus no_std Rust module with one UI page opened from the Manager.
+//! The C shim linked by `canopus build` registers
 //! `canopus_module_descriptor` (sdk/c/canopus_module_entry.h) and calls
 //! `canopus_mod_stop` on unload.
 #![no_std]
 
 use canopus_abi::*;
-use core::ffi::{c_char, c_void};
-use core::mem::size_of;
+use canopus_runtime::i18n;
+use core::ffi::{c_char, c_void, CStr};
+use core::mem::{offset_of, size_of};
 use core::sync::atomic::{AtomicU32, Ordering};
+
+// `canopus build` generates numeric IDs from i18n/*.toml.
+include!(env!("CANOPUS_STRINGS_RS"));
 
 const EV_ADD: u32 = 1;
 const EV_TOGGLE: u32 = 2;
@@ -15,14 +19,18 @@ const EV_TOGGLE: u32 = 2;
 static CLICKS: AtomicU32 = AtomicU32::new(0);
 static CHECKED: AtomicU32 = AtomicU32::new(0);
 
-/// The context with its service objects (`struct canopus_context_v1`).
-fn context<'a>(ctx: *const ContextV1) -> Option<&'a CanopusContext> {
-    unsafe { (ctx as *const CanopusContext).as_ref() }
+/// Older Supervisors may supply only a prefix of CanopusContext.
+unsafe fn ui_api(ctx: *const ContextV1) -> *const CanopusUiObj {
+    let ctx = ctx.cast::<CanopusContext>();
+    let required = offset_of!(CanopusContext, ui) + size_of::<*const CanopusUiObj>();
+    if ctx.is_null() || (unsafe { (*ctx).struct_size } as usize) < required {
+        return core::ptr::null();
+    }
+    unsafe { (*ctx).ui }
 }
 
-/// A NUL-terminated literal as the (pointer, byte length) pair the UI takes.
-fn text(s: &'static [u8]) -> (*const c_char, u32) {
-    (s.as_ptr() as *const c_char, s.len() as u32 - 1)
+fn text(s: &CStr) -> (*const c_char, u32) {
+    (s.as_ptr(), s.to_bytes().len() as u32)
 }
 
 fn format_u32(out: &mut [u8; 12], mut value: u32) -> u32 {
@@ -48,21 +56,28 @@ fn props<T>(p: &T) -> *const c_void {
 }
 
 /// Builds the whole page again and commits it; the host redraws only what changed.
-unsafe fn render(ui_api: &CanopusUiObj, ui: *mut c_void) -> i32 {
-    let mut tree: *mut c_void = core::ptr::null_mut();
-    let rc = unsafe { (ui_api.tree_begin)(ui, &mut tree) };
-    if rc != UI_OK {
-        return rc;
-    }
+unsafe fn render(ctx: *const ContextV1, ui: *mut c_void) -> i32 {
+    let Some(ui_api) = (unsafe { ui_api(ctx).as_ref() }) else {
+        return UI_ERR_STATE;
+    };
+    // Keep the copies alive through commit. Older Supervisors show English keys.
+    let translate = |id, buf: &mut [u8], key: &CStr| {
+        let s = unsafe { i18n::tr(ctx.cast(), id, buf) };
+        text(if s.is_empty() { key } else { s })
+    };
+    let mut taps = [0; 32];
+    let mut add_label = [0; 32];
+    let mut add_detail = [0; 64];
+    let mut switch_label = [0; 32];
     let mut count = [0u8; 12];
     let count_len = format_u32(&mut count, CLICKS.load(Ordering::Relaxed));
-    let (title, title_len) = text(b"{{id}}\0");
+    let (title, title_len) = text(c"{{id}}");
     let page = UiNavigationPagePropsV1 {
         struct_size: size_of::<UiNavigationPagePropsV1>() as u32,
         title,
         title_len,
     };
-    let (label, label_len) = text("点击次数\0".as_bytes());
+    let (label, label_len) = translate(STR_TAP_COUNT, &mut taps, c"TAP_COUNT");
     let status = UiStatusRowPropsV1 {
         struct_size: size_of::<UiStatusRowPropsV1>() as u32,
         label,
@@ -70,8 +85,8 @@ unsafe fn render(ui_api: &CanopusUiObj, ui: *mut c_void) -> i32 {
         value: count.as_ptr() as *const c_char,
         value_len: count_len,
     };
-    let (label, label_len) = text("点击\0".as_bytes());
-    let (detail, detail_len) = text("点击一次加一\0".as_bytes());
+    let (label, label_len) = translate(STR_ADD_ONE, &mut add_label, c"ADD_ONE");
+    let (detail, detail_len) = translate(STR_ADD_HINT, &mut add_detail, c"ADD_HINT");
     let add = UiActionRowPropsV1 {
         struct_size: size_of::<UiActionRowPropsV1>() as u32,
         label,
@@ -81,8 +96,8 @@ unsafe fn render(ui_api: &CanopusUiObj, ui: *mut c_void) -> i32 {
         event_id: EV_ADD,
         enabled: 1,
     };
-    let (label, label_len) = text("开关\0".as_bytes());
-    let (detail, detail_len) = text(b"\0");
+    let (label, label_len) = translate(STR_SWITCH, &mut switch_label, c"SWITCH");
+    let (detail, detail_len) = text(c"");
     let toggle = UiSwitchRowPropsV1 {
         struct_size: size_of::<UiSwitchRowPropsV1>() as u32,
         label,
@@ -93,8 +108,13 @@ unsafe fn render(ui_api: &CanopusUiObj, ui: *mut c_void) -> i32 {
         checked: CHECKED.load(Ordering::Relaxed),
         enabled: 1,
     };
+    let mut tree = core::ptr::null_mut();
     unsafe {
-        let mut rc = (ui_api.navigation_page)(tree, 1, props(&page));
+        let mut rc = (ui_api.tree_begin)(ui, &mut tree);
+        if rc != UI_OK {
+            return rc;
+        }
+        rc = (ui_api.navigation_page)(tree, 1, props(&page));
         if rc == UI_OK {
             rc = (ui_api.status_row)(tree, 2, props(&status));
         }
@@ -121,10 +141,7 @@ unsafe extern "C" fn on_open(
     ui: *mut c_void,
     _user_data: *mut c_void,
 ) -> i32 {
-    match context(ctx) {
-        Some(c) if !c.ui.is_null() => unsafe { render(&*c.ui, ui) },
-        _ => UI_ERR_STATE,
-    }
+    unsafe { render(ctx, ui) }
 }
 
 unsafe extern "C" fn on_event(
@@ -133,7 +150,10 @@ unsafe extern "C" fn on_event(
     event: *const UiEventV1,
     _user_data: *mut c_void,
 ) -> i32 {
-    let (Some(c), Some(event)) = (context(ctx), unsafe { event.as_ref() }) else {
+    if ctx.is_null() {
+        return UI_ERR_ARGUMENT;
+    }
+    let Some(event) = (unsafe { event.as_ref() }) else {
         return UI_ERR_ARGUMENT;
     };
     if event.type_ != UI_EVENT_ACTIVATE && event.type_ != UI_EVENT_VALUE_CHANGED {
@@ -148,14 +168,14 @@ unsafe extern "C" fn on_event(
         }
         _ => return UI_ERR_ARGUMENT,
     }
-    unsafe { render(&*c.ui, ui) }
+    unsafe { render(ctx, ui) }
 }
 
 /// No on_back: the title's back closes the page. Supply one returning 0 to
 /// handle it yourself, e.g. to pop a sub-page.
 static ENTRY: UiEntryV1 = UiEntryV1 {
     struct_size: size_of::<UiEntryV1>() as u32,
-    label: b"{{id}}\0".as_ptr() as *const c_char,
+    label: c"{{id}}".as_ptr(),
     on_open: Some(on_open),
     on_event: Some(on_event),
     on_back: None,
@@ -172,17 +192,15 @@ pub extern "C" fn canopus_mod_prepare(_ctx: *const ContextV1) -> i32 {
 }
 
 extern "C" fn activate(ctx: *const ContextV1) -> i32 {
-    match context(ctx) {
-        Some(c) if !c.ui.is_null() => unsafe { ((*c.ui).set_entry)(ctx, &ENTRY) },
+    match unsafe { ui_api(ctx).as_ref() } {
+        Some(api) => unsafe { (api.set_entry)(ctx, &ENTRY) },
         _ => -1,
     }
 }
 
 extern "C" fn deactivate(ctx: *const ContextV1) -> i32 {
-    if let Some(c) = context(ctx) {
-        if !c.ui.is_null() {
-            unsafe { ((*c.ui).set_entry)(ctx, core::ptr::null()) };
-        }
+    if let Some(api) = unsafe { ui_api(ctx).as_ref() } {
+        unsafe { (api.set_entry)(ctx, core::ptr::null()) };
     }
     0
 }

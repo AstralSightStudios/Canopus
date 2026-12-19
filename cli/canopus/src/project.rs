@@ -16,10 +16,21 @@ const PORTABLE_DIR: &str = "abi-2-thumbv8m";
 struct Project {
     dir: PathBuf,
     manifest: ModuleManifest,
+    catalog: Option<crate::i18n::Catalog>,
 }
 
 impl Project {
     fn load(manifest_path: &Path) -> anyhow::Result<Self> {
+        let (dir, manifest) = Self::read_manifest(manifest_path)?;
+        let catalog = crate::i18n::Catalog::read(&dir)?;
+        Ok(Self {
+            dir,
+            manifest,
+            catalog,
+        })
+    }
+
+    fn read_manifest(manifest_path: &Path) -> anyhow::Result<(PathBuf, ModuleManifest)> {
         let text = read_text(
             manifest_path,
             "run this in a module project (create one with `canopus new <id>`) or pass --manifest",
@@ -35,7 +46,7 @@ impl Project {
             .filter(|p| !p.as_os_str().is_empty())
             .unwrap_or(Path::new("."))
             .to_path_buf();
-        Ok(Self { dir, manifest })
+        Ok((dir, manifest))
     }
 
     fn id(&self) -> &str {
@@ -44,6 +55,16 @@ impl Project {
 
     fn build_dir(&self) -> PathBuf {
         self.dir.join("build")
+    }
+
+    fn record_catalog(&self, elf: &Path) -> anyhow::Result<()> {
+        let stamp = elf.with_extension("i18n");
+        if let Some(catalog) = &self.catalog {
+            std::fs::write(stamp, catalog.stamp())?;
+        } else if stamp.try_exists()? {
+            std::fs::remove_file(stamp)?;
+        }
+        Ok(())
     }
 
     fn elf_path(&self, target: Option<&str>) -> PathBuf {
@@ -111,8 +132,19 @@ fn compile_rust(
         }
     }
     let features_arg = feat_list.join(",");
+    let mut cargo = Command::new(tool("CARGO", "cargo"));
+    cargo.env_remove("CANOPUS_STRINGS_RS");
+    if project.catalog.is_some() {
+        cargo.env(
+            "CANOPUS_STRINGS_RS",
+            project
+                .build_dir()
+                .join("i18n/canopus_strings.rs")
+                .canonicalize()?,
+        );
+    }
     run(
-        Command::new(tool("CARGO", "cargo"))
+        cargo
             .args([
                 "build",
                 "--release",
@@ -283,6 +315,9 @@ fn compile(project: &Project, root: &Path, target: Option<&TargetPack>) -> anyho
     let build = &project.manifest.build;
     let mut objects = Vec::new();
     let mut include_dirs: Vec<PathBuf> = Vec::new();
+    if project.catalog.is_some() {
+        include_dirs.push(project.build_dir().join("i18n"));
+    }
     for dir in build.include_dirs.iter().flatten() {
         let dir = PathBuf::from(expand(dir, root));
         if dir.starts_with(root.join("app-sdk")) && !dir.exists() {
@@ -370,6 +405,9 @@ pub fn build(manifest: &Path, target: Option<&str>) -> anyhow::Result<()> {
     let project = Project::load(manifest)?;
     let root = canopus_root()?;
     let targets_dir = root.join("targets");
+    if let Some(catalog) = &project.catalog {
+        catalog.generate(&project.build_dir())?;
+    }
     let extra_allowed: Vec<u64> = project
         .manifest
         .build
@@ -389,6 +427,7 @@ pub fn build(manifest: &Path, target: Option<&str>) -> anyhow::Result<()> {
         let elf = compile(&project, &root, None)?;
         println!("built {}", elf.display());
         crate::commands::verify(&elf, None, true, &targets_dir, false, &extra_allowed, None)?;
+        project.record_catalog(&elf)?;
         println!("ok: {} (portable) built and verified", project.id());
     } else {
         let packs = selected_targets(&project, &root, target)?;
@@ -404,6 +443,7 @@ pub fn build(manifest: &Path, target: Option<&str>) -> anyhow::Result<()> {
                 &extra_allowed,
                 None,
             )?;
+            project.record_catalog(&elf)?;
         }
         println!(
             "ok: {} built and verified for {} target(s)",
@@ -424,6 +464,18 @@ fn ensure_fresh(project: &Project, elf: &Path) -> anyhow::Result<()> {
         ),
         Err(e) => return Err(e).with_context(|| format!("cannot read {}", elf.display())),
     };
+    let stamp = elf.with_extension("i18n");
+    let built_ids = if stamp.try_exists()? {
+        Some(std::fs::read_to_string(stamp)?)
+    } else {
+        None
+    };
+    if built_ids != project.catalog.as_ref().map(|catalog| catalog.stamp()) {
+        bail!(
+            "{} was built with different translation IDs, run `canopus build`",
+            elf.display()
+        );
+    }
     if let Some((path, changed)) = newest_input(&project.dir)?
         && changed > built
     {
@@ -526,6 +578,28 @@ pub fn package(
                     resource_files.insert(archive_path, full);
                 }
             }
+        }
+    }
+    if let Some(catalog) = &project.catalog {
+        if resource_files
+            .keys()
+            .any(|path| path.ends_with("/i18n.bin"))
+        {
+            bail!("i18n.bin is reserved for the generated module language pack");
+        }
+        let path = "resources/common/i18n.bin".to_owned();
+        let full = project.dir.join(crate::i18n::RESOURCE);
+        package_resources.push(canopus_core::model::PackageResource {
+            path: path.clone(),
+            sha256: catalog.checked_hash(&project.dir)?,
+            media_type: "application/octet-stream".into(),
+            target_backend: None,
+        });
+        resource_files.insert(path, full);
+        if installer {
+            eprintln!(
+                "warning: legacy watchface installers omit module resources including i18n.bin; install the .canopus package for translations"
+            );
         }
     }
     let package_manifest = PackageManifest {
@@ -813,9 +887,9 @@ fn sdk_path(project: &Path, root: &Path) -> anyhow::Result<String> {
 
 /// Removes `build/` and `dist/`.
 pub fn clean(manifest: &Path) -> anyhow::Result<()> {
-    let project = Project::load(manifest)?;
+    let (root, _) = Project::read_manifest(manifest)?;
     let mut removed = 0;
-    for dir in [project.build_dir(), project.dir.join("dist")] {
+    for dir in [root.join("build"), root.join("dist")] {
         if dir.is_dir() {
             std::fs::remove_dir_all(&dir)?;
             println!("removed {}", dir.display());
@@ -823,7 +897,7 @@ pub fn clean(manifest: &Path) -> anyhow::Result<()> {
         }
     }
     if removed == 0 {
-        println!("nothing to clean in {}", project.dir.display());
+        println!("nothing to clean in {}", root.display());
     }
     Ok(())
 }

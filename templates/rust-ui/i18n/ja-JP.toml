@@ -1,0 +1,4 @@
+TAP_COUNT = "タップ回数"
+ADD_ONE = "タップ"
+ADD_HINT = "タップで1増やす"
+SWITCH = "スイッチ"

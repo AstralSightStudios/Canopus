@@ -61,8 +61,8 @@ def build_pack_bytes() -> bytes:
     pools: list[bytes] = []
     for idx, (_loc_id, _tag) in enumerate(LOCALES, start=1):
         pool = b"".join(r[idx].encode("utf-8") + b"\x00" for r in rows)
-        if len(pool) > 2560:
-            raise ValueError(f"language pool {_tag} ({len(pool)} bytes) exceeds 2560-byte device buffer")
+        if len(pool) > 65535:
+            raise ValueError(f"language pool {_tag} ({len(pool)} bytes) exceeds CI18 16-bit offset limit")
         pools.append(pool)
 
     header_size = 12 + len(LOCALES) * 12

@@ -202,6 +202,9 @@ struct canopus_sup_platform_v1 {
      * routed (also when it already was), BUSY when the firmware's framework is
      * missing or its dispatch is not the stock one. Optional. */
     int (*quickapp_route)(void *cookie);
+    /* Internal allocator for targets without a public MEM service. */
+    void *(*catalog_alloc)(void *cookie, uint32_t size);
+    void (*catalog_release)(void *cookie, void *ptr);
 };
 
 /* The exact-target quickapp_route, where the target pack has the QuickApp

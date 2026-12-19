@@ -1,0 +1,4 @@
+TAP_COUNT = "點按次數"
+ADD_ONE = "點按"
+ADD_HINT = "每點按一次加一"
+SWITCH = "開關"

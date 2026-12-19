@@ -291,7 +291,7 @@ def package_installer(work):
     else:
         production = ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-10-pro"
         sources = [production / name for name in
-                   ("main.lua", "manager_icon.bin", "status_idle.bin", "status_ok.bin",
+                   ("main.lua", "manager_icon.bin", "canopus_i18n.bin", "status_idle.bin", "status_ok.bin",
                     "status_warn.bin", "status_err.bin", f"canopus_supervisor-{P.target}.bin")]
         boot_bin = production / f"canopus_boot-{P.target}.bin"
         if boot_bin.exists():

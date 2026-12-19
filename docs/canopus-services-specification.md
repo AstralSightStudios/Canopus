@@ -579,6 +579,21 @@ struct canopus_quickapp_obj {
 
 ---
 
+### 2.15 `ctx->i18n` — 按需加载模块文案
+
+模块和 Manager 各有独立的 `CI18` 语言包。模块只读当前安装版本的 `i18n.bin`，升级和回滚时随 ELF 切换。普通私有文件里的同名文件不会覆盖它。`i18n` 指针追加在 `canopus_context_v1` 末尾，旧服务版本表的布局保持不变。C 模块用 `canopus_i18n_service(ctx)` 检测接口，日常取文案可以直接用 `canopus_i18n_tr(ctx, STR_TITLE)`。旧 Supervisor 上这两个函数分别返回空指针和空字符串。
+
+| 调用 | 行为 |
+|---|---|
+| `locale(ctx)` | 返回最近识别的 `CANOPUS_LOCALE_*`，不加载文案。无法识别时使用英文池。 |
+| `tr(ctx, id)` | 首次访问加载当前语言，缺少该语言时读取英文。缓存命中只查偏移表。加载失败或 ID 越界返回空字符串。 |
+| `load(ctx)` | 重新检测语言并预加载，成功返回 0，失败返回负错误码。切换语言会先释放旧池，失败可重试。 |
+| `release(ctx)` | 主动释放本模块的语言池，可重复调用。 |
+
+在模块所属任务上调用。C 返回的 UTF-8 指针只在当前语言池内有效，切换语言的 `load`、`release`、最后一个托管 UI 页面关闭或模块清理都会使其失效。语义 UI 节点会复制文案。常驻后台模块可在发送通知后主动释放。Rust 的 `canopus_runtime::i18n::tr(ctx, id, &mut buf)` 将含 NUL 的完整字符串复制到调用者的缓冲区，空间不足时返回空 `CStr`。
+
+`canopus build` 从 `i18n/en-US.toml` 的键生成整数 ID，`canopus package` 把语言资源放入 `resources/common/i18n.bin`。缺失的单条翻译在构建时补成英文。内存使用量为当前语言的 UTF-8 字节数（含每条的 NUL）加每条 2 字节偏移和少量管理开销。构建和使用示例见 `templates/c-ui` 与 `templates/rust-ui`。
+
 ## 3. 编程范例
 
 ### 模块入口：注册 descriptor

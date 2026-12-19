@@ -16,6 +16,13 @@ static void *alloc(void *cookie, uint32_t size)
 static const struct canopus_sup_platform_v1 platform = {.heap_alloc = alloc};
 
 struct canopus_supervisor_v1 *canopus_supervisor_get(void) { return &supervisor; }
+const char *canopus_supervisor_resolve_bundled_path(
+    const struct canopus_supervisor_v1 *sup, uint32_t slot,
+    const char *path, char *buffer, uint32_t capacity)
+{
+    (void)sup; (void)slot; (void)buffer; (void)capacity;
+    return path;
+}
 
 const struct canopus_context_v1 *canopus_supervisor_context(
     struct canopus_supervisor_v1 *sup, uint32_t slot)
