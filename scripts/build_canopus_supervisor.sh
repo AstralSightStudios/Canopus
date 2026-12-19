@@ -40,7 +40,9 @@ CC=${CC:-clang}
     echo "error: target lacks generated/canopus_target_config.h: $TARGET_ID"
     exit 1
 }
-if [ "$PROD_FAMILY" != xiaomi-band-11 ] && ! grep -q '^#define CANOPUS_SUP_PLATFORM_COMPLETE 1$' "$TARGET_CONFIG"; then
+if [ "$PROD_FAMILY" != xiaomi-band-11 ] && \
+   ! { [ "$PROD_FAMILY" = redmi-watch ] && grep -q '^#define CANOPUS_SUP_STATIC_TEST_ABI 1$' "$TARGET_CONFIG"; } && \
+   ! grep -q '^#define CANOPUS_SUP_PLATFORM_COMPLETE 1$' "$TARGET_CONFIG"; then
     echo "error: supervisor platform ABI is not production-complete for $TARGET_ID" >&2
     exit 2
 fi

@@ -69,14 +69,6 @@ class ModulePageBackTests(unittest.TestCase):
             out.mkdir()
             try:
                 source=wrapper
-                if target=="redmi-watch-6-3.100.043":
-                    # These firmware operations are intercepted at this seam.
-                    # p65's public config deliberately withholds their addresses;
-                    # private model PCs do not add production firmware bindings.
-                    modeled=("NUTTX_OPEN","NUTTX_CLOSE","NUTTX_READ","NUTTX_WRITE",
-                             "ACTIVITY_NAVIGATE","ACTIVITY_FINISH","APP_INSTALL","APP_LOOKUP")
-                    source="".join(f"#define FW_{name} 0x{0x0d000001+i*0x100:08x}u\n"
-                                   for i,name in enumerate(modeled))+source
                 cls.images[target] = build_image(
                     out, target, [], cc, linker, helper.load_elf,
                     wrapper_source=source, exports=EXPORTS, sources=sources)

@@ -3,7 +3,7 @@
 --
 -- Run performs, in order:
 --   NSH mw/exec stage-1 -> stage-2 -> Supervisor constructor
---   -> INSTALL 0 (Manager app) -> INSTALL 2 (Manager Launcher)
+--   -> INSTALL 0 (Manager app) -> PUBLISH_LAUNCHER (Manager Launcher + verify)
 --   -> apply restored boot intents (third-party modules) -> INSTALL 1 -> INSTALL 2.
 -- Prioritizing Manager ensures the Canopus Manager UI is always accessible,
 -- even if an individual third-party module encounters an activation error.
@@ -1862,6 +1862,7 @@ local CMD_QUERY_DEVICE = 9
 local CMD_INSTALL = 13
 local CMD_RESTORE_AFTER_BOOT = 14
 local CMD_OPEN_MANAGER = 29
+local CMD_PUBLISH_LAUNCHER = 30
 local RESULT_COMPLETED = 5
 local request_id = 0
 
@@ -2036,14 +2037,18 @@ end
 local steps = {
     { command = CMD_INSTALL, arg0 = 0,
       progress = tr("step_register_mgr"), critical = true },
-    { command = CMD_INSTALL, arg0 = 2,
+    { command = CMD_PUBLISH_LAUNCHER,
       progress = tr("step_publish_icon"), critical = true },
+    { command = CMD_PUBLISH_LAUNCHER,
+      progress = tr("verify_env_ready"), critical = true },
     { command = CMD_RESTORE_AFTER_BOOT, arg0 = 0,
       progress = tr("step_restore_mods"), critical = false },
     { command = CMD_INSTALL, arg0 = 1,
       progress = tr("step_register_pages"), critical = false },
     { command = CMD_INSTALL, arg0 = 2,
       progress = tr("step_update_apps"), critical = false },
+    { command = CMD_PUBLISH_LAUNCHER,
+      progress = tr("verify_env_ready"), critical = true },
 }
 
 local loader = staged_loader.create({

@@ -4,7 +4,7 @@
 // firmware : 3.100.043 (d516af0:nx_best1502p_ap)
 // sha256   : a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858
 // revision : 3
-// input_digest: 7e8f018e53e0833f
+// input_digest: 5ebc3a999e574371
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -260,6 +260,9 @@ pub const CANOPUS_FW_SCREEN_SESSION_CREATE_CALLABLE: usize = canopus_thumb_calla
 
 /// Recovered global `system_state` at 0x3c47a328.
 pub const canopus_fw_system_state: usize = 0x3c47a328usize;
+
+/// Recovered `app_reinstall` at 0x1c151cb4. Thumb callable address 0x1c151cb5.
+pub const CANOPUS_FW_APP_REINSTALL_CALLABLE: usize = canopus_thumb_callable(0x1c151cb5usize);
 
 /// Recovered `p65_bg_clear_flag` at 0x387c44. Thumb callable address 0x387c45.
 pub const CANOPUS_FW_P65_BG_CLEAR_FLAG_CALLABLE: usize = canopus_thumb_callable(0x387c45usize);
@@ -774,6 +777,9 @@ pub const CANOPUS_FW_APP_LOOKUP_CALLABLE: usize = canopus_thumb_callable(0x1c151
 /// Recovered `calendar_localized_text` at 0xc4f8458. Thumb callable address 0xc4f8459.
 pub const CANOPUS_FW_CALENDAR_LOCALIZED_TEXT_CALLABLE: usize = canopus_thumb_callable(0xc4f8459usize);
 
+/// Recovered `calendar_app_lookup_other` at 0x1c151140. Thumb callable address 0x1c151141.
+pub const CANOPUS_FW_CALENDAR_APP_LOOKUP_OTHER_CALLABLE: usize = canopus_thumb_callable(0x1c151141usize);
+
 /// Recovered `power_battery_level` at 0xca61d70. Thumb callable address 0xca61d71.
 pub const CANOPUS_FW_POWER_BATTERY_LEVEL_CALLABLE: usize = canopus_thumb_callable(0xca61d71usize);
 
@@ -837,6 +843,7 @@ pub const CANOPUS_FW_LV_TIMER_CREATE_CALLABLE: usize = canopus_thumb_callable(0x
 // app_launcher_del: restricted - not exported until context/ownership approved
 // app_lookup: restricted - not exported until context/ownership approved
 // app_net_connect_state_update: restricted - not exported until context/ownership approved
+// app_reinstall: restricted - not exported until context/ownership approved
 // background_object_has_flag: restricted - not exported until context/ownership approved
 // background_object_hide: restricted - not exported until context/ownership approved
 // background_object_show: restricted - not exported until context/ownership approved
