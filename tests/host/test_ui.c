@@ -72,7 +72,7 @@ static int32_t fake_control(void *cookie, uint32_t generation,
     CANOPUS_UI_CAP_TRANSLATE | CANOPUS_UI_CAP_CAPTURE | \
     CANOPUS_UI_CAP_POINTER_EVENTS | CANOPUS_UI_CAP_IMAGE_FIT_CONTAIN | \
     CANOPUS_UI_CAP_IMAGE_FIT_COVER | CANOPUS_UI_CAP_IMAGE_FIT_STRETCH | \
-    CANOPUS_UI_CAP_VIRTUAL_CONTENT | CANOPUS_UI_CAP_FONT)
+    CANOPUS_UI_CAP_VIRTUAL_CONTENT | CANOPUS_UI_CAP_TEXT_FLOW | CANOPUS_UI_CAP_FONT)
 
 static const struct canopus_ui_backend_v1 fake_backend = {
     sizeof(struct canopus_ui_backend_v1),
@@ -738,6 +738,39 @@ TEST(ui_font_sizes_require_the_advertised_capability)
     CHECK(state.apply_count == 2u);
 }
 
+TEST(ui_text_flow_style_needs_the_capability_and_a_valid_encoding)
+{
+    struct canopus_ui_context_v1 context;
+    struct fake_ui_backend state;
+    struct canopus_ui_backend_v1 backend = fake_backend;
+    struct canopus_ui_tree_v1 *tree;
+    struct canopus_ui_style_v1 style = CANOPUS_UI_STYLE_DEFAULT;
+
+    backend.capabilities &= ~CANOPUS_UI_CAP_TEXT_FLOW;
+    CHECK(canopus_ui_context_init(&context, &backend, &state, 0, 0) == CANOPUS_UI_OK);
+    memset(&state, 0, sizeof(state));
+    tree = begin_page(&context, "Flow");
+    CHECK(CANOPUS_UI_TEXT(tree, 2, "Package", CANOPUS_UI_TEXT_BODY) == CANOPUS_UI_OK);
+    /* An old host never sees the field: the style is refused, a plain one still works. */
+    style.reserved = CANOPUS_UI_TEXT_FLOW(CANOPUS_UI_TEXT_OVERFLOW_ELLIPSIS, 2, 0);
+    CHECK(canopus_ui_node_set_style(tree, 2, &style) == CANOPUS_UI_ERR_UNSUPPORTED);
+    style.reserved = 0;
+    CHECK(canopus_ui_node_set_style(tree, 2, &style) == CANOPUS_UI_OK);
+    canopus_ui_tree_abort(tree);
+
+    backend.capabilities |= CANOPUS_UI_CAP_TEXT_FLOW;
+    tree = begin_page(&context, "Flow on");
+    CHECK(CANOPUS_UI_TEXT(tree, 2, "Package", CANOPUS_UI_TEXT_BODY) == CANOPUS_UI_OK);
+    style.reserved = CANOPUS_UI_TEXT_FLOW(CANOPUS_UI_TEXT_OVERFLOW_ELLIPSIS, 2, 3);
+    CHECK(canopus_ui_node_set_style(tree, 2, &style) == CANOPUS_UI_OK);
+    CHECK(tree->_snapshot.styles[1].reserved == style.reserved);
+    style.reserved = 0x1000u; /* a bit outside the encoding */
+    CHECK(canopus_ui_node_set_style(tree, 2, &style) == CANOPUS_UI_ERR_ARGUMENT);
+    style.reserved = 3u; /* overflow mode 3 does not exist */
+    CHECK(canopus_ui_node_set_style(tree, 2, &style) == CANOPUS_UI_ERR_ARGUMENT);
+    canopus_ui_tree_abort(tree);
+}
+
 TEST(ui_pointer_scroll_events_and_controls_use_committed_generation)
 {
     struct canopus_ui_context_v1 context;
@@ -836,6 +869,8 @@ static const struct test_registry ui_tests[] = {
       ui_visual_metadata_is_transactional_and_capability_checked_wrapper },
     { "ui_font_sizes_require_the_advertised_capability",
       ui_font_sizes_require_the_advertised_capability_wrapper },
+    { "ui_text_flow_style_needs_the_capability_and_a_valid_encoding",
+      ui_text_flow_style_needs_the_capability_and_a_valid_encoding_wrapper },
     { "ui_pointer_scroll_events_and_controls_use_committed_generation",
       ui_pointer_scroll_events_and_controls_use_committed_generation_wrapper },
 };

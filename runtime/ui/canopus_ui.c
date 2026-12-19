@@ -509,12 +509,18 @@ int32_t canopus_ui_node_set_style(
         style->accent > CANOPUS_UI_COLOR_TRANSPARENT ||
         style->border_color > CANOPUS_UI_COLOR_TRANSPARENT ||
         style->corner_radius < -1 || style->border_width < -1 ||
-        style->opacity > 1000u || style->reserved != 0u) {
+        style->opacity > 1000u ||
+        (style->reserved & ~CANOPUS_UI_TEXT_FLOW_VALID_MASK) != 0u ||
+        CANOPUS_UI_TEXT_FLOW_OVERFLOW(style->reserved) == 3u) {
         return CANOPUS_UI_ERR_ARGUMENT;
     }
     rc = ui_find_node_index(tree, key, &index);
     if (rc != CANOPUS_UI_OK) {
         return rc;
+    }
+    if (style->reserved != 0u &&
+        !ui_tree_supports(tree, CANOPUS_UI_CAP_TEXT_FLOW)) {
+        return CANOPUS_UI_ERR_UNSUPPORTED;
     }
     if (!ui_style_is_default(style) &&
         !ui_tree_supports(tree, CANOPUS_UI_CAP_STYLE)) {

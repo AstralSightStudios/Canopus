@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.exact.lv_event_send",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "lv_event_send",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc240ad4",
+  "prototype": "int32_t(void *, uint32_t, void *)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-9190-SWITCH-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-STATIC-9190-SWITCH-001"
+    ],
+    "source": "Exact xiaomi-band-9-pro-3.1.190 image 9 Pro 3.1.190: found by the switch class (default size 52x30, constructor sets the animation state to -1) and by matching the bodies of the Band 10 3.1.33 functions."
+  },
+  "approval_state": "PENDING",
+  "notes": "(object, code, parameter): sends an event to the object. The switch starts its slide on code 29 (value changed). Not device probed.",
+  "callable_address": "0xc240ad5"
+}

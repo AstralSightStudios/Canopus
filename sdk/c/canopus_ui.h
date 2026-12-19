@@ -51,6 +51,28 @@ extern "C" {
 #define CANOPUS_UI_CAP_IMAGE_FIT_STRETCH   (1u << 14)
 #define CANOPUS_UI_CAP_VIRTUAL_CONTENT     (1u << 15)
 #define CANOPUS_UI_CAP_FONT                (1u << 17)
+#define CANOPUS_UI_CAP_TEXT_FLOW           (1u << 18)
+
+/* Text flow (CANOPUS_UI_CAP_TEXT_FLOW): how a row or text node treats text longer than its
+ * box. It is carried in canopus_ui_style_v1.reserved, so a module that never sets it is
+ * unchanged (0 keeps each backend's own default) and an older host that lacks the capability
+ * refuses the style instead of misreading it. Set it only when the context reports the
+ * capability. A backend that cannot honour a mode keeps its default: it is a hint.
+ *   bits 0-1  overflow: 0 default, 1 clip (cut at the last line), 2 ellipsis (the last
+ *             line ends in "...")
+ *   bits 4-7  lines of the primary text, 1..15; 0 keeps the default
+ *   bits 8-11 lines of the secondary text, 1..15; 0 keeps the default
+ * Lines grow the row's height; they do not change its width. */
+#define CANOPUS_UI_TEXT_OVERFLOW_DEFAULT  0u
+#define CANOPUS_UI_TEXT_OVERFLOW_CLIP     1u
+#define CANOPUS_UI_TEXT_OVERFLOW_ELLIPSIS 2u
+#define CANOPUS_UI_TEXT_FLOW(overflow, primary_lines, secondary_lines) \
+    ((uint16_t)(((overflow) & 3u) | (((primary_lines) & 15u) << 4) | \
+                (((secondary_lines) & 15u) << 8)))
+#define CANOPUS_UI_TEXT_FLOW_VALID_MASK   0x0FF3u
+#define CANOPUS_UI_TEXT_FLOW_OVERFLOW(flow)  ((uint32_t)(flow) & 3u)
+#define CANOPUS_UI_TEXT_FLOW_PRIMARY(flow)   (((uint32_t)(flow) >> 4) & 15u)
+#define CANOPUS_UI_TEXT_FLOW_SECONDARY(flow) (((uint32_t)(flow) >> 8) & 15u)
 
 typedef uint32_t canopus_ui_node_id;
 
@@ -176,7 +198,7 @@ struct canopus_ui_style_v1 {
     int16_t corner_radius;
     int16_t border_width;
     uint16_t opacity; /* 0..1000; 0 inherits unless VISUAL_FLAG_OPACITY is set. */
-    uint16_t reserved;
+    uint16_t reserved; /* text flow, see CANOPUS_UI_TEXT_FLOW; 0 unless CAP_TEXT_FLOW. */
 };
 
 struct canopus_ui_layout_v1 {

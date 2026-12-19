@@ -61,6 +61,8 @@ pub const CAP_IMAGE_FIT_COVER: u32 = 1 << 13;
 pub const CAP_IMAGE_FIT_STRETCH: u32 = 1 << 14;
 pub const CAP_VIRTUAL_CONTENT: u32 = 1 << 15;
 pub const CAP_FONT: u32 = 1 << 17;
+pub const CAP_TEXT_FLOW: u32 = 1 << 18;
+pub const TEXT_FLOW_VALID_MASK: u16 = 0x0FF3;
 
 pub const VISUAL_FLAG_FOREGROUND_RGB: u32 = 1 << 0;
 pub const VISUAL_FLAG_BACKGROUND_RGB: u32 = 1 << 1;
@@ -867,7 +869,8 @@ impl Tree {
             || style.corner_radius < -1
             || style.border_width < -1
             || style.opacity > 1000
-            || style.reserved != 0
+            || style.reserved & !TEXT_FLOW_VALID_MASK != 0
+            || style.reserved & 3 == 3
         {
             return Err(UiError::Argument);
         }

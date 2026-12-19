@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-STATIC-O66-3133-SWITCH-001",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "verdict": "STATIC_RECOVERED",
+  "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+  "finding": "Firmware switch widget (lv_switch) bindings for the v8 Manager: class, object creation (class create + class init, which lv_obj_create wraps), state add/clear, and event send. The value-changed event (29) starts the slide animation in the class event callback.",
+  "limits": [
+    "Static recovery only; no physical device verification, approval remains PENDING and policy restricted."
+  ]
+}

@@ -1049,6 +1049,18 @@ static void host_content_normalize(void *object)
     (void)object;
 #endif
 }
+/* A status row is information, not a control: the stock row would draw it as a tappable card.
+ * Only the card's fill (and border where this family has one) is removed; its padding and
+ * label layout stay the stock ones. A style that paints the row (background, filled or tonal
+ * variant) is applied afterwards by host_style and brings the card back. */
+static void host_row_plain(void *object)
+{
+    if (object == NULL) return;
+    host_style_property(object, 29u, 0u);
+#ifndef CANOPUS_MGR_BAND11
+    host_style_property(object, 48u, 0u);
+#endif
+}
 static void host_style(void *object, const struct canopus_ui_style_v1 *s,
                         const struct canopus_ui_visual_v1 *v, int overall_opacity)
 {
@@ -1232,6 +1244,7 @@ static int32_t host_create_node(struct canopus_ui_host_node *slot, void *parent,
 #endif
     }
     if (object == NULL) return CANOPUS_UI_ERR_BACKEND;
+    if (node->type == CANOPUS_UI_NODE_STATUS_ROW) host_row_plain(object);
     slot->object = object;
     if (slot->event_object == NULL) slot->event_object = object;
     slot->type = node->type; slot->kind = kind;
@@ -1690,7 +1703,7 @@ const struct canopus_ui_backend_v1 canopus_ui_host_backend = {
     sizeof(struct canopus_ui_backend_v1),CANOPUS_UI_ABI_MAJOR,CANOPUS_UI_ABI_MINOR,
     CANOPUS_UI_CAP_EXTENDED_COMPONENTS|CANOPUS_UI_CAP_STYLE|CANOPUS_UI_CAP_LAYOUT|CANOPUS_UI_CAP_VALUES|
     CANOPUS_UI_CAP_NAVIGATION_HEADER|CANOPUS_UI_CAP_IMAGE|CANOPUS_UI_CAP_PROGRESS|CANOPUS_UI_CAP_VISUAL|
-    CANOPUS_UI_CAP_VIRTUAL_CONTENT|HOST_INPUT_CAPS|HOST_IMAGE_FIT_CAPS|HOST_FONT_CAPS,host_apply,host_control
+    CANOPUS_UI_CAP_VIRTUAL_CONTENT|CANOPUS_UI_CAP_TEXT_FLOW|HOST_INPUT_CAPS|HOST_IMAGE_FIT_CAPS|HOST_FONT_CAPS,host_apply,host_control
 };
 void canopus_ui_host_attach(struct canopus_ui_host_view *view, void *root, void *page,
                             const struct canopus_ui_host_hooks *hooks, uint32_t flags)

@@ -410,6 +410,36 @@ const V8_TEXT_FONT: &[Mapping] = &[
         symbol_name: "lvx_page_title_set_text",
         address: Address::Callable,
     },
+    Mapping {
+        macro_name: "FW_LV_SWITCH_CLASS",
+        symbol_name: "lv_switch_class",
+        address: Address::Data,
+    },
+    Mapping {
+        macro_name: "FW_LV_CLASS_CREATE_OBJECT",
+        symbol_name: "lv_obj_class_create_obj",
+        address: Address::Callable,
+    },
+    Mapping {
+        macro_name: "FW_LV_CLASS_INIT_OBJECT",
+        symbol_name: "lv_obj_class_init_obj",
+        address: Address::Callable,
+    },
+    Mapping {
+        macro_name: "FW_LV_OBJECT_ADD_STATE",
+        symbol_name: "lv_obj_add_state",
+        address: Address::Callable,
+    },
+    Mapping {
+        macro_name: "FW_LV_OBJECT_CLEAR_STATE",
+        symbol_name: "lv_obj_clear_state",
+        address: Address::Callable,
+    },
+    Mapping {
+        macro_name: "FW_LV_EVENT_SEND",
+        symbol_name: "lv_event_send",
+        address: Address::Callable,
+    },
 ];
 
 /// Optional per-target extras: emitted only when the record exists, and never

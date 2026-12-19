@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.exact.lv_switch_class",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "lv_switch_class",
+  "kind": "global",
+  "instruction_set": "thumb",
+  "entry_address": "0x2c68bbc4",
+  "prototype": "uint8_t[]",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-O66-3133-SWITCH-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-STATIC-O66-3133-SWITCH-001"
+    ],
+    "source": "Exact xiaomi-band-10-3.1.33 image O66 3.1.33: found by the switch class (default size 52x30, constructor sets the animation state to -1) and by matching the bodies of the Band 10 3.1.33 functions."
+  },
+  "approval_state": "PENDING",
+  "notes": "The firmware switch widget class: base class, constructor (sets the animation state at +52 to -1, clears scrolling, makes it checkable), destructor, event callback, default size 52x30. Not device probed."
+}

@@ -384,6 +384,9 @@ struct canopus_target_ui_backend {
     void *rows[CANOPUS_TARGET_UI_MAX_ROWS];
     void *row_labels[CANOPUS_TARGET_UI_MAX_ROWS];
     void *row_values[CANOPUS_TARGET_UI_MAX_ROWS];
+    void *row_tracks[CANOPUS_TARGET_UI_MAX_ROWS]; /* switch rows: the track, its knob is the child */
+    void *row_knobs[CANOPUS_TARGET_UI_MAX_ROWS];
+    uint8_t row_switch_on[CANOPUS_TARGET_UI_MAX_ROWS]; /* firmware switch: the state it was last given */
     void *labels[CANOPUS_TARGET_UI_MAX_LABELS];
     void *images[CANOPUS_TARGET_UI_MAX_IMAGES];
     void *progress[CANOPUS_TARGET_UI_MAX_PROGRESS];
@@ -1115,8 +1118,8 @@ static void target_set_hidden(void *object, uint32_t hidden)
  * return value is the number of lines used. */
 static char ui_text[2u * CANOPUS_UI_STRING_CAPACITY];
 
-static uint32_t ui_wrap(const char *value, uint32_t len, uint32_t units,
-                        uint32_t max_lines)
+static uint32_t ui_wrap_flow(const char *value, uint32_t len, uint32_t units,
+                             uint32_t max_lines, uint32_t ellipsis)
 {
     uint32_t used = 0u;
     uint32_t column = 0u;
@@ -1185,8 +1188,43 @@ static uint32_t ui_wrap(const char *value, uint32_t len, uint32_t units,
             brk_space = 0u;
         }
     }
+    if (ellipsis != 0u && i < len) {
+        /* Text was cut at the last line: make room for "..." there. */
+        while (used > 0u && ui_text[used - 1u] != '\n' &&
+               (column + 3u > units || ui_text[used - 1u] == ' ')) {
+            unsigned char last;
+            used--;
+            last = (unsigned char)ui_text[used];
+            if (last >= 0x80u) {
+                while (used > 0u && ((unsigned char)ui_text[used] & 0xC0u) == 0x80u) {
+                    used--;
+                }
+                column -= column >= 2u ? 2u : column;
+            } else {
+                column -= column >= 1u ? 1u : column;
+            }
+        }
+        if (used + 4u <= sizeof(ui_text)) {
+            ui_text[used++] = '.';
+            ui_text[used++] = '.';
+            ui_text[used++] = '.';
+        }
+    }
     ui_text[used] = '\0';
     return lines;
+}
+
+static uint32_t ui_wrap(const char *value, uint32_t len, uint32_t units,
+                        uint32_t max_lines)
+{
+    return ui_wrap_flow(value, len, units, max_lines, 0u);
+}
+
+/* Text flow of a node (style.reserved, CANOPUS_UI_CAP_TEXT_FLOW). A zero field keeps the
+ * default, so a module that never sets it renders as before. */
+static uint32_t flow_lines(uint32_t wanted, uint32_t fallback)
+{
+    return wanted != 0u ? wanted : fallback;
 }
 
 static void target_style(void *object, uint32_t property, uintptr_t value)
@@ -1363,6 +1401,113 @@ static void target_apply_row_style(void *object, void *label, void *value,
                  status ? CANOPUS_UI_COLOR_CAPTION : fg);
     target_style(value, CANOPUS_STYLE_TEXT_COLOR,
                  status ? fg : (action ? CANOPUS_UI_COLOR_CAPTION : fg));
+}
+
+/* The switch of a switch row: a rounded track with a round knob, made of plain objects, so it
+ * needs no firmware switch widget and looks the same on every v8 target. The row's own click
+ * toggles it; neither object takes input. Returns the track, or NULL if it could not be made. */
+#define CANOPUS_UI_TRACK_WIDTH 52
+#define CANOPUS_UI_TRACK_HEIGHT 30
+#define CANOPUS_UI_KNOB_SIZE 24
+
+#if defined(FW_LV_SWITCH_CLASS) && defined(FW_LV_CLASS_CREATE_OBJECT) && defined(FW_LV_CLASS_INIT_OBJECT) && \
+    defined(FW_LV_OBJECT_ADD_STATE) && defined(FW_LV_OBJECT_CLEAR_STATE) && defined(FW_LV_EVENT_SEND)
+/* The firmware's own switch widget: the theme gives it the system colours, and its value-changed
+ * event runs the system's slide animation. The first state is set before the first draw, so a page
+ * that opens shows it without sliding; a later change is announced with the event. */
+#define CANOPUS_TARGET_STATE_CHECKED UINT32_C(0x01)
+/* The code the switch's own event callback starts its slide on (case 29 in all three firmwares). */
+#define CANOPUS_TARGET_SWITCH_SLIDE_EVENT 29u
+
+static void *target_native_switch(struct canopus_target_ui_backend *backend,
+                                  int slot, void *row, int checked)
+{
+    typedef void *(*class_create_fn)(const void *, void *);
+    typedef void (*class_init_fn)(void *, void *);
+    typedef void (*state_fn)(void *, uint32_t);
+    typedef int32_t (*event_send_fn)(void *, uint32_t, void *);
+    typedef void (*align_to_fn)(void *, void *, uint32_t, int32_t, int32_t);
+    void *sw = backend->row_tracks[slot];
+
+    if (sw == NULL) {
+        sw = ((class_create_fn)(uintptr_t)FW_LV_CLASS_CREATE_OBJECT)(
+            (const void *)(uintptr_t)FW_LV_SWITCH_CLASS, row);
+        if (sw == NULL) {
+            return NULL;
+        }
+        ((class_init_fn)(uintptr_t)FW_LV_CLASS_INIT_OBJECT)(sw, NULL);
+        target_set_flag(sw, CANOPUS_TARGET_FLAG_CLICKABLE, 0u);   /* the row's own click toggles it */
+        if (checked) {
+            ((state_fn)(uintptr_t)FW_LV_OBJECT_ADD_STATE)(sw, CANOPUS_TARGET_STATE_CHECKED);
+        }
+        backend->row_tracks[slot] = sw;
+        backend->row_switch_on[slot] = checked ? 1u : 0u;
+    } else if ((backend->row_switch_on[slot] != 0u) != (checked != 0)) {
+        ((state_fn)(uintptr_t)(checked ? FW_LV_OBJECT_ADD_STATE : FW_LV_OBJECT_CLEAR_STATE))(
+            sw, CANOPUS_TARGET_STATE_CHECKED);
+        ((event_send_fn)(uintptr_t)FW_LV_EVENT_SEND)(sw, CANOPUS_TARGET_SWITCH_SLIDE_EVENT, NULL);
+        backend->row_switch_on[slot] = checked ? 1u : 0u;
+    }
+    target_set_hidden(sw, 0u);
+    ((align_to_fn)(uintptr_t)FW_LV_ALIGN_TO)(sw, row, CANOPUS_TARGET_ALIGN_RIGHT_MID,
+                                             -CANOPUS_UI_INSET, 0);
+    return sw;
+}
+#endif
+
+static void *target_switch_track(struct canopus_target_ui_backend *backend,
+                                 int slot, void *row, int checked)
+{
+#if defined(FW_LV_SWITCH_CLASS) && defined(FW_LV_CLASS_CREATE_OBJECT) && defined(FW_LV_CLASS_INIT_OBJECT) && \
+    defined(FW_LV_OBJECT_ADD_STATE) && defined(FW_LV_OBJECT_CLEAR_STATE) && defined(FW_LV_EVENT_SEND)
+    if (backend->row_knobs[slot] == NULL) {
+        void *native = target_native_switch(backend, slot, row, checked);
+        if (native != NULL) {
+            return native;
+        }
+    }
+#endif
+    typedef void *(*object_create_fn)(void *, void *);
+    typedef void (*set_size_fn)(void *, int32_t, int32_t);
+    typedef void (*align_to_fn)(void *, void *, uint32_t, int32_t, int32_t);
+    void *track = backend->row_tracks[slot];
+    void *knob = backend->row_knobs[slot];
+
+    if (track == NULL) {
+        track = ((object_create_fn)(uintptr_t)FW_LV_OBJECT_CREATE)(row, 0);
+        if (track == NULL) {
+            return NULL;
+        }
+        knob = ((object_create_fn)(uintptr_t)FW_LV_OBJECT_CREATE)(track, 0);
+        if (knob == NULL) {
+            target_set_hidden(track, 1u);
+            return NULL;
+        }
+        target_unpadded(track);
+        target_unpadded(knob);
+        target_set_flag(track, CANOPUS_TARGET_FLAG_CLICKABLE, 0u);
+        target_set_flag(knob, CANOPUS_TARGET_FLAG_CLICKABLE, 0u);
+        target_style(track, CANOPUS_STYLE_BG_OPA, 255u);
+        target_style(track, CANOPUS_STYLE_RADIUS, CANOPUS_UI_TRACK_HEIGHT / 2);
+        target_style(knob, CANOPUS_STYLE_BG_OPA, 255u);
+        target_style(knob, CANOPUS_STYLE_RADIUS, CANOPUS_UI_KNOB_SIZE / 2);
+        target_style(knob, CANOPUS_STYLE_BG_COLOR, target_color(CANOPUS_UI_COLOR_TEXT_PRIMARY));
+        ((set_size_fn)(uintptr_t)FW_LV_OBJECT_SET_SIZE)(track, CANOPUS_UI_TRACK_WIDTH,
+                                                        CANOPUS_UI_TRACK_HEIGHT);
+        ((set_size_fn)(uintptr_t)FW_LV_OBJECT_SET_SIZE)(knob, CANOPUS_UI_KNOB_SIZE,
+                                                        CANOPUS_UI_KNOB_SIZE);
+        backend->row_tracks[slot] = track;
+        backend->row_knobs[slot] = knob;
+    }
+    target_style(track, CANOPUS_STYLE_BG_COLOR,
+                 target_color(checked ? CANOPUS_UI_COLOR_SUCCESS : CANOPUS_UI_COLOR_DISABLED));
+    target_set_hidden(track, 0u);
+    ((align_to_fn)(uintptr_t)FW_LV_ALIGN_TO)(track, row, CANOPUS_TARGET_ALIGN_RIGHT_MID,
+                                             -CANOPUS_UI_INSET, 0);
+    ((align_to_fn)(uintptr_t)FW_LV_ALIGN_TO)(knob, track,
+        checked ? CANOPUS_TARGET_ALIGN_RIGHT_MID : CANOPUS_TARGET_ALIGN_LEFT_MID,
+        checked ? -3 : 3, 0);
+    return track;
 }
 
 static void target_dialog_dismiss(struct canopus_target_ui_backend *backend)
@@ -2157,21 +2302,29 @@ static int32_t target_ui_apply(
         diag_mark('S', '0');
         if (kind == CANOPUS_TARGET_ROW_STATUS) {
             uint32_t lines;
+            uint32_t plines;
+            uint32_t flow = snapshot->styles[i].reserved;
+            uint32_t ellipsis = CANOPUS_UI_TEXT_FLOW_OVERFLOW(flow) ==
+                                CANOPUS_UI_TEXT_OVERFLOW_ELLIPSIS;
 
-            ui_wrap(primary, node->primary_len,
+            plines = ui_wrap_flow(primary, node->primary_len,
                     CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH,
-                                     CANOPUS_UI_FONT_SMALL), 1u);
+                                     CANOPUS_UI_FONT_SMALL),
+                    flow_lines(CANOPUS_UI_TEXT_FLOW_PRIMARY(flow), 1u), ellipsis);
             set_label_text(backend->row_labels[slot], ui_text);
-            lines = ui_wrap(snapshot->strings + node->secondary_off,
+            lines = ui_wrap_flow(snapshot->strings + node->secondary_off,
                             node->secondary_len,
                             CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH,
-                                             CANOPUS_UI_FONT_BODY), 3u);
+                                             CANOPUS_UI_FONT_BODY),
+                            flow_lines(CANOPUS_UI_TEXT_FLOW_SECONDARY(flow), 3u),
+                            ellipsis);
             set_label_text(backend->row_values[slot], ui_text);
             set_size(object, CANOPUS_UI_WIDTH,
-                     2 * CANOPUS_UI_BLOCK_PAD + CANOPUS_UI_LINE_SMALL +
+                     2 * CANOPUS_UI_BLOCK_PAD +
+                         (int32_t)(plines * CANOPUS_UI_LINE_SMALL) +
                          (int32_t)(lines * CANOPUS_UI_LINE_BODY));
             set_size(backend->row_labels[slot], CANOPUS_UI_TEXT_WIDTH,
-                     CANOPUS_UI_LINE_SMALL);
+                     (int32_t)(plines * CANOPUS_UI_LINE_SMALL));
             set_size(backend->row_values[slot], CANOPUS_UI_TEXT_WIDTH,
                      (int32_t)(lines * CANOPUS_UI_LINE_BODY));
             align_to(backend->row_labels[slot], object,
@@ -2179,45 +2332,75 @@ static int32_t target_ui_apply(
                      CANOPUS_UI_BLOCK_PAD);
             align_to(backend->row_values[slot], object,
                      CANOPUS_TARGET_ALIGN_TOP_LEFT, CANOPUS_UI_INSET,
-                     CANOPUS_UI_BLOCK_PAD + CANOPUS_UI_LINE_SMALL);
+                     CANOPUS_UI_BLOCK_PAD +
+                         (int32_t)(plines * CANOPUS_UI_LINE_SMALL));
             gap = 0;
         } else {
             uint32_t side = kind == CANOPUS_TARGET_ROW_SWITCH
                                 ? CANOPUS_UI_SWITCH_WIDTH : 0u;
-            int has_detail = kind == CANOPUS_TARGET_ROW_ACTION && node->secondary_len != 0u;
-            uint32_t lines = ui_wrap(primary, node->primary_len,
+            int has_detail = node->secondary_len != 0u;
+            uint32_t flow = snapshot->styles[i].reserved;
+            uint32_t ellipsis = CANOPUS_UI_TEXT_FLOW_OVERFLOW(flow) ==
+                                CANOPUS_UI_TEXT_OVERFLOW_ELLIPSIS;
+            uint32_t lines = ui_wrap_flow(primary, node->primary_len,
                 CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH - (int32_t)side,
-                                 CANOPUS_UI_FONT_BODY), has_detail ? 1u : 2u);
+                                 CANOPUS_UI_FONT_BODY),
+                flow_lines(CANOPUS_UI_TEXT_FLOW_PRIMARY(flow),
+                           has_detail ? 1u : 2u), ellipsis);
+            int32_t height;
+            void *track = NULL;
             set_label_text(backend->row_labels[slot], ui_text);
             if (has_detail) {
-                ui_wrap(snapshot->strings + node->secondary_off, node->secondary_len,
-                        CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH, CANOPUS_UI_FONT_SMALL), 1u);
+                uint32_t detail_lines = ui_wrap_flow(
+                    snapshot->strings + node->secondary_off, node->secondary_len,
+                    CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH - (int32_t)side,
+                                     CANOPUS_UI_FONT_SMALL),
+                    flow_lines(CANOPUS_UI_TEXT_FLOW_SECONDARY(flow), 1u), ellipsis);
+                int32_t detail_y = 14 + (int32_t)(lines * CANOPUS_UI_LINE_BODY);
                 set_label_text(backend->row_values[slot], ui_text);
-                set_size(object, CANOPUS_UI_WIDTH, CANOPUS_UI_CARD_HEIGHT);
-                set_size(backend->row_labels[slot], CANOPUS_UI_TEXT_WIDTH, CANOPUS_UI_LINE_BODY);
-                set_size(backend->row_values[slot], CANOPUS_UI_TEXT_WIDTH, CANOPUS_UI_LINE_SMALL);
-                align_to(backend->row_labels[slot], object, CANOPUS_TARGET_ALIGN_TOP_LEFT,
-                         CANOPUS_UI_INSET, 14);
-                align_to(backend->row_values[slot], object, CANOPUS_TARGET_ALIGN_TOP_LEFT,
-                         CANOPUS_UI_INSET, 46);
-            } else {
-                if (kind == CANOPUS_TARGET_ROW_SWITCH) {
-                    set_label_text(backend->row_values[slot],
-                                   (node->flags & CANOPUS_UI_NODE_FLAG_CHECKED) != 0u
-                                       ? "开" : "关");
-                } else {
-                    set_label_text(backend->row_values[slot], "");
-                }
-                set_size(object, CANOPUS_UI_WIDTH, CANOPUS_UI_CARD_HEIGHT);
+                height = detail_y + (int32_t)(detail_lines * CANOPUS_UI_LINE_SMALL) + 14;
+                if (height < CANOPUS_UI_CARD_HEIGHT) height = CANOPUS_UI_CARD_HEIGHT;
+                set_size(object, CANOPUS_UI_WIDTH, height);
                 set_size(backend->row_labels[slot],
                          CANOPUS_UI_TEXT_WIDTH - (int32_t)side,
                          (int32_t)(lines * CANOPUS_UI_LINE_BODY));
                 set_size(backend->row_values[slot],
-                         side != 0u ? (int32_t)side : 8, CANOPUS_UI_LINE_BODY);
+                         CANOPUS_UI_TEXT_WIDTH - (int32_t)side,
+                         (int32_t)(detail_lines * CANOPUS_UI_LINE_SMALL));
+                align_to(backend->row_labels[slot], object, CANOPUS_TARGET_ALIGN_TOP_LEFT,
+                         CANOPUS_UI_INSET, 14);
+                align_to(backend->row_values[slot], object, CANOPUS_TARGET_ALIGN_TOP_LEFT,
+                         CANOPUS_UI_INSET, detail_y);
+            } else {
+                height = (int32_t)(lines * CANOPUS_UI_LINE_BODY) + 20;
+                if (height < CANOPUS_UI_CARD_HEIGHT) height = CANOPUS_UI_CARD_HEIGHT;
+                set_label_text(backend->row_values[slot], "");
+                set_size(object, CANOPUS_UI_WIDTH, height);
+                set_size(backend->row_labels[slot],
+                         CANOPUS_UI_TEXT_WIDTH - (int32_t)side,
+                         (int32_t)(lines * CANOPUS_UI_LINE_BODY));
+                set_size(backend->row_values[slot], 8, CANOPUS_UI_LINE_BODY);
                 align_to(backend->row_labels[slot], object,
                          CANOPUS_TARGET_ALIGN_LEFT_MID, CANOPUS_UI_INSET, 0);
                 align_to(backend->row_values[slot], object,
                          CANOPUS_TARGET_ALIGN_RIGHT_MID, -CANOPUS_UI_INSET, 0);
+            }
+            if (kind == CANOPUS_TARGET_ROW_SWITCH) {
+                track = target_switch_track(backend, slot, object,
+                                            (node->flags & CANOPUS_UI_NODE_FLAG_CHECKED) != 0u);
+                if (track == NULL && !has_detail) {
+                    /* No track object: keep the plain text state. */
+                    set_label_text(backend->row_values[slot],
+                                   (node->flags & CANOPUS_UI_NODE_FLAG_CHECKED) != 0u
+                                       ? "开" : "关");
+                    set_size(backend->row_values[slot], (int32_t)side,
+                             CANOPUS_UI_LINE_BODY);
+                    target_style(backend->row_values[slot], CANOPUS_STYLE_TEXT_ALIGN,
+                                 CANOPUS_UI_ALIGN_RIGHT);
+                }
+            }
+            if (track == NULL && backend->row_tracks[slot] != NULL) {
+                target_set_hidden(backend->row_tracks[slot], 1u);
             }
             gap = 6;
         }
@@ -2318,7 +2501,7 @@ static const struct canopus_ui_backend_v1 target_ui_backend_api = {
     CANOPUS_UI_ABI_MAJOR,
     CANOPUS_UI_ABI_MINOR,
     CANOPUS_UI_CAP_EXTENDED_COMPONENTS | CANOPUS_UI_CAP_STYLE |
-        CANOPUS_UI_CAP_NAVIGATION_HEADER,
+        CANOPUS_UI_CAP_NAVIGATION_HEADER | CANOPUS_UI_CAP_TEXT_FLOW,
     target_ui_apply,
     0,
 };

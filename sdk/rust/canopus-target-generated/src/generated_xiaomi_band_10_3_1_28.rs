@@ -4,7 +4,7 @@
 // firmware : 3.1.28 (9d8f394:nx_bestbsp_ap)
 // sha256   : fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845
 // revision : 1
-// input_digest: 285cc2233b365b55
+// input_digest: 79d1375c82d02dc9
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -206,6 +206,9 @@ pub const CANOPUS_FW_LV_BAR_SET_VALUE_CALLABLE: usize = canopus_thumb_callable(0
 
 /// Recovered `power_battery_ready` at 0x0c472230. Thumb callable address 0x0c472231.
 pub const CANOPUS_FW_POWER_BATTERY_READY_CALLABLE: usize = canopus_thumb_callable(0x0c472231usize);
+
+/// Recovered global `lv_switch_class` at 0x2c68a550.
+pub const canopus_fw_lv_switch_class: usize = 0x2c68a550usize;
 
 /// Recovered `lv_obj_set_hidden` at 0xc4e0f70. Thumb callable address 0xc4e0f71.
 pub const CANOPUS_FW_LV_OBJ_SET_HIDDEN_CALLABLE: usize = canopus_thumb_callable(0xc4e0f71usize);
@@ -468,6 +471,9 @@ pub const CANOPUS_FW_WATCHFACE_MANAGER_DELETE_WATCHFACE_CALLABLE: usize = canopu
 /// Recovered global `bt_l2cap_owner` at 0x200b75a4.
 pub const canopus_fw_bt_l2cap_owner: usize = 0x200b75a4usize;
 
+/// Recovered `lv_obj_class_init_obj` at 0xc2bc534. Thumb callable address 0xc2bc535.
+pub const CANOPUS_FW_LV_OBJ_CLASS_INIT_OBJ_CALLABLE: usize = canopus_thumb_callable(0xc2bc535usize);
+
 /// Recovered `l2cap_queue_push` at 0xc3aaeca. Thumb callable address 0xc3aaecb.
 pub const CANOPUS_FW_L2CAP_QUEUE_PUSH_CALLABLE: usize = canopus_thumb_callable(0xc3aaecbusize);
 
@@ -516,6 +522,15 @@ pub const CANOPUS_FW_BLE_SCAN_STOP_CALLABLE: usize = canopus_thumb_callable(0xc4
 /// Recovered `mm_memalign_default` at 0xc12234c. Thumb callable address 0xc12234d.
 pub const CANOPUS_FW_MM_MEMALIGN_DEFAULT_CALLABLE: usize = canopus_thumb_callable(0xc12234dusize);
 
+/// Recovered `lv_obj_clear_state` at 0xc2bc3e4. Thumb callable address 0xc2bc3e5.
+pub const CANOPUS_FW_LV_OBJ_CLEAR_STATE_CALLABLE: usize = canopus_thumb_callable(0xc2bc3e5usize);
+
+/// Recovered `lv_event_send` at 0xc2b7bec. Thumb callable address 0xc2b7bed.
+pub const CANOPUS_FW_LV_EVENT_SEND_CALLABLE: usize = canopus_thumb_callable(0xc2b7bedusize);
+
+/// Recovered `lv_obj_class_create_obj` at 0xc2b9734. Thumb callable address 0xc2b9735.
+pub const CANOPUS_FW_LV_OBJ_CLASS_CREATE_OBJ_CALLABLE: usize = canopus_thumb_callable(0xc2b9735usize);
+
 /// Recovered `lv_obj_set_local_style_prop` at 0xc2bc984. Thumb callable address 0xc2bc985.
 pub const CANOPUS_FW_LV_OBJ_SET_LOCAL_STYLE_PROP_CALLABLE: usize = canopus_thumb_callable(0xc2bc985usize);
 
@@ -533,6 +548,9 @@ pub const CANOPUS_FW_LV_IMG_SET_SRC_CALLABLE: usize = canopus_thumb_callable(0xc
 
 /// Recovered `ble_advertising_stop` at 0xc4c6e7c. Thumb callable address 0xc4c6e7d.
 pub const CANOPUS_FW_BLE_ADVERTISING_STOP_CALLABLE: usize = canopus_thumb_callable(0xc4c6e7dusize);
+
+/// Recovered `lv_obj_add_state` at 0xc2bc3c0. Thumb callable address 0xc2bc3c1.
+pub const CANOPUS_FW_LV_OBJ_ADD_STATE_CALLABLE: usize = canopus_thumb_callable(0xc2bc3c1usize);
 
 /// Recovered `inode_reserve` at 0xc5280c8. Thumb callable address 0xc5280c9.
 pub const CANOPUS_FW_INODE_RESERVE_CALLABLE: usize = canopus_thumb_callable(0xc5280c9usize);
@@ -691,6 +709,7 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 // lv_bar_set_value: restricted - not exported until context/ownership approved
 // lv_event_get_code: restricted - not exported until context/ownership approved
 // lv_event_get_user_data: restricted - not exported until context/ownership approved
+// lv_event_send: restricted - not exported until context/ownership approved
 // lv_image_create: restricted - not exported until context/ownership approved
 // lv_image_set_src: restricted - not exported until context/ownership approved
 // lv_img_create: restricted - not exported until context/ownership approved
@@ -699,8 +718,12 @@ pub const CANOPUS_FW_CONTROLLER_CRASH_DUMP_CALLABLE: usize = canopus_thumb_calla
 // lv_label_set_text: restricted - not exported until context/ownership approved
 // lv_obj_add_event_cb: restricted - not exported until context/ownership approved
 // lv_obj_add_flag: restricted - not exported until context/ownership approved
+// lv_obj_add_state: restricted - not exported until context/ownership approved
 // lv_obj_align_to: restricted - not exported until context/ownership approved
+// lv_obj_class_create_obj: restricted - not exported until context/ownership approved
+// lv_obj_class_init_obj: restricted - not exported until context/ownership approved
 // lv_obj_clear_flag: restricted - not exported until context/ownership approved
+// lv_obj_clear_state: restricted - not exported until context/ownership approved
 // lv_obj_create: restricted - not exported until context/ownership approved
 // lv_obj_get_display: restricted - not exported until context/ownership approved
 // lv_obj_get_scroll_y: restricted - not exported until context/ownership approved
