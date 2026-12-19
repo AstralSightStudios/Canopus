@@ -509,6 +509,9 @@ void canopus_supervisor_connect_release(uint32_t slot);
  * has no entry or no loaded module. */
 int canopus_supervisor_ui_entry(struct canopus_supervisor_v1 *sup, uint32_t slot,
                                 struct canopus_ui_entry_v1 *out);
+/* Resolve only the selected detail row. Returns -1 if the entry is absent. */
+int canopus_supervisor_ui_label(struct canopus_supervisor_v1 *sup, uint32_t slot,
+                                uint32_t locale, char out[CANOPUS_UI_ENTRY_LABEL_MAX]);
 /* The QuickApp Feature descriptions modules published (ADR-CAN-014):
  * CANOPUS_QUICKAPP_FEATURES entries, NULL where free. The platform's routed
  * dispatch reads them on each starting QuickApp's JS task while the module

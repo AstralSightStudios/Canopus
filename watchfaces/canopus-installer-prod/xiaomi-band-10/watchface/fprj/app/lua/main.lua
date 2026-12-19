@@ -985,12 +985,16 @@ function M.create(lvgl, opts)
     end
 
     local text_col_w = layout.text_col_w
+    -- Reserve separate lines for the status and version. English needs
+    -- a smaller face to fit "Not Installed" beside the icon on bands.
+    local title_font = layout.title_font
+    if M.lang == "en" and not xwide then title_font = wide and 26 or 18 end
     local status_title = lvgl.Label(status_card, {
-        text_font = make_font(layout.title_font, true),
+        text_font = make_font(title_font, true),
         text = M.tr("checking"),
         text_color = 0xffffff,
-        w = text_col_w,
-        align = pos(layout.text_x, layout.title_y),
+        w = text_col_w, h = layout.sub_y - layout.title_y,
+        align = pos(layout.text_x, layout.title_y + math.floor((layout.title_font - title_font) / 2)),
     })
     enable_watchface_bubble(status_title, false)
 

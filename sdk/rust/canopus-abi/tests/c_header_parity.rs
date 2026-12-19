@@ -207,6 +207,10 @@ fn ui_and_bus_layouts_match_the_c_headers() {
             "offsetof(struct canopus_context_v1, i18n)",
             offset_of!(CanopusContext, i18n),
         ),
+        (
+            "offsetof(struct canopus_context_v1, set_localized_entry)",
+            offset_of!(CanopusContext, set_localized_entry),
+        ),
         ("sizeof(struct canopus_i18n_obj)", size_of::<CanopusI18nObj>()),
         (
             "offsetof(struct canopus_i18n_obj, locale)",

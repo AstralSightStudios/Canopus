@@ -675,13 +675,6 @@ static int target_refresh_model(void)
         module.version = source.version;
         module.activation_error = source.activation_error;
         module.slot = slot;
-        {
-            struct canopus_ui_entry_v1 entry;
-            if (canopus_supervisor_ui_entry(canopus_supervisor_get(), slot, &entry) == 0) {
-                module.has_ui = 1u;
-                canopus_memcpy(module.ui_label, entry.label, sizeof(module.ui_label));
-            }
-        }
         module.risk = source.lifecycle_class == CANOPUS_LIFECYCLE_REMOVABLE ?
             CANOPUS_MANAGER_RISK_MODERATE :
             CANOPUS_MANAGER_RISK_RESIDENT_CRITICAL;
@@ -2423,6 +2416,9 @@ static int target_select_page_view(
         if (selected >= manager_model.module_count) {
             return -1;
         }
+        struct canopus_manager_module_v1 *module = &manager_model.modules[selected];
+        module->has_ui = canopus_supervisor_ui_label(canopus_supervisor_get(), module->slot,
+                                                      manager_model.locale, module->ui_label) == 0;
         return canopus_manager_goto(&manager_model,
                                     CANOPUS_MANAGER_VIEW_MODULE_DETAIL,
                                     selected);

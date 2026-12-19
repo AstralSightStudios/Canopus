@@ -3,11 +3,16 @@
 
 use canopus_abi::*;
 use core::ffi::c_void;
+use core::mem::{offset_of, size_of};
 
 /// The UI object, or `-22` for a null context and `-38` when UI is absent.
 fn object(ctx: *const CanopusContext) -> Result<*const CanopusUiObj, i32> {
     if ctx.is_null() {
         return Err(-22);
+    }
+    const REQUIRED: usize = offset_of!(CanopusContext, ui) + size_of::<*const CanopusUiObj>();
+    if (unsafe { (*ctx).struct_size } as usize) < REQUIRED {
+        return Err(-38);
     }
     let object = unsafe { (*ctx).ui };
     if object.is_null() { Err(-38) } else { Ok(object) }
@@ -18,6 +23,32 @@ fn object(ctx: *const CanopusContext) -> Result<*const CanopusUiObj, i32> {
 pub fn set_entry(ctx: *const CanopusContext, entry: &UiEntryV1) -> Result<(), i32> {
     let object = object(ctx)?;
     let rc = unsafe { ((*object).set_entry)(ctx as *const ContextV1, entry) };
+    if rc < 0 { Err(rc) } else { Ok(()) }
+}
+
+/// Registers a Manager subtitle by module string ID (including zero). Older
+/// Supervisors and missing, empty or oversized translations use `entry.label`.
+///
+/// # Safety
+/// `ctx` must be null or a live Supervisor context on the owner task. The
+/// fallback label must be null or a valid C string. Registered callbacks and
+/// their user data must remain valid until the entry is removed or replaced.
+pub unsafe fn set_localized_entry(
+    ctx: *const CanopusContext,
+    entry: &UiEntryV1,
+    label_id: u32,
+) -> Result<(), i32> {
+    let ui = object(ctx)?;
+    const REQUIRED: usize = offset_of!(CanopusContext, set_localized_entry) + size_of::<usize>();
+    let register = if (unsafe { (*ctx).struct_size } as usize) >= REQUIRED {
+        unsafe { (*ctx).set_localized_entry }
+    } else {
+        None
+    };
+    let rc = match register {
+        Some(register) => unsafe { register(ctx.cast(), entry, label_id) },
+        None => unsafe { ((*ui).set_entry)(ctx.cast(), entry) },
+    };
     if rc < 0 { Err(rc) } else { Ok(()) }
 }
 

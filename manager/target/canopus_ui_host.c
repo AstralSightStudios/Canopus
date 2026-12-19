@@ -178,13 +178,8 @@ static void host_add_event(void *object, void (*callback)(void *),
 #endif /* CANOPUS_MGR_BAND11 */
 }
 
-/* Stock prefab content (the row's title/description labels, the trailing
-   element) and synthesized labels are separate native objects. Band 11
-   delivers a native event only to the object the finger landed on, so a hit
-   on the row's text would never reach a thunk bound to the row container
-   alone. Listen on those hit targets too; the dispatcher accepts exactly
-   this set. A duplicate registration would double every event, so an object
-   already in the set is never registered twice. */
+/* Stock and synthesized labels can receive a tap without the row receiving
+   it. Register each such target once, including lazily created labels. */
 static void host_hit_add(struct canopus_ui_host_node *slot,
                          void (*callback)(void *), void *object)
 {
@@ -1203,7 +1198,12 @@ static int32_t host_create_node(struct canopus_ui_host_node *slot, void *parent,
             slot->hit_extra[0] = (void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)object + FW_LVX_LIST_PRIMARY_OFFSET);
             slot->hit_extra[1] = (void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)object + FW_LVX_LIST_SECONDARY_OFFSET);
 #endif
+            /* Band 11 sends separate clicks to the forward indicator and the
+               row for one tap. The row owns activation. A switch already uses
+               the trailing object as its value-change target above. */
+#ifdef CANOPUS_MGR_REDMI_WATCH
             slot->hit_extra[2] = *(void **)((uint8_t *)object + FW_LVX_LIST_TRAILING_OFFSET);
+#endif
         }
 #endif
     } else {
@@ -1569,7 +1569,9 @@ static int32_t host_apply(void *cookie, const struct canopus_ui_snapshot_v1 *sna
                     host_hit_add(slot,host_row_events[map[i]],(void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)slot->object + FW_LVX_LIST_PRIMARY_OFFSET));
                     host_hit_add(slot,host_row_events[map[i]],(void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)slot->object + FW_LVX_LIST_SECONDARY_OFFSET));
 #endif
+#ifdef CANOPUS_MGR_REDMI_WATCH
                     host_hit_add(slot,host_row_events[map[i]],*(void **)((uint8_t *)slot->object + FW_LVX_LIST_TRAILING_OFFSET));
+#endif
 #endif
                 }
             } else if (n->type == CANOPUS_UI_NODE_IMAGE) {

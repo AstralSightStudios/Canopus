@@ -374,7 +374,8 @@ static void *add_content(void *object, const void *icon, const char *primary,
        exact. */
     row_label(object, 0x3c, 1);
     row_label(object, 0x40, secondary != NULL && secondary[0] != 0);
-    memcpy((unsigned char *)object + 0x54, &object, sizeof(object));
+    if (trailing == 3u) row_label(object, 0x54, 1); /* Forward indicator. */
+    else memcpy((unsigned char *)object + 0x54, &object, sizeof(object));
     return object;
 }
 static void update_row(void *object, const void *icon, const char *primary,
@@ -607,6 +608,9 @@ static void test_row_content_hits(void)
     slot = (unsigned)(host_node(&view, 2) - view.nodes);
     node = &view.nodes[slot];
     assert(node->hit_extra[0] != NULL && node->hit_extra[1] == NULL);
+    /* A Band 11 tap clicks the arrow and the row. Only the row subscribes,
+       even when a later update adds a second line of text. */
+    assert(row_label(node->object, 0x54, 0) != NULL && node->hit_extra[2] == NULL);
     clear_counts();
     emit_row_target(slot, HOST_EVENT_CLICKED, &node->hit_extra[0]);
     assert(event_calls == 1 && last_key == 2 && last_event == 301);
@@ -624,7 +628,7 @@ static void test_row_content_hits(void)
        detail text; the update adopts it as a hit target. */
     assert(row_page("Title", "Details", 301) == 0);
     node = &view.nodes[slot];
-    assert(node->hit_extra[1] != NULL);
+    assert(node->hit_extra[1] != NULL && node->hit_extra[2] == NULL);
     emit_row_target(slot, HOST_EVENT_CLICKED, &node->hit_extra[1]);
     assert(event_calls == 2 && last_key == 2 && last_event == 301);
 }

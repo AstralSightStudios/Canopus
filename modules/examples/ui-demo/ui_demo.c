@@ -191,13 +191,10 @@ static int32_t demo_activate(const struct canopus_context_v1 *ctx)
 {
     if (ctx->ui == 0) return -1;
     const struct canopus_ui_entry_v1 entry = {
-        sizeof(entry), TR(ctx, ENTRY_LABEL),
+        sizeof(entry), "Two-level UI demo",
         on_open, on_event, on_back, on_close, 0, 0, 0, 0,
     };
-    /* set_entry copies the label. Keep the catalog out of RAM until on_open. */
-    int32_t rc = ctx->ui->set_entry(ctx, &entry);
-    if (canopus_i18n_service(ctx)) ctx->i18n->release(ctx);
-    return rc;
+    return canopus_ui_set_localized_entry(ctx, &entry, STR_ENTRY_LABEL);
 }
 
 static int32_t demo_deactivate(const struct canopus_context_v1 *ctx)

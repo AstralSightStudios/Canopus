@@ -720,6 +720,10 @@ pub struct CanopusContext {
     pub launcher: *const CanopusLauncherObj,
     pub quickapp: *const CanopusQuickappObj,
     pub i18n: *const CanopusI18nObj,
+    /// Optional context tail. Check `struct_size` before reading this field.
+    pub set_localized_entry: Option<
+        unsafe extern "C" fn(ctx: *const ContextV1, entry: *const UiEntryV1, label_id: u32) -> i32,
+    >,
 }
 
 // Service groups (`CANOPUS_SVC_*`): indexes into `ServicesV1Head::group_version`.
@@ -1048,6 +1052,10 @@ mod layout {
         assert_eq!(
             offset_of!(CanopusContext, i18n),
             offset_of!(CanopusContext, quickapp) + pointer
+        );
+        assert_eq!(
+            offset_of!(CanopusContext, set_localized_entry),
+            offset_of!(CanopusContext, i18n) + pointer
         );
         assert_eq!(SVC_GROUP_COUNT, 16);
     }

@@ -581,7 +581,7 @@ struct canopus_quickapp_obj {
 
 ### 2.15 `ctx->i18n` — 按需加载模块文案
 
-模块和 Manager 各有独立的 `CI18` 语言包。模块只读当前安装版本的 `i18n.bin`，升级和回滚时随 ELF 切换。普通私有文件里的同名文件不会覆盖它。`i18n` 指针追加在 `canopus_context_v1` 末尾，旧服务版本表的布局保持不变。C 模块用 `canopus_i18n_service(ctx)` 检测接口，日常取文案可以直接用 `canopus_i18n_tr(ctx, STR_TITLE)`。旧 Supervisor 上这两个函数分别返回空指针和空字符串。
+模块和 Manager 各有独立的 `CI18` 语言包。模块只读当前安装版本的 `i18n.bin`，升级和回滚时随 ELF 切换。普通私有文件里的同名文件不会覆盖它。`i18n` 指针位于 `canopus_context_v1` 的 `quickapp` 之后，旧服务版本表的布局保持不变。C 模块用 `canopus_i18n_service(ctx)` 检测接口，日常取文案可以直接用 `canopus_i18n_tr(ctx, STR_TITLE)`。旧 Supervisor 上这两个函数分别返回空指针和空字符串。
 
 | 调用 | 行为 |
 |---|---|
@@ -591,6 +591,10 @@ struct canopus_quickapp_obj {
 | `release(ctx)` | 主动释放本模块的语言池，可重复调用。 |
 
 在模块所属任务上调用。C 返回的 UTF-8 指针只在当前语言池内有效，切换语言的 `load`、`release`、最后一个托管 UI 页面关闭或模块清理都会使其失效。语义 UI 节点会复制文案。常驻后台模块可在发送通知后主动释放。Rust 的 `canopus_runtime::i18n::tr(ctx, id, &mut buf)` 将含 NUL 的完整字符串复制到调用者的缓冲区，空间不足时返回空 `CStr`。
+
+**Manager 入口副标题**可用 C 的 `canopus_ui_set_localized_entry(ctx, &entry, STR_ENTRY_LABEL)` 或 Rust 的 `unsafe { canopus_runtime::ui::set_localized_entry(ctx, &entry, STR_ENTRY_LABEL) }` 注册。ID 从 0 开始。注册只保存 ID 和 `entry.label` 的副本。打开或刷新详情页时，Manager 按当前语言解析选中模块的副标题。语言相同可复用已加载的池，否则复制文案后立即释放临时池，模块借出的指针仍然有效。浏览列表不会加载模块语言包。
+
+SDK 按 `struct_size` 检测追加到上下文的 `set_localized_entry`，入口结构和已有服务对象大小不变。旧 Supervisor 通过普通 `set_entry` 显示 `entry.label`。语言包读取失败、ID 越界、译文为空或超过 23 个 UTF-8 字节时也显示这个备用标签。普通 `set_entry` 替换入口会清除翻译 ID，移除仍用 `set_entry(ctx, NULL)` 或 Rust 的 `ui::clear_entry`。
 
 `canopus build` 从 `i18n/en-US.toml` 的键生成整数 ID，`canopus package` 把语言资源放入 `resources/common/i18n.bin`。缺失的单条翻译在构建时补成英文。内存使用量为当前语言的 UTF-8 字节数（含每条的 NUL）加每条 2 字节偏移和少量管理开销。构建和使用示例见 `templates/c-ui` 与 `templates/rust-ui`。
 

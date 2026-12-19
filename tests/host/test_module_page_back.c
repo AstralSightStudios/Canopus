@@ -95,6 +95,13 @@ int canopus_supervisor_ui_entry(struct canopus_supervisor_v1 *sup, uint32_t slot
     if (sup != &fixture_supervisor || slot != 3u) fixture_bad_args++;
     *out = fixture_entry; return 0;
 }
+int canopus_supervisor_ui_label(struct canopus_supervisor_v1 *sup, uint32_t slot,
+                                uint32_t locale, char out[CANOPUS_UI_ENTRY_LABEL_MAX])
+{
+    (void)locale;
+    out[0] = '\0';
+    return sup == &fixture_supervisor && slot == 3u ? 0 : -1;
+}
 int32_t canopus_supervisor_ui_pump_ensure(struct canopus_supervisor_v1 *sup)
 { (void)sup; return 0; }
 int canopus_supervisor_restore_after_boot(void) { return 0; }

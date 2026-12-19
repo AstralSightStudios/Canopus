@@ -45,6 +45,7 @@ static const struct canopus_connect_obj *s_connect_obj;
 static struct {
     struct canopus_ui_entry_v1 entry;
     char label[CANOPUS_UI_ENTRY_LABEL_MAX];
+    uint32_t label_id;
     uint8_t used;
 } s_ui_entries[CANOPUS_SUP_MODULE_SLOTS];
 static struct canopus_launcher_obj s_launcher_obj;
@@ -2264,8 +2265,9 @@ static uint32_t svc_bt_adapter_state(const struct canopus_context_v1 *ctx)
 
 /* ---- UI page entries (ADR-CAN-010) ------------------------------------ */
 
-static int32_t svc_ui_set_entry(const struct canopus_context_v1 *ctx,
-                                const struct canopus_ui_entry_v1 *entry)
+static int32_t svc_ui_set_localized_entry(const struct canopus_context_v1 *ctx,
+                                          const struct canopus_ui_entry_v1 *entry,
+                                          uint32_t label_id)
 {
     uint32_t len = 0u;
     struct canopus_ui_entry_v1 normalized;
@@ -2301,8 +2303,15 @@ static int32_t svc_ui_set_entry(const struct canopus_context_v1 *ctx,
     s_ui_entries[ctx->slot].entry = *entry;
     if (len != 0u) canopus_memcpy(s_ui_entries[ctx->slot].label, entry->label, len);
     s_ui_entries[ctx->slot].entry.label = s_ui_entries[ctx->slot].label;
+    s_ui_entries[ctx->slot].label_id = label_id;
     s_ui_entries[ctx->slot].used = 1u;
     return CANOPUS_SVC_OK;
+}
+
+static int32_t svc_ui_set_entry(const struct canopus_context_v1 *ctx,
+                                const struct canopus_ui_entry_v1 *entry)
+{
+    return svc_ui_set_localized_entry(ctx, entry, UINT32_MAX);
 }
 
 static int32_t svc_ui_close_page(const struct canopus_context_v1 *ctx)
@@ -2466,22 +2475,51 @@ const void *const volatile *canopus_supervisor_quickapp_features(void)
 
 /* ---- table / contexts ------------------------------------------------ */
 
-/* Always open the active generation. A writable private file with the same
- * name must not supply IDs for a different ELF. */
 static uint32_t svc_i18n_locale(const struct canopus_context_v1 *ctx)
 {
     return svc_slot_valid(ctx) ? s_sup->locale : CANOPUS_LOCALE_UNKNOWN;
 }
 
-static int32_t svc_i18n_load(const struct canopus_context_v1 *ctx)
+/* Always open the active generation. A writable private file with the same
+ * name must not supply IDs for a different ELF. */
+static int32_t load_module_catalog(struct canopus_catalog *catalog, uint32_t slot, uint32_t locale)
 {
-    if (!svc_slot_valid(ctx)) return CANOPUS_SVC_ERR_STATE;
-    const struct canopus_sup_module_v1 *m = &s_sup->modules[ctx->slot];
+    const struct canopus_sup_module_v1 *m = &s_sup->modules[slot];
     char path[sizeof("/data/canopus/r0./i18n.bin") + CANOPUS_SUP_MODULE_ID_MAX];
     uint32_t n = canopus_supervisor_resource_dir(path, (const char *)m->module_id, m->active_gen);
     canopus_memcpy(path + n, "/i18n.bin", sizeof("/i18n.bin"));
-    return canopus_catalog_load(&s_sup->catalogs[ctx->slot], &s_sup->catalog_io, path,
-                                canopus_supervisor_refresh_locale(s_sup), 0);
+    return canopus_catalog_load(catalog, &s_sup->catalog_io, path, locale, 0);
+}
+
+int canopus_supervisor_ui_label(struct canopus_supervisor_v1 *sup, uint32_t slot,
+                                uint32_t locale, char out[CANOPUS_UI_ENTRY_LABEL_MAX])
+{
+    struct canopus_ui_entry_v1 entry;
+    if (canopus_supervisor_ui_entry(sup, slot, &entry) != 0) return -1;
+    canopus_memcpy(out, entry.label, CANOPUS_UI_ENTRY_LABEL_MAX);
+    uint32_t id = s_ui_entries[slot].label_id;
+    if (id == UINT32_MAX) return 0;
+
+    /* A module can still hold pointers into a different language pool. */
+    struct canopus_catalog temporary = {0};
+    const struct canopus_catalog *catalog = &sup->catalogs[slot];
+    if (!locale) locale = CANOPUS_LOCALE_EN_US;
+    if (catalog->requested != locale) {
+        if (load_module_catalog(&temporary, slot, locale) != 0) return 0;
+        catalog = &temporary;
+    }
+    const char *text = canopus_catalog_get(catalog, id);
+    size_t len = canopus_strnlen(text, CANOPUS_UI_ENTRY_LABEL_MAX);
+    if (len && len < CANOPUS_UI_ENTRY_LABEL_MAX) canopus_memcpy(out, text, len + 1u);
+    canopus_catalog_release(&temporary, &sup->catalog_io);
+    return 0;
+}
+
+static int32_t svc_i18n_load(const struct canopus_context_v1 *ctx)
+{
+    if (!svc_slot_valid(ctx)) return CANOPUS_SVC_ERR_STATE;
+    return load_module_catalog(&s_sup->catalogs[ctx->slot], ctx->slot,
+                               canopus_supervisor_refresh_locale(s_sup));
 }
 
 static const char *svc_i18n_tr(const struct canopus_context_v1 *ctx, uint32_t id)
@@ -2743,6 +2781,7 @@ void canopus_supervisor_services_bind(struct canopus_supervisor_v1 *sup)
         s_contexts[i].notify = (s_services.group_version[CANOPUS_SVC_NOTIFY] != 0u) ? &s_notify_obj : 0;
         s_contexts[i].system = &s_system_obj;
         s_contexts[i].i18n = &s_i18n_obj;
+        s_contexts[i].set_localized_entry = svc_ui_set_localized_entry;
         s_contexts[i].bt = &s_bt_obj;
         s_contexts[i].haptics = &s_haptics_obj;
         s_contexts[i].display = &s_display_obj;

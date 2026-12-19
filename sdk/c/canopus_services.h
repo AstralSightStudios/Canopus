@@ -733,7 +733,24 @@ struct canopus_context_v1 {
     const struct canopus_launcher_obj  *launcher;
     const struct canopus_quickapp_obj  *quickapp;
     const struct canopus_i18n_obj      *i18n;
+    /* The UI and i18n objects have no size field. Probe the context instead. */
+    int32_t (*set_localized_entry)(const struct canopus_context_v1 *ctx,
+                                   const struct canopus_ui_entry_v1 *entry, uint32_t label_id);
 };
+
+/* Register a Manager subtitle by module string ID (including zero). Older
+ * Supervisors and missing, empty or oversized translations use entry->label. */
+static inline int32_t canopus_ui_set_localized_entry(const struct canopus_context_v1 *ctx,
+                                                     const struct canopus_ui_entry_v1 *entry,
+                                                     uint32_t label_id)
+{
+    if (!ctx || ctx->struct_size < offsetof(struct canopus_context_v1, ui) + sizeof(ctx->ui) || !ctx->ui)
+        return CANOPUS_SVC_ERR_UNSUPPORTED;
+    if (ctx->struct_size >= offsetof(struct canopus_context_v1, set_localized_entry) +
+                            sizeof(ctx->set_localized_entry) && ctx->set_localized_entry)
+        return ctx->set_localized_entry(ctx, entry, label_id);
+    return ctx->ui->set_entry(ctx, entry);
+}
 
 /* The 16 legacy group_version bytes are full. Extending that array would
  * shift all legacy function pointers, so probe this append-only field. */

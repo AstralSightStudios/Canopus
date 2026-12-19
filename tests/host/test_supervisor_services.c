@@ -2884,6 +2884,81 @@ static int locale_property(void *cookie, const char *key, char *buf, uint32_t si
     return snprintf(buf, size, "%s", test_locale);
 }
 
+static int32_t legacy_set_entry(const struct canopus_context_v1 *ctx,
+                                const struct canopus_ui_entry_v1 *entry)
+{
+    (void)ctx;
+    return strcmp(entry->label, "Fallback") == 0 ? 0 : -1;
+}
+
+TEST(localized_entry_follows_manager_locale_without_replacing_borrowed_text)
+{
+    static const uint8_t pack[] = {
+        'C','I','1','8', 2,0,0,0, 2,0,0,0,
+        1,0,0,0, 36,0,0,0, 28,0,0,0,
+        3,0,0,0, 64,0,0,0, 4,0,0,0,
+        'E','N',0, '1','2','3','4','5','6','7','8','9','0','1','2',
+        '3','4','5','6','7','8','9','0','1','2','3','4',0, 'T','W',0,0
+    };
+    struct canopus_supervisor_v1 sup;
+    struct canopus_sup_platform_v1 pf = platform_with_fs;
+    pf.ui_page_close = p_ui_page_close;
+    pf.get_property = locale_property;
+    test_locale = "en-US";
+    g_heap_live = 0;
+    setup(&sup, &pf);
+    const struct canopus_context_v1 *ctx = canopus_supervisor_context(&sup, 0);
+    const struct canopus_ui_entry_v1 entry = {
+        .struct_size = sizeof(entry), .label = "Fallback", .on_open = entry_open
+    };
+    char label[CANOPUS_UI_ENTRY_LABEL_MAX];
+    struct canopus_context_v1 old = *ctx;
+    old.struct_size = offsetof(struct canopus_context_v1, set_localized_entry);
+    old.ui = &(const struct canopus_ui_obj){.set_entry = legacy_set_entry};
+    CHECK_EQ(canopus_ui_set_localized_entry(&old, &entry, 0), 0);
+
+    g_last_open_flags = 0;
+    CHECK_EQ(canopus_ui_set_localized_entry(ctx, &entry, 0), 0);
+    CHECK_EQ(g_last_open_flags, 0);
+    CHECK_EQ(canopus_supervisor_ui_label(&sup, 0, sup.locale, label), 0);
+    CHECK(strcmp(label, "Fallback") == 0);
+    CHECK_EQ(f_mkdir(0, "/data/canopus/r0.mod.portable"), 0);
+    int fd = f_open(0, "/data/canopus/r0.mod.portable/i18n.bin", CANOPUS_FS_WRITE);
+    CHECK(fd >= 0);
+    CHECK_EQ(f_write(0, fd, pack, sizeof(pack)), sizeof(pack));
+    CHECK_EQ(f_close(0, fd), 0);
+    CHECK_EQ(canopus_supervisor_ui_label(&sup, 0, sup.locale, label), 0);
+    CHECK(strcmp(label, "EN") == 0);
+    CHECK_EQ(g_heap_live, 0);
+
+    const char *borrowed = canopus_i18n_tr(ctx, 0);
+    g_last_open_flags = 0;
+    CHECK_EQ(canopus_supervisor_ui_label(&sup, 0, sup.locale, label), 0);
+    CHECK(strcmp(label, "EN") == 0);
+    CHECK_EQ(g_last_open_flags, 0);
+    test_locale = "zh-Hant";
+    canopus_supervisor_refresh_locale(&sup);
+    CHECK_EQ(canopus_supervisor_ui_label(&sup, 0, sup.locale, label), 0);
+    CHECK(strcmp(label, "TW") == 0);
+    CHECK_EQ(g_heap_live, 1);
+    CHECK(borrowed == canopus_i18n_tr(ctx, 0) && strcmp(borrowed, "EN") == 0);
+    ctx->i18n->release(ctx);
+
+    /* Empty and 24-byte translations both keep the complete fallback. */
+    CHECK_EQ(canopus_ui_set_localized_entry(ctx, &entry, 1), 0);
+    CHECK_EQ(canopus_supervisor_ui_label(&sup, 0, CANOPUS_LOCALE_ZH_TW, label), 0);
+    CHECK(strcmp(label, "Fallback") == 0);
+    CHECK_EQ(canopus_supervisor_ui_label(&sup, 0, CANOPUS_LOCALE_EN_US, label), 0);
+    CHECK(strcmp(label, "Fallback") == 0);
+
+    g_last_open_flags = 0;
+    CHECK_EQ(ctx->ui->set_entry(ctx, &entry), 0);
+    CHECK_EQ(canopus_supervisor_ui_label(&sup, 0, sup.locale, label), 0);
+    CHECK(strcmp(label, "Fallback") == 0);
+    CHECK_EQ(g_last_open_flags, 0);
+    CHECK_EQ(g_heap_live, 0);
+}
+
 TEST(module_catalog_follows_active_generation_and_releases_on_cleanup)
 {
     static const uint8_t pack[] = {
@@ -3090,6 +3165,8 @@ static struct test_registry supervisor_services_tests[] = {
       ui_close_page_finishes_only_the_callers_open_page_wrapper },
     { "ui_pages_are_unsupported_without_the_manager_ui_hook",
       ui_pages_are_unsupported_without_the_manager_ui_hook_wrapper },
+    { "localized_entry_follows_manager_locale_without_replacing_borrowed_text",
+      localized_entry_follows_manager_locale_without_replacing_borrowed_text_wrapper },
     { "module_catalog_follows_active_generation_and_releases_on_cleanup",
       module_catalog_follows_active_generation_and_releases_on_cleanup_wrapper },
     { "bundled_paths_resolve_for_launcher_and_ui_and_abs_private_mkdir_ensures_root",

@@ -61,11 +61,9 @@ class Band10Pro:
     launcher_scroll = (12, (168, 440, 168, 60))
     manager_icon = (282, 288)
     icon_probe = (282, 248)           # white ground of the Manager's icon
-    home_scroll = (4, (168, 420, 168, 120))
-    modules_row = (168, 190)           # overview at bottom: center of 模块
-    first_module = (168, 145)          # below the 已安装模块 section heading
-    scroll_top = (2, (168, 150, 168, 440))
-    third_row = (168, 340)            # detail page at the top: 启用 / 立即激活 / 打开界面
+    modules_row = (168, 104)
+    first_module = (168, 104)
+    third_row = (168, 310)            # Enable / Activate now / Open UI
     dialog_confirm = (168, 410)       # message box
     activate_wait = 3
     page_switch = (280, 240)
@@ -97,16 +95,14 @@ class Band11:
     launcher_scroll = (25, (106, 450, 106, 80))
     manager_icon = (106, 75)
     icon_probe = (106, 35)
-    home_scroll = (3, (106, 450, 106, 100))
-    modules_row = (106, 210)
-    first_module = (106, 115)
-    scroll_top = None
-    third_row = (106, 367)            # detail page at the top: 启用 / 立即激活 / 打开界面
+    modules_row = (106, 120)
+    first_module = (106, 120)
+    third_row = (106, 325)            # Enable / Activate now / Open UI
     dialog_confirm = (106, 459)       # message box (mode 4): cancel above, confirm below
     activate_wait = 5
-    page_switch = (170, 215)
-    page_click = (106, 310)
-    page_details = (106, 415)
+    page_switch = (170, 260)
+    page_click = (106, 360)
+    page_details = (106, 465)
     level2_back = (106, 50)           # the title's back reaches the module first
     close_page = ("swipe", (4, 260, 190, 260))
     reboot_before_pages = False
@@ -394,13 +390,6 @@ def open_manager(shots):
     tap(P.manager_icon, 4)
 
 
-def scroll_detail_to_top():
-    if P.scroll_top is not None:
-        count, gesture = P.scroll_top
-        for _ in range(count):
-            swipe(gesture)
-
-
 def screen_body():
     """The screen below the status bar, whose clock would otherwise count as a change."""
     probe = Path(tempfile.gettempdir()) / f"canopus-ui-{P.device}-moved.png"
@@ -409,37 +398,23 @@ def screen_body():
     return b"".join(bytes(row) for row in rows[70:])
 
 
-def overview_position():
-    """Blank row gutter: moving marquee text must not count as a successful swipe."""
-    probe = Path(tempfile.gettempdir()) / f"canopus-ui-{P.device}-position.png"
-    ctl("screenshot", P.device, probe)
-    rows, bpp = png_rows(probe)
-    return tuple(tuple(row[2 * bpp:2 * bpp + 3]) for row in rows[90:-40])
-
-
 def module_detail_at_top():
-    count, gesture = P.home_scroll
-    # Mirage sometimes leaves the freshly opened overview deaf to touch for a minute or two.
-    # Wait for the row backgrounds to move, then finish scrolling to the measured bottom.
-    before = overview_position()
-    for _ in range(40):
-        swipe(gesture)
-        if overview_position() != before:
+    # A clean overview fits on one screen. The first tap after a page push
+    # can be swallowed, so wait for the module list before selecting its row.
+    before = screen_body()
+    for _ in range(4):
+        tap(P.modules_row, 3.5)
+        if screen_body() != before:
             break
     else:
-        raise RuntimeError("the Manager overview never reacted to touch")
-    for _ in range(count - 1):
-        swipe(gesture)
-    tap(P.modules_row, 3.5)
+        raise RuntimeError("the Manager did not open the module list")
     tap(P.first_module, 3.5)
-    scroll_detail_to_top()
 
 
 def confirm_dialog(shots, name, wait):
     tap(P.third_row, 1.5)
     shots.take(name)
     tap(P.dialog_confirm, wait)
-    scroll_detail_to_top()
 
 
 def prepare(work, installer, package, shots):
