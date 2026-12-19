@@ -981,15 +981,6 @@ local function run_installer()
         set_status("LOAD failed: " .. tostring(validation_error), '#ff9a9a')
         return
     end
-    if not supervisor_present() then
-        set_status("Loading supervisor with mw/exec...")
-        local loaded, load_error = load_supervisor()
-        if not loaded or not supervisor_present() then
-            set_status("LOAD failed: " .. tostring(load_error or "no /dev/canopus")
-                .. "\nReboot before retrying.", '#ff9a9a')
-            return
-        end
-    end
     local icon_ok, icon_error = stage_manager_icon()
     if not icon_ok then
         set_status("Run failed: " .. tostring(icon_error), '#ff9a9a')
@@ -1000,6 +991,15 @@ local function run_installer()
         if type(src) == "string" and #src >= 12 and read_all("/data/canopus/i18n.bin", "rb") ~= src then
             local f = io.open("/data/canopus/i18n.bin", "wb")
             if f then f:write(src); f:close() end
+        end
+    end
+    if not supervisor_present() then
+        set_status("Loading supervisor with mw/exec...")
+        local loaded, load_error = load_supervisor()
+        if not loaded or not supervisor_present() then
+            set_status("LOAD failed: " .. tostring(load_error or "no /dev/canopus")
+                .. "\nReboot before retrying.", '#ff9a9a')
+            return
         end
     end
     run_phase = 1

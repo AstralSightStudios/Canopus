@@ -182,8 +182,9 @@ enum canopus_str_id {
 #define CANOPUS_I18N_PACK_MAGIC 0x38314943u /* "CI18" */
 
 /* Loads only the requested locale pool from CANOPUS_I18N_PACK_PATH
- * (falling back to English) into the static single-language buffer. */
-void canopus_i18n_load(
+ * (falling back to English) into the static single-language buffer.
+ * Returns 0 on success (including cache hit), -1 on failure. */
+int canopus_i18n_load(
     uint32_t locale,
     int (*file_open)(void *cookie, const char *path, uint32_t flags),
     int (*file_read)(void *cookie, int fd, void *buf, uint32_t size),

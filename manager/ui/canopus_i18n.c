@@ -210,7 +210,7 @@ static int skip_bytes(
     return 0;
 }
 
-void canopus_i18n_load(
+int canopus_i18n_load(
     uint32_t locale,
     int (*file_open)(void *cookie, const char *path, uint32_t flags),
     int (*file_read)(void *cookie, int fd, void *buf, uint32_t size),
@@ -231,18 +231,18 @@ void canopus_i18n_load(
     int fd;
 
     if (s_pool_valid && s_loaded_locale == want) {
-        return;
+        return 0;
     }
     if (file_open == 0 || file_read == 0 || file_close == 0) {
-        return;
+        return -1;
     }
     fd = file_open(cookie, CANOPUS_I18N_PACK_PATH, read_flag);
     if (fd < 0) {
-        return;
+        return -1;
     }
     if (read_exact(file_read, cookie, fd, hdr, sizeof(hdr)) != 0) {
         (void)file_close(cookie, fd);
-        return;
+        return -1;
     }
     magic = read_le32(hdr);
     str_count = read_le32(hdr + 4u);
@@ -251,14 +251,14 @@ void canopus_i18n_load(
         str_count != (uint32_t)CANOPUS_STR_DEVICE_COUNT ||
         lang_count == 0u || lang_count > 16u) {
         (void)file_close(cookie, fd);
-        return;
+        return -1;
     }
     for (i = 0u; i < lang_count; i++) {
         uint8_t ent[12];
         uint32_t eloc, eoff, elen;
         if (read_exact(file_read, cookie, fd, ent, sizeof(ent)) != 0) {
             (void)file_close(cookie, fd);
-            return;
+            return -1;
         }
         eloc = read_le32(ent);
         eoff = read_le32(ent + 4u);
@@ -284,7 +284,7 @@ void canopus_i18n_load(
         pick_len > (uint32_t)sizeof(s_pool) ||
         skip_bytes(file_read, cookie, fd, pick_off - cur_pos) != 0) {
         (void)file_close(cookie, fd);
-        return;
+        return -1;
     }
     /* Invalidate before overwriting s_pool so a failed load can never leave
      * stale s_offsets pointing into half-written or new pool bytes. */
@@ -292,31 +292,32 @@ void canopus_i18n_load(
     s_loaded_locale = CANOPUS_LOCALE_UNKNOWN;
     if (read_exact(file_read, cookie, fd, s_pool, pick_len) != 0) {
         (void)file_close(cookie, fd);
-        return;
+        return -1;
     }
     (void)file_close(cookie, fd);
 
     if (s_pool[pick_len - 1u] != '\0') {
-        return;
+        return -1;
     }
     {
         uint32_t off = 0u;
         for (i = 0u; i < (uint32_t)CANOPUS_STR_DEVICE_COUNT; i++) {
             if (off >= pick_len) {
-                return;
+                return -1;
             }
             s_offsets[i] = (uint16_t)off;
             while (off < pick_len && s_pool[off] != '\0') {
                 off++;
             }
             if (off >= pick_len) {
-                return;
+                return -1;
             }
             off++;
         }
     }
     s_loaded_locale = pick_loc;
     s_pool_valid = 1u;
+    return 0;
 }
 
 #ifdef CANOPUS_HOST

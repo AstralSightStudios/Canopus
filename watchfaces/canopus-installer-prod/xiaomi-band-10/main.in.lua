@@ -372,6 +372,8 @@ local function click_install()
     start_operation("run", function()
         checkpoint(tr("recheck_sup_file"))
         check(verify_module_file(supervisor_resource))
+        check(stage_manager_icon())
+        check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
         checkpoint(tr("check_env_loaded"))
         if not supervisor_present() then
             check(load_supervisor())
@@ -381,8 +383,6 @@ local function click_install()
         else
             checkpoint(tr("dev_exists_skip"), "ok")
         end
-        check(stage_manager_icon())
-        check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
         for _, step in ipairs(steps) do
             checkpoint(tr("step_running", step.progress))
             local ok, message = execute_step(step.command, step.arg0)

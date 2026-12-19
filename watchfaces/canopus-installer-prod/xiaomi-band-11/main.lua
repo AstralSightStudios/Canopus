@@ -1964,6 +1964,8 @@ local function click_install()
     start_operation("run", function()
         checkpoint(tr("recheck_sup_file"))
         check(verify_module_file(supervisor_resource))
+        check(stage_manager_icon())
+        check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
         checkpoint(tr("check_env_loaded"))
         if not supervisor_present() then
             check(load_supervisor())
@@ -1973,8 +1975,6 @@ local function click_install()
         else
             checkpoint(tr("dev_exists_skip"), "ok")
         end
-        check(stage_manager_icon())
-        check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
         check(stage_boot_files(target_id))
         return run_all_steps()
     end)

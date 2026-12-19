@@ -564,14 +564,14 @@ static void sup_sync_i18n(struct canopus_supervisor_v1 *sup, uint32_t locale)
         sup->platform->file_open != 0 &&
         sup->platform->file_read != 0 &&
         sup->platform->file_close != 0) {
-        canopus_i18n_load(
-            locale,
-            sup->platform->file_open,
-            sup->platform->file_read,
-            sup->platform->file_close,
-            sup->platform_cookie,
-            CANOPUS_FS_READ);
-        sup->i18n_load_attempted = 1u;
+        sup->i18n_load_attempted =
+            (canopus_i18n_load(
+                locale,
+                sup->platform->file_open,
+                sup->platform->file_read,
+                sup->platform->file_close,
+                sup->platform_cookie,
+                CANOPUS_FS_READ) == 0) ? 1u : 0u;
     }
     sup->locale = locale;
 }
@@ -1353,6 +1353,10 @@ int canopus_supervisor_handle_v2_request(struct canopus_supervisor_v1 *sup,
     canopus_snapshot_begin(&sup->snap);
     sup->pending_op = op;
     sup->selected = (int32_t)slot_arg;
+    if (req->command == CANOPUS_CMD_QUERY_DEVICE &&
+        !sup->i18n_load_attempted) {
+        sup_sync_i18n(sup, sup_detect_locale(sup));
+    }
     if (req->command != CANOPUS_CMD_QUERY_DEVICE &&
         req->command != CANOPUS_CMD_QUERY_MODULE &&
         req->command != CANOPUS_CMD_ECHO) {
