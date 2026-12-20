@@ -71,6 +71,8 @@
 #define HOST_LABEL_LINE_CHARS 18u
 #endif /* CANOPUS_MGR_BAND11 */
 #define HOST_ROW_HEIGHT 96
+#define HOST_ROW_TEXT_INSET 8u
+#define HOST_STYLE_PAD_LEFT 18u
 #define HOST_SIZE_CONTENT UINT32_C(0x200007D1) /* LV_SIZE_CONTENT */
 #define HOST_ROW_GAP 8
 #define HOST_BAR_HEIGHT 12
@@ -1202,6 +1204,11 @@ static int32_t host_create_node(struct canopus_ui_host_node *slot, void *parent,
         if (object != NULL) {
             ((void *(*)(void *,const void *,const char *,const char *,int32_t,uint8_t,uint8_t))(uintptr_t)FW_LVX_LIST_ITEM_ADD_CONTENT)(object,NULL,primary,secondary,0,(node->flags & (CANOPUS_UI_NODE_FLAG_CHECKED|CANOPUS_UI_NODE_FLAG_SELECTED)) != 0,trailing);
             slot->event_object = kind == HOST_ROW_SWITCH ? *(void **)((uint8_t *)object + FW_LVX_LIST_TRAILING_OFFSET) : object;
+#ifndef CANOPUS_MGR_REDMI_WATCH
+            /* Only a row with a trailing mark keeps its text left; the stock item centres a
+             * row without one, and a left padding would push that text off centre. */
+            if (trailing != 0u) host_style_property(object, HOST_STYLE_PAD_LEFT, HOST_ROW_TEXT_INSET);
+#endif
             /* The stock item keeps 32-bit object pointers at fixed fields (four
                bytes apart); keep them so the row thunk can listen on every
                hit target. A 32-bit read is the pointer itself on target and an

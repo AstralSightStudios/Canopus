@@ -104,6 +104,7 @@
 #define CANOPUS_UI_CARD_HEIGHT 84
 #define CANOPUS_UI_CARD_RADIUS 28
 #define CANOPUS_UI_BLOCK_PAD 8
+#define CANOPUS_UI_CONTENT_PAD_BOTTOM 32
 #define CANOPUS_UI_SWITCH_WIDTH 96
 /* Colour values are the firmware's own lv_color_t: 32-bit on 3.1.28 and
  * 3.1.190, RGB565 on 3.1.32 (#8E8E93 caption grey, white text). */
@@ -2078,6 +2079,9 @@ static int32_t target_ui_apply(
                     void *body = object_create(backend->root, 0);
                     if (body == NULL) return -1;
                     target_unpadded(body);
+                    /* The same 32 px bottom safe area as the Band 10 Pro and Band 11
+                     * hosts: the last row scrolls clear of the rounded screen edge. */
+                    target_style(body, CANOPUS_STYLE_PAD_BOTTOM, CANOPUS_UI_CONTENT_PAD_BOTTOM);
                     target_transparent(body);
                     set_size(body, CANOPUS_MGR_SCREEN_WIDTH,
                              CANOPUS_SUP_DISPLAY_HEIGHT - CANOPUS_MGR_CONTENT_TOP);
