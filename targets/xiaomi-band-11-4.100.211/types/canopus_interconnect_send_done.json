@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "type_id": "xiaomi-band-11-4.100.211.type.canopus_interconnect_send_done.v1",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "kind": "typedef",
+  "name": "canopus_interconnect_send_done",
+  "size": 4,
+  "alignment": 4,
+  "prototype": "void(void *, int32_t, const canopus_interconnect_message *, void *)",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4188-001"
+    ],
+    "source": "Same-model private ABI shape used only by statically reviewed .188 owner functions. Unresolved fields retain baseline uncertainty. No device or production approval."
+  }
+}

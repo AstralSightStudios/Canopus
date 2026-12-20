@@ -1,0 +1,137 @@
+{
+ "cache_barrier": {
+  "entry": "0xc92e49e",
+  "accepted": true,
+  "basis": "same instruction offset (+0x12) inside the matching complete 28-byte function body (0xc92e48c, bytes equal to .188 0xc9276f4); bytes equal (interior leaf)"
+ },
+ "cache_d_clean_all": {
+  "entry": "0xc94016a",
+  "accepted": true,
+  "basis": "same instruction offset (+0x6) inside the matching complete 20-byte function body (0xc940164, bytes equal to .188 0xc9393d4); bytes equal (interior leaf)"
+ },
+ "cache_i_clean_invalidate_all": {
+  "entry": "0xc0c181e",
+  "accepted": true,
+  "basis": "same instruction offset (+0x1e) inside the matching complete 34-byte function body (0xc0c1800, bytes equal to .188 0xc0c1800); bytes equal (interior leaf)"
+ },
+ "firmware_version_string": {
+  "entry": "0xca1af92",
+  "accepted": true,
+  "basis": "build.prop version value '4.100.211' (ro.build.version=4.100.211) located with the same file-offset mapping as .188 0xca159b2; unique hit in the .211 image"
+ },
+ "firmware_build_string": {
+  "entry": "0xca1b00a",
+  "accepted": true,
+  "basis": "build.prop build id value 'user-4.100.211-cn-202611301900' (ro.build.id) located with the same mapping as .188 0xca15a2a; unique hit in the .211 image"
+ },
+ "screen_lua_states": {
+  "entry": "0x200d3418",
+  "accepted": true,
+  "basis": "accessor-mapping derivation: all 5 (function, instruction offset) sites of .188 0x200d2ecc translate through matched functions and reproduce 0x200d3418 uniquely (ratio 1.0, tools/fw-match/map_data.py)"
+ },
+ "app_flash_erase": {
+  "entry": "0xc721380",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x27A40D as .188 0xc720ec0; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate 0xc720fe8 jumps to a different ROM target and is rejected)"
+ },
+ "app_flash_flush": {
+  "entry": "0xc720e68",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x27A3E1 as .188 0xc721010; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate (same) jumps to a different ROM target and is rejected)"
+ },
+ "app_flash_program": {
+  "entry": "0xc720f50",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x26EB11 as .188 0xc720ed0; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate (same) jumps to a different ROM target and is rejected)"
+ },
+ "hal_cache_invalidate_rom_thunk": {
+  "entry": "0xc720ef0",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x275815 as .188 0xc720f80; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate (same) jumps to a different ROM target and is rejected)"
+ },
+ "heap_free": {
+  "entry": "0xc34cd2c",
+  "accepted": true,
+  "basis": "instruction-for-instruction equal to .188 0xc34cd2c after masking addresses (decompiler prototype differs only); callers 52/52 known callers hit and callees 1/1 map through mutually unique anchors"
+ },
+ "bt_free": {
+  "entry": "0xc34cd2c",
+  "accepted": true,
+  "basis": "instruction-for-instruction equal to .188 0xc34cd2c after masking addresses (decompiler prototype differs only); callers 52/52 known callers hit and callees 1/1 map through mutually unique anchors"
+ },
+ "bt_queue_free": {
+  "entry": "0xc86d5dc",
+  "accepted": true,
+  "basis": "instruction-for-instruction equal to .188 0xc8681b8 after masking addresses (decompiler prototype differs only); callers (none, table-invoked) and callees 1/1 map through mutually unique anchors"
+ },
+ "lv_obj_set_hidden": {
+  "entry": "0xc721338",
+  "accepted": true,
+  "basis": "instruction-for-instruction equal to .188 0xc721130 after masking addresses (decompiler prototype differs only); callers 59/59 known callers hit and callees 1/1 map through mutually unique anchors"
+ },
+ "qjs_free_cstring": {
+  "entry": "0xc3bb2dc",
+  "accepted": true,
+  "basis": "instruction-for-instruction equal to .188 0xc3b95d2 after masking addresses (constant rendering differs only); callers 58/58 known callers hit and callees 2/2 map through mutually unique anchors"
+ },
+ "l2cap_send_handler": {
+  "entry": "0xc87f198",
+  "accepted": true,
+  "basis": "same control flow and callees as .188 0xc86fe14 (516 vs 514 bytes: one extra register move, an int-to-pointer cast and a dropped 16-bit truncation in the decompiler output only); 13/13 known callees and the only caller map through anchors"
+ },
+ "lv_draw_rect": {
+  "entry": "0xc385a20",
+  "accepted": true,
+  "basis": "instruction stream equal to .188 0xc38ee5c except register allocation (r8/r11 versus r2); 26/26 known callers and 11/11 known callees map through anchors"
+ },
+ "lv_draw_rect_dsc_init": {
+  "entry": "0xc384dbc",
+  "accepted": true,
+  "basis": "same set of field stores as .188 0xc38ea1c in a different order (register allocation); 29/29 known callers map through anchors"
+ },
+ "lvx_page_title_create": {
+  "entry": "0xc8ae894",
+  "accepted": true,
+  "basis": "same control flow and call sequence as .188 0xc8ac2dc except register allocation; 54/54 known callers and 23/23 known callees map through anchors"
+ },
+ "lv_timer_del": {
+  "entry": "0xc3aa324",
+  "accepted": true,
+  "basis": "same two callees as .188 0xc3ac908 in the same order (list remove, then item free); the 'deleted' flag store is addressed through the returned list pointer instead of the global (same object); 56 of 58 known callers hit; no device use of the flag is claimed"
+ },
+ "font_reload_glyph_pending_release": {
+  "entry": "0xc38f98c",
+  "accepted": true,
+  "basis": "class-table context: all 12 mapped neighbouring function pointers of the .188 table slot (0xc3aa8f4) reproduce in the .211 table at 0xc3addf0, whose slot holds 0xc38f98d; the ensemble's top candidate 0xc3492c4 is rejected (one of many identical trivial bodies)"
+ },
+ "font_reload_gradient_pending_release": {
+  "entry": "0xc38fa2e",
+  "accepted": true,
+  "basis": "class-table context: 3/3 mapped neighbouring function pointers of the .188 slot 0xc3aa8d8 reproduce at .211 0xc3addd4, whose slot holds 0xc38fa2f"
+ },
+ "font_reload_image_pending_release": {
+  "entry": "0xc39b5f4",
+  "accepted": true,
+  "basis": "class-table context: 5/5 mapped neighbouring function pointers of the .188 slot 0xc3aa8cc reproduce at .211 0xc3addc8, whose slot holds 0xc39b5f5"
+ },
+ "font_reload_outline_destroy": {
+  "entry": "0xc39d530",
+  "accepted": true,
+  "basis": "class-table context: 3/4 mapped neighbouring function pointers of the .188 slot 0xca3a65c reproduce at .211 0xca4159c, whose slot holds 0xc39d531"
+ },
+ "lvx_page_content_create": {
+  "entry": "0xc3a7d64",
+  "accepted": true,
+  "basis": "equal body; table context 1/1 mapped neighbouring pointer of the .188 slot 0xc6d0004 reproduces at .211 0xc6d5928, whose slot holds 0xc3a7d65"
+ },
+ "lvx_list_row_trailing": {
+  "entry": "0xc3a6a36",
+  "accepted": true,
+  "basis": "identical pseudocode; table context 1/2 mapped neighbouring pointers of the .188 slot 0xc379468 reproduce at .211 0xc379700, whose slot holds 0xc3a6a37"
+ },
+ "umem_heap_descriptor": {
+  "entry": "0x3c356b40",
+  "accepted": true,
+  "basis": "heap-start constant passed to the Umem heap initialisation by the boot task 0xc358090 (2796 bytes at the same address in .188 and .211); the DCD literal 0x3c356b40 occurs exactly once in the .211 image, at 0xc358344 inside that boot task, as in .188 and .230. The ensemble's data-object candidate 0x200b9d28 was wrong (a constant has no data owner) and is rejected."
+ }
+}

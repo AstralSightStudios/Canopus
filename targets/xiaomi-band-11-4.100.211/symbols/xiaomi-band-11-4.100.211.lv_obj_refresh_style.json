@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.lv_obj_refresh_style",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "lv_obj_refresh_style",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc38a3d8",
+  "callable_address": "0xc38a3d9",
+  "prototype": "void(void *object, uint32_t selector, uint32_t property)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Object is borrowed and mutated; selector/property are scalars. Receiver and its resource sources must survive all synchronous callbacks.",
+    "return_value": "No owned return value."
+  },
+  "side_effects": [
+    "invalidates_object",
+    "may_refresh_size_layout_and_extra_draw_area",
+    "may_dispatch_style_events",
+    "may_refresh_descendant_styles"
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. mutually unique full-body anchor; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

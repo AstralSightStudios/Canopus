@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.private_abi.font_reload_image_pending_release",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "font_reload_image_pending_release",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc39b5f4",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "identity-check-or-native-callback-installation-only"
+    ]
+  },
+  "ownership": {
+    "argument": "Identity only: image pending container callback+36, 76-byte elements. Calls decoder close 0x0c38cf50. Adapter never drains the container.",
+    "return_value": "See restricted adapter use contract; no general public callable approval."
+  },
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: class-table context: 5/5 mapped neighbouring function pointers of the .188 slot 0xc3aa8cc reproduce at .211 0xc3addc8, whose slot holds 0xc39b5f5."
+  },
+  "notes": "class-table context: 5/5 mapped neighbouring function pointers of the .188 slot 0xc3aa8cc reproduce at .211 0xc3addc8, whose slot holds 0xc39b5f5. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. identical pseudocode but no caller or positional support. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. equal body; neighbouring anchors keep their relative function distance; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

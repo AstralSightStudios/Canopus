@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.private_abi.ble_scan_stop",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "ble_scan_stop",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc46c0f0",
+  "callable_address": "0xc46c0f1",
+  "prototype": "int(void *, void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private",
+      "audited-module-task"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Stops own scanner handle through IPC; stopped callback ends handle lifetime. Do not run synchronous IPC inside Bluelet callback."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent."
+  },
+  "approval_state": "PENDING",
+  "notes": "identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. ambiguous 14-byte wrapper; the stock stop wrapper it calls issues a 238-byte scan IPC request, the advertising one a 68-byte request. Source semantic status STATIC_RECOVERED; the port does not upgrade an uncertain name, prototype or ownership. ABI and ownership follow the .155 baseline within the audited port scope. Physical device validation pending."
+}

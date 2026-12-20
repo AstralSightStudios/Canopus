@@ -1,0 +1,85 @@
+schema = 1
+target_id = "xiaomi-band-11-4.100.211"
+family = "xiaomi-band-11"
+rust_module = "xiaomi_band_11_4_100_211"
+device_family = "xiaomi-smart-band"
+device_model = "Xiaomi Band 11"
+board_revision = "q66cn"
+os_family = "nuttx-derived"
+architecture = "armv8-m.main"
+cpu = "cortex-m33"
+instruction_set = "thumb2"
+endianness = "little"
+float_abi = "soft"
+loader = "custom-staged-band11-lua-owned-static-test"
+firmware_sha256 = "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b"
+firmware_version = "4.100.211"
+firmware_build = "user-4.100.211-cn-202611301900"
+identity_terminator = "line"
+module_abi = 1
+relocation_profile = "best1503-v1"
+revision = 2
+
+firmware_address_ranges = [
+  { base = 0x0C000000, size = 0x00D00000 },
+]
+
+capabilities = []
+
+[loader_profile]
+elf_class = 32
+elf_machine = "ARM"
+elf_type = "ET_REL"
+endianness = "little"
+constructor_discovery = "init_array"
+symbol_imports = "none"
+max_size = 0
+alignment = 4
+persistent_autoload = false
+
+[[loader_profile.relocations]]
+name = "R_ARM_NONE"
+arm_type = 0
+notes = "no-op; accepted"
+[[loader_profile.relocations]]
+name = "R_ARM_ABS32"
+arm_type = 2
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_REL32"
+arm_type = 23
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_TARGET1"
+arm_type = 38
+notes = "handled with ABS32 semantics"
+[[loader_profile.relocations]]
+name = "R_ARM_PREL31"
+arm_type = 42
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_MOVW_ABS_NC"
+arm_type = 47
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_MOVT_ABS"
+arm_type = 48
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_CALL"
+arm_type = 10
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_JUMP24"
+arm_type = 30
+notes = "static candidate; no device loader gate"
+
+[provenance]
+source_repo = "exact local 4.100.211 vela_ap.bin (OTA miwear.watch.q66nfc_v4.100.211_full_ccb3eabf.bin)"
+source_findings = [
+  "Exact IDB input SHA matches the .211 image; 35,397 extracted functions and 16,166 data objects.",
+  "Ported from the reviewed .188 pack using complete normalized function bodies, anchored caller/callee consistency, decompiler-level comparison and instruction-level comparison; no global address delta. Every record is PENDING and restricted, no physical-device approval.",
+  "Identity tokens: version 4.100.211 at 0xca1af92 and build id user-4.100.211-cn-202611301900 at 0xca1b00a, both LF-terminated build.prop values.",
+  "miwear_transport_l2_rx keeps the .188 six-argument packet-owner form (instruction stream equal to .188 0xc99873c).",
+]
+import_date = "2026-12-20"

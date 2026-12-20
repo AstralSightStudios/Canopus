@@ -1,0 +1,44 @@
+{
+    "schema": 1,
+    "evidence_id": "EVID-PORT-4211-001",
+    "target_id": "xiaomi-band-11-4.100.211",
+    "question": "Which exact .211 functions, globals and native ABI correspond to the reviewed .188 target?",
+    "candidate_symbols": [],
+    "prototype_hypothesis": "Per-symbol prototypes are retained only where the static source record and the exact target evidence agree; nothing is inherited as approved.",
+    "callsite_evidence": [
+        "IDB input SHA256 equals 88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b (build user-4.100.211-cn-202611301900, OTA container miwear.watch.q66nfc_v4.100.211_full_ccb3eabf.bin); 35,397 functions and 16,166 data objects extracted.",
+        "26,629 mutually unique full instruction bodies seed the match; 302 of 305 function symbols and 25 of 25 global symbols were matched (tools/fw-match/ensemble_match.py, evidence/fw-match/ensemble-188-to-211.json).",
+        "Decompiler-level review (port_review.py dump/compare): 231 IDENTICAL, 61 SIMILAR, 10 DIFFERENT. A second, instruction-level comparison of all 302 matched functions (disassembly with addresses, auto names and literal-pool labels masked) found 289 instruction-for-instruction equal; the 13 others differ only in literal-pool contents, alignment, register allocation or store order, and were reviewed one by one (evidence/fw-match/manual-overrides.json carries the reason for each).",
+        "Each accepted function match is checked beyond the matcher score: equal normalized body or identical decompiled pseudocode, anchored callee consistency and caller or positional support (port-188-to-211.json). Matches without caller or positional support (table-invoked functions, thunks, tiny bodies) were accepted only through an independent derivation recorded in manual-overrides.json: ROM-thunk jump target, class-table neighbour pointers, or interior offset of an equal body.",
+        "ROM thunks are paired by their literal jump target: app_flash_erase -> 0x27A40D (0xc721380), app_flash_flush -> 0x27A3E1 (0xc720e68), app_flash_program -> 0x26EB11 (0xc720f50), hal_cache_invalidate -> 0x275815 (0xc720ef0); each DCD literal is unique across the whole .211 image and equals the .188 target. The ensemble's pseudocode-only pick for app_flash_erase (0xc720fe8, which jumps to 0x2722AD) was rejected. Cache leaves are interior offsets of equal 20/28/34-byte bodies (0xc940164/0xc92e48c/0xc0c1800).",
+        "font_reload_glyph_pending_release: the ensemble pick 0xc3492c4 (one of many identical trivial bodies) was rejected; the .188 class table around 0xc3aa8f4 reproduces in the .211 table at 0xc3addf0 with 12 of 12 mapped neighbouring pointers, whose slot holds 0xc38f98d (function 0xc38f98c). font_reload_metrics_destroy has no accepted .211 address and stays CANDIDATE (empty body, one of many identical ones; not exported).",
+        "Data objects are re-derived independently through their accessor sites (tools/fw-match/map_data.py, map-data-188-to-211.json): connection list 0x200a5228, UI owner loop 0x200c3680, Bluetooth loop 0x200db140, Lua screen states 0x200d3418, gap host receive slot 0x200bdb60 agree with the ensemble and are unique.",
+        "Identity tokens: version 4.100.211 at 0xca1af92 and build id user-4.100.211-cn-202611301900 at 0xca1b00a, both LF-terminated build.prop values located with the file-offset mapping verified against the .188 records.",
+        "Lua recovery entries are anchors whose instruction streams equal .188: pmain 0xc6db180, pmain_error_handler 0xc6d9508, os_execute 0xc723358, luaopen_os 0xc71f3b8, system 0xc371908, io_open 0xc722f80.",
+        "lv_timer_del (0xc3aa324): the flag store differs from .188 only in addressing. R0 is never written inside the .211 list-remove helper 0xc3a89cc (every exit is POP {R4,R5,R7,PC} with R0 untouched, or after a call to 0xc3a6b66/0xc3a6b72, two 12/14-byte leaves that only read R0 as a base and return with it unchanged; a null list returns 0 but lv_timer_del passes the constant list address 0x200bd344), so the returned pointer equals the first argument and the store STRB #1,[R0,#0xE] writes list+0xE, the same field .188 writes as [0x200bd354+0xE].",
+        "Correction (2026-12-20, after a device reported an unexpected Umem heap descriptor): the ensemble had matched umem_heap_descriptor to the data object 0x200b9d28. The record is the heap-start constant 0x3c356b40 passed by the boot task 0xc358090 (2796 bytes, same address as .188); the literal occurs exactly once in the .211 image, at 0xc358344 inside that task, as in .188 and .230. The record now carries 0x3c356b40. All other global records were re-read against .188: data objects agree with map_data.py, and the three flash tables (pipe_file_operations 0x2cb16484, qjs_application_vtable 0x2ca8d604, qjs_framework_vtable 0x2ca919b0) hold only function pointers that map to the .188 table entries with no contradicting slot."
+    ],
+    "control_flow_evidence": [
+        "No whole-firmware address delta is applied. Native C macros come from the .211 symbol records and loader/native-bindings.json; Lua fingerprints are tied to .211 addresses and raw bytes.",
+        "Fingerprint words (11) are not copied from .188 addresses: each .188 word address was translated through its enclosing matched function (0xc0c1800, 0xc34cd2c, 0xc358090, 0xc9276f4->0xc92e48c, 0xc9393d4->0xc940164) and every .211 word was read from the raw image and equals the .188 word: 0xc0c1808, 0xc0c181c, 0xc0c1828, 0xc34cd2c, 0xc358090, 0xc92e49c, 0xc92e4a0, 0xc940168, 0xc94016c, 0xc940170, 0xc940178. The raw-image byte equality was checked (file_off = VA - 0x0c0c0000), which is the check that failed on .230 when addresses were copied.",
+        "miwear_transport_l2_rx (0xc99f4cc) is instruction-equal to .188 0xc99873c: the six-argument packet-owner form (payload = owner + 17 + offset) applies. l2_owner_timer_init/start bodies are equal; the 88-byte (0x58) owner timer layout is unchanged.",
+        "The L2 backend addresses (RX/SEND/SESSION/CRYPTO functions, connection list, UI and Bluetooth loops, owner timer init/start) are recorded in evidence/l2-sram-probe.json."
+    ],
+    "ownership_analysis": "Notification user contexts, module ownership, VFS/heap/cache semantics and UI descriptors keep the checked same-model ABI of the .188 audit. Functions whose body differs from the source stay CANDIDATE (mirroring the .188 practice).",
+    "unsafe_assumptions": [
+        "Static matching does not prove uncertain source names, runtime RF/display behaviour or physical cache/MPU behaviour. Device verification is pending.",
+        "No approval, device proof or capability state of .188 carries over; every record is restricted and PENDING; the .188 emulator run does not transfer to .211."
+    ],
+    "recommended_probe": "Use only the .211-specific installer after it verified the firmware identity. Register the Manager, dismiss a notification, install/enable/disable a module and verify recovery after reboot.",
+    "reviewers": [],
+    "verdict": "STATIC_RECOVERED",
+    "created": "2026-12-20T00:00:00Z",
+    "artifacts": [
+        "evidence/fw-match/ensemble-188-to-211.json",
+        "evidence/fw-match/decompiler-review-188-to-211.json",
+        "evidence/fw-match/port-188-to-211.json",
+        "evidence/fw-match/manual-overrides.json",
+        "evidence/fw-match/map-data-188-to-211.json",
+        "evidence/fw-match/function-map-188-to-211.json"
+    ]
+}

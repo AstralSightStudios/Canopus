@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.private_abi.qjs_free_cstring",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "qjs_free_cstring",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3bb2dc",
+  "callable_address": "0xc3bb2dd",
+  "prototype": "void(void *, const char *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private",
+      "qjs-owner-task"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Releases string returned by qjs_to_cstring_len2 on owner task."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: instruction-for-instruction equal to .188 0xc3b95d2 after masking addresses (constant rendering differs only); callers 58/58 known callers hit and callees 2/2 map through mutually unique anchors."
+  },
+  "approval_state": "PENDING",
+  "notes": "instruction-for-instruction equal to .188 0xc3b95d2 after masking addresses (constant rendering differs only); callers 58/58 known callers hit and callees 2/2 map through mutually unique anchors. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. identical pseudocode; 58/58 anchored callers call the target; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. equal Thumb mnemonic sequence over the whole body with an identical structure-immediate set, anchored caller/callee correspondence and decompiler comparison of the surrounding consumers. Source semantic status STATIC_RECOVERED; the port does not upgrade an uncertain name, prototype or ownership. ABI and ownership follow the .155 baseline within the audited port scope. Physical device validation pending."
+}

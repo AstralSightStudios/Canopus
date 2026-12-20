@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-UI-4211-LAYOUT-INPUT-001",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "device": "not_probed",
+  "observations": [
+    "Mutually unique complete-body anchors .188 event_get_indev 0xc3804f4 -> .211 0xc3822ac, indev_get_point 0xc39a710 -> 0xc39ef10, update_layout 0xc385564 -> 0xc389dc8, align_to 0xc3880f4 -> 0xc38c76c; the instruction streams are equal after masking addresses (ported by tools/fw-match, reviewed against raw .211 code). Native style IDs and event constants are preserved. No physical-device approval.",
+    "Native style initialization 0xc501d2c is the unique full-body anchor of .188 0xc50366c. Exact .211 instructions at 0xc501e70 and 0xc501e7c (MOVS R1, #0x5F, bytes 5f21, at the same offsets as .188 0xc5037b0/0xc5037bc) supply property 95 to the private style helper 0xc3abbe4 (anchor of .188 0xc3a9250). The private object style dispatcher is 0xc38c270 (lv_obj_set_local_style_prop, anchor of .188 0xc387bf8)."
+  ],
+  "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+  "style_properties": {
+    "opacity": 95
+  }
+}

@@ -94,6 +94,10 @@ fn additional_target_artifacts_regenerate_identically() {
             "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_11_4_100_179.rs",
         ),
         (
+            "xiaomi-band-11-4.100.211",
+            "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_11_4_100_211.rs",
+        ),
+        (
             "xiaomi-band-11-4.100.230",
             "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_11_4_100_230.rs",
         ),
@@ -509,6 +513,7 @@ fn native_opacity_requires_an_exact_target_review() {
             "xiaomi-band-11-4.100.155" => Some(("EVID-UI-4155-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c3872b5)),
             "xiaomi-band-11-4.100.179" => Some(("EVID-UI-4179-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c383435)),
             "xiaomi-band-11-4.100.188" => Some(("EVID-UI-4188-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c387bf9)),
+            "xiaomi-band-11-4.100.211" => Some(("EVID-UI-4211-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c38c271)),
             "xiaomi-band-11-4.100.230" => Some(("EVID-UI-4230-LAYOUT-INPUT-001", "lv_obj_set_local_style_prop", 0x0c3872b5)),
             _ => None,
         };

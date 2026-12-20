@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "target_id": "xiaomi-band-11-4.100.211",
+  "symbol_id": "xiaomi-band-11-4.100.211.native.umem_heap_descriptor",
+  "name": "umem_heap_descriptor",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x3c356b40",
+  "prototype": "void *",
+  "status": "STATIC_RECOVERED",
+  "policy": "restricted",
+  "approval_state": "PENDING",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: heap-start constant passed to the Umem heap initialisation by the boot task 0xc358090 (2796 bytes at the same address in .188 and .211); the DCD literal 0x3c356b40 occurs exactly once in the .211 image, at 0xc358344 inside that boot task, as in .188 and .230. The ensemble's data-object candidate 0x200b9d28 was wrong (a constant has no data owner) and is rejected.."
+  },
+  "notes": "heap-start constant passed to the Umem heap initialisation by the boot task 0xc358090 (2796 bytes at the same address in .188 and .211); the DCD literal 0x3c356b40 occurs exactly once in the .211 image, at 0xc358344 inside that boot task, as in .188 and .230. The ensemble's data-object candidate 0x200b9d28 was wrong (a constant has no data owner) and is rejected.. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

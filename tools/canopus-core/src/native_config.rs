@@ -123,6 +123,7 @@ pub fn render(pack: &TargetPack, config: &NativeConfig) -> String {
         "xiaomi-band-11-4.100.179" => Some("EVID-UI-4179-LAYOUT-INPUT-001"),
         "xiaomi-band-11-4.100.188" => Some("EVID-UI-4188-LAYOUT-INPUT-001"),
         "xiaomi-band-11-4.100.230" => Some("EVID-UI-4230-LAYOUT-INPUT-001"),
+        "xiaomi-band-11-4.100.211" => Some("EVID-UI-4211-LAYOUT-INPUT-001"),
         "redmi-watch-6-3.100.043" => Some("EVID-STATIC-P65-002"),
         _ => None,
     };
@@ -142,6 +143,7 @@ pub fn render(pack: &TargetPack, config: &NativeConfig) -> String {
             pack.target_id.as_str(),
             "xiaomi-band-11-4.100.155" | "xiaomi-band-11-4.100.179" | "xiaomi-band-11-4.100.188"
                 | "xiaomi-band-11-4.100.230"
+                | "xiaomi-band-11-4.100.211"
         ) {
             out.push_str("#define FW_UI_STYLE_OPA 95u\n");
         }

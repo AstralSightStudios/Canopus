@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.private_abi.style_misans_medium_24",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "style_misans_medium_24",
+  "kind": "global",
+  "entry_address": "0x200c1530",
+  "prototype": "void *",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: global ownership by access: the same accessor functions reference it (303 matched owners)."
+  },
+  "approval_state": "PENDING",
+  "notes": "global ownership by access: the same accessor functions reference it (303 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. global ownership by access: the same accessor functions reference it (307 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. global ownership by access: the same accessor functions reference it (312 matched owners). Source semantic status was DEVICE_PROVEN; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. ordered reference correspondence in matching complete function bodies. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending. Device verified for the UI host (EVID-UI-4155-DEVICE-001); policy stays restricted.",
+  "instruction_set": "n/a"
+}
