@@ -1126,7 +1126,8 @@ impl<'a> TargetConfigGen<'a> {
         // A zero completeness flag must not accompany executable candidate
         // addresses: consumers other than the Supervisor build script can
         // include this header. Incomplete custom targets expose identity only.
-        if complete {
+        let emit_abi = complete || (self.static_test() && self.native_config);
+        if emit_abi {
             self.emit(&mut out, if custom { FW_9 } else { FW_10 }, false);
             if custom {
                 self.emit(&mut out, FW_LAUNCHER_OPTIONAL, false);
@@ -1161,7 +1162,7 @@ impl<'a> TargetConfigGen<'a> {
             out.push_str("/* Platform ABI incomplete: firmware call macros are withheld. */\n");
         }
         out.push_str("#define CANOPUS_SUP_TARGET_ID CANOPUS_TARGET_ID\n");
-        if complete && custom {
+        if emit_abi && custom {
             if self.pack.target_id == "redmi-watch-6-3.100.043" {
                 // p65's NuttX keeps the four-argument register_driver: the
                 // mode reaches inode_reserve and the private data is stored
@@ -1174,7 +1175,7 @@ impl<'a> TargetConfigGen<'a> {
         } else if complete {
             out.push_str("#define CANOPUS_SUP_REGISTER_DRIVER(path, fops, mode, priv) \\\n    canopus_fw_register_driver((path), (fops), (mode), (priv))\n");
         }
-        if complete {
+        if emit_abi {
             out.push_str(
                 "#define CANOPUS_SUP_UNREGISTER_DRIVER(path) canopus_fw_unregister_driver(path)\n",
             );

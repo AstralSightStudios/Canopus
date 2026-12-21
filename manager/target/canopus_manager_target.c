@@ -1719,6 +1719,9 @@ static struct firmware_app_descriptor manager_app = {
     .package_name = package_name,
     .launcher_icon_resource = launcher_icon,
     .app_id = CANOPUS_MANAGER_TARGET_APP_ID,
+#if defined(CANOPUS_MGR_REDMI_WATCH)
+    .owned_string_20 = "0.2.1",
+#endif
     .launcher_metadata_callback = manager_display_name,
 };
 
@@ -1900,6 +1903,44 @@ static void target_descriptor_init(uint32_t page_index, const char *name,
 #endif
 }
 
+#if defined(CANOPUS_MGR_REDMI_WATCH)
+static uint8_t s_manager_launcher_published;
+static const struct firmware_app_descriptor *s_pending_manager_app;
+
+static int manager_app_verified(const struct firmware_app_descriptor *app)
+{
+    if (app == NULL) {
+        return 0;
+    }
+    if (app->app_id != CANOPUS_MANAGER_TARGET_APP_ID) {
+        return 0;
+    }
+    if (app->package_name == NULL ||
+        strings_differ(app->package_name, package_name) != 0) {
+        return 0;
+    }
+    if (app->launcher_metadata_callback != manager_display_name) {
+        return 0;
+    }
+    if (app->page_registry == NULL ||
+        *(const uint16_t *)app->page_registry != CANOPUS_TARGET_PAGE_COUNT) {
+        return 0;
+    }
+    return 1;
+}
+
+static int manager_lookup_verified(void)
+{
+    typedef const struct firmware_app_descriptor *(*app_lookup_fn)(uint16_t);
+    app_lookup_fn app_lookup = (app_lookup_fn)(uintptr_t)FW_APP_LOOKUP;
+
+    if (canopus_manager_target_record.identity_result != 0) {
+        return 0;
+    }
+    return manager_app_verified(app_lookup(CANOPUS_MANAGER_TARGET_APP_ID));
+}
+#endif /* CANOPUS_MGR_REDMI_WATCH */
+
 int canopus_manager_native_install(void)
 {
 #if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
@@ -1910,20 +1951,20 @@ int canopus_manager_native_install(void)
                                   struct canopus_target_page *const *,
                                   uint32_t);
     typedef void *(*app_lookup_fn)(uint16_t);
+#if !defined(CANOPUS_MGR_REDMI_WATCH)
 #if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
     typedef int (*launcher_add_fn)(uint16_t);
 #else /* CANOPUS_MGR_BAND11 without V8 records */
     typedef void (*launcher_add_fn)(uint16_t);
 #endif /* CANOPUS_MGR_BAND11 */
+#endif /* !CANOPUS_MGR_REDMI_WATCH */
     struct canopus_target_page *pages[CANOPUS_TARGET_PAGE_COUNT];
     app_install_fn app_install = (app_install_fn)(uintptr_t)FW_APP_INSTALL;
     app_lookup_fn app_lookup = (app_lookup_fn)(uintptr_t)FW_APP_LOOKUP;
-#if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
+#if !defined(CANOPUS_MGR_REDMI_WATCH)
     launcher_add_fn launcher_add =
         (launcher_add_fn)(uintptr_t)CANOPUS_MGR_LAUNCHER_ADD;
-#else /* CANOPUS_MGR_BAND11 without V8 records */
-    launcher_add_fn launcher_add = (launcher_add_fn)(uintptr_t)CANOPUS_MGR_LAUNCHER_ADD;
-#endif /* CANOPUS_MGR_BAND11 */
+#endif /* !CANOPUS_MGR_REDMI_WATCH */
     void *installed_app;
 
     if (canopus_manager_target_record.identity_result != 0) {
@@ -1931,8 +1972,23 @@ int canopus_manager_native_install(void)
     }
     installed_app = app_lookup(CANOPUS_MANAGER_TARGET_APP_ID);
     if (installed_app != NULL) {
+#if defined(CANOPUS_MGR_REDMI_WATCH)
+        if (!manager_app_verified(
+                (const struct firmware_app_descriptor *)installed_app)) {
+            return -101;
+        }
+        if (s_manager_launcher_published == 0u &&
+            s_pending_manager_app !=
+                (const struct firmware_app_descriptor *)installed_app) {
+            return -101;
+        }
+        if (s_manager_launcher_published != 0u) {
+            canopus_supervisor_boot_ready(canopus_supervisor_get());
+        }
+        return 0;
+#else
         const char *installed_package =
-#ifndef CANOPUS_MGR_BAND11
+#if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
             *(const char **)((uint8_t *)installed_app + 8u);
 #else /* CANOPUS_MGR_BAND11 */
             *(const char **)((uint8_t *)installed_app + 12u);
@@ -1941,6 +1997,7 @@ int canopus_manager_native_install(void)
             strings_differ(installed_package, package_name) != 0) return -101;
         canopus_supervisor_boot_ready(canopus_supervisor_get());
         return 0;
+#endif /* CANOPUS_MGR_REDMI_WATCH */
     }
 
     target_descriptor_init(CANOPUS_TARGET_PAGE_OVERVIEW, page_name_overview,
@@ -1956,6 +2013,22 @@ int canopus_manager_native_install(void)
     pages[4] = &manager_pages_desc[4];
     canopus_manager_target_record.app_install_result =
         app_install(&manager_app, pages, CANOPUS_TARGET_PAGE_COUNT);
+#if defined(CANOPUS_MGR_REDMI_WATCH)
+    /* Defer app_launcher_add and boot_ready to CANOPUS_CMD_PUBLISH_LAUNCHER on
+     * subsequent miwear turns so app_install's event-27 notification settles
+     * before the launcher list is mutated or an uninstalled record is restored. */
+    s_manager_launcher_published = 0u;
+    installed_app = app_lookup(CANOPUS_MANAGER_TARGET_APP_ID);
+    if (!manager_app_verified(
+            (const struct firmware_app_descriptor *)installed_app)) {
+        s_pending_manager_app = NULL;
+        canopus_manager_target_record.app_install_result = -100;
+        return -100;
+    }
+    s_pending_manager_app =
+        (const struct firmware_app_descriptor *)installed_app;
+    return 0;
+#else
 #ifndef CANOPUS_MGR_BAND11
     if (app_lookup(CANOPUS_MANAGER_TARGET_APP_ID) == NULL) {
 #else /* CANOPUS_MGR_BAND11 */
@@ -1974,11 +2047,65 @@ int canopus_manager_native_install(void)
 #endif /* CANOPUS_MGR_BAND11 */
     canopus_supervisor_boot_ready(canopus_supervisor_get());
     return 0;
+#endif /* CANOPUS_MGR_REDMI_WATCH */
 }
 
 int canopus_manager_native_publish_launcher(void)
 {
+#if defined(CANOPUS_MGR_REDMI_WATCH)
+    typedef const struct firmware_app_descriptor *(*app_lookup_fn)(uint16_t);
+    typedef void (*app_reinstall_fn)(const struct firmware_app_descriptor *);
+    typedef int (*launcher_add_fn)(uint16_t);
+    app_lookup_fn app_lookup = (app_lookup_fn)(uintptr_t)FW_APP_LOOKUP;
+    app_lookup_fn app_lookup_recoverable =
+        (app_lookup_fn)(uintptr_t)FW_APP_LOOKUP_RECOVERABLE;
+    app_reinstall_fn app_reinstall =
+        (app_reinstall_fn)(uintptr_t)FW_APP_REINSTALL;
+    launcher_add_fn launcher_add =
+        (launcher_add_fn)(uintptr_t)CANOPUS_MGR_LAUNCHER_ADD;
+    const struct firmware_app_descriptor *pending = s_pending_manager_app;
+    const struct firmware_app_descriptor *app;
+
+    s_pending_manager_app = NULL;
+    if (canopus_manager_target_record.identity_result != 0) {
+        return -1;
+    }
+    app = app_lookup(CANOPUS_MANAGER_TARGET_APP_ID);
+    if (app == NULL && pending != NULL && s_manager_launcher_published == 0u) {
+        const struct firmware_app_descriptor *recoverable =
+            app_lookup_recoverable(CANOPUS_MANAGER_TARGET_APP_ID);
+        if (recoverable != pending || !manager_app_verified(recoverable)) {
+            return -1;
+        }
+        if ((recoverable->flags & 0x08u) != 0u ||
+            *(const uint32_t *)((const uint8_t *)recoverable + 0x24u) != 0u ||
+            recoverable->owned_string_20 == NULL) {
+            return -1;
+        }
+        app_reinstall(recoverable);
+        if (!manager_lookup_verified()) {
+            return -1;
+        }
+        s_manager_launcher_published = 1u;
+        return 0;
+    }
+    if (!manager_app_verified(app)) {
+        return -1;
+    }
+    if (s_manager_launcher_published != 0u) {
+        canopus_supervisor_boot_ready(canopus_supervisor_get());
+        return 0;
+    }
+    if (pending != app) {
+        return -1;
+    }
+    canopus_manager_target_record.launcher_add_result =
+        launcher_add(CANOPUS_MANAGER_TARGET_APP_ID);
+    s_manager_launcher_published = 1u;
+    return 0;
+#else
     return -1;
+#endif
 }
 
 int canopus_manager_native_open(void)
@@ -1987,6 +2114,9 @@ int canopus_manager_native_open(void)
     page_goto_fn page_goto = (page_goto_fn)(uintptr_t)FW_ACTIVITY_NAVIGATE;
 
     if (canopus_manager_target_record.identity_result != 0) return -1;
+#if defined(CANOPUS_MGR_REDMI_WATCH)
+    if (!manager_lookup_verified()) return -1;
+#endif
     return page_goto(target_page_key(CANOPUS_TARGET_PAGE_OVERVIEW), 0u, 0u, 0u) < 0
                ? -1 : 0;
 }
