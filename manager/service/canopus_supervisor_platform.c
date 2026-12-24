@@ -2267,4 +2267,9 @@ const struct canopus_sup_platform_v1 canopus_sup_platform = {
 #else
     0, 0,
 #endif
+#if CANOPUS_SUP_HAS_L2
+    sup_l2_max_payload,
+#else
+    0, /* l2_max_payload */
+#endif
 };

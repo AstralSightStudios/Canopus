@@ -88,16 +88,23 @@ struct canopus_proto_response_v1 {
 #define CANOPUS_PROTO_REQUEST_SIZE  sizeof(struct canopus_proto_request_v1)
 #define CANOPUS_PROTO_RESPONSE_SIZE sizeof(struct canopus_proto_response_v1)
 
-/* Fixed frame payload bound; native ELF uploads use ordered STAGE_WRITE chunks. */
+/* Fixed frame payload bound for /dev/canopus and responses; L2 0x43 requests may
+ * carry up to CANOPUS_L2_MAX_PAYLOAD when negotiated via QUERY_DEVICE +88. */
 #define CANOPUS_PROTO_MAX_PAYLOAD 512u
+#define CANOPUS_L2_MAX_PAYLOAD    2048u
 
 /* Read-only Manager query payloads carried inside CPC2 responses. They are
  * byte-encoded little-endian records, never cast to packed C structs. */
 #define CANOPUS_QUERY_DEVICE_MAGIC 0x43514431u /* "CQD1" */
 /* +32: detected system locale (CANOPUS_LOCALE_*).
- * +84: requests the device's L2 transport holds at once (0: unknown, assume 4). Readers accept
- * any size from 84 on; the 84-byte record of older Supervisors simply lacks the field. */
-#define CANOPUS_QUERY_DEVICE_SIZE  88u
+ * +84: requests the device's L2 transport holds at once (0: unknown, assume 4).
+ * +88 (L2 0x43 only, CANOPUS_QUERY_DEVICE_L2_SIZE): max CPC2 request payload the L2
+ *      transport accepts (0: unknown, assume 512); a nonzero value also indicates support
+ *      for CANOPUS_TRANSPORT_V2_FLAG_NO_REPLY. Kept off /dev/canopus so deployed Lua
+ *      watchfaces reading fixed 124-byte replies stay compatible.
+ * Readers accept any size from 84 on; older Supervisors omit the trailing fields. */
+#define CANOPUS_QUERY_DEVICE_SIZE    88u
+#define CANOPUS_QUERY_DEVICE_L2_SIZE 92u
 #define CANOPUS_QUERY_MODULE_MAGIC 0x43514D31u /* "CQM1" */
 #define CANOPUS_QUERY_MODULE_SIZE  64u
 
@@ -124,8 +131,11 @@ void canopus_proto_response_init(struct canopus_proto_response_v1 *resp,
 #define CANOPUS_TRANSPORT_V2_MAGIC      0x43504332u /* "CPC2" */
 #define CANOPUS_TRANSPORT_V2_HEADER_SIZE 36u
 /* CAN-P2-003: only these request flag bits are known; any other bit makes a
- * v2 record fail closed instead of silently carrying unknown semantics. */
-#define CANOPUS_TRANSPORT_V2_FLAGS_KNOWN 0u
+ * v2 record fail closed instead of silently carrying unknown semantics.
+ * NO_REPLY (bit 0): accepted on L2 CONNECT_SEND to suppress the per-frame CPC2
+ * response during windowed streaming; SAR L1 guarantees ordered delivery. */
+#define CANOPUS_TRANSPORT_V2_FLAG_NO_REPLY 0x00000001u
+#define CANOPUS_TRANSPORT_V2_FLAGS_KNOWN   CANOPUS_TRANSPORT_V2_FLAG_NO_REPLY
 
 enum canopus_transport_v2_kind {
     CANOPUS_TRANSPORT_V2_REQUEST = 1,
@@ -140,6 +150,12 @@ enum canopus_transport_v2_kind {
 int canopus_transport_v2_decode_request(const uint8_t *buf, uint32_t len,
                                         struct canopus_proto_request_v1 *req,
                                         uint32_t *payload_offset);
+/* Same as canopus_transport_v2_decode_request with an explicit payload ceiling
+ * (e.g. CANOPUS_L2_MAX_PAYLOAD for L2 0x43 large-frame uploads). */
+int canopus_transport_v2_decode_request_max(const uint8_t *buf, uint32_t len,
+                                            uint32_t max_payload,
+                                            struct canopus_proto_request_v1 *req,
+                                            uint32_t *payload_offset);
 /* Encodes a v2 REQUEST record. The input request uses the portable CPRT
  * envelope; the wire header is always CPC2. Returns bytes written or -1. */
 int canopus_transport_v2_encode_request(const struct canopus_proto_request_v1 *req,

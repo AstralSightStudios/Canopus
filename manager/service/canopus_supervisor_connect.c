@@ -147,8 +147,15 @@ uint32_t canopus_supervisor_connect_request(const struct canopus_proto_request_v
         if (payload[0] > 1u || data_len != 0u) return CANOPUS_RESULT_REJECTED;
         return connect_listen_request(payload + CONNECT_HEADER, id_len, payload[0], status);
     }
-    if ((payload[0] != CANOPUS_CONNECT_TEXT && payload[0] != CANOPUS_CONNECT_BINARY) ||
-        data_len > CANOPUS_CONNECT_DATA_MAX) {
+    if (payload[0] == CANOPUS_CONNECT_TEXT) {
+        if (data_len > CANOPUS_CONNECT_DATA_MAX) {
+            return CANOPUS_RESULT_REJECTED;
+        }
+    } else if (payload[0] == CANOPUS_CONNECT_BINARY) {
+        if (data_len > CANOPUS_L2_MAX_PAYLOAD - CONNECT_HEADER - id_len) {
+            return CANOPUS_RESULT_REJECTED;
+        }
+    } else {
         return CANOPUS_RESULT_REJECTED;
     }
     return connect_send_request(payload + CONNECT_HEADER, id_len, payload[0],

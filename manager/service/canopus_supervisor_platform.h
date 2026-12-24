@@ -205,6 +205,9 @@ struct canopus_sup_platform_v1 {
     /* Internal allocator for targets without a public MEM service. */
     void *(*catalog_alloc)(void *cookie, uint32_t size);
     void (*catalog_release)(void *cookie, void *ptr);
+    /* Maximum CPC2 request payload accepted by the L2 transport (QUERY_DEVICE +88).
+     * 0 when unknown (no L2 backend); 512 on fallback, 2048 with the large L2 pool. Optional. */
+    uint32_t (*l2_max_payload)(void *cookie);
 };
 
 /* The exact-target quickapp_route, where the target pack has the QuickApp
@@ -218,6 +221,7 @@ int sup_l2_send(void *cookie, uint8_t channel, const void *payload, uint16_t len
 int sup_l2_event(void *cookie, const void *frame, uint16_t len);
 uint32_t sup_l2_peer(void *cookie);
 uint32_t sup_l2_request_slots(void *cookie);
+uint32_t sup_l2_max_payload(void *cookie);
 
 #ifdef __cplusplus
 }
