@@ -877,6 +877,21 @@ local I18N = {
         need_reboot = "Reboot Needed",
         env_cleared = "Env cleared",
         clear_failed_title = "Clear Failed",
+
+        status_reboot_update = "Update",
+        sub_reboot_update = "Reboot to apply",
+        status_update_ready = "Update",
+        reboot_to_update = "Reboot to Update",
+        reboot_device = "Reboot Device",
+        tap_again_reboot = "Confirm Reboot",
+        complete_update = "Finish Update",
+        preparing_update = "Updating",
+        rebooting_title = "Rebooting",
+        update_old_running = "Older Canopus is running in RAM; a reboot is required before activating the new version.",
+        update_boot_synced = "Pinned boot files updated; the new version will start after reboot.",
+        update_rebooting = "Rebooting device... After reboot, return here and tap 'Finish Update'.",
+        reboot_only_msg = "Rebooting device...",
+        update_reboot_manual = "Auto-reboot unavailable. Reboot via Settings -> System -> Reboot, then return here.",
     },
     zh = {
         checking = "检查中",
@@ -979,6 +994,21 @@ local I18N = {
         need_reboot = "需重启",
         env_cleared = "环境已清理",
         clear_failed_title = "清理失败",
+
+        status_reboot_update = "重启更新",
+        sub_reboot_update = "重启后激活新版",
+        status_update_ready = "待更新",
+        reboot_to_update = "重启并更新",
+        reboot_device = "重启设备",
+        tap_again_reboot = "再次点击重启",
+        complete_update = "完成更新",
+        preparing_update = "准备更新",
+        rebooting_title = "正在重启",
+        update_old_running = "检测到旧版 Canopus 正在内存中运行，无法热替换，需重启后再激活新版。",
+        update_boot_synced = "已同步更新固化启动文件，重启后将自动生效。",
+        update_rebooting = "正在重启设备... 重启完成后请回到本表盘点击「完成更新」。",
+        reboot_only_msg = "正在重启设备...",
+        update_reboot_manual = "未能自动重启，请手动前往「设置 → 系统操作 → 重启」，重启后回到本表盘完成更新。",
     },
     tw = {
         checking = "檢查中",
@@ -1081,6 +1111,21 @@ local I18N = {
         need_reboot = "需重啟",
         env_cleared = "環境已清理",
         clear_failed_title = "清理失敗",
+
+        status_reboot_update = "重啟更新",
+        sub_reboot_update = "重啟後啟用新版",
+        status_update_ready = "待更新",
+        reboot_to_update = "重啟並更新",
+        reboot_device = "重啟裝置",
+        tap_again_reboot = "再次點擊重啟",
+        complete_update = "完成更新",
+        preparing_update = "準備更新",
+        rebooting_title = "正在重啟",
+        update_old_running = "偵測到舊版 Canopus 正在記憶體中運行，無法熱替換，需重啟後再啟用新版。",
+        update_boot_synced = "已同步更新固化啟動檔案，重啟後將自動生效。",
+        update_rebooting = "正在重啟裝置... 重啟完成後請回到本錶盤點擊「完成更新」。",
+        reboot_only_msg = "正在重啟裝置...",
+        update_reboot_manual = "未能自動重啟，請手動前往「設定 → 系統操作 → 重啟」，重啟後回到本錶盤完成更新。",
     },
     ja = {
         checking = "確認中",
@@ -1183,6 +1228,21 @@ local I18N = {
         need_reboot = "要再起動",
         env_cleared = "環境を消去済み",
         clear_failed_title = "消去失敗",
+
+        status_reboot_update = "要再起動",
+        sub_reboot_update = "再起動後に更新",
+        status_update_ready = "更新待機",
+        reboot_to_update = "再起動して更新",
+        reboot_device = "再起動する",
+        tap_again_reboot = "もう一度で再起動",
+        complete_update = "更新を完了",
+        preparing_update = "更新を準備中",
+        rebooting_title = "再起動中",
+        update_old_running = "旧版 Canopus がメモリ上で稼働中のため、新版を有効にするには再起動が必要です。",
+        update_boot_synced = "起動ファイルを更新しました。再起動後に新版が自動で有効になります。",
+        update_rebooting = "再起動中... 起動後にこの文字盤を開き「更新を完了」をタップしてください。",
+        reboot_only_msg = "デバイスを再起動中...",
+        update_reboot_manual = "自動再起動できませんでした。設定 → システム → 再起動 の後にこの文字盤を開いてください。",
     },
 }
 
@@ -1230,6 +1290,104 @@ function M.stage_i18n_pack(script_path)
         return false, "i18n.bin write failed"
     end
     return true
+end
+
+local LOADED_SUPERVISOR_ID_PATH = "/data/canopus/loaded_supervisor.id"
+local STAGED_SUPERVISOR_ID_PATH = "/data/canopus/staged_supervisor.id"
+
+local function trim_text(value)
+    if type(value) ~= "string" then return nil end
+    local trimmed = value:match("^%s*(.-)%s*$")
+    if not trimmed or trimmed == "" then return nil end
+    return trimmed
+end
+
+local function write_text_file(path, text)
+    if type(io) ~= "table" or type(io.open) ~= "function" then return false end
+    local ok, out = pcall(io.open, path, "wb")
+    if not ok or not out then return false end
+    local ok_w, res_w = pcall(out.write, out, tostring(text or ""))
+    local ok_c, res_c = pcall(out.close, out)
+    return ok_w and res_w ~= nil and ok_c and res_c ~= nil
+end
+
+function M.file_exists(path)
+    if type(io) ~= "table" or type(io.open) ~= "function" then return false end
+    local ok, f = pcall(io.open, path, "rb")
+    if ok and f then
+        f:close()
+        return true
+    end
+    return false
+end
+
+-- Streaming Adler-32 + size fingerprint so large Supervisor ELFs never spike
+-- Lua RAM and remain compatible across Lua 5.1/5.3/5.4 without bitwise ops.
+function M.supervisor_fingerprint(target_id, path)
+    if type(target_id) ~= "string" or type(path) ~= "string" then return nil end
+    if type(io) ~= "table" or type(io.open) ~= "function" then return nil end
+    local ok, f = pcall(io.open, path, "rb")
+    if not ok or not f then return nil end
+    local byte = string.byte
+    local s1, s2, size = 1, 0, 0
+    while true do
+        local chunk = f:read(1024)
+        if type(chunk) ~= "string" or #chunk == 0 then break end
+        local n = #chunk
+        size = size + n
+        for i = 1, n do
+            s1 = s1 + byte(chunk, i)
+            s2 = s2 + s1
+        end
+        s1 = s1 % 65521
+        s2 = s2 % 65521
+    end
+    f:close()
+    if size <= 0 then return nil end
+    return string.format("%s:%d:%04x%04x", target_id, size, s2, s1)
+end
+
+function M.read_loaded_id()
+    return trim_text(read_text_file(LOADED_SUPERVISOR_ID_PATH))
+end
+
+function M.write_loaded_id(fp)
+    if type(fp) ~= "string" or fp == "" then return false end
+    return write_text_file(LOADED_SUPERVISOR_ID_PATH, fp .. "\n")
+end
+
+function M.write_staged_id(fp)
+    if type(fp) ~= "string" or fp == "" then return false end
+    return write_text_file(STAGED_SUPERVISOR_ID_PATH, fp .. "\n")
+end
+
+function M.has_pinned_boot_files()
+    return M.file_exists("/data/canopus/boot.lua")
+        or M.file_exists("/data/canopus/b")
+        or M.file_exists("/data/canopus/supervisor.elf")
+end
+
+-- Returns one of:
+--   "running"       : /dev/canopus is active and matches this watchface
+--   "update_reboot" : /dev/canopus is active, but an older/different version is in RAM
+--   "update_ready"  : /dev/canopus is absent after reboot, prior Canopus data exists
+--   "not_installed" : fresh install
+function M.check_runtime_state(present, expected_fp)
+    local loaded = M.read_loaded_id()
+    if present then
+        if not expected_fp or loaded == expected_fp then
+            return "running"
+        end
+        return "update_reboot"
+    end
+    if expected_fp and loaded and loaded ~= expected_fp then
+        return "update_ready"
+    end
+    if not loaded and (M.file_exists("/data/canopus/registry.bin")
+        or M.file_exists("/data/canopus/manager_icon.bin")) then
+        return "update_ready"
+    end
+    return "not_installed"
 end
 
 local STATUS_THEMES = {
@@ -1531,16 +1689,64 @@ function M.create(lvgl, opts)
     log_row.enabled = false
     log_row.title:set { text_color = 0x666666 }
 
-    -- Clear confirmation state lives strictly on clear_row (never alters status_card)
-    -- and auto-disarms after CLEAR_CONFIRM_MS to prevent stale destructive arming.
+    -- Confirmation states for destructive / reboot rows (never alter status_card)
+    -- and auto-disarm after CLEAR_CONFIRM_MS to prevent stale accidental taps.
     local clear_armed = false
     local clear_timer = nil
+    local install_armed = false
+    local install_timer = nil
+    install_row.label_text = M.tr("install_canopus")
+    install_row.confirm_text = nil
 
     local function cancel_clear_timer()
         if clear_timer then
             local old = clear_timer
             clear_timer = nil
             pcall(old.delete, old)
+        end
+    end
+
+    local function cancel_install_timer()
+        if install_timer then
+            local old = install_timer
+            install_timer = nil
+            pcall(old.delete, old)
+        end
+    end
+
+    local function sync_install_row()
+        local base_color = install_row.confirm_text and 0xffbd44 or install_row.default_color
+        install_row.obj:set { bg_color = 0x222222 }
+        install_row.title:set {
+            text = tostring(install_row.label_text or ""),
+            text_color = install_row.enabled and base_color or 0x666666,
+        }
+    end
+
+    local function disarm_install()
+        cancel_install_timer()
+        install_armed = false
+        sync_install_row()
+    end
+
+    local function arm_install()
+        cancel_install_timer()
+        install_armed = true
+        install_row.obj:set { bg_color = 0x3b2316 }
+        install_row.title:set {
+            text = tostring(install_row.confirm_text or M.tr("tap_again_reboot")),
+            text_color = 0xffbd44,
+        }
+        if type(lvgl.Timer) == "function" then
+            local ok, created = pcall(lvgl.Timer, {
+                period = CLEAR_CONFIRM_MS,
+                repeat_count = 1,
+                cb = function()
+                    install_timer = nil
+                    if install_armed then disarm_install() end
+                end,
+            })
+            if ok and created then install_timer = created end
         end
     end
 
@@ -1577,10 +1783,22 @@ function M.create(lvgl, opts)
             disarm_clear()
             return
         end
-        if install_row.enabled and opts.on_install then opts.on_install() end
+        if not install_row.enabled then return end
+        if install_row.confirm_text then
+            if not install_armed then
+                arm_install()
+                return
+            end
+            disarm_install()
+        end
+        if opts.on_install then opts.on_install() end
     end)
 
     bind_click(clear_row.obj, function()
+        if install_armed then
+            disarm_install()
+            return
+        end
         if not clear_row.enabled then return end
         if not clear_armed then
             arm_clear()
@@ -1592,6 +1810,7 @@ function M.create(lvgl, opts)
 
     bind_click(status_card, function()
         if clear_armed then disarm_clear() end
+        if install_armed then disarm_install() end
     end)
 
     -- Secondary scrollable log page (KernelSU-style live console).
@@ -1680,6 +1899,10 @@ function M.create(lvgl, opts)
             disarm_clear()
             return
         end
+        if install_armed then
+            disarm_install()
+            return
+        end
         if log_row.enabled and log_has_entries then show_log() end
     end)
 
@@ -1688,7 +1911,7 @@ function M.create(lvgl, opts)
         log_row.title:set { text_color = active and log_row.default_color or 0x666666 }
     end
 
-    local delete_callbacks = { cancel_clear_timer }
+    local delete_callbacks = { cancel_clear_timer, cancel_install_timer }
     if EVENT.DELETE and rootbase.onevent then
         rootbase:onevent(EVENT.DELETE, function()
             for i = 1, #delete_callbacks do
@@ -1727,13 +1950,16 @@ function M.create(lvgl, opts)
         end
     end
 
-    function api.set_install_row(title_text, enabled)
-        if title_text then install_row.title:set { text = tostring(title_text) } end
+    function api.set_install_row(title_text, enabled, confirm_text)
+        if title_text then install_row.label_text = tostring(title_text) end
         if enabled ~= nil then
             install_row.enabled = enabled and true or false
-            install_row.title:set {
-                text_color = install_row.enabled and install_row.default_color or 0x666666,
-            }
+        end
+        install_row.confirm_text = confirm_text or nil
+        if install_armed and (not install_row.enabled or not install_row.confirm_text) then
+            disarm_install()
+        elseif not install_armed then
+            sync_install_row()
         end
     end
 
@@ -1757,6 +1983,7 @@ function M.create(lvgl, opts)
 
     function api.open_log(title_text, reset)
         if clear_armed then disarm_clear() end
+        if install_armed then disarm_install() end
         if reset then
             for i = 1, #log_lines do
                 if log_lines[i].delete then pcall(log_lines[i].delete, log_lines[i]) end
@@ -2059,6 +2286,10 @@ local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or
 local resources_available = target_id ~= nil
     and loader.select_target(target_id)
     and loader.resources_ready()
+local expected_fp = resources_available
+    and installer_ui.supervisor_fingerprint(target_id,
+        SCRIPT_PATH .. "canopus_supervisor-" .. target_id .. ".bin")
+    or nil
 
 local function open_manager()
     local reply, message = exchange(CMD_OPEN_MANAGER, nil, CPC2_HEADER)
@@ -2073,12 +2304,39 @@ end
 
 local function primary_label()
     if primary_mode == "open" then return tr("open_canopus") end
+    if primary_mode == "reboot_update" then return tr("reboot_to_update") end
+    if primary_mode == "reboot" then return tr("reboot_device") end
+    if primary_mode == "update_ready" then return tr("complete_update") end
     return tr("install_canopus")
+end
+
+local function primary_confirm()
+    if primary_mode == "reboot_update" or primary_mode == "reboot" then
+        return tr("tap_again_reboot")
+    end
+    return nil
+end
+
+local function sync_idle_status()
+    local state = installer_ui.check_runtime_state(supervisor_present(), expected_fp)
+    if state == "running" then
+        primary_mode = "open"
+        ui.set_status("ok", tr("status_running"), VERSION_LABEL)
+    elseif state == "update_reboot" then
+        primary_mode = "reboot_update"
+        ui.set_status("warn", tr("status_reboot_update"), tr("sub_reboot_update"))
+    elseif state == "update_ready" then
+        primary_mode = "update_ready"
+        ui.set_status("idle", tr("status_update_ready"), VERSION_LABEL)
+    else
+        primary_mode = "install"
+        ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
+    end
 end
 
 local function update_rows()
     local ready = operation == nil and resources_available
-    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled")
+    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled", primary_confirm())
     ui.set_clear_enabled(ready)
     ui.set_log_enabled(ready)
 end
@@ -2113,6 +2371,36 @@ local function click_install()
         end
         return
     end
+    if primary_mode == "reboot_update" then
+        ui.open_log(tr("preparing_update"), true)
+        ui.set_log_busy(true)
+        ui.append_log("Canopus " .. VERSION_LABEL, "dim")
+        ui.append_log(tr("target_fmt", tostring(target_id)), "dim")
+        ui.append_log(tr("update_old_running"), "warn")
+        start_operation("reboot", function()
+            checkpoint(tr("recheck_sup_file"))
+            check(loader.verify_supervisor())
+            checkpoint(tr("read_mgr_icon"))
+            check(stage_manager_icon())
+            check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
+            checkpoint(tr("mgr_icon_ready"), "ok")
+            checkpoint(tr("update_rebooting"), "warn")
+            run("reboot")
+            return tr("update_reboot_manual")
+        end)
+        return
+    end
+    if primary_mode == "reboot" then
+        ui.open_log(tr("rebooting_title"), true)
+        ui.set_log_busy(true)
+        ui.append_log("Canopus " .. VERSION_LABEL, "dim")
+        start_operation("reboot", function()
+            checkpoint(tr("reboot_only_msg"), "warn")
+            run("reboot")
+            return tr("update_reboot_manual")
+        end)
+        return
+    end
     module_warning = nil
     ui.open_log(tr("installing"), true)
     ui.set_log_busy(true)
@@ -2134,6 +2422,7 @@ local function click_install()
             local loaded, load_error = loader.load_supervisor()
             check(loaded and supervisor_present(),
                 tostring(load_error or tr("no_canopus_dev")))
+            installer_ui.write_loaded_id(expected_fp)
             checkpoint(tr("sup_ready"), "ok")
         else
             checkpoint(tr("dev_exists_skip"), "ok")
@@ -2219,12 +2508,16 @@ end, function(success, message)
             ui.append_log(tr("reboot_retry_hint"), "warn")
             ui.set_status("err", tr("install_failed_title"), tr("reboot_retry_sub"))
         end
+    elseif completed == "reboot" then
+        ui.set_log_title(tr("need_reboot"))
+        ui.append_log(tostring(message), "warn")
+        ui.append_log(tr("log_back_hint"), "dim")
     elseif completed == "clear" then
         if success then
             ui.set_log_title(tr("clear_done_title"))
             ui.append_log(tostring(message), "ok")
             if supervisor_present() then
-                primary_mode = "disabled"
+                primary_mode = "reboot"
                 ui.set_status("warn", tr("need_reboot"), tr("env_cleared"))
             else
                 primary_mode = "install"
@@ -2233,7 +2526,7 @@ end, function(success, message)
         else
             ui.set_log_title(tr("clear_failed_title"))
             ui.append_log(tostring(message), "err")
-            primary_mode = supervisor_present() and "open" or "install"
+            sync_idle_status()
             ui.set_status("err", tr("clear_failed_title"), tr("check_logs"))
         end
     end
@@ -2245,11 +2538,5 @@ ui.on_delete(function()
     operation = nil
 end)
 
-if supervisor_present() then
-    primary_mode = "open"
-    ui.set_status("ok", tr("status_running"), VERSION_LABEL)
-else
-    primary_mode = "install"
-    ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
-end
+sync_idle_status()
 update_rows()

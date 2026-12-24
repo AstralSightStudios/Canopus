@@ -45,6 +45,10 @@ local run_phase = 1
 local run_active = false
 local run_attempted = false
 local clear_armed = false
+local reboot_armed = false
+local primary_mode = "install"
+local expected_fp = nil
+local LOADED_SUPERVISOR_ID_PATH = "/data/canopus/loaded_supervisor.id"
 
 local function run(command)
     print("[canopus-installer-prod:band9] exec: " .. command)
@@ -67,6 +71,58 @@ local function write_all(path, content)
     local write_ok, write_result = pcall(file.write, file, content)
     local close_ok, close_result = pcall(file.close, file)
     return write_ok and write_result ~= nil and close_ok and close_result ~= nil
+end
+
+local function file_exists(path)
+    if type(io) ~= "table" or type(io.open) ~= "function" then return false end
+    local file = io.open(path, "rb")
+    if not file then return false end
+    file:close()
+    return true
+end
+
+local function trim_text(value)
+    if type(value) ~= "string" then return nil end
+    local trimmed = value:match("^%s*(.-)%s*$")
+    if not trimmed or trimmed == "" then return nil end
+    return trimmed
+end
+
+local function supervisor_fingerprint(tid, path)
+    if type(tid) ~= "string" or type(path) ~= "string" then return nil end
+    local file = io.open(path, "rb")
+    if not file then return nil end
+    local byte = string.byte
+    local s1, s2, size = 1, 0, 0
+    while true do
+        local chunk = file:read(1024)
+        if type(chunk) ~= "string" or #chunk == 0 then break end
+        local n = #chunk
+        size = size + n
+        for i = 1, n do
+            s1 = s1 + byte(chunk, i)
+            s2 = s2 + s1
+        end
+        s1 = s1 % 65521
+        s2 = s2 % 65521
+    end
+    file:close()
+    if size <= 0 then return nil end
+    return string.format("%s:%d:%04x%04x", tid, size, s2, s1)
+end
+
+local function check_runtime_state(present, fp)
+    local loaded = trim_text(read_all(LOADED_SUPERVISOR_ID_PATH, "rb"))
+    if present then
+        if not fp or loaded == fp then return "running" end
+        return "update_reboot"
+    end
+    if fp and loaded and loaded ~= fp then return "update_ready" end
+    if not loaded and (file_exists("/data/canopus/registry.bin")
+        or file_exists("/data/canopus/manager_icon.bin")) then
+        return "update_ready"
+    end
+    return "not_installed"
 end
 
 local function mpu_rbar_attr(access_attr)
@@ -928,6 +984,70 @@ if not resources_available then
     return
 end
 
+local UI_STRINGS_MAP = {
+    zh = {
+        btn_install = "安装 Canopus",
+        btn_open = "打开 Canopus",
+        btn_reboot_update = "重启并更新",
+        btn_reboot = "重启设备",
+        btn_finish_update = "完成更新",
+        btn_confirm_reboot = "再次点击重启",
+        msg_ready = "就绪，点击下方安装",
+        msg_running = "Canopus 运行中",
+        msg_update_reboot = "检测到旧版 Canopus 正在运行，需重启设备后再激活新版。\n点击下方重启，重启后回到本表盘点击「完成更新」。",
+        msg_update_ready = "检测到已安装旧版数据，点击「完成更新」激活新版。",
+        msg_confirm_reboot = "再次点击按钮将立即重启设备",
+        msg_rebooting = "正在重启设备...\n重启后请回到本表盘点击「完成更新」。",
+        msg_reboot_manual = "未能自动重启，请前往 设置 → 系统操作 → 重启，重启后回到本表盘完成更新。",
+    },
+    tw = {
+        btn_install = "安裝 Canopus",
+        btn_open = "開啟 Canopus",
+        btn_reboot_update = "重啟並更新",
+        btn_reboot = "重啟裝置",
+        btn_finish_update = "完成更新",
+        btn_confirm_reboot = "再次點擊重啟",
+        msg_ready = "就緒，點擊下方安裝",
+        msg_running = "Canopus 運行中",
+        msg_update_reboot = "偵測到舊版 Canopus 正在運行，需重啟裝置後再啟用新版。\n點擊下方重啟，重啟後回到本錶盤點擊「完成更新」。",
+        msg_update_ready = "偵測到已安裝舊版資料，點擊「完成更新」啟用新版。",
+        msg_confirm_reboot = "再次點擊按鈕將立即重啟裝置",
+        msg_rebooting = "正在重啟裝置...\n重啟後請回到本錶盤點擊「完成更新」。",
+        msg_reboot_manual = "未能自動重啟，請前往 設定 → 系統操作 → 重啟，重啟後回到本錶盤完成更新。",
+    },
+    ja = {
+        btn_install = "Canopus 導入",
+        btn_open = "Canopus を開く",
+        btn_reboot_update = "再起動して更新",
+        btn_reboot = "再起動する",
+        btn_finish_update = "更新を完了",
+        btn_confirm_reboot = "もう一度で再起動",
+        msg_ready = "準備完了",
+        msg_running = "Canopus 稼働中",
+        msg_update_reboot = "旧版が稼働中のため、再起動後に新版を有効化してください。\n再起動後この文字盤で「更新を完了」をタップ。",
+        msg_update_ready = "更新待機中。「更新を完了」をタップしてください。",
+        msg_confirm_reboot = "もう一度タップすると再起動します",
+        msg_rebooting = "再起動中...\n起動後にこの文字盤で「更新を完了」をタップ。",
+        msg_reboot_manual = "自動再起動できません。設定→システム→再起動 後に戻ってください。",
+    },
+    en = {
+        btn_install = "Run",
+        btn_open = "Open Canopus",
+        btn_reboot_update = "Reboot Update",
+        btn_reboot = "Reboot Device",
+        btn_finish_update = "Finish Update",
+        btn_confirm_reboot = "Confirm Reboot",
+        msg_ready = "Ready",
+        msg_running = "Canopus running",
+        msg_update_reboot = "Older Canopus is running in RAM.\nReboot first, then return here and tap 'Finish Update'.",
+        msg_update_ready = "Update ready. Tap 'Finish Update' to activate.",
+        msg_confirm_reboot = "Tap again to reboot device",
+        msg_rebooting = "Rebooting...\nAfter reboot, return here and tap 'Finish Update'.",
+        msg_reboot_manual = "Auto-reboot unavailable. Reboot via Settings -> System -> Reboot, then return here.",
+    },
+}
+local UI_STR = UI_STRINGS_MAP[LANG] or UI_STRINGS_MAP.en
+
 local function make_button(text, color, on_clicked)
     local button = lvgl.Object(root, {
         w = 164,
@@ -938,7 +1058,7 @@ local function make_button(text, color, on_clicked)
     button:clear_flag(lvgl.FLAG.SCROLLABLE)
     button:add_flag(lvgl.FLAG.CLICKABLE)
     if lvgl.FLAG.EVENT_BUBBLE then button:add_flag(lvgl.FLAG.EVENT_BUBBLE) end
-    lvgl.Label(button, {
+    local label = lvgl.Label(button, {
         text_font = lvgl.Font("MiSans-Regular", 16),
         text = text,
         text_color = '#eee',
@@ -948,18 +1068,67 @@ local function make_button(text, color, on_clicked)
         local ok, message = pcall(on_clicked)
         if not ok then set_status("Error: " .. tostring(message), '#ff9a9a') end
     end)
-    return button
+    return button, label
 end
 
-local run_button
+expected_fp = supervisor_fingerprint(target_id, supervisor_resource)
+
+local run_button, run_button_label
+
+local function sync_primary_button()
+    if primary_mode == "open" then
+        run_button:set { bg_color = '#14508a' }
+        run_button_label:set { text = UI_STR.btn_open }
+    elseif primary_mode == "reboot_update" then
+        run_button:set { bg_color = '#9a5a14' }
+        run_button_label:set { text = reboot_armed and UI_STR.btn_confirm_reboot or UI_STR.btn_reboot_update }
+    elseif primary_mode == "reboot" then
+        run_button:set { bg_color = '#9a5a14' }
+        run_button_label:set { text = reboot_armed and UI_STR.btn_confirm_reboot or UI_STR.btn_reboot }
+    elseif primary_mode == "update_ready" then
+        run_button:set { bg_color = '#14508a' }
+        run_button_label:set { text = UI_STR.btn_finish_update }
+    else
+        run_button:set { bg_color = '#14508a' }
+        run_button_label:set { text = UI_STR.btn_install }
+    end
+end
+
+local function stage_i18n_file()
+    local src = read_all(SCRIPT_PATH .. "canopus_i18n.bin", "rb")
+    if type(src) == "string" and #src >= 12 and read_all("/data/canopus/i18n.bin", "rb") ~= src then
+        local f = io.open("/data/canopus/i18n.bin", "wb")
+        if f then f:write(src); f:close() end
+    end
+end
+
 local function run_installer()
     clear_armed = false
+    if primary_mode == "reboot_update" or primary_mode == "reboot" then
+        if not reboot_armed then
+            reboot_armed = true
+            sync_primary_button()
+            set_status(UI_STR.msg_confirm_reboot, '#ffd27a')
+            return
+        end
+        reboot_armed = false
+        sync_primary_button()
+        if primary_mode == "reboot_update" then
+            pcall(stage_manager_icon)
+            pcall(stage_i18n_file)
+        end
+        set_status(UI_STR.msg_rebooting, '#ffd27a')
+        run("reboot")
+        set_status(UI_STR.msg_reboot_manual, '#ffd27a')
+        return
+    end
+    reboot_armed = false
     if profile.device_status == "DEVICE_REJECTED" then
         set_status("LOAD blocked: stage-0 candidate rejected\n"
             .. "Select a replacement candidate before testing.", '#ff9a9a')
         return
     end
-    if run_attempted then
+    if primary_mode == "open" or run_attempted then
         -- The Supervisor stays resident across page switches, so Run doubles
         -- as "open the Manager" once the install has run: 3.1.32 finishes
         -- every page ten seconds after the screen sleeps, and the page
@@ -986,13 +1155,7 @@ local function run_installer()
         set_status("Run failed: " .. tostring(icon_error), '#ff9a9a')
         return
     end
-    do
-        local src = read_all(SCRIPT_PATH .. "canopus_i18n.bin", "rb")
-        if type(src) == "string" and #src >= 12 and read_all("/data/canopus/i18n.bin", "rb") ~= src then
-            local f = io.open("/data/canopus/i18n.bin", "wb")
-            if f then f:write(src); f:close() end
-        end
-    end
+    stage_i18n_file()
     if not supervisor_present() then
         set_status("Loading supervisor with mw/exec...")
         local loaded, load_error = load_supervisor()
@@ -1001,15 +1164,21 @@ local function run_installer()
                 .. "\nReboot before retrying.", '#ff9a9a')
             return
         end
+        if expected_fp then write_all(LOADED_SUPERVISOR_ID_PATH, expected_fp .. "\n") end
     end
     run_phase = 1
     set_status("Supervisor loaded; installing...")
-    run_all_steps()
+    if run_all_steps() then
+        primary_mode = "open"
+        sync_primary_button()
+    end
 end
 
-run_button = make_button("Run", '#14508a', run_installer)
+run_button, run_button_label = make_button(UI_STR.btn_install, '#14508a', run_installer)
 
 make_button("Clear Env", '#8a1f14', function()
+    reboot_armed = false
+    sync_primary_button()
     if run_active then
         clear_armed = false
         set_status("Run is in progress; reboot before clearing")
@@ -1022,13 +1191,38 @@ make_button("Clear Env", '#8a1f14', function()
     end
     clear_armed = false
     if run("rm -r /data/canopus") then
-        set_status("Environment cleared; reboot before Run", '#8ff0a4')
+        if supervisor_present() then
+            primary_mode = "reboot"
+            sync_primary_button()
+            set_status("Environment cleared; reboot before Run", '#ffd27a')
+        else
+            primary_mode = "install"
+            run_attempted = false
+            sync_primary_button()
+            set_status("Environment cleared; ready", '#8ff0a4')
+        end
     else
         set_status("Clear Env failed", '#ff9a9a')
     end
 end)
 
-set_status("Ready")
+do
+    local state = check_runtime_state(supervisor_present(), expected_fp)
+    if state == "running" then
+        primary_mode = "open"
+        set_status(UI_STR.msg_running, '#8ff0a4')
+    elseif state == "update_reboot" then
+        primary_mode = "reboot_update"
+        set_status(UI_STR.msg_update_reboot, '#ffd27a')
+    elseif state == "update_ready" then
+        primary_mode = "update_ready"
+        set_status(UI_STR.msg_update_ready, '#bfd9ff')
+    else
+        primary_mode = "install"
+        set_status(UI_STR.msg_ready, '#bfd9ff')
+    end
+    sync_primary_button()
+end
 
 if AUTORUN then
     run_installer()

@@ -309,14 +309,43 @@ local function open_manager()
     return true
 end
 
+local expected_fp = nil
+
 local function primary_label()
     if primary_mode == "open" then return tr("open_canopus") end
+    if primary_mode == "reboot_update" then return tr("reboot_to_update") end
+    if primary_mode == "reboot" then return tr("reboot_device") end
+    if primary_mode == "update_ready" then return tr("complete_update") end
     return tr("install_canopus")
+end
+
+local function primary_confirm()
+    if primary_mode == "reboot_update" or primary_mode == "reboot" then
+        return tr("tap_again_reboot")
+    end
+    return nil
+end
+
+local function sync_idle_status()
+    local state = installer_ui.check_runtime_state(supervisor_present(), expected_fp)
+    if state == "running" then
+        primary_mode = "open"
+        ui.set_status("ok", tr("status_running"), VERSION_LABEL)
+    elseif state == "update_reboot" then
+        primary_mode = "reboot_update"
+        ui.set_status("warn", tr("status_reboot_update"), tr("sub_reboot_update"))
+    elseif state == "update_ready" then
+        primary_mode = "update_ready"
+        ui.set_status("idle", tr("status_update_ready"), VERSION_LABEL)
+    else
+        primary_mode = "install"
+        ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
+    end
 end
 
 local function update_rows()
     local ready = resources_available and operation == nil
-    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled")
+    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled", primary_confirm())
     ui.set_clear_enabled(ready)
     ui.set_log_enabled(ready)
 end
@@ -355,6 +384,34 @@ local function click_install()
         end
         return
     end
+    if primary_mode == "reboot_update" then
+        ui.open_log(tr("preparing_update"), true)
+        ui.set_log_busy(true)
+        ui.append_log("Canopus " .. VERSION_LABEL, "dim")
+        ui.append_log(tr("target_fmt", tostring(target_id)), "dim")
+        ui.append_log(tr("update_old_running"), "warn")
+        start_operation("reboot", function()
+            checkpoint(tr("recheck_sup_file"))
+            check(verify_module_file(supervisor_resource))
+            check(stage_manager_icon())
+            check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
+            checkpoint(tr("update_rebooting"), "warn")
+            run("reboot")
+            return tr("update_reboot_manual")
+        end)
+        return
+    end
+    if primary_mode == "reboot" then
+        ui.open_log(tr("rebooting_title"), true)
+        ui.set_log_busy(true)
+        ui.append_log("Canopus " .. VERSION_LABEL, "dim")
+        start_operation("reboot", function()
+            checkpoint(tr("reboot_only_msg"), "warn")
+            run("reboot")
+            return tr("update_reboot_manual")
+        end)
+        return
+    end
     if profile.device_status == "DEVICE_REJECTED" then
         primary_mode = "disabled"
         ui.open_log(tr("install_blocked"), true)
@@ -379,6 +436,7 @@ local function click_install()
             check(load_supervisor())
             checkpoint(tr("verify_env_ready"))
             check(supervisor_present(), "no /dev/canopus")
+            installer_ui.write_loaded_id(expected_fp)
             checkpoint(tr("sup_ready"), "ok")
         else
             checkpoint(tr("dev_exists_skip"), "ok")
@@ -450,17 +508,16 @@ end, function(success, message)
     if completed == "startup" then
         resources_available = success
         if success then
-            if supervisor_present() then
-                primary_mode = "open"
-                ui.set_status("ok", tr("status_running"), VERSION_LABEL)
-            else
-                primary_mode = "install"
-                ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
-            end
+            sync_idle_status()
         else
             primary_mode = "disabled"
             ui.set_status("err", tr("pkg_error"), tr("res_incomplete"))
         end
+    elseif completed == "reboot" then
+        ui.set_log_busy(false)
+        ui.set_log_title(tr("need_reboot"))
+        ui.append_log(tostring(message), "warn")
+        ui.append_log(tr("log_back_hint"), "dim")
     elseif completed == "run" then
         ui.set_log_busy(false)
         if success then
@@ -488,7 +545,7 @@ end, function(success, message)
             ui.set_log_title(tr("clear_done_title"))
             ui.append_log(tostring(message), "ok")
             if supervisor_present() then
-                primary_mode = "disabled"
+                primary_mode = "reboot"
                 ui.set_status("warn", tr("need_reboot"), tr("env_cleared"))
             else
                 primary_mode = "install"
@@ -497,7 +554,7 @@ end, function(success, message)
         else
             ui.set_log_title(tr("clear_failed_title"))
             ui.append_log(tostring(message), "err")
-            primary_mode = supervisor_present() and "open" or "install"
+            sync_idle_status()
             ui.set_status("err", tr("clear_failed_title"), tr("check_logs"))
         end
     end
@@ -538,5 +595,6 @@ start_operation("startup", function()
     checkpoint(tr("read_dev_config"))
     check(select_target(selected_target), "Installer profile unavailable")
     check(resources_ready(), "Installer resources unavailable")
+    expected_fp = installer_ui.supervisor_fingerprint(target_id, supervisor_resource)
     return "ok"
 end)
