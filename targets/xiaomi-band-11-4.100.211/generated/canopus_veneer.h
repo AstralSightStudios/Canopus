@@ -4,7 +4,7 @@
  * firmware : 4.100.211 (user-4.100.211-cn-202611301900)
  * sha256   : 88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b
  * revision : 2
- * input_digest: eecd05e9ea9a26ae
+ * input_digest: f511d68818eabef1
  */
 #ifndef CANOPUS_VENEER_XIAOMI_BAND_11_4_100_211_H
 #define CANOPUS_VENEER_XIAOMI_BAND_11_4_100_211_H

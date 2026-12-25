@@ -4,7 +4,7 @@
 // firmware : 4.100.211 (user-4.100.211-cn-202611301900)
 // sha256   : 88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b
 // revision : 2
-// input_digest: eecd05e9ea9a26ae
+// input_digest: f511d68818eabef1
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -863,6 +863,9 @@ pub const CANOPUS_FW_FONT_RELOAD_FT_MUL_FIX_CALLABLE: usize = canopus_thumb_call
 
 /// Recovered `sem_wait` at 0xc358ce0. Thumb callable address 0xc358ce1.
 pub const CANOPUS_FW_SEM_WAIT_CALLABLE: usize = canopus_thumb_callable(0xc358ce1usize);
+
+/// Recovered `l2cap_register_psm_handler` at 0xc871388. Thumb callable address 0xc871389.
+pub const CANOPUS_FW_L2CAP_REGISTER_PSM_HANDLER_CALLABLE: usize = canopus_thumb_callable(0xc871389usize);
 
 /// Recovered `page_stack_get` at 0xc69b6bc. Thumb callable address 0xc69b6bd.
 pub const CANOPUS_FW_PAGE_STACK_GET_CALLABLE: usize = canopus_thumb_callable(0xc69b6bdusize);
