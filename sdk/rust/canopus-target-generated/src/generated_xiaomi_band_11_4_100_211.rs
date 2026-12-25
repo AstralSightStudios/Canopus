@@ -774,9 +774,6 @@ pub const CANOPUS_FW_FSYNC_CALLABLE: usize = canopus_thumb_callable(0xc3404e7usi
 /// Recovered `l2cap_queue_push` at 0xc8712de. Thumb callable address 0xc8712df.
 pub const CANOPUS_FW_L2CAP_QUEUE_PUSH_CALLABLE: usize = canopus_thumb_callable(0xc8712dfusize);
 
-/// Recovered `l2cap_register_psm_handler` at 0xc871388. Thumb callable address 0xc871389.
-pub const CANOPUS_FW_L2CAP_REGISTER_PSM_HANDLER_CALLABLE: usize = canopus_thumb_callable(0xc871389usize);
-
 /// Recovered `ble_scan_stop` at 0xc46c0f0. Thumb callable address 0xc46c0f1.
 pub const CANOPUS_FW_BLE_SCAN_STOP_CALLABLE: usize = canopus_thumb_callable(0xc46c0f1usize);
 
@@ -866,6 +863,9 @@ pub const CANOPUS_FW_FONT_RELOAD_FT_MUL_FIX_CALLABLE: usize = canopus_thumb_call
 
 /// Recovered `sem_wait` at 0xc358ce0. Thumb callable address 0xc358ce1.
 pub const CANOPUS_FW_SEM_WAIT_CALLABLE: usize = canopus_thumb_callable(0xc358ce1usize);
+
+/// Recovered `l2cap_register_psm_handler` at 0xc871388. Thumb callable address 0xc871389.
+pub const CANOPUS_FW_L2CAP_REGISTER_PSM_HANDLER_CALLABLE: usize = canopus_thumb_callable(0xc871389usize);
 
 /// Recovered `page_stack_get` at 0xc69b6bc. Thumb callable address 0xc69b6bd.
 pub const CANOPUS_FW_PAGE_STACK_GET_CALLABLE: usize = canopus_thumb_callable(0xc69b6bdusize);
