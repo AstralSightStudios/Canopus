@@ -241,7 +241,9 @@ def png_rows(path):
                 line[i] = (line[i] + (left + up) // 2) & 255
             elif mode == 4:
                 est = left + up - corner
-                near = min((abs(est - left), left), (abs(est - up), up), (abs(est - corner), corner))[1]
+                # PNG Paeth breaks equal distances in left, up, corner order.
+                dl, du, dc = abs(est - left), abs(est - up), abs(est - corner)
+                near = left if dl <= du and dl <= dc else up if du <= dc else corner
                 line[i] = (line[i] + near) & 255
         rows.append(line)
         previous = line
@@ -260,8 +262,8 @@ def pixel(path, x, y):
     return tuple(rows[y][x * bpp:x * bpp + 3])
 
 
-def preview_png(path):
-    width, height = P.size
+def preview_png(path, size=None):
+    width, height = size or P.size
     rows = b"".join(b"\0" + bytes([40, 90, 200]) * width for _ in range(height))
 
     def chunk(kind, data):
@@ -479,6 +481,18 @@ def gallery_scenario(shots):
     return gallery_band10(shots) if P is Band10Pro else gallery_band11(shots)
 
 
+GALLERY_TITLE_BACK = [
+    "open 0/0",
+    "route 1/1", "switch 1/1", "checkA 1/1", "checkB 1/1", "radio 1/2", "button 1/0", "back 1/0",
+    "route 2/2", "progress 2/1", "progress 2/2", "progress 2/3", "back 2/0",
+    "route 3/3", "back 3/0",
+    "route 4/4", "back 4/0",
+    "route 5/5", "dialogopen 5/0", "dialogcancel 5/0", "dialogopen 5/0", "dialogok 5/0", "back 5/0",
+    "route 6/6", "styletap 6/0", "styletap 6/0", "back 6/0",
+    "selfclose 0/0", "close 0/0",
+]
+
+
 def gallery_band10(shots):
     top = [(168, 120), (168, 240), (168, 360), (168, 455)]   # form, progress, text, image
     scrolled = [(168, 150), (168, 270), (168, 390)]          # dialog, style, close
@@ -544,14 +558,7 @@ def gallery_band10(shots):
     swipe(scroll)
     tap(scrolled[2], 3.5)
     shots.take("self-closed")
-    return ["open 0/0",
-            "route 1/1", "switch 1/1", "checkA 1/1", "checkB 1/1", "radio 1/2", "button 1/0", "back 1/0",
-            "route 2/2", "progress 2/1", "progress 2/2", "progress 2/3", "back 2/0",
-            "route 3/3", "back 3/0",
-            "route 4/4", "back 4/0",
-            "route 5/5", "dialogopen 5/0", "dialogcancel 5/0", "dialogopen 5/0", "dialogok 5/0", "back 5/0",
-            "route 6/6", "styletap 6/0", "styletap 6/0", "back 6/0",
-            "selfclose 0/0", "close 0/0"]
+    return GALLERY_TITLE_BACK
 
 
 def gallery_band11(shots):

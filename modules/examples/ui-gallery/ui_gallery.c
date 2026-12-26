@@ -190,10 +190,14 @@ static int32_t build_style(const struct canopus_context_v1 *ctx, struct canopus_
     struct canopus_ui_style_v1 filled = CANOPUS_UI_STYLE_DEFAULT;
     struct canopus_ui_style_v1 danger = CANOPUS_UI_STYLE_DEFAULT;
     struct canopus_ui_layout_v1 narrow = CANOPUS_UI_LAYOUT_DEFAULT;
+    uint32_t width = 0, height;
     int32_t rc = action(ctx, tree, 10u, "填充样式", "FILLED", EV_STYLE_TAP);
     filled.variant = CANOPUS_UI_VARIANT_FILLED;
     danger.variant = CANOPUS_UI_VARIANT_DESTRUCTIVE;
-    narrow.width = 120;
+    /* Leave room for the larger watch font and its stock trailing arrow. */
+    if (ctx->display && ctx->display->get_resolution)
+        ctx->display->get_resolution(ctx, &width, &height);
+    narrow.width = width >= 432u ? 288 : 120;
     if (rc == OK) rc = ctx->ui->node_set_style(tree, 10u, &filled);
     if (rc == OK) rc = ctx->ui->node_set_layout(tree, 10u, &narrow);
     if (rc == OK) rc = action(ctx, tree, 11u, "危险样式", "DESTRUCTIVE", EV_STYLE_TAP);

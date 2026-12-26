@@ -2,13 +2,74 @@
 -- Production Canopus installer for REDMI Watch 6 (432x514, LuaLVGL v9).
 --
 -- Run performs, in order:
---   NSH mw/exec stage-1 -> stage-2 -> Supervisor constructor
+--   target-specific Supervisor load
 --   -> INSTALL 0 (Manager app) -> INSTALL 2 (Manager Launcher)
 --   -> apply restored boot intents (third-party modules) -> INSTALL 1 -> INSTALL 2.
 -- Prioritizing Manager ensures the Canopus Manager UI is always accessible,
 -- even if an individual third-party module encounters an activation error.
 
 local CANOPUS_VERSION = "0.2.1"
+local insmod_loader = (function()
+-- P65 .031 stock modlib uses the ELF entry, not the child-module init array.
+local M = {}
+local path = "/data/canopus/supervisor.elf"
+
+local function crc32(data)
+    local crc = 0xffffffff
+    for i = 1, #data do
+        crc = crc ~ data:byte(i)
+        for _ = 1, 8 do crc = (crc >> 1) ~ (0xedb88320 & -(crc & 1)) end
+    end
+    return (~crc) & 0xffffffff
+end
+
+function M.create(deps)
+    local resource, size, entry, checksum
+    local function select_target(id)
+        if id ~= "redmi-watch-6-3.100.031" then return false end
+        local meta = deps.read_all(deps.script_path .. "canopus_insmod-" .. id .. ".bin")
+        if not meta or meta:sub(1, 4) ~= "CNS1" or meta:sub(17) ~= id then return false end
+        size, entry, checksum = string.unpack("<I4I4I4", meta, 5)
+        if size < 512 or size > 139264 or entry % 2 ~= 1 or entry >= size then return false end
+        resource = deps.script_path .. "canopus_supervisor-" .. id .. ".bin"
+        return true
+    end
+
+    local function verify_supervisor()
+        local elf = deps.read_all(resource)
+        if not elf or #elf ~= size or elf:sub(1, 7) ~= "\127ELF\1\1\1"
+            or elf:sub(17, 20) ~= "\1\0\40\0" or string.unpack("<I4", elf, 25) ~= entry
+            or crc32(elf) ~= checksum then
+            return false, "Supervisor ELF verification failed"
+        end
+        return true
+    end
+
+    local function load_supervisor()
+        local elf = deps.read_all(resource)
+        if not elf or #elf ~= size or crc32(elf) ~= checksum then
+            return false, "Supervisor resource changed"
+        end
+        if not deps.write_all(path, elf) or deps.read_all(path) ~= elf then
+            return false, "Supervisor readback failed"
+        end
+        if not deps.run("insmod " .. path .. " canopus_supervisor") then
+            return false, "insmod failed"
+        end
+        return true
+    end
+
+    return {
+        select_target = select_target,
+        resources_ready = verify_supervisor,
+        verify_supervisor = verify_supervisor,
+        load_supervisor = load_supervisor,
+    }
+end
+
+return M
+
+end)()
 local staged_loader = (function()
 -- Staged NSH mw/exec Supervisor loader for REDMI Watch 6.
 local M = {}
@@ -2010,6 +2071,13 @@ local function tr(key, ...)
     return installer_ui.tr(key, ...)
 end
 
+local preflight_failed = ({
+    en = "Stage-0 preflight failed",
+    zh = "Stage-0 预检未通过",
+    tw = "Stage-0 預檢未通過",
+    ja = "Stage-0 事前確認に失敗",
+})[installer_ui.lang] or "Stage-0 preflight failed"
+
 local ERROR_HINTS = {
     [-21] = tr("err_21"),
     [-22] = tr("err_22"),
@@ -2046,7 +2114,11 @@ local steps = {
       progress = tr("step_update_apps"), critical = false },
 }
 
-local loader = staged_loader.create({
+local firmware_version = detect_firmware_version()
+local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
+local native = target_id == "redmi-watch-6-3.100.031"
+local backend = native and insmod_loader or staged_loader
+local loader = backend and backend.create({
     script_path = SCRIPT_PATH,
     run = run,
     read_all = read_all,
@@ -2054,9 +2126,7 @@ local loader = staged_loader.create({
     checkpoint = checkpoint,
 })
 
-local firmware_version = detect_firmware_version()
-local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
-local resources_available = target_id ~= nil
+local resources_available = target_id ~= nil and loader ~= nil
     and loader.select_target(target_id)
     and loader.resources_ready()
 
@@ -2119,7 +2189,7 @@ local function click_install()
     ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log(tr("target_fmt", tostring(target_id)), "dim")
     start_operation("run", function()
-        if loader.device_status() == "DEVICE_REJECTED" then
+        if not native and loader.device_status() == "DEVICE_REJECTED" then
             error("stage-0 candidate rejected", 0)
         end
         checkpoint(tr("recheck_sup_file"))
@@ -2130,7 +2200,7 @@ local function click_install()
         checkpoint(tr("mgr_icon_ready"), "ok")
         checkpoint(tr("check_env_loaded"))
         if not supervisor_present() then
-            checkpoint(tr("load_mw_exec"))
+            checkpoint(tr(native and "load_insmod" or "load_mw_exec"))
             local loaded, load_error = loader.load_supervisor()
             check(loaded and supervisor_present(),
                 tostring(load_error or tr("no_canopus_dev")))
@@ -2211,6 +2281,13 @@ end, function(success, message)
             end
             ui.append_log(tostring(message), "ok")
             ui.append_log(tr("log_back_hint"), "dim")
+        elseif message == "stage-0 preflight mismatch" then
+            -- The last painted checkpoint describes file staging, not this check.
+            primary_mode = "disabled"
+            ui.set_log_title(tr("install_blocked"))
+            ui.append_log(preflight_failed, "err")
+            ui.append_log(message, "err")
+            ui.set_status("err", tr("install_blocked"), preflight_failed)
         else
             primary_mode = "disabled"
             ui.set_log_title(tr("install_failed_title"))

@@ -1,5 +1,5 @@
 /*
- * emu_probe.c — target module for emulator end-to-end tests (Band 10 Pro 043).
+ * emu_probe.c — target module for emulator end-to-end tests.
  *
  * Registers its descriptor (canopus_module_entry.h) and, when activated, writes its
  * version code to /data/canopus/probe.txt so a test can observe which

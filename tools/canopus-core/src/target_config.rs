@@ -1161,12 +1161,20 @@ impl<'a> TargetConfigGen<'a> {
             out.push_str("/* Platform ABI incomplete: firmware call macros are withheld. */\n");
         }
         out.push_str("#define CANOPUS_SUP_TARGET_ID CANOPUS_TARGET_ID\n");
+        if self.pack.target_id == "redmi-watch-6-3.100.031" {
+            out.push_str("#define CANOPUS_SUP_REGISTRY_REQUIRE_WRITE 1\n");
+            // P65's stock UI uses effect 3. Its effect table has no entry at 18.
+            out.push_str("#define CANOPUS_SUP_VIBRATOR_CLICK_EFFECT 3u\n");
+        }
         if complete && custom {
-            if self.pack.target_id == "redmi-watch-6-3.100.043" {
+            if matches!(
+                self.pack.target_id.as_str(),
+                "redmi-watch-6-3.100.031" | "redmi-watch-6-3.100.043"
+            ) {
                 // p65's NuttX keeps the four-argument register_driver: the
                 // mode reaches inode_reserve and the private data is stored
                 // at +24, so dropping either argument would corrupt the
-                // inode. EVID-STATIC-P65-002.
+                // inode. EVID-ABI-P65-031-001 and EVID-STATIC-P65-002.
                 out.push_str("#define CANOPUS_SUP_REGISTER_DRIVER(path, fops, mode, priv) \\\n    canopus_fw_register_driver((path), (fops), (mode), (priv))\n");
             } else {
                 out.push_str("#define CANOPUS_SUP_REGISTER_DRIVER(path, fops, mode, priv) \\\n    ((void)(mode), canopus_fw_register_driver((path), (fops), (priv)))\n");

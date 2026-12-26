@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-ID-P65-031-001",
+  "target_id": "redmi-watch-6-3.100.031",
+  "question": "Which P65 full OTA, AP image, executable base and identity strings identify REDMI Watch 6 build 3.100.031?",
+  "verdict": "STATIC_RECOVERED",
+  "created": "2026-12-19T07:55:03Z",
+  "reviewers": [],
+  "candidate_symbols": [
+    "redmi-watch-6-3.100.031.firmware_build_string",
+    "redmi-watch-6-3.100.031.firmware_version_string"
+  ],
+  "control_flow_evidence": [
+    "Compared all five ZIP members byte-for-byte with the extracted images and a fresh Mirage OTA import. AP offset 0x10 loads the Thumb entry literal at 0x64. FLASH_BASE plus OTA_CODE_OFFSET gives the cached alias. build.prop and the boot trailer supply distinct identity lines. The ARMv8-M Mainline attributes are from the OTA ELF, not an AP ELF. The soft-float module profile uses integer/pointer calls.",
+    "AP offsets 0x2fee7d and 0xb40550 start the version and build strings respectively. Both terminate with LF."
+  ],
+  "unsafe_assumptions": [
+    "An OTA digest alone does not identify the AP actually loaded by QEMU. Check the runtime kernel path and digest on each boot."
+  ],
+  "artifacts": [
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/miwear.watch.p65_v3.100.031_full_29136140.bin",
+      "role": "full OTA",
+      "sha256": "29136140c15c9493b496795e4eb9beda8a9b40d010f7ae31c5fcd0d9237530a8"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin",
+      "role": "OTA member",
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_audio.bin",
+      "role": "OTA member",
+      "sha256": "b778b8ae7f98f702dd9d798636bdec7586aac607cc8e59546cb1e24da07b3e87"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ota.bin",
+      "role": "OTA member",
+      "sha256": "dffd047764c61373c092cdb4055eef4b99a9ef3e23fd812cf20b6a12b8193df6"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_resource.bin",
+      "role": "OTA member",
+      "sha256": "665c89a74effe723f405a140e30615532e150bb27124f8013558233cac88f711"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_sensor.bin",
+      "role": "OTA member",
+      "sha256": "75a4f8b34317a30bb768a87197e1f450aa2302ee233bccf0ae3ab032419893b2"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/firmware-identity.json",
+      "role": "Image sizes, hashes, boot mapping and exact identity offsets",
+      "sha256": "aebc4603220ddb1cc04b13c78adef318baadccead71977d4e18f4ca01aaf2f6a"
+    }
+  ]
+}

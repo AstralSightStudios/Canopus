@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-EMU-P65-031-002",
+  "target_id": "redmi-watch-6-3.100.031",
+  "question": "Can a Lua watchface use stock insmod to start the P65 .031 Supervisor and restore modules in Mirage?",
+  "verdict": "HOST_TESTED",
+  "created": "2026-12-26T16:57:59Z",
+  "reviewers": [],
+  "control_flow_evidence": [
+    "The stock loader accepted a minimal ET_REL with an explicit Thumb entry. A Supervisor linked with an explicit entry returned success, appeared in lsmod and registered /dev/canopus. An earlier constructor-only ELF reset the isolated emulator.",
+    "The native-only face has no staged loader resources. The three runs use the same installer and Supervisor hashes with the full OTA and stock command interface. Every boot checks the QEMU kernel and verifies the installed ELF after shutdown.",
+    "CPC2 confirmed active, disabled and removed states. The portable run restored a backup. The recovery run blocked temporary-file creation and then the final rename, preserved committed data, and recovered after removing both conflicts."
+  ],
+  "unsafe_assumptions": [
+    "First load after each reboot requires a manual action. Physical hardware, persistent autoload, hot unloading and production use are unverified.",
+    "The QuickApp dispatch test is skipped. This run does not reproduce the exact uptime and prior state of an existing user device."
+  ],
+  "artifacts": [
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin",
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "role": "Mirage AP"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-insmod-core.json",
+      "sha256": "aced79d5b599dd1980dabe96cd62a921b64ec8ccf192d9f2713d283ef1ea8cd4",
+      "role": "Native insmod core scenario"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-insmod-portable.json",
+      "sha256": "dd0d0f764aca32103982a0d7ac44042aa264130704990d3f5261cc50e19b0f34",
+      "role": "Native insmod portable scenario"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-insmod-recovery.json",
+      "sha256": "97b85cb4bc7260955959ff9523f06ed37f2103266b126a2650f991ec2a919b7e",
+      "role": "Native insmod recovery scenario"
+    }
+  ]
+}

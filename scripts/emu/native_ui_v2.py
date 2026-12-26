@@ -45,7 +45,7 @@ def lab(shots):
     x = ui.P.size[0] // 2
     first = 120 if b11 else 104
     second, third, fourth = first + 104, first + 208, first + 312
-    back = (106, 50) if b11 else (30, 28)
+    back = ui.P.level2_back
     # Start inside the lab's inner scroll viewport on either panel size.
     gesture = (x, ui.P.size[1] - 80, x, 140)
     ui.tap((x, first), 1)
@@ -58,7 +58,8 @@ def lab(shots):
     shots.take("lab-home-after-card")
     ui.tap((x, second), 1)
     shots.take("lab-list-top", lit=False)
-    for _ in range(6):
+    # The watch's two-line native rows are taller. Move past the 32-node limit.
+    for _ in range(10 if ui.P.size[0] >= 432 else 6):
         ui.swipe(gesture, 0.6)
     shots.take("lab-list-window", lit=False)
     ui.tap((x, 170), 0.8)
@@ -87,6 +88,56 @@ def lab(shots):
     shots.take("lab-home-before-close")
     ui.tap(back, 1)
     shots.take("lab-return")
+
+
+def validate_lab(lines):
+    if any(line.startswith("renderfail ") for line in lines):
+        raise RuntimeError("lab snapshot failed; see ui_probe.txt")
+    opened = [l for l in lines if l.startswith("open ")]
+    if not opened:
+        raise RuntimeError("the lab never opened; see ui_probe.txt")
+    caps = int(opened[-1].split("/")[1])
+    for route in range(1, 5):
+        if f"route {route}/{route}" not in lines:
+            raise RuntimeError(f"lab route {route} was not reached; see ui_probe.txt")
+    for expected in ("card 1/1", "card 1/2", "check 4/1", "radio 4/1",
+                     "header 4/1", "header 4/0", "close 0/0"):
+        if expected not in lines:
+            raise RuntimeError(f"lab did not report {expected!r}; see ui_probe.txt")
+    # Extended style property IDs are audited per target. Where they are
+    # missing the backend rejects the styled snapshot with ERR_UNSUPPORTED
+    # and the lab retries without that style set; record the target limit
+    # as gated evidence instead of failing the run.
+    stylefallback = [line for line in lines if line.startswith("stylefallback ")]
+    if stylefallback:
+        if stylefallback != ["stylefallback 1/8"]:
+            raise RuntimeError("unexpected extended-style fallback; see ui_probe.txt")
+        gated_style = ["style-card"]
+    else:
+        gated_style = []
+    if any(line.startswith("post-reentered ") for line in lines):
+        raise RuntimeError("UI post ran before its enclosing callback returned")
+    if sum(line.startswith("post ") for line in lines) != 3:
+        raise RuntimeError("UI post did not execute on the subsequent foreground heartbeat")
+    if caps & CAP_POINTER_EVENTS:
+        for prefix in ("press ", "move ", "release "):
+            if not any(line.startswith(prefix) for line in lines):
+                raise RuntimeError(f"pointer {prefix.strip()} did not reach the module")
+    # Virtual-list evidence only means anything where the backend advertises
+    # scroll. Where it does not, the lab labels the page and that label is the
+    # evidence — record it as gated instead of failing the run.
+    gated = [name for bit, name in ((CAP_SCROLL, "virtual-list"),
+                                    (CAP_POINTER_EVENTS, "pointer-drag"),
+                                    (CAP_CAPTURE, "pointer-capture"))
+             if caps & bit == 0]
+    if CAP_SCROLL & caps:
+        windows = [int(line.split("/")[1]) for line in lines if line.startswith("window ")]
+        picks = [int(line.split("/")[1]) for line in lines if line.startswith("pick ")]
+        if not windows or max(windows) < 32:
+            raise RuntimeError("virtual list did not move beyond the snapshot node limit")
+        if not picks or max(picks) <= 32:
+            raise RuntimeError("virtual list did not select an item beyond the snapshot node limit")
+    return caps, gated + gated_style
 
 
 def main():
@@ -186,55 +237,7 @@ def main():
             ui.ctl("shutdown", ui.P.device)
             probe = ui.ctl("fs", "get", ui.P.device, "nand_data", "/canopus/m.native_ui_lab/ui_probe.txt")
             (work / "ui_probe.txt").write_text(probe)
-            lines = probe.splitlines()
-            if any(line.startswith("renderfail ") for line in lines):
-                raise RuntimeError("lab snapshot failed; see ui_probe.txt")
-            opened = [l for l in lines if l.startswith("open ")]
-            if not opened:
-                raise RuntimeError("the lab never opened; see ui_probe.txt")
-            caps = int(opened[-1].split("/")[1])
-            for route in range(1, 5):
-                if f"route {route}/{route}" not in lines:
-                    raise RuntimeError(f"lab route {route} was not reached; see ui_probe.txt")
-            for expected in ("card 1/1", "card 1/2", "check 4/1", "radio 4/1",
-                             "header 4/1", "header 4/0", "close 0/0"):
-                if expected not in lines:
-                    raise RuntimeError(f"lab did not report {expected!r}; see ui_probe.txt")
-            # Extended style property IDs are audited per target. Where they are
-            # missing the backend rejects the styled snapshot with ERR_UNSUPPORTED
-            # and the lab retries without that style set; record the target limit
-            # as gated evidence instead of failing the run.
-            stylefallback = [line for line in lines if line.startswith("stylefallback ")]
-            if stylefallback:
-                if stylefallback != ["stylefallback 1/8"]:
-                    raise RuntimeError("unexpected extended-style fallback; see ui_probe.txt")
-                gated_style = ["style-card"]
-            else:
-                gated_style = []
-            if any(line.startswith("post-reentered ") for line in lines):
-                raise RuntimeError("UI post ran before its enclosing callback returned")
-            if sum(line.startswith("post ") for line in lines) != 3:
-                raise RuntimeError("UI post did not execute on the subsequent foreground heartbeat")
-            if caps & CAP_POINTER_EVENTS:
-                for prefix in ("press ", "move ", "release "):
-                    if not any(line.startswith(prefix) for line in lines):
-                        raise RuntimeError(f"pointer {prefix.strip()} did not reach the module")
-            # Virtual-list evidence only means anything where the backend advertises
-            # scroll. Where it does not, the lab labels the page and that label is the
-            # evidence — record it as gated instead of failing the run.
-            gated = [name for bit, name in ((CAP_SCROLL, "virtual-list"),
-                                            (CAP_POINTER_EVENTS, "pointer-drag"),
-                                            (CAP_CAPTURE, "pointer-capture"))
-                     if caps & bit == 0]
-            if CAP_SCROLL & caps:
-                windows = [int(line.split("/")[1]) for line in lines if line.startswith("window ")]
-                picks = [int(line.split("/")[1]) for line in lines if line.startswith("pick ")]
-                if not windows or max(windows) < 32:
-                    raise RuntimeError("virtual list did not move beyond the snapshot node limit")
-                if not picks or max(picks) <= 32:
-                    raise RuntimeError("virtual list did not select an item beyond the snapshot node limit")
-            record["capabilities"] = caps
-            record["gated"] = gated + gated_style
+            record["capabilities"], record["gated"] = validate_lab(probe.splitlines())
             record["status"] = "passed" if not record["gated"] else "partial"
         else:
             expected = ui.demo_scenario(shots) if args.module == "ui-demo" else ui.gallery_scenario(shots)

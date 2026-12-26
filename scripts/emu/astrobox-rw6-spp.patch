@@ -1,0 +1,16 @@
+--- a/modules/bluetooth/src/emu/session.rs
++++ b/modules/bluetooth/src/emu/session.rs
+@@ -1125,6 +1125,13 @@
+             self.with(|st| st.note(format!("SDP: {err}; using fallback channels")));
+             Vec::new()
+         });
++        // Select the RW6 companion SPP service when SDP also lists the second serial port.
++        if let Some(preferred) = std::env::var("MAB_SPP_CHANNEL")
++            .ok()
++            .and_then(|s| s.parse::<u8>().ok())
++        {
++            channels.sort_by_key(|ch| *ch != preferred);
++        }
+         for ch in fallback {
+             if !channels.contains(ch) {
+                 channels.push(*ch);

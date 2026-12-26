@@ -110,6 +110,10 @@ fn additional_target_artifacts_regenerate_identically() {
             "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_10_3_1_33.rs",
         ),
         (
+            "redmi-watch-6-3.100.031",
+            "sdk/rust/canopus-target-generated/src/generated_redmi_watch_6_3_100_031.rs",
+        ),
+        (
             "redmi-watch-6-3.100.043",
             "sdk/rust/canopus-target-generated/src/generated_redmi_watch_6_3_100_043.rs",
         ),
@@ -270,6 +274,80 @@ fn band11_179_carries_no_approval_from_155() {
                 symbol.callable_address.is_none(),
                 "{} is a callable candidate",
                 symbol.name
+            );
+        }
+    }
+}
+
+#[test]
+fn rw6_031_binds_only_its_own_restricted_evidence() {
+    use canopus_core::schema::{SchemaKind, validate};
+    use sha2::{Digest, Sha256};
+
+    let dir = repo_root().join("targets/redmi-watch-6-3.100.031");
+    let pack = canopus_core::registry::load_target_pack(&dir.join("target.toml")).unwrap();
+    assert_eq!(pack.static_test_abi, Some(true));
+    assert!(pack.capabilities.as_deref().unwrap().is_empty());
+    let mut evidence = std::collections::BTreeMap::new();
+    for file in std::fs::read_dir(dir.join("evidence")).unwrap() {
+        let path = file.unwrap().path();
+        let id = path.file_stem().unwrap().to_str().unwrap();
+        if !id.starts_with("EVID-") {
+            continue;
+        }
+        let record: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        validate(SchemaKind::Evidence, &record).unwrap();
+        assert_eq!(record["evidence_id"], id);
+        assert_eq!(record["target_id"], pack.target_id);
+        let artifacts = record["artifacts"].as_array().unwrap();
+        assert!(artifacts.iter().any(|a| {
+            a["uri"] == format!("fw://{}/vela_ap.bin", pack.target_id)
+                && a["sha256"] == pack.firmware_sha256
+        }));
+        for a in artifacts {
+            if let Some(file) = a["uri"].as_str().unwrap().strip_prefix("file://") {
+                let bytes = std::fs::read(repo_root().join(file)).unwrap();
+                assert_eq!(
+                    a["sha256"],
+                    format!("{:x}", Sha256::digest(bytes)),
+                    "{file}"
+                );
+            }
+        }
+        evidence.insert(id.to_owned(), record);
+    }
+    assert_eq!(evidence["EVID-EMU-P65-031-001"]["verdict"], "HOST_TESTED");
+    let (symbols, types) = load_records(&dir).unwrap();
+    for ty in types {
+        assert_eq!(ty.target_id, pack.target_id);
+        assert_eq!(ty.provenance.firmware_sha256, pack.firmware_sha256);
+        let ids = ty.provenance.evidence_ids.unwrap();
+        assert!(!ids.is_empty());
+        for id in ids {
+            assert_eq!(evidence[&id]["verdict"], "STATIC_RECOVERED");
+        }
+    }
+    for s in symbols {
+        assert_eq!(s.target_id, pack.target_id);
+        assert_eq!(s.provenance.firmware_sha256, pack.firmware_sha256);
+        assert_eq!(s.policy, "restricted");
+        assert_eq!(s.status, "STATIC_RECOVERED", "{}", s.name);
+        assert_eq!(s.approval_state.as_deref(), Some("PENDING"));
+        assert_eq!(s.proof.device.as_deref(), Some("not_probed"));
+        assert!(s.promotion.is_none() && !s.approved_for_codegen());
+        assert_eq!(s.proof.evidence_ids, s.provenance.evidence_ids);
+        let ids = s.proof.evidence_ids.unwrap();
+        assert!(!ids.is_empty());
+        for id in ids {
+            let record = &evidence[&id];
+            assert_eq!(record["verdict"], "STATIC_RECOVERED");
+            assert!(
+                record["candidate_symbols"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|v| v == &s.symbol_id)
             );
         }
     }
@@ -458,6 +536,11 @@ fn native_opacity_requires_an_exact_target_review() {
     let targets = repo_root().join("targets");
     for pack in canopus_core::generate::active_targets(&targets).unwrap() {
         let reviewed = match pack.target_id.as_str() {
+            "redmi-watch-6-3.100.031" => Some((
+                "EVID-UI-P65-031-OPACITY-001",
+                "lv_obj_set_local_style_prop",
+                0x0037e409,
+            )),
             "xiaomi-band-10-pro-3.101.036" => Some(("EVID-UI-1036-OPACITY-001", "lv_obj_set_local_style_prop", 0x002bd5fdusize)),
             "xiaomi-band-10-pro-3.101.043" => Some(("EVID-UI-1043-OPACITY-001", "lv_obj_set_local_style_prop", 0x002bd925)),
             "xiaomi-band-11-4.100.139" => Some(("EVID-UI-4139-OPACITY-001", "lv_obj_set_local_style_prop", 0x0c3872b5)),

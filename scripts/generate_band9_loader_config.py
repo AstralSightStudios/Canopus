@@ -200,7 +200,11 @@ def write_header(path: pathlib.Path, profile: dict, stage0: dict, firmware: dict
 
 
 def write_lua(path: pathlib.Path, profile: dict, firmware: dict, architecture: dict, stage0: dict) -> None:
-    words = [0] * 8
+    words = profile["sram_text"]["original_words"]
+    def optional_handler(name: str) -> int:
+        entry = firmware.get(name, 0)
+        return entry | 1 if entry else 0
+
     def field(name: str, value: int) -> str:
         return f"    {name} = {hex_lua(value)},"
     lines = [
@@ -212,8 +216,8 @@ def write_lua(path: pathlib.Path, profile: dict, firmware: dict, architecture: d
         f"    device_status = {profile.get('device_status', 'NOT_PROBED')!r},",
         f"    loader_family = {profile['loader_family']!r},",
         f"    entry_mode = {profile.get('stage', {}).get('entry_mode', 'mailbox')!r},",
-        field("exec_handler", firmware["exec_handler"] | 1),
-        field("mw_handler", firmware["mw_handler"] | 1),
+        field("exec_handler", optional_handler("exec_handler")),
+        field("mw_handler", optional_handler("mw_handler")),
         field("open", firmware["open"] | 1),
         field("close", firmware["close"] | 1),
         field("read", firmware["read"] | 1),
@@ -262,6 +266,8 @@ def main() -> None:
     args = parser.parse_args()
     profile = load(args.profile)
     target = load(args.target_toml)
+    if args.lua and target.get("loader") == "custom-staged-modules-insmod-supervisor":
+        raise SystemExit("stock insmod Supervisor does not use a staged Lua profile")
     stage, stage0, firmware, architecture, sram = validate(profile, target)
     del stage, sram
     if args.header:

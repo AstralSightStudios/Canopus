@@ -23,6 +23,7 @@ TARGETS = (
     "xiaomi-band-11-4.100.139",
     "xiaomi-band-11-4.100.155",
     "xiaomi-band-11-4.100.179",
+    "redmi-watch-6-3.100.031",
 )
 SRAM, SRAM_SIZE = 0x20000000, 0x400000
 STACK, STOP, TIMER = 0x203F0000, 0x203FF000, 0x203F1000
@@ -85,6 +86,11 @@ def build_image(out, target, defines, cc, linker, load_elf,
     subprocess.run(["python3", str(ROOT / "scripts/generate_l2_probe_config.py"), target,
                     str(out / "canopus_l2_probe_config.h")],
                    check=True, capture_output=True, text=True)
+    if (pack / "loader/bootstrap.toml").is_file():
+        subprocess.run(["python3", str(ROOT / "scripts/generate_band9_loader_config.py"),
+                        "--profile", str(pack / "loader/bootstrap.toml"),
+                        "--target-toml", str(pack / "target.toml"),
+                        "--header", str(out / "canopus_band9_loader_config.h")], check=True)
     obj, elf = out / "pump.o", out / "pump.elf"
     includes = (
         "sdk/c", "runtime/loader", "manager/service", "manager/target",

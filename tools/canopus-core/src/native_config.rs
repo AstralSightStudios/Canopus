@@ -111,24 +111,48 @@ pub fn render(pack: &TargetPack, config: &NativeConfig) -> String {
     for (name, value) in &config.addresses {
         out.push_str(&format!("#define {name} 0x{value:08X}u\n"));
     }
-    if pack.target_id == "redmi-watch-6-3.100.043" {
-        // Exact P65 lifecycle layouts: EVID-UI-P65-FONT-LIFECYCLE-001.
-        out.push_str("#define FW_UI_FONT_DISPLAY_NEXT_OFFSET 788u\n\
+    let p65 = matches!(
+        pack.target_id.as_str(),
+        "redmi-watch-6-3.100.031" | "redmi-watch-6-3.100.043"
+    );
+    if p65 {
+        // EVID-ABI-P65-031-001 and EVID-UI-P65-FONT-LIFECYCLE-001.
+        out.push_str(
+            "#define FW_UI_FONT_DISPLAY_NEXT_OFFSET 788u\n\
 #define FW_UI_FONT_DISPLAY_LAYER_OFFSET 672u\n\
 #define FW_UI_FONT_UNIT_DISPATCH_OFFSET 12u\n\
-#define FW_UI_FONT_UNIT_ACTIVE_OFFSET 24u\n");
+#define FW_UI_FONT_UNIT_ACTIVE_OFFSET 24u\n",
+        );
     }
     let layout_input_evidence = match pack.target_id.as_str() {
         "xiaomi-band-11-4.100.155" => Some("EVID-UI-4155-LAYOUT-INPUT-001"),
         "xiaomi-band-11-4.100.179" => Some("EVID-UI-4179-LAYOUT-INPUT-001"),
         "xiaomi-band-11-4.100.188" => Some("EVID-UI-4188-LAYOUT-INPUT-001"),
+        "redmi-watch-6-3.100.031" => Some("EVID-ABI-P65-031-001"),
         "redmi-watch-6-3.100.043" => Some("EVID-STATIC-P65-002"),
         _ => None,
     };
     if let Some(evidence) = layout_input_evidence {
         // Exact-target IDA review per target. These private numeric
         // properties/layouts are never part of the module ABI.
-        out.push_str(&format!("/* Exact-target IDA review: {evidence}. */\n"));
+        if pack.target_id == "redmi-watch-6-3.100.031" {
+            out.push_str(&format!("/* Exact-target Thumb review: {evidence}. */\n"));
+            out.push_str(
+                "#define FW_PAGE_FINISH_DESCRIPTOR 1u\n\
+#define FW_PAGE_HAS_START_CALLBACK 1u\n\
+#define FW_PAGE_BACK_COMPLETED_PHASE 0x48u\n\
+#define FW_APP_REGISTRATION_VOID 1u\n\
+#define FW_LVX_LIST_PRIMARY_OFFSET 92u\n\
+#define FW_LVX_LIST_SECONDARY_OFFSET 96u\n\
+#define FW_LVX_FORWARD_MIRRORS_ROW 1u\n\
+#define FW_UI_EVENT_VALUE_CHANGED 29u\n\
+#define FW_LVX_TITLE_USER_DATA 1u\n\
+/* EVID-UI-P65-031-OPACITY-001 */\n\
+#define FW_UI_STYLE_OPA 95u\n",
+            );
+        } else {
+            out.push_str(&format!("/* Exact-target IDA review: {evidence}. */\n"));
+        }
         out.push_str(
             "#define FW_UI_COORD_TYPE int32_t\n#define FW_UI_OBJECT_COORDS_OFFSET 28u\n\
 #define FW_UI_EVENT_PRESSED 1u\n#define FW_UI_EVENT_PRESSING 2u\n\
@@ -144,12 +168,12 @@ pub fn render(pack: &TargetPack, config: &NativeConfig) -> String {
             out.push_str("#define FW_UI_STYLE_OPA 95u\n");
         }
         out.push_str("#define FW_UI_STYLE_CLIP_CORNER 45u\n");
-        if pack.target_id == "redmi-watch-6-3.100.043" {
+        if p65 {
             out.push_str("/* Exact P65 lv_obj_delete dispatches event 35. */\n#define FW_UI_FONT_EVENT_DELETE 35u\n");
         } else {
             out.push_str("#define FW_UI_FONT_EVENT_DELETE 36u\n");
         }
-        if pack.target_id == "redmi-watch-6-3.100.043" {
+        if p65 {
             // MIwear v9 private layout on p65: the page title keeps its icon at
             // +0x34 and its label at +0x38, the list item keeps the trailing
             // widget at +0x70, and lv_img_create takes one options argument.

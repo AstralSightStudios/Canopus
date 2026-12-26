@@ -25,12 +25,14 @@
 #include "canopus_client.h"
 #include "canopus_manager_native.h"
 
-/* The REDMI Watch 6 keeps the v8-family records (116-byte page with on_destroy
- * at +0x5c and on_ui_destroy at +0x60, 64-byte app descriptor, 88-byte
- * notification) while its UI layer is the MIwear v9 lvx set. p65 section of
- * page_finish 0x1c1325b8: page[23] (on_destroy) and page[24] (on_ui_destroy). */
+/* P65 uses 64-byte app and 88-byte notification records. Its page is
+ * 116 bytes, but .031 dispatches start, pause, stop and UI destruction at
+ * +88/+92/+96/+100. Keep the older target's callback layout separate. */
 #if defined(CANOPUS_MGR_REDMI_WATCH)
 #define CANOPUS_MGR_V8_RECORDS 1
+#ifndef FW_PAGE_HAS_START_CALLBACK
+#define CANOPUS_MGR_LEGACY_PAGE_CALLBACKS 1
+#endif
 #endif
 /* p65 registers its launcher entry through the native-binding macro. */
 #if defined(CANOPUS_MGR_BAND11)
@@ -89,7 +91,7 @@ struct canopus_target_page {
     page_create_fn on_create;                 /* +0x4c */
     page_lifecycle_fn on_resume;              /* +0x50 */
     page_foreground_data_fn on_foreground_data; /* +0x54 */
-#if defined(CANOPUS_MGR_V8_RECORDS)
+#if defined(CANOPUS_MGR_LEGACY_PAGE_CALLBACKS)
     page_lifecycle_fn on_pause;               /* +0x58 */
     page_lifecycle_fn on_destroy;             /* +0x5c */
     page_lifecycle_fn on_ui_destroy;          /* +0x60 */
@@ -98,7 +100,7 @@ struct canopus_target_page {
     void *extension_callback_108;             /* +0x6c */
     void *get_scroll_obj;                     /* +0x70, not in the type record */
 #else
-    /* Band 10 Pro .036/.043 and Band 11 dispatch pause at +0x5c and
+    /* Band 10 Pro .036/.043, Band 11 and P65 .031 dispatch pause at +0x5c and
      * release the root at +0x64. The +0x58 start callback runs immediately
      * after create; binding pause there revokes the newly created UI. */
     void *on_intermediate;                    /* +0x58 */
@@ -108,7 +110,7 @@ struct canopus_target_page {
     page_system_back_fn extension_callback_104; /* +0x68 */
     void *extension_callback_108;              /* +0x6c */
     void *extension_callback_112;              /* +0x70 */
-#if defined(CANOPUS_MGR_BAND11)
+#if defined(CANOPUS_MGR_BAND11) && !defined(CANOPUS_MGR_V8_RECORDS)
     void *extension_callback_116;              /* +0x74 */
 #endif
 #endif
@@ -273,7 +275,7 @@ _Static_assert(offsetof(struct canopus_target_page, on_create) == 76,
                "page create offset");
 _Static_assert(offsetof(struct canopus_target_page, extension_callback_104) == 104,
                "page system back offset");
-#if defined(CANOPUS_MGR_V8_RECORDS)
+#if defined(CANOPUS_MGR_LEGACY_PAGE_CALLBACKS)
 _Static_assert(offsetof(struct canopus_target_page, on_pause) == 88,
                "page pause offset");
 _Static_assert(offsetof(struct canopus_target_page, on_destroy) == 92,
@@ -583,6 +585,20 @@ static uint32_t target_page_key(uint32_t page_index)
     return ((uint32_t)CANOPUS_MANAGER_TARGET_APP_ID << 16) | page_index;
 }
 
+static void target_finish_page(struct canopus_target_page *page)
+{
+#if defined(FW_PAGE_FINISH_DESCRIPTOR)
+    /* P65 .031 compares the descriptor to the page stack and then reads
+     * its app/page IDs. Only page_goto accepts the packed key here. */
+    ((void (*)(void *))(uintptr_t)FW_ACTIVITY_FINISH)(page);
+#elif !defined(CANOPUS_MGR_BAND11)
+    (void)((int32_t (*)(void *))(uintptr_t)FW_ACTIVITY_FINISH)(page);
+#else
+    ((void (*)(uint32_t))(uintptr_t)FW_ACTIVITY_FINISH)(
+        ((uint32_t)page->app_id << 16) | page->page_id);
+#endif
+}
+
 static int target_select_page_view(
     const struct canopus_target_page_context *context)
 {
@@ -641,15 +657,8 @@ static int32_t target_route(void *cookie,
                             uint32_t route)
 {
     typedef int32_t (*page_goto_fn)(uint32_t, uint32_t, uint32_t, uint32_t);
-#ifndef CANOPUS_MGR_BAND11
-    typedef int32_t (*page_finish_fn)(void *);
-#else /* CANOPUS_MGR_BAND11 */
-    typedef void (*page_finish_fn)(uint32_t);
-#endif /* CANOPUS_MGR_BAND11 */
     struct canopus_target_page_context *source;
     page_goto_fn page_goto = (page_goto_fn)(uintptr_t)FW_ACTIVITY_NAVIGATE;
-    page_finish_fn page_finish =
-        (page_finish_fn)(uintptr_t)FW_ACTIVITY_FINISH;
     uint32_t target_page;
     uint32_t source_page;
 
@@ -707,11 +716,7 @@ static int32_t target_route(void *cookie,
     }
     canopus_ui_host_set_interactive(&source->view, 0);
     if (target_page < source_page) {
-#ifndef CANOPUS_MGR_BAND11
-        (void)page_finish(&manager_pages_desc[source_page]);
-#else /* CANOPUS_MGR_BAND11 */
-        (void)page_finish(target_page_key(source_page));
-#endif /* CANOPUS_MGR_BAND11 */
+        target_finish_page(&manager_pages_desc[source_page]);
         return CANOPUS_UI_OK;
     }
     (void)page_goto(target_page_key(target_page),
@@ -727,11 +732,6 @@ static int32_t target_route(void *cookie,
  * below resumes. */
 static void manager_view_back(struct canopus_ui_host_view *view)
 {
-#ifndef CANOPUS_MGR_BAND11
-    typedef int32_t (*page_finish_fn)(void *);
-#else /* CANOPUS_MGR_BAND11 */
-    typedef void (*page_finish_fn)(uint32_t);
-#endif /* CANOPUS_MGR_BAND11 */
     struct canopus_target_page_context *context =
         (struct canopus_target_page_context *)view;
 
@@ -739,13 +739,7 @@ static void manager_view_back(struct canopus_ui_host_view *view)
         return;
     }
     canopus_ui_host_set_interactive(view, 0);
-#ifndef CANOPUS_MGR_BAND11
-    (void)((page_finish_fn)(uintptr_t)FW_ACTIVITY_FINISH)(
-        &manager_pages_desc[context->page_index]);
-#else /* CANOPUS_MGR_BAND11 */
-    ((page_finish_fn)(uintptr_t)FW_ACTIVITY_FINISH)(
-        target_page_key(context->page_index));
-#endif /* CANOPUS_MGR_BAND11 */
+    target_finish_page(&manager_pages_desc[context->page_index]);
 }
 
 static void manager_view_before_event(
@@ -1093,16 +1087,8 @@ static int module_page_bind_ui(struct canopus_target_module_page *page, void *ro
 
 static void module_page_finish(struct canopus_target_module_page *page)
 {
-#ifndef CANOPUS_MGR_BAND11
-    typedef int32_t (*page_finish_fn)(void *);
     canopus_ui_host_set_interactive(&page->view, 0);
-    (void)((page_finish_fn)(uintptr_t)FW_ACTIVITY_FINISH)(page->page);
-#else /* CANOPUS_MGR_BAND11 */
-    typedef void (*page_finish_fn)(uint32_t);
-    canopus_ui_host_set_interactive(&page->view, 0);
-    ((page_finish_fn)(uintptr_t)FW_ACTIVITY_FINISH)(
-        ((uint32_t)page->page->app_id << 16) | page->page->page_id);
-#endif /* CANOPUS_MGR_BAND11 */
+    target_finish_page(page->page);
 }
 
 /* The module's registered entry while `page` is shown; nonzero once the module
@@ -1188,6 +1174,9 @@ static void module_page_back(struct canopus_ui_host_view *view)
 
 static uint16_t module_page_back_completed_phase(void)
 {
+#ifdef FW_PAGE_BACK_COMPLETED_PHASE
+    return FW_PAGE_BACK_COMPLETED_PHASE;
+#else
     if (strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.155") == 0 ||
         strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.179") == 0 ||
         strings_differ(CANOPUS_TARGET_ID, "xiaomi-band-11-4.100.188") == 0) {
@@ -1197,6 +1186,7 @@ static uint16_t module_page_back_completed_phase(void)
         return UINT16_C(0x4a);
     }
     return 0u;
+#endif
 }
 
 /* Exact-target static ABI: descriptor +104 receives the matched descriptor
@@ -1408,11 +1398,6 @@ int canopus_manager_target_module_page_close(uint32_t slot)
 static int module_page_route_now(uint32_t slot, uint32_t route)
 {
     typedef int32_t (*page_goto_fn)(uint32_t, uint32_t, uint32_t, uint32_t);
-#ifndef CANOPUS_MGR_BAND11
-    typedef int32_t (*page_finish_fn)(void *);
-#else /* CANOPUS_MGR_BAND11 */
-    typedef void (*page_finish_fn)(uint32_t);
-#endif /* CANOPUS_MGR_BAND11 */
     page_goto_fn page_goto = (page_goto_fn)(uintptr_t)FW_ACTIVITY_NAVIGATE;
     struct canopus_target_launcher_entry *entry = NULL;
     struct canopus_target_module_page *page = module_page;
@@ -1436,13 +1421,7 @@ static int module_page_route_now(uint32_t slot, uint32_t route)
                             entry->pages[route].page_id, 0u, 0u, 0u) < 0
                    ? CANOPUS_SVC_ERR_STATE : CANOPUS_SVC_OK;
     }
-#ifndef CANOPUS_MGR_BAND11
-    (void)((page_finish_fn)(uintptr_t)FW_ACTIVITY_FINISH)(&entry->pages[page->route]);
-#else /* CANOPUS_MGR_BAND11 */
-    ((page_finish_fn)(uintptr_t)FW_ACTIVITY_FINISH)(
-        ((uint32_t)entry->pages[page->route].app_id << 16) |
-            entry->pages[page->route].page_id);
-#endif /* CANOPUS_MGR_BAND11 */
+    target_finish_page(&entry->pages[page->route]);
     return CANOPUS_SVC_OK;
 }
 
@@ -1614,7 +1593,7 @@ static void launcher_entry_init(struct canopus_target_launcher_entry *entry,
         if (module_page_back_completed_phase() != 0u) {
             page->extension_callback_104 = module_page_system_back;
         }
-#if defined(CANOPUS_MGR_V8_RECORDS)
+#if defined(CANOPUS_MGR_LEGACY_PAGE_CALLBACKS)
         page->on_destroy = module_page_on_destroy;
 #else
         page->on_ui_destroy = module_page_on_destroy;
@@ -1629,23 +1608,28 @@ static int launcher_failed(struct canopus_target_launcher_entry *entry, int erro
     return error;
 }
 
+/* The .031 registry mutators have no result ABI. app_lookup is the
+ * acknowledgement for both module and Manager registration. */
+#if defined(FW_APP_REGISTRATION_VOID)
+typedef void (*app_install_fn)(const struct firmware_app_descriptor *,
+                               struct canopus_target_page *const *, uint32_t);
+typedef void (*launcher_add_fn)(uint16_t);
+#elif !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
+typedef int (*app_install_fn)(const struct firmware_app_descriptor *,
+                              struct canopus_target_page *const *, uint32_t);
+typedef int (*launcher_add_fn)(uint16_t);
+#else
+typedef int (*app_install_fn)(struct firmware_app_descriptor *,
+                              struct canopus_target_page *const *, uint32_t);
+typedef void (*launcher_add_fn)(uint16_t);
+#endif
+typedef struct firmware_app_descriptor *(*app_lookup_fn)(uint16_t);
+
 int canopus_manager_target_launcher_step(void)
 {
-#if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
-    typedef int (*launcher_add_fn)(uint16_t);
-#else /* CANOPUS_MGR_BAND11 without V8 records */
-    typedef void (*launcher_add_fn)(uint16_t);
-#endif /* CANOPUS_MGR_BAND11 */
-    typedef int (*launcher_install_fn)(struct firmware_app_descriptor *,
-                                       struct canopus_target_page *const *, uint32_t);
-    typedef void *(*launcher_lookup_fn)(uint16_t);
-    launcher_install_fn app_install = (launcher_install_fn)(uintptr_t)FW_APP_INSTALL;
-    launcher_lookup_fn app_lookup = (launcher_lookup_fn)(uintptr_t)FW_APP_LOOKUP;
-#ifndef CANOPUS_MGR_BAND11
+    app_install_fn app_install = (app_install_fn)(uintptr_t)FW_APP_INSTALL;
+    app_lookup_fn app_lookup = (app_lookup_fn)(uintptr_t)FW_APP_LOOKUP;
     launcher_add_fn launcher_add = (launcher_add_fn)(uintptr_t)CANOPUS_MGR_LAUNCHER_ADD;
-#else /* CANOPUS_MGR_BAND11 */
-    launcher_add_fn launcher_add = (launcher_add_fn)(uintptr_t)CANOPUS_MGR_LAUNCHER_ADD;
-#endif /* CANOPUS_MGR_BAND11 */
     uint32_t i;
 
     if (canopus_manager_target_record.identity_result != 0) {
@@ -1855,7 +1839,11 @@ int canopus_manager_native_notify(const char *source, const char *title, const c
 #endif /* CANOPUS_MGR_BAND11 */
 }
 
+#ifdef CANOPUS_SUP_INSMOD_ENTRY
+void canopus_manager_target_init(void)
+#else
 static void __attribute__((constructor, used)) canopus_manager_target_init(void)
+#endif
 {
     canopus_manager_target_record.magic = CANOPUS_MANAGER_TARGET_MAGIC;
     canopus_manager_target_record.build_id = CANOPUS_MANAGER_TARGET_BUILD_ID;
@@ -1881,7 +1869,7 @@ static void target_descriptor_init(uint32_t page_index, const char *name,
         if (module_page_back_completed_phase() != 0u) {
             manager_pages_desc[page_index].extension_callback_104 = module_page_system_back;
         }
-#if defined(CANOPUS_MGR_V8_RECORDS)
+#if defined(CANOPUS_MGR_LEGACY_PAGE_CALLBACKS)
         manager_pages_desc[page_index].on_destroy = module_page_on_destroy;
 #else
         manager_pages_desc[page_index].on_ui_destroy = module_page_on_destroy;
@@ -1891,7 +1879,7 @@ static void target_descriptor_init(uint32_t page_index, const char *name,
     manager_pages_desc[page_index].on_create = manager_page_on_create;
     manager_pages_desc[page_index].on_resume = manager_page_on_resume;
     manager_pages_desc[page_index].on_pause = manager_page_on_pause;
-#if defined(CANOPUS_MGR_V8_RECORDS)
+#if defined(CANOPUS_MGR_LEGACY_PAGE_CALLBACKS)
     manager_pages_desc[page_index].on_destroy = manager_page_on_destroy;
 #else
     manager_pages_desc[page_index].on_ui_destroy = manager_page_on_destroy;
@@ -1900,41 +1888,18 @@ static void target_descriptor_init(uint32_t page_index, const char *name,
 
 int canopus_manager_native_install(void)
 {
-#if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
-    typedef int (*app_install_fn)(const struct firmware_app_descriptor *,
-#else /* CANOPUS_MGR_BAND11 without V8 records */
-    typedef int (*app_install_fn)(struct firmware_app_descriptor *,
-#endif /* CANOPUS_MGR_BAND11 */
-                                  struct canopus_target_page *const *,
-                                  uint32_t);
-    typedef void *(*app_lookup_fn)(uint16_t);
-#if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
-    typedef int (*launcher_add_fn)(uint16_t);
-#else /* CANOPUS_MGR_BAND11 without V8 records */
-    typedef void (*launcher_add_fn)(uint16_t);
-#endif /* CANOPUS_MGR_BAND11 */
     struct canopus_target_page *pages[CANOPUS_TARGET_PAGE_COUNT];
     app_install_fn app_install = (app_install_fn)(uintptr_t)FW_APP_INSTALL;
     app_lookup_fn app_lookup = (app_lookup_fn)(uintptr_t)FW_APP_LOOKUP;
-#if !defined(CANOPUS_MGR_BAND11) || defined(CANOPUS_MGR_V8_RECORDS)
-    launcher_add_fn launcher_add =
-        (launcher_add_fn)(uintptr_t)CANOPUS_MGR_LAUNCHER_ADD;
-#else /* CANOPUS_MGR_BAND11 without V8 records */
     launcher_add_fn launcher_add = (launcher_add_fn)(uintptr_t)CANOPUS_MGR_LAUNCHER_ADD;
-#endif /* CANOPUS_MGR_BAND11 */
-    void *installed_app;
+    const struct firmware_app_descriptor *installed_app;
 
     if (canopus_manager_target_record.identity_result != 0) {
         return canopus_manager_target_record.identity_result;
     }
     installed_app = app_lookup(CANOPUS_MANAGER_TARGET_APP_ID);
     if (installed_app != NULL) {
-        const char *installed_package =
-#ifndef CANOPUS_MGR_BAND11
-            *(const char **)((uint8_t *)installed_app + 8u);
-#else /* CANOPUS_MGR_BAND11 */
-            *(const char **)((uint8_t *)installed_app + 12u);
-#endif /* CANOPUS_MGR_BAND11 */
+        const char *installed_package = installed_app->package_name;
         if (installed_package == NULL ||
             strings_differ(installed_package, package_name) != 0) return -101;
         canopus_supervisor_boot_ready(canopus_supervisor_get());
@@ -1952,17 +1917,25 @@ int canopus_manager_native_install(void)
     pages[2] = &manager_pages_desc[2];
     pages[3] = &manager_pages_desc[3];
     pages[4] = &manager_pages_desc[4];
+#ifdef FW_APP_REGISTRATION_VOID
+    app_install(&manager_app, pages, CANOPUS_TARGET_PAGE_COUNT);
+#else
     canopus_manager_target_record.app_install_result =
         app_install(&manager_app, pages, CANOPUS_TARGET_PAGE_COUNT);
-#ifndef CANOPUS_MGR_BAND11
-    if (app_lookup(CANOPUS_MANAGER_TARGET_APP_ID) == NULL) {
-#else /* CANOPUS_MGR_BAND11 */
+#endif
     installed_app = app_lookup(CANOPUS_MANAGER_TARGET_APP_ID);
     if (installed_app == NULL) {
-#endif /* CANOPUS_MGR_BAND11 */
         canopus_manager_target_record.app_install_result = -100;
         return -100;
     }
+#ifdef FW_APP_REGISTRATION_VOID
+    if (installed_app->package_name == NULL ||
+        strings_differ(installed_app->package_name, package_name) != 0) {
+        canopus_manager_target_record.app_install_result = -101;
+        return -101;
+    }
+    canopus_manager_target_record.app_install_result = 0;
+#endif
 #ifndef CANOPUS_MGR_BAND11
     canopus_manager_target_record.launcher_add_result =
         launcher_add(CANOPUS_MANAGER_TARGET_APP_ID);

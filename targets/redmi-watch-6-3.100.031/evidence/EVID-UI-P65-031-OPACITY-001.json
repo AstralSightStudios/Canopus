@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-UI-P65-031-OPACITY-001",
+  "target_id": "redmi-watch-6-3.100.031",
+  "verdict": "STATIC_RECOVERED",
+  "reviewers": [],
+  "created": "2026-12-19T08:26:07Z",
+  "question": "Which property controls overall object opacity on the P65 .031 UI owner?",
+  "candidate_symbols": [
+    "redmi-watch-6-3.100.031.lv_obj_set_local_style_prop"
+  ],
+  "prototype_hypothesis": "The existing restricted dispatcher at 0x0037e408 takes a live object, property 95, byte opacity and selector in R0..R3. The host supplies selector 0 and converts the ABI-2 range 0..1000 to 0..255.",
+  "callsite_evidence": [
+    "At 0x1c07e2fc..302 the stock caller zeroes R2, loads its object into R0 and zero-extends the value into R1. A second call at 0x1c130e46 uses a byte loaded from the stack. Both call 0x1c1677d8, whose Thumb literal is 0x0037f499.",
+    "0x0037f498..ae preserves the value in IP, moves selector R2 into R3, loads R1=0x5f and restores the value into R2 before BL 0x0037e408 at 0x0037f4a6. The separate background opacity wrapper at 0x0037efdc uses 0x1d.",
+    "The renderer at 0x00383c10 reads property 96 first. At 0x00383c3a..4c it saves the layer fields at +92 and +96 and calls 0x0037d538(object,0,95). At 0x00383c54..60 it takes the low byte and, if at most 252, writes (old_alpha * value) >> 8 to layer+92. After drawing at 0x00383e9e the old values are restored at 0x00383ea4/a8.",
+    "0x0037db58..72 reads ancestor property 95, treats <=2 as transparent and multiplies values <=252. The other coverage path at 0x00384546..54 reads property 95, masks it to one byte and branches away from opaque coverage for values <=252."
+  ],
+  "control_flow_evidence": [
+    "EVID-ABI-P65-031-001 records the .031 copy ranges. Map SRAM PCs by subtracting 0x00373e60 and adding 0xde78. Map PSRAM PCs by subtracting 0x1c000000 and adding 0x2fdc4. All artifact offsets are AP file offsets."
+  ],
+  "ownership_analysis": "A borrowed LVGL object stays on its page owner. Only the existing style setter is called. The wrapper, getter, renderer and constants are private evidence.",
+  "unsafe_assumptions": [
+    "No private symbol approval, physical rendering validation or production claim. Opacity does not disable input."
+  ],
+  "artifacts": [
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin",
+      "role": "Exact P65 .031 AP",
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0x194b0+0x18",
+      "role": "Object opacity setter at 0x37f498",
+      "sha256": "4d65f67e765ec5bf03eeb83416cf51a183c6da53861de18b4ed86d710b9d55c5"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0x18420+0x28",
+      "role": "Existing local style dispatcher at 0x37e408",
+      "sha256": "cd94f9fba96221fa42508ba7e0d1dc3f481bfec147a3fc812d879f2d32d10a16"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0xae0c0+0xa",
+      "role": "Stock call with byte value and main selector at 0x1c07e2fc",
+      "sha256": "5264c9e7c07f0ba2d14433d779804a72b29e81cc9aacb0d4c254de1f50693529"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0x19759c+0x8",
+      "role": "PSRAM veneer to the setter at 0x1c1677d8",
+      "sha256": "aa50661c1e5c862803d905ad7d559b040b71536d93a86f9089d1191f55ddcba1"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0x1dc28+0x54",
+      "role": "Separate layer and object properties, alpha multiply at 0x383c10",
+      "sha256": "77efdd8a4eef0f2b644eb06ae428b35240e7ffa326e7c4c90c85344fc80d9575"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0x1deb2+0x12",
+      "role": "Draw and restore layer state at 0x383e9a",
+      "sha256": "50f0a83bd57cb1cae668dd178b57201582c621fc4aa2fea808dab360ced7c367"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0x17b1c+0xa8",
+      "role": "Ancestor opacity composition at 0x37db04",
+      "sha256": "62f4798773d33f7c948559587dc05f88b7f7318f5b8727a110996b4ed810881f"
+    },
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin#0x1e55c+0x12",
+      "role": "Coverage test at 0x384544",
+      "sha256": "507cddd91826fa31e014b10935fa851e260d02606862f391af52a9f15cf35ad3"
+    }
+  ]
+}
