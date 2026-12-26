@@ -9,7 +9,7 @@ from pathlib import Path
 
 try:
     from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS
-    from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_R0
+    from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0
 except ImportError:
     Uc = None
 
@@ -86,7 +86,10 @@ class L2BackendTests(unittest.TestCase):
             machine.reg_write(UC_ARM_REG_SP, 0x201ff000)
             machine.reg_write(UC_ARM_REG_LR, 0x30001)
             entry = struct.unpack_from("<I", data, 24)[0]
-            machine.emu_start(entry | 1, 0x30000, count=100000)
+            # The 2048-byte frame and queue burst cases take over 200k instructions.
+            machine.emu_start(entry | 1, 0x30000, count=500000)
+            self.assertEqual(machine.reg_read(UC_ARM_REG_PC), 0x30000,
+                             "L2 harness did not return within the instruction budget")
             return machine.reg_read(UC_ARM_REG_R0)
 
 
