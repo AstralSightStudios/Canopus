@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.031.lv_img_set_src",
+  "target_id": "redmi-watch-6-3.100.031",
+  "name": "lv_img_set_src",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc7af0b0",
+  "callable_address": "0xc7af0b1",
+  "calling_convention": "arm-aapcs",
+  "prototype": "void(void *, const void *)",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ]
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ],
+    "source": "Exact AP Thumb comparison and runtime entry check, EVID-ABI-P65-031-001 / matches / lv_img_set_src."
+  }
+}

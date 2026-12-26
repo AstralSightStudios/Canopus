@@ -15,6 +15,7 @@ sources = ["ui_demo.c"]
 
 [targets]
 include = [
+  "redmi-watch-6-3.100.031",
   "xiaomi-band-10-pro-3.101.043",
   "xiaomi-band-10-pro-3.101.036",
   "xiaomi-band-11-4.100.139",

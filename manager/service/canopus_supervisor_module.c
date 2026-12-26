@@ -8,7 +8,7 @@
 #include "canopus_supervisor.h"
 #include "canopus_supervisor_platform.h"
 #include "canopus_veneer.h"
-#ifdef CANOPUS_SUP_BAND9_BOOTSTRAP
+#if defined(CANOPUS_SUP_BAND9_BOOTSTRAP) && !defined(CANOPUS_SUP_INSMOD_ENTRY)
 #include "canopus_band9_loader_config.h"
 #define CANOPUS_SUP_CTOR_IDENTITY_FAILED -201
 #define CANOPUS_SUP_CTOR_INIT_FAILED -202
@@ -42,7 +42,7 @@ static void canopus_sup_publish_ctor_status(int32_t status)
 #if defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
     if (s_ctor_mailbox) *s_ctor_mailbox = status;
     __asm__ volatile("dsb sy" ::: "memory");
-#elif defined(CANOPUS_SUP_BAND9_BOOTSTRAP)
+#elif defined(CANOPUS_SUP_BAND9_BOOTSTRAP) && !defined(CANOPUS_SUP_INSMOD_ENTRY)
     *(volatile int32_t *)(uintptr_t)CANOPUS_BAND9_CAVE_RESULT = status;
     __asm__ volatile("dsb sy\n" ::: "memory");
 #elif defined(CANOPUS_SUP_BAND11_BOOTSTRAP)
@@ -67,7 +67,7 @@ int canopus_supervisor_restore_after_boot(void)
     return canopus_supervisor_activate_restored_modules(&g_sup);
 }
 
-#if !defined(CANOPUS_SUP_BAND11_BOOTSTRAP) && !defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
+#if !defined(CANOPUS_SUP_BAND11_BOOTSTRAP) && !defined(CANOPUS_SUP_OWNED_BOOTSTRAP) && !defined(CANOPUS_SUP_INSMOD_ENTRY)
 __attribute__((constructor))
 #endif
 static void canopus_sup_ctor(void)
@@ -116,7 +116,18 @@ static void canopus_sup_ctor(void)
     }
 }
 
-#if defined(CANOPUS_SUP_BAND11_BOOTSTRAP) || defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
+#ifdef CANOPUS_SUP_INSMOD_ENTRY
+/* Stock P65 modlib enters the ELF directly. Child modules retain their
+ * normal init_array ABI. Do not publish results through a staged mailbox. */
+extern void canopus_manager_target_init(void);
+int canopus_supervisor_module_initialize(void)
+{
+    if (canopus_identity_guard() != 0) return -1;
+    canopus_manager_target_init();
+    canopus_sup_ctor();
+    return g_device_registered ? 0 : -1;
+}
+#elif defined(CANOPUS_SUP_BAND11_BOOTSTRAP) || defined(CANOPUS_SUP_OWNED_BOOTSTRAP)
 /* The private staged loader supplies r0 to init-array entries. Standard
  * no-argument constructors ignore it; this wrapper publishes a checked result. */
 static void canopus_sup_ctor_mailbox(volatile int32_t *mailbox)

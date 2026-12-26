@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.031.launcher_page_insert_icon",
+  "target_id": "redmi-watch-6-3.100.031",
+  "name": "launcher_page_insert_icon",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc7f074c",
+  "callable_address": "0xc7f074d",
+  "calling_convention": "arm-aapcs",
+  "prototype": "int(void *)",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ]
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ],
+    "source": "Exact AP Thumb comparison and runtime entry check, EVID-ABI-P65-031-001 / matches / launcher_page_insert_icon."
+  }
+}

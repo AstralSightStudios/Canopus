@@ -1,0 +1,86 @@
+schema = 1
+target_id = "redmi-watch-6-3.100.031"
+family = "redmi-watch"
+rust_module = "redmi_watch_6_3_100_031"
+static_test_abi = true
+device_family = "redmi-watch"
+device_model = "REDMI Watch 6"
+board_revision = "p65"
+os_family = "nuttx-derived"
+architecture = "armv8-m.main"
+cpu = "cortex-m33"
+instruction_set = "thumb2"
+endianness = "little"
+float_abi = "soft"
+# Supervisor uses stock insmod. Child modules still use the portable loader
+# and its init_array ABI described below.
+loader = "custom-staged-modules-insmod-supervisor"
+firmware_sha256 = "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+firmware_version = "3.100.031"
+firmware_build = "5265391:nx_best1502p_ap"
+identity_terminator = "line"
+module_abi = 1
+relocation_profile = "best1502p-unverified-v1"
+revision = 1
+firmware_address_ranges = [
+  { base = 0x0C0C0000, size = 0x00B4057C },
+]
+capabilities = []
+
+[loader_profile]
+elf_class = 32
+elf_machine = "ARM"
+elf_type = "ET_REL"
+endianness = "little"
+constructor_discovery = "init_array"
+symbol_imports = "none"
+max_size = 0
+alignment = 4
+persistent_autoload = false
+
+[[loader_profile.relocations]]
+name = "R_ARM_NONE"
+arm_type = 0
+notes = "no-op; accepted"
+[[loader_profile.relocations]]
+name = "R_ARM_ABS32"
+arm_type = 2
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_REL32"
+arm_type = 23
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_TARGET1"
+arm_type = 38
+notes = "handled with ABS32 semantics"
+[[loader_profile.relocations]]
+name = "R_ARM_PREL31"
+arm_type = 42
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_MOVW_ABS_NC"
+arm_type = 47
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_MOVT_ABS"
+arm_type = 48
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_CALL"
+arm_type = 10
+notes = "static candidate; no device loader gate"
+[[loader_profile.relocations]]
+name = "R_ARM_THM_JUMP24"
+arm_type = 30
+notes = "static candidate; no device loader gate"
+
+[provenance]
+source_repo = "miwear.watch.p65_v3.100.031_full_29136140"
+source_findings = [
+  "P65 AP identity, boot mapping and partition digests are recorded in EVID-ID-P65-031-001.",
+  "Restricted static-test ABI. No physical device verification or production approval.",
+]
+import_date = "2026-12-19"
+maintainer = "canopus-maintainer"
+reviewers = []

@@ -15,6 +15,7 @@ import unittest
 from test_service_timer_pump import ROOT, SRAM, SRAM_SIZE, STACK, STOP, build_image
 
 TARGETS = (
+    "redmi-watch-6-3.100.031",
     "xiaomi-band-10-pro-3.101.036",
     "xiaomi-band-11-4.100.139",
     "xiaomi-band-11-4.100.155",

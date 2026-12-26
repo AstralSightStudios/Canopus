@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.031.vibrator_run",
+  "target_id": "redmi-watch-6-3.100.031",
+  "name": "vibrator_run",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xca748c0",
+  "callable_address": "0xca748c1",
+  "calling_convention": "arm-aapcs",
+  "prototype": "int(const void *preset)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ],
+    "source": "Exact P65 AP, stock UI call sites and Mirage code comparison. See EVID-ABI-P65-031-001 hardware findings and matches/vibrator_run."
+  }
+}

@@ -8,11 +8,11 @@ kind = "target"
 language = "c"
 lifecycle = "removable"
 canopus_abi = "2"
-description = "emulator end-to-end probe (Band 10 Pro 3.101.043)"
+description = "Emulator end-to-end activation probe"
 
 [build]
 sources = ["src/emu_probe.c"]
 defines = ["PROBE_VERSION=1"]
 
 [targets]
-include = ["xiaomi-band-10-pro-3.101.043"]
+include = ["xiaomi-band-10-pro-3.101.043", "redmi-watch-6-3.100.031"]

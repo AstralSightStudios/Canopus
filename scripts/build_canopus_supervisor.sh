@@ -102,6 +102,7 @@ UI_HOST_SRC="manager/target/canopus_ui_host.c"
 UI_HOST_OBJECT="$OUT/canopus_ui_host.o"
 IS_STAGED_V8=0
 IS_STAGED_LOADER=0
+SUP_ENTRY_FLAGS=""
 case "$PROD_FAMILY" in
     xiaomi-band-9|xiaomi-band-9-pro|xiaomi-band-10) IS_STAGED_V8=1 ;;
 esac
@@ -111,6 +112,14 @@ esac
 case "$PROD_FAMILY" in
     xiaomi-band-9|xiaomi-band-9-pro|xiaomi-band-10|redmi-watch) IS_STAGED_LOADER=1 ;;
 esac
+if [ "$PROD_FAMILY" = redmi-watch ]; then
+    LOADER_KIND=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["loader"])' "$PACK_DIR/target.toml")
+    if [ "$LOADER_KIND" = custom-staged-modules-insmod-supervisor ]; then
+        IS_STAGED_LOADER=0
+        SUP_ENTRY_FLAGS="-e canopus_supervisor_module_initialize"
+        TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_SUP_INSMOD_ENTRY=1"
+    fi
+fi
 if [ "$IS_STAGED_V8" = 0 ]; then
     TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_SUP_UI_HOST_POLL"
 fi
@@ -178,7 +187,7 @@ for s in \
 done
 
 echo "[2/3] relocatable link (ld.lld -r)"
-ld.lld -r -T "$ROOT/scripts/canopus_supervisor_sections.ld" \
+ld.lld -r $SUP_ENTRY_FLAGS -T "$ROOT/scripts/canopus_supervisor_sections.ld" \
     -o "$OUT/canopus_supervisor.elf" \
     "$OUT/canopus_supervisor.o" \
     "$OUT/canopus_supervisor_boot.o" \
@@ -272,6 +281,9 @@ if [ "$PROD_FAMILY" = xiaomi-band-11 ]; then
         --output-dir "${CANOPUS_BAND11_OUTPUT_DIR:-$PROD_FAMILY_STAGE}"
 elif [ -f "$PACK_DIR/loader/owned.toml" ]; then
     python3 "$ROOT/scripts/build_o66_installer.py" "$TARGET_ID" "$OUT/canopus_supervisor.elf" "$PROD_FAMILY_STAGE"
+elif [ -n "$SUP_ENTRY_FLAGS" ]; then
+    python3 "$ROOT/scripts/build_redmi_watch_installer.py" --output-dir "$PROD_FAMILY_STAGE" \
+        --target "$TARGET_ID" --supervisor "$OUT/canopus_supervisor.elf"
 elif [ "$IS_STAGED_LOADER" = 1 ]; then
     CANOPUS_INSTALLER_STAGE_ROOT="$PROD_FAMILY_STAGE" \
         sh "$ROOT/scripts/build_band9_bootstrap.sh" "$TARGET_ID" "$OUT"

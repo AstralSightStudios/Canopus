@@ -1,0 +1,33 @@
+--- a/src/ops.rs
++++ b/src/ops.rs
+@@ -420,5 +420,14 @@
++// Preserve the device result separately from bridge/transport success.
++fn canopus_receipt(reply: corelib::device::canopus::Cpc2Response) -> Value {
++    serde_json::json!({
++        "opcode": reply.opcode,
++        "requestId": reply.request_id,
++        "result": reply.result as u32,
++    })
++}
++
+ pub async fn canopus_set_enabled(p: CanopusSetEnabledParams) -> Result<Value, String> {
+     let addr = connected_addr()?;
+-    corelib::device::canopus::set_module_enabled(&addr, &p.module, p.enabled).await?;
+-    Ok(Value::Null)
++    let reply = corelib::device::canopus::set_module_enabled(&addr, &p.module, p.enabled).await?;
++    Ok(canopus_receipt(reply))
+ }
+@@ -433,4 +442,4 @@
+     let addr = connected_addr()?;
+-    corelib::device::canopus::activate_module_cpc2(&addr, &p.module).await?;
+-    Ok(Value::Null)
++    let reply = corelib::device::canopus::activate_module_cpc2(&addr, &p.module).await?;
++    Ok(canopus_receipt(reply))
+ }
+@@ -439,4 +448,4 @@
+     let addr = connected_addr()?;
+-    corelib::device::canopus::remove_module_cpc2(&addr, &p.module).await?;
+-    Ok(Value::Null)
++    let reply = corelib::device::canopus::remove_module_cpc2(&addr, &p.module).await?;
++    Ok(canopus_receipt(reply))
+ }

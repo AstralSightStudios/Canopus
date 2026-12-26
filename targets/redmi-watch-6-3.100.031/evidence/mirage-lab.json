@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.031",
+  "ota_sha256": "29136140c15c9493b496795e4eb9beda8a9b40d010f7ae31c5fcd0d9237530a8",
+  "startup": "manual_installer_face",
+  "boots": [
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "native_ui_lab",
+              3,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "native_ui_lab",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "native_ui_lab",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "delivery": {
+        "ok": true,
+        "moduleId": "native_ui_lab",
+        "targetId": "redmi-watch-6-3.100.031",
+        "bytes": 125952
+      },
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "8ac24d8fbdfac26f699c6afe50b67904fb8ec02bcb06d0f87b409cd49ff1886c",
+      "backup_identical": true,
+      "registry_tmp": false,
+      "probe": [
+        "open 0/458751",
+        "post 0/1",
+        "route 1/1",
+        "card 1/1",
+        "route 1/1",
+        "post 1/2",
+        "card 1/2",
+        "route 1/1",
+        "post 1/3",
+        "route 0/0",
+        "route 2/2",
+        "window 2/1",
+        "window 2/2",
+        "window 2/3",
+        "window 2/4",
+        "window 2/5",
+        "window 2/6",
+        "window 2/7",
+        "window 2/8",
+        "window 2/9",
+        "window 2/10",
+        "window 2/11",
+        "window 2/12",
+        "window 2/13",
+        "window 2/14",
+        "window 2/15",
+        "window 2/16",
+        "window 2/17",
+        "window 2/18",
+        "window 2/19",
+        "window 2/20",
+        "window 2/21",
+        "window 2/22",
+        "window 2/23",
+        "window 2/24",
+        "window 2/25",
+        "window 2/26",
+        "window 2/27",
+        "window 2/28",
+        "window 2/29",
+        "window 2/30",
+        "window 2/31",
+        "window 2/32",
+        "window 2/34",
+        "window 2/35",
+        "window 2/36",
+        "window 2/37",
+        "window 2/38",
+        "window 2/39",
+        "window 2/40",
+        "window 2/41",
+        "pick 2/43",
+        "route 0/0",
+        "route 2/2",
+        "route 0/0",
+        "route 3/3",
+        "press 3/1",
+        "move 3/1",
+        "release 3/1",
+        "route 0/0",
+        "route 4/4",
+        "check 4/1",
+        "route 4/4",
+        "radio 4/1",
+        "route 4/4",
+        "header 4/1",
+        "route 4/4",
+        "header 4/0",
+        "route 4/4",
+        "route 0/0",
+        "close 0/0"
+      ],
+      "ui_capabilities": 458751,
+      "gated": [],
+      "card_rgb": [
+        42,
+        64,
+        34
+      ]
+    }
+  ],
+  "partitions": {
+    "vela_ap.bin": {
+      "bytes": 11797884,
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    "vela_audio.bin": {
+      "bytes": 2901204,
+      "sha256": "b778b8ae7f98f702dd9d798636bdec7586aac607cc8e59546cb1e24da07b3e87"
+    },
+    "vela_ota.bin": {
+      "bytes": 917504,
+      "sha256": "dffd047764c61373c092cdb4055eef4b99a9ef3e23fd812cf20b6a12b8193df6"
+    },
+    "vela_resource.bin": {
+      "bytes": 218460160,
+      "sha256": "665c89a74effe723f405a140e30615532e150bb27124f8013558233cac88f711"
+    },
+    "vela_sensor.bin": {
+      "bytes": 1500684,
+      "sha256": "75a4f8b34317a30bb768a87197e1f450aa2302ee233bccf0ae3ab032419893b2"
+    }
+  },
+  "artifacts": {
+    "installer.bin": {
+      "bytes": 617998,
+      "sha256": "676b019c06074c3156b82bc0b46f96e88af3cf08a2e1a678a48a896c7c8b230c"
+    },
+    "native-ui-lab.canopus": {
+      "bytes": 125952,
+      "sha256": "b0090eb56368e018336d153bb33f9184d06eb2c78d53bb4fc93b25f5a5599772"
+    },
+    "canopus_loader_profile-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1294,
+      "sha256": "7d0e85ce162eefd0014dc2837dd42e814205af16872bb5a0f4d9523b3dc669a6"
+    },
+    "canopus_stage1-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1280,
+      "sha256": "6900c9ea2828c32957b52d6c2ed53f5e5a9e92b63ff08b2b85c7d98c00676994"
+    },
+    "canopus_stage2-redmi-watch-6-3.100.031.bin": {
+      "bytes": 3504,
+      "sha256": "8e0edba1e3852e98914a0fb90813dffa698d90c5fe9a599d2af41006de034d30"
+    },
+    "canopus_supervisor-redmi-watch-6-3.100.031.bin": {
+      "bytes": 129912,
+      "sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5"
+    }
+  },
+  "finished_at": "2026-12-19T08:39:03Z",
+  "screens": {
+    "01-lab-card.png": "ab250d83cb9795b930a286d80046ed5a1a57790fb47582887f71e09325bb1ed8",
+    "02-lab-card-updated.png": "f9313bb551013f8f345b9e6275e82808507b526901cabf51440670d5932127cd",
+    "03-lab-card-reset.png": "a31fe8fc373d28856b4809a9e4048c9ec5c4ccbfd6cd62d2d95297369b0e7145",
+    "04-lab-home-after-card.png": "cacc6b3784784c55669ca4b7c2aa572a7357f5d51800f7592012813428f53bc7",
+    "05-lab-list-top.png": "d8088a366cdf3e591349de330be63f81d22f5b3d98ce18e79e580f649a5ecd2c",
+    "06-lab-list-window.png": "ba4ae4ca382145bcbfb414ed645c5b17364be28cb0662299946c165fe9348271",
+    "07-lab-list-selected.png": "b3ac547492b859119048063babb752780d8832f77cfbbe1e7521c468a34467a4",
+    "08-lab-list-restored.png": "b3ac547492b859119048063babb752780d8832f77cfbbe1e7521c468a34467a4",
+    "09-lab-drag.png": "4ea2f25de55c0bb1e585d2d77e53824edf8a5f395222498f1d1407dc79505455",
+    "1-detail.png": "e112e4cfd44c58e9af44fa8b4a0b184d1336bd3d7edca69716fc76ee6d3cab81",
+    "1-installed.png": "d378f5ef1af375fa275dda9141f3db151e4fafc9ad0b7bd845446dfdf1ab2429",
+    "1-installer.png": "300bff404b526e210ff85f53a2b17d192b0be1f917b7d3d691123a97918f928c",
+    "1-lab.png": "9c861c266c1e91dbbdce6e5b6eb21e4906f4b1a075aa491bb77bd68254bebc97",
+    "1-launcher-top.png": "b6b4291b07c4190a93382b4cfe0c642508476ed15564a4c8db9b1efc593533d7",
+    "1-launcher.png": "73af37c595de9419f7040513a44eb8748318b10776511f97fcf48458835391a9",
+    "1-manager.png": "44a9a9b4c4abaf7c1f7f7eb2b071ea44ef117e6808699d37ec85c43ac00336c7",
+    "1-modules.png": "dab8c3e9897deabd43b2a774023fcf139c17b1664a2568f65f5751fb975de321",
+    "1-onboarding.png": "f1bab2028390115a6b477c227e7480c2c87431a749edd10c2652fff842c43d52",
+    "1-stock.png": "e05f1bf720406ed572cdbfcf4afc407853ac634ad0cd4a6e55234f24a425c44a",
+    "10-lab-drag-moved.png": "d07a9286282690b9d7cd637582874baf411f9a669ba43a1bc1cf03c6bb923197",
+    "11-lab-selections.png": "ff5a2a428afddee8f07b73d71adc9d7fbe2defbff5fa74c84923b6a5cbfeb8ee",
+    "12-lab-select-checked.png": "13fa9edc9a16c7757c31844d11be0f9a25d6d5a3dcbb64e341af8a1ea8d11039",
+    "13-lab-title-hidden.png": "45bbc18a1cf68360d7768d2237a2dede311046f69b9294e65af5d63c37265c36",
+    "14-lab-title-restored.png": "7f9b40e2c99cb7ad6b54216fb4e9c6df895a59f8e91f8fd8763a53bfaf9b2762",
+    "15-lab-home-before-close.png": "cacc6b3784784c55669ca4b7c2aa572a7357f5d51800f7592012813428f53bc7",
+    "16-lab-return.png": "e112e4cfd44c58e9af44fa8b4a0b184d1336bd3d7edca69716fc76ee6d3cab81"
+  }
+}

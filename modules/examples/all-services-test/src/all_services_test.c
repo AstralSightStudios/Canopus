@@ -585,7 +585,16 @@ static void run_haptics_and_display_tests(const struct canopus_context_v1 *ctx)
 
     rc = ctx->haptics->vibrate(ctx, 20);
     if (rc == CANOPUS_SVC_ERR_UNSUPPORTED) {
-        log_skip("Haptics: no vibrator entry point on this target");
+        /* A preset-only port can play a click without a duration API. */
+        rc = ctx->haptics->vibrate_preset(ctx, CANOPUS_HAPTIC_CLICK);
+        if (rc == CANOPUS_SVC_ERR_UNSUPPORTED) {
+            log_skip("Haptics: no vibrator entry point on this target");
+        } else if (rc == CANOPUS_SVC_ERR_STATE) {
+            log_skip("Haptics: preset disabled or busy");
+        } else {
+            log_test("Haptics: preset click & cancel",
+                     rc == CANOPUS_SVC_OK && ctx->haptics->cancel(ctx) == CANOPUS_SVC_OK);
+        }
     } else if (rc == CANOPUS_SVC_ERR_IO) {
         /* The entry point exists but the vibrator service did not answer (an
          * emulator without the motor service); nothing further can be checked. */

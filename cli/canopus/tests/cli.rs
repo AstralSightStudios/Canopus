@@ -61,6 +61,9 @@ fn target_commands_do_not_depend_on_the_working_directory() {
     let out = canopus(&scratch.0, &["target", "info", "3.100.043"]);
     assert!(out.status.success(), "{}", text(&out.stderr));
     assert!(text(&out.stdout).starts_with("redmi-watch-6-3.100.043"));
+    let out = canopus(&scratch.0, &["target", "info", "031"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(text(&out.stdout).starts_with("redmi-watch-6-3.100.031"));
 }
 
 #[test]

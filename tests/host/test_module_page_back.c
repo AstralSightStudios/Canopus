@@ -252,7 +252,7 @@ uint32_t test_other_descriptor(void)
 }
 void test_destroy(void)
 {
-#if defined(CANOPUS_MGR_V8_RECORDS)
+#if defined(CANOPUS_MGR_LEGACY_PAGE_CALLBACKS)
     (void)fixture_descriptor->on_destroy(fixture_descriptor);
 #else
     (void)fixture_descriptor->on_ui_destroy(fixture_descriptor);
@@ -338,7 +338,7 @@ int test_route_complete_goto(void)
 { uint32_t key=fixture_pending_goto;fixture_goto_mode=fixture_pending_goto=0u;return test_route_goto(key); }
 static void fixture_destroy_route(struct canopus_target_page *page)
 {
-#if defined(CANOPUS_MGR_V8_RECORDS)
+#if defined(CANOPUS_MGR_LEGACY_PAGE_CALLBACKS)
     (void)fixture_lifecycle(page,92u);
 #else
     (void)fixture_lifecycle(page,100u);

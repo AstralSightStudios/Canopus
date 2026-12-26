@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "type_id": "redmi-watch-6-3.100.031.type.stock_timespec_t.v1",
+  "target_id": "redmi-watch-6-3.100.031",
+  "kind": "struct",
+  "name": "stock_timespec_t",
+  "size": 16,
+  "alignment": 8,
+  "fields": [
+    {
+      "name": "tv_sec",
+      "offset": 0,
+      "width": 8,
+      "signedness": "signed"
+    },
+    {
+      "name": "tv_nsec",
+      "offset": 8,
+      "width": 4,
+      "signedness": "signed"
+    }
+  ],
+  "provenance": {
+    "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ],
+    "source": "clock_gettime writes 64-bit seconds at +0 and 32-bit nanoseconds at +8. P65 callers at 0x0c78340a/14, 0x0c783636/40 and 0x0c604a3e/6a use consecutive 16-byte slots. AAPCS32 natural alignment for int64_t is 8."
+  }
+}

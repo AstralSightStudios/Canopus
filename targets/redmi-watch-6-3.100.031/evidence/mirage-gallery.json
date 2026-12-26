@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.031",
+  "ota_sha256": "29136140c15c9493b496795e4eb9beda8a9b40d010f7ae31c5fcd0d9237530a8",
+  "startup": "manual_installer_face",
+  "boots": [
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_gallery",
+              3,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_gallery",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_gallery",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "delivery": {
+        "ok": true,
+        "moduleId": "ui_gallery",
+        "targetId": "redmi-watch-6-3.100.031",
+        "bytes": 135168
+      },
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "3c8aca048d3bdc0ad776b901f3d18845ef77c3f7dcf82451227d40fece4cf163",
+      "backup_identical": true,
+      "registry_tmp": false,
+      "probe": [
+        "open 0/0",
+        "route 1/1",
+        "switch 1/1",
+        "checkA 1/1",
+        "checkB 1/1",
+        "radio 1/2",
+        "button 1/0",
+        "back 1/0",
+        "route 2/2",
+        "progress 2/1",
+        "progress 2/2",
+        "progress 2/3",
+        "back 2/0",
+        "route 3/3",
+        "back 3/0",
+        "route 4/4",
+        "back 4/0",
+        "route 5/5",
+        "dialogopen 5/0",
+        "dialogcancel 5/0",
+        "dialogopen 5/0",
+        "dialogok 5/0",
+        "back 5/0",
+        "route 6/6",
+        "styletap 6/0",
+        "styletap 6/0",
+        "back 6/0",
+        "selfclose 0/0",
+        "close 0/0"
+      ],
+      "danger_label_rgb_pixels": 1115
+    }
+  ],
+  "partitions": {
+    "vela_ap.bin": {
+      "bytes": 11797884,
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    "vela_audio.bin": {
+      "bytes": 2901204,
+      "sha256": "b778b8ae7f98f702dd9d798636bdec7586aac607cc8e59546cb1e24da07b3e87"
+    },
+    "vela_ota.bin": {
+      "bytes": 917504,
+      "sha256": "dffd047764c61373c092cdb4055eef4b99a9ef3e23fd812cf20b6a12b8193df6"
+    },
+    "vela_resource.bin": {
+      "bytes": 218460160,
+      "sha256": "665c89a74effe723f405a140e30615532e150bb27124f8013558233cac88f711"
+    },
+    "vela_sensor.bin": {
+      "bytes": 1500684,
+      "sha256": "75a4f8b34317a30bb768a87197e1f450aa2302ee233bccf0ae3ab032419893b2"
+    }
+  },
+  "artifacts": {
+    "installer.bin": {
+      "bytes": 617998,
+      "sha256": "676b019c06074c3156b82bc0b46f96e88af3cf08a2e1a678a48a896c7c8b230c"
+    },
+    "ui-gallery.canopus": {
+      "bytes": 135168,
+      "sha256": "fda6abada41d7d741b1252d17dcddc8fd252b3868c9789dc322933e941060279"
+    },
+    "canopus_loader_profile-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1294,
+      "sha256": "7d0e85ce162eefd0014dc2837dd42e814205af16872bb5a0f4d9523b3dc669a6"
+    },
+    "canopus_stage1-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1280,
+      "sha256": "6900c9ea2828c32957b52d6c2ed53f5e5a9e92b63ff08b2b85c7d98c00676994"
+    },
+    "canopus_stage2-redmi-watch-6-3.100.031.bin": {
+      "bytes": 3504,
+      "sha256": "8e0edba1e3852e98914a0fb90813dffa698d90c5fe9a599d2af41006de034d30"
+    },
+    "canopus_supervisor-redmi-watch-6-3.100.031.bin": {
+      "bytes": 129912,
+      "sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5"
+    }
+  },
+  "finished_at": "2026-12-19T08:42:26Z",
+  "screens": {
+    "1-detail.png": "2efccd6a90b41eee2e74523162987a662c7a69dd8ad68fc29ee8f24e02367145",
+    "1-dialog-cancel.png": "dbc80bb516924c4a94642a420a18aa4af5e54fe2fd749b7fe6394082ede59436",
+    "1-dialog-ok.png": "dbc80bb516924c4a94642a420a18aa4af5e54fe2fd749b7fe6394082ede59436",
+    "1-form.png": "889e7fbce41a0935f232a711b49768e76954420f855740bb942b8d66d7c17602",
+    "1-gallery.png": "cdbefb847465baec9e0dc49490fdad7f311486815b435d56ee7d3b18aeaf6cc5",
+    "1-image.png": "6917bc11265cb2796b8d9ad79b9ec4acd4696a23dad102c8978b59aa7f7d410e",
+    "1-installed.png": "d378f5ef1af375fa275dda9141f3db151e4fafc9ad0b7bd845446dfdf1ab2429",
+    "1-installer.png": "300bff404b526e210ff85f53a2b17d192b0be1f917b7d3d691123a97918f928c",
+    "1-launcher-top.png": "b6b4291b07c4190a93382b4cfe0c642508476ed15564a4c8db9b1efc593533d7",
+    "1-launcher.png": "73af37c595de9419f7040513a44eb8748318b10776511f97fcf48458835391a9",
+    "1-manager.png": "44a9a9b4c4abaf7c1f7f7eb2b071ea44ef117e6808699d37ec85c43ac00336c7",
+    "1-modules.png": "ec950c26b240fc9921483af330e367b25f127374ab342528a16ff9b41921808c",
+    "1-onboarding.png": "f1bab2028390115a6b477c227e7480c2c87431a749edd10c2652fff842c43d52",
+    "1-progress-end.png": "a51316f078f0bf696312c31493bad4b66a49a0963595e0f65d05835e1ada3ee6",
+    "1-progress-start.png": "33947bc615b628e2387648dafa16c306e53bef7fa1d885d77f840c7039b239ca",
+    "1-radio.png": "2113a38c1ab87d1b7512006fe64ce7f8d947b2e27918245138dfb7878c3782e0",
+    "1-self-closed.png": "2efccd6a90b41eee2e74523162987a662c7a69dd8ad68fc29ee8f24e02367145",
+    "1-stock.png": "e05f1bf720406ed572cdbfcf4afc407853ac634ad0cd4a6e55234f24a425c44a",
+    "1-style.png": "75c796fb11e27b60ff84f3a3db2f08ee96e65bfea4633273472c11b6cced5ba6",
+    "1-text.png": "a8bb011cbb0cb2b02349de0e17b9c2f1d9991752da03a17473a83dc71fbc4a74"
+  }
+}

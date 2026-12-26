@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.031",
+  "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+  "supervisor": {
+    "bytes": 129584,
+    "sha256": "864ccfb4a7fc523a1462f9eaaaee42c01b500afc0c9523882ea21f37d8af6d49"
+  },
+  "transport": "isolated_mirage_nsh",
+  "observations": {
+    "install_in_safe_mode": [
+      "install result=7 diag=-10"
+    ],
+    "exit_with_registry_tmp_directory": [
+      "safe=1 reason=3",
+      "err=-12 count=0 pending_state=6"
+    ],
+    "registry_files": {
+      "before": {
+        "registry.bin": {
+          "bytes": 784,
+          "sha256": "b1e66f71ce094830e9bde7ae3ed3db5b4288bca582a25ee3310d76034ced487f"
+        },
+        "registry.bak": {
+          "bytes": 784,
+          "sha256": "b1e66f71ce094830e9bde7ae3ed3db5b4288bca582a25ee3310d76034ced487f"
+        }
+      },
+      "after": {
+        "registry.bin": {
+          "bytes": 784,
+          "sha256": "b1e66f71ce094830e9bde7ae3ed3db5b4288bca582a25ee3310d76034ced487f"
+        },
+        "registry.bak": {
+          "bytes": 784,
+          "sha256": "b1e66f71ce094830e9bde7ae3ed3db5b4288bca582a25ee3310d76034ced487f"
+        }
+      }
+    },
+    "exit_after_removing_test_directory": [
+      "safe=1 reason=3",
+      "err=0 count=0 pending_state=8"
+    ],
+    "foreign_target_cmi": {
+      "file": {
+        "bytes": 176,
+        "sha256": "8b338d0513e27fb56d295abf3e90f1315d3bfd2c89d75a56526244971ee10a2a"
+      },
+      "status": [
+        "safe=0 reason=0",
+        "install result=6 diag=-103",
+        "err=-103 count=0 pending_state=0"
+      ]
+    },
+    "matching_target_install": [
+      "safe=0 reason=0",
+      "err=0 count=0 pending_state=5",
+      "install result=5 diag=0",
+      "err=0 count=1 pending_state=0 slot0=state:3,class:0,version:1,flags:0,act_err:0"
+    ],
+    "backup_only_restore": [
+      "safe=0 reason=0",
+      "err=0 count=1 pending_state=0 slot0=state:3,class:0,version:1,flags:0,act_err:0",
+      "err=0 count=1 pending_state=5 slot0=state:3,class:0,version:1,flags:0,act_err:0",
+      "err=0 count=1 pending_state=0 slot0=state:3,class:0,version:1,flags:0,act_err:0"
+    ]
+  }
+}

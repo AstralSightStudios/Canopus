@@ -65,6 +65,10 @@ class LoaderConfigTests(unittest.TestCase):
         self.assertEqual(owned["target_id"], BAND9_PRO)
         self.assertFalse(profile.with_name("bootstrap.toml").exists())
 
+    def test_rw6_insmod_target_cannot_emit_staged_lua(self):
+        result = self.generate("redmi-watch-6-3.100.031")
+        self.assert_rejected(result, "stock insmod Supervisor")
+
     def test_pending_complete_profile_is_rejected(self):
         source = self.profile(BAND9).replace(
             'status = "STATIC_RECOVERED"', 'status = "PENDING"', 1
