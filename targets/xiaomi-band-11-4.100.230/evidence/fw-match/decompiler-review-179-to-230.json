@@ -1,0 +1,2418 @@
+{
+ "app_install": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6a9798",
+  "target_entry": "0xc6aac98",
+  "source_size": 406,
+  "target_size": 406
+ },
+ "app_launcher_add": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc546ca0",
+  "target_entry": "0xc546ce8",
+  "source_size": 94,
+  "target_size": 94
+ },
+ "app_launcher_data_init": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3440d0",
+  "target_entry": "0xc344108",
+  "source_size": 704,
+  "target_size": 704
+ },
+ "app_launcher_del": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc56fd18",
+  "target_entry": "0xc56fd64",
+  "source_size": 116,
+  "target_size": 116
+ },
+ "app_lookup": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6aa994",
+  "target_entry": "0xc6abe94",
+  "source_size": 30,
+  "target_size": 30
+ },
+ "app_lookup_package": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc69faea",
+  "target_entry": "0xc6a0fea",
+  "source_size": 10,
+  "target_size": 10
+ },
+ "bt_adapter_get_instance": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc56bc78",
+  "target_entry": "0xc56bcc4",
+  "source_size": 14,
+  "target_size": 14
+ },
+ "bt_adapter_get_scan_mode": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc669514",
+  "target_entry": "0xc66a9dc",
+  "source_size": 12,
+  "target_size": 12
+ },
+ "bt_adapter_get_state": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a3c0",
+  "target_entry": "0xc46a44c",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "bt_adapter_register": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a302",
+  "target_entry": "0xc46a38e",
+  "source_size": 104,
+  "target_size": 104
+ },
+ "bt_adapter_register_a2dp_callbacks": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8aa600",
+  "target_entry": "0xc8aba48",
+  "source_size": 112,
+  "target_size": 112
+ },
+ "bt_adapter_register_hfp_ag_callbacks": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8aa3dc",
+  "target_entry": "0xc8ab824",
+  "source_size": 112,
+  "target_size": 112
+ },
+ "bt_adapter_unregister": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a36c",
+  "target_entry": "0xc46a3f8",
+  "source_size": 78,
+  "target_size": 78
+ },
+ "bt_get_pairing_state": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc43e6aa",
+  "target_entry": "0xc43e73a",
+  "source_size": 150,
+  "target_size": 150
+ },
+ "bt_l2cap_connect": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86d468",
+  "target_entry": "0xc86e8f8",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "bt_pair_display_reply": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a972",
+  "target_entry": "0xc46a9fe",
+  "source_size": 64,
+  "target_size": 64
+ },
+ "bt_pair_request_reply": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a938",
+  "target_entry": "0xc46a9c4",
+  "source_size": 58,
+  "target_size": 58
+ },
+ "bt_socket_server_receive": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9949,
+  "source_entry": "0xc4b30a0",
+  "target_entry": "0xc4b3128",
+  "source_size": 670,
+  "target_size": 670
+ },
+ "calendar_icon_generate": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc5478f0",
+  "target_entry": "0xc547938",
+  "source_size": 414,
+  "target_size": 414
+ },
+ "calendar_icon_publish": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc54781c",
+  "target_entry": "0xc547864",
+  "source_size": 170,
+  "target_size": 170
+ },
+ "clock_gettime": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc34d4dc",
+  "target_entry": "0xc34d58c",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "close": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33818c",
+  "target_entry": "0xc33818c",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "closedir": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc34cc90",
+  "target_entry": "0xc34cd40",
+  "source_size": 40,
+  "target_size": 40
+ },
+ "controller_crash_dump": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc92a848",
+  "target_entry": "0xc92bce8",
+  "source_size": 734,
+  "target_size": 734
+ },
+ "core_bt_pair_request_callback": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9698,
+  "source_entry": "0xc4fa744",
+  "target_entry": "0xc4fa794",
+  "source_size": 126,
+  "target_size": 126
+ },
+ "driver_close_dispatch": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc53bf74",
+  "target_entry": "0xc53bfbc",
+  "source_size": 72,
+  "target_size": 72
+ },
+ "driver_ioctl_dispatch": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc7d2ca8",
+  "target_entry": "0xc7d41b0",
+  "source_size": 526,
+  "target_size": 526
+ },
+ "errno_location": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc349488",
+  "target_entry": "0xc349538",
+  "source_size": 18,
+  "target_size": 18
+ },
+ "firmware_log": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc36c510",
+  "target_entry": "0xc36c71c",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "app_flash_erase": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc7212c8",
+  "target_entry": "0xc0f7758",
+  "source_size": 8,
+  "target_size": 8
+ },
+ "app_flash_flush": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc7214a8",
+  "target_entry": "0xc7211c8",
+  "source_size": 8,
+  "target_size": 8
+ },
+ "app_flash_program": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc720f20",
+  "target_entry": "0xc720c38",
+  "source_size": 8,
+  "target_size": 8
+ },
+ "font_manager_add_path": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc492458",
+  "target_entry": "0xc4924e0",
+  "source_size": 152,
+  "target_size": 152
+ },
+ "font_manager_generate_def_path": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc490e54",
+  "target_entry": "0xc490edc",
+  "source_size": 90,
+  "target_size": 90
+ },
+ "font_manager_remove_path": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc9031bc",
+  "target_entry": "0xc90465c",
+  "source_size": 106,
+  "target_size": 106
+ },
+ "heap_free": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc34cc7c",
+  "target_entry": "0xc34cd2c",
+  "source_size": 16,
+  "target_size": 16
+ },
+ "heap_mallinfo": {
+  "verdict": "SIMILAR",
+  "similarity": 0.96,
+  "source_entry": "0xc3600bc",
+  "target_entry": "0xc3608b8",
+  "source_size": 18,
+  "target_size": 18
+ },
+ "heap_malloc": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3511b0",
+  "target_entry": "0xc3513e8",
+  "source_size": 30,
+  "target_size": 30
+ },
+ "heap_zalloc": {
+  "verdict": "SIMILAR",
+  "similarity": 0.987,
+  "source_entry": "0xc4843a4",
+  "target_entry": "0xc484430",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "hfp_ag_connect": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46bd4c",
+  "target_entry": "0xc46bdd8",
+  "source_size": 98,
+  "target_size": 98
+ },
+ "hfp_ag_disconnect": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc537254",
+  "target_entry": "0xc53729c",
+  "source_size": 50,
+  "target_size": 50
+ },
+ "hidden_and_show_app_cb": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc546ad4",
+  "target_entry": "0xc546b1c",
+  "source_size": 140,
+  "target_size": 140
+ },
+ "interconnect_close": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc906818",
+  "target_entry": "0xc907cb8",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "interconnect_connect": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3cce5c",
+  "target_entry": "0xc3ccef4",
+  "source_size": 136,
+  "target_size": 136
+ },
+ "interconnect_send": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc369760",
+  "target_entry": "0xc3605bc",
+  "source_size": 146,
+  "target_size": 146
+ },
+ "ioctl": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc341e00",
+  "target_entry": "0xc341e38",
+  "source_size": 72,
+  "target_size": 72
+ },
+ "kmem_free": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9886,
+  "source_entry": "0xc34cc08",
+  "target_entry": "0xc34ccb8",
+  "source_size": 40,
+  "target_size": 40
+ },
+ "lseek": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33d4d8",
+  "target_entry": "0xc33d510",
+  "source_size": 82,
+  "target_size": 82
+ },
+ "lv_bar_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9688,
+  "source_entry": "0xc3ad75c",
+  "target_entry": "0xc3ad7f4",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "lv_bar_set_range": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3ad888",
+  "target_entry": "0xc3ad920",
+  "source_size": 104,
+  "target_size": 104
+ },
+ "lv_bar_set_value": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3ad81c",
+  "target_entry": "0xc3ad8b4",
+  "source_size": 108,
+  "target_size": 108
+ },
+ "lv_cache_drop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8b716a",
+  "target_entry": "0xc8b85fe",
+  "source_size": 70,
+  "target_size": 70
+ },
+ "lv_display_get_horizontal_resolution": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc381630",
+  "target_entry": "0xc380694",
+  "source_size": 26,
+  "target_size": 26
+ },
+ "lv_event_get_code": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc0f77c0",
+  "target_entry": "0xc0f77c0",
+  "source_size": 8,
+  "target_size": 8
+ },
+ "lv_event_get_user_data": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc721490",
+  "target_entry": "0xc721180",
+  "source_size": 8,
+  "target_size": 8
+ },
+ "lv_image_cache_drop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a37f0",
+  "target_entry": "0xc3a3888",
+  "source_size": 96,
+  "target_size": 96
+ },
+ "lv_image_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3ae138",
+  "target_entry": "0xc3ae1d0",
+  "source_size": 12,
+  "target_size": 12
+ },
+ "lv_image_decoder_get_info": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc38e44c",
+  "target_entry": "0xc38e4e4",
+  "source_size": 48,
+  "target_size": 48
+ },
+ "lv_image_set_src": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b2b90",
+  "target_entry": "0xc3b2c28",
+  "source_size": 384,
+  "target_size": 384
+ },
+ "_lv_inv_area": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9717,
+  "source_entry": "0xc382080",
+  "target_entry": "0xc382428",
+  "source_size": 254,
+  "target_size": 254
+ },
+ "lv_obj_add_event_cb": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37fbec",
+  "target_entry": "0xc37fc1c",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "lv_obj_align_to": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383f3c",
+  "target_entry": "0xc3877b0",
+  "source_size": 870,
+  "target_size": 870
+ },
+ "lv_obj_clear_flag": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3822a6",
+  "target_entry": "0xc3840d8",
+  "source_size": 116,
+  "target_size": 116
+ },
+ "lv_obj_get_style_prop": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9986,
+  "source_entry": "0xc380164",
+  "target_entry": "0xc382620",
+  "source_size": 324,
+  "target_size": 324
+ },
+ "lv_obj_move_to_index": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383a78",
+  "target_entry": "0xc3846ac",
+  "source_size": 172,
+  "target_size": 172
+ },
+ "lv_obj_refresh_style": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc382878",
+  "target_entry": "0xc38525c",
+  "source_size": 230,
+  "target_size": 230
+ },
+ "lv_obj_remove_style_all": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383318",
+  "target_entry": "0xc38583c",
+  "source_size": 150,
+  "target_size": 150
+ },
+ "lv_obj_scroll_by": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc382408",
+  "target_entry": "0xc38423c",
+  "source_size": 244,
+  "target_size": 244
+ },
+ "lv_obj_scroll_to_x": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc384364",
+  "target_entry": "0xc384d48",
+  "source_size": 36,
+  "target_size": 36
+ },
+ "lv_obj_scroll_to_y": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc38438c",
+  "target_entry": "0xc384d70",
+  "source_size": 36,
+  "target_size": 36
+ },
+ "lv_obj_set_hidden": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc721270",
+  "target_entry": "0xc720e00",
+  "source_size": 8,
+  "target_size": 8
+ },
+ "lv_obj_set_scroll_dir": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37f8be",
+  "target_entry": "0xc37f8f0",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "lv_obj_set_scroll_snap_x": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37f8de",
+  "target_entry": "0xc37f910",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "lv_obj_set_scroll_snap_y": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37f8fa",
+  "target_entry": "0xc37f92c",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "lv_obj_set_scrollbar_mode": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc382364",
+  "target_entry": "0xc384196",
+  "source_size": 42,
+  "target_size": 42
+ },
+ "lv_obj_set_style_bg_opa": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6c6194",
+  "target_entry": "0xc6c768c",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "lv_obj_set_style_pad_bottom": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383798",
+  "target_entry": "0xc387c6e",
+  "source_size": 22,
+  "target_size": 22
+ },
+ "lv_obj_set_style_pad_top": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383782",
+  "target_entry": "0xc387c58",
+  "source_size": 22,
+  "target_size": 22
+ },
+ "lv_obj_set_width": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383658",
+  "target_entry": "0xc387b2e",
+  "source_size": 50,
+  "target_size": 50
+ },
+ "lv_obj_tree_walk": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc38151c",
+  "target_entry": "0xc380574",
+  "source_size": 128,
+  "target_size": 128
+ },
+ "lv_timer_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3abc88",
+  "target_entry": "0xc3abd20",
+  "source_size": 76,
+  "target_size": 76
+ },
+ "lv_timer_del": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3abdd8",
+  "target_entry": "0xc3abe70",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "lvgl_posix_open": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a60c0",
+  "target_entry": "0xc3a6158",
+  "source_size": 102,
+  "target_size": 102
+ },
+ "lvx_content_pad_bottom": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383798",
+  "target_entry": "0xc387c6e",
+  "source_size": 22,
+  "target_size": 22
+ },
+ "lvx_label_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9688,
+  "source_entry": "0xc3ab22c",
+  "target_entry": "0xc3ab2c4",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "lvx_label_set_long_mode": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b3ec4",
+  "target_entry": "0xc3b3f5c",
+  "source_size": 90,
+  "target_size": 90
+ },
+ "lvx_label_set_text": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b38b0",
+  "target_entry": "0xc3b3948",
+  "source_size": 114,
+  "target_size": 114
+ },
+ "lvx_list_item_add_content": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc50d248",
+  "target_entry": "0xc50d290",
+  "source_size": 54,
+  "target_size": 54
+ },
+ "lvx_list_item_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9833,
+  "source_entry": "0xc50cc5c",
+  "target_entry": "0xc50cca4",
+  "source_size": 54,
+  "target_size": 54
+ },
+ "lvx_list_item_update": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc50c3d4",
+  "target_entry": "0xc50c41c",
+  "source_size": 66,
+  "target_size": 66
+ },
+ "lvx_list_row_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc788e30",
+  "target_entry": "0xc78a338",
+  "source_size": 52,
+  "target_size": 52
+ },
+ "lvx_list_row_trailing": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a062c",
+  "target_entry": "0xc3a06c4",
+  "source_size": 12,
+  "target_size": 12
+ },
+ "lvx_msgbox_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc50d534",
+  "target_entry": "0xc50d57c",
+  "source_size": 12,
+  "target_size": 12
+ },
+ "lvx_msgbox_set_content": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc50c54c",
+  "target_entry": "0xc50c594",
+  "source_size": 890,
+  "target_size": 890
+ },
+ "lvx_notification_insert_message": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8f12b4",
+  "target_entry": "0xc8f274c",
+  "source_size": 224,
+  "target_size": 224
+ },
+ "lvx_object_align": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc38361c",
+  "target_entry": "0xc387788",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "lvx_object_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc382ff0",
+  "target_entry": "0xc380686",
+  "source_size": 12,
+  "target_size": 12
+ },
+ "lvx_object_delete": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3813ac",
+  "target_entry": "0xc380404",
+  "source_size": 358,
+  "target_size": 358
+ },
+ "lvx_object_set_size": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3836d2",
+  "target_entry": "0xc387ba8",
+  "source_size": 22,
+  "target_size": 22
+ },
+ "lvx_page_content_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9688,
+  "source_entry": "0xc3ab184",
+  "target_entry": "0xc3ab21c",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "lvx_page_title_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9282,
+  "source_entry": "0xc89cc1c",
+  "target_entry": "0xc89e074",
+  "source_size": 604,
+  "target_size": 604
+ },
+ "lvx_style_apply": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc502ed8",
+  "target_entry": "0xc502f20",
+  "source_size": 254,
+  "target_size": 254
+ },
+ "mm_mallinfo": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9947,
+  "source_entry": "0xc34ef94",
+  "target_entry": "0xc34f0a4",
+  "source_size": 96,
+  "target_size": 96
+ },
+ "mm_memalign": {
+  "verdict": "SIMILAR",
+  "similarity": 0.999,
+  "source_entry": "0xc3506d8",
+  "target_entry": "0xc3507e8",
+  "source_size": 446,
+  "target_size": 446
+ },
+ "modhandle": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc36db38",
+  "target_entry": "0xc36dd44",
+  "source_size": 10,
+  "target_size": 10
+ },
+ "fsync": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33dc2e",
+  "target_entry": "0xc33dc66",
+  "source_size": 56,
+  "target_size": 56
+ },
+ "mkdir": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9814,
+  "source_entry": "0xc33d52c",
+  "target_entry": "0xc33d564",
+  "source_size": 192,
+  "target_size": 192
+ },
+ "rmdir": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9815,
+  "source_entry": "0xc33da44",
+  "target_entry": "0xc33da7c",
+  "source_size": 184,
+  "target_size": 184
+ },
+ "stat": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33e8f4",
+  "target_entry": "0xc33e92c",
+  "source_size": 74,
+  "target_size": 74
+ },
+ "offload_property_apply": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc4685e8",
+  "target_entry": "0xc468674",
+  "source_size": 108,
+  "target_size": 108
+ },
+ "on_resume_wrapped": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc695060",
+  "target_entry": "0xc696560",
+  "source_size": 210,
+  "target_size": 210
+ },
+ "open": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc342c1c",
+  "target_entry": "0xc342c54",
+  "source_size": 58,
+  "target_size": 58
+ },
+ "opendir": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc351510",
+  "target_entry": "0xc351748",
+  "source_size": 56,
+  "target_size": 56
+ },
+ "page_finish": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6999f4",
+  "target_entry": "0xc69aef4",
+  "source_size": 98,
+  "target_size": 98
+ },
+ "page_goto": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8ebba8",
+  "target_entry": "0xc8ed040",
+  "source_size": 244,
+  "target_size": 244
+ },
+ "page_navigator_open_page": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc4f2950",
+  "target_entry": "0xc4f29a0",
+  "source_size": 868,
+  "target_size": 868
+ },
+ "page_stack_get": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc695898",
+  "target_entry": "0xc696d98",
+  "source_size": 20,
+  "target_size": 20
+ },
+ "power_battery_ready": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6aade0",
+  "target_entry": "0xc6ac2e0",
+  "source_size": 22,
+  "target_size": 22
+ },
+ "power_battery_snapshot": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6aadfc",
+  "target_entry": "0xc6ac2fc",
+  "source_size": 16,
+  "target_size": 16
+ },
+ "wakelock_acquire": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6aac80",
+  "target_entry": "0xc6ac180",
+  "source_size": 40,
+  "target_size": 40
+ },
+ "wakelock_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6abf58",
+  "target_entry": "0xc6ad458",
+  "source_size": 224,
+  "target_size": 224
+ },
+ "wakelock_release": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6aacac",
+  "target_entry": "0xc6ac1ac",
+  "source_size": 50,
+  "target_size": 50
+ },
+ "app_watchface_take_snapshot": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc5f12ec",
+  "target_entry": "0xc5f212c",
+  "source_size": 78,
+  "target_size": 78
+ },
+ "hal_cache_invalidate_rom_thunk": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc7211e8",
+  "target_entry": "0xc721158",
+  "source_size": 8,
+  "target_size": 8
+ },
+ "hal_cache_sync": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc92e6d4",
+  "target_entry": "0xc92fb74",
+  "source_size": 20,
+  "target_size": 20
+ },
+ "lv_display_remove_event_cb_with_user_data": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc381e66",
+  "target_entry": "0xc38095c",
+  "source_size": 72,
+  "target_size": 72
+ },
+ "lv_event_add": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a3ec4",
+  "target_entry": "0xc3a3f5c",
+  "source_size": 68,
+  "target_size": 68
+ },
+ "vg_lite_finish": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc91e66c",
+  "target_entry": "0xc91fb0c",
+  "source_size": 94,
+  "target_size": 94
+ },
+ "lv_obj_update_layout": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383f00",
+  "target_entry": "0xc384c4c",
+  "source_size": 56,
+  "target_size": 56
+ },
+ "background_object_event_add": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37fbec",
+  "target_entry": "0xc37fc1c",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "lv_obj_remove_event_cb": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37fc32",
+  "target_entry": "0xc37fc62",
+  "source_size": 62,
+  "target_size": 62
+ },
+ "lv_draw_rect": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9918,
+  "source_entry": "0xc38e47c",
+  "target_entry": "0xc38e514",
+  "source_size": 1246,
+  "target_size": 1246
+ },
+ "lv_draw_rect_dsc_init": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9975,
+  "source_entry": "0xc38e03c",
+  "target_entry": "0xc38e0d4",
+  "source_size": 186,
+  "target_size": 186
+ },
+ "lv_obj_area_is_visible": {
+  "verdict": "SIMILAR",
+  "similarity": 0.975,
+  "source_entry": "0xc381d4c",
+  "target_entry": "0xc383eec",
+  "source_size": 218,
+  "target_size": 222
+ },
+ "ble_advertising_start": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46b514",
+  "target_entry": "0xc46b5a0",
+  "source_size": 164,
+  "target_size": 164
+ },
+ "ble_advertising_stop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46b5d8",
+  "target_entry": "0xc46b664",
+  "source_size": 14,
+  "target_size": 14
+ },
+ "ble_scan_start": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46b602",
+  "target_entry": "0xc46b68e",
+  "source_size": 130,
+  "target_size": 130
+ },
+ "ble_scan_stop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46b6a4",
+  "target_entry": "0xc46b730",
+  "source_size": 14,
+  "target_size": 14
+ },
+ "bt_adapter_enable": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc903dd2",
+  "target_entry": "0xc905272",
+  "source_size": 26,
+  "target_size": 26
+ },
+ "bt_adapter_set_scan_mode": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc7880c0",
+  "target_entry": "0xc7895c8",
+  "source_size": 80,
+  "target_size": 80
+ },
+ "bt_alloc": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3514ec",
+  "target_entry": "0xc351724",
+  "source_size": 30,
+  "target_size": 30
+ },
+ "bt_buffer_new": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86131a",
+  "target_entry": "0xc8627aa",
+  "source_size": 56,
+  "target_size": 56
+ },
+ "bt_create_bond_private": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3423da",
+  "target_entry": "0xc342412",
+  "source_size": 218,
+  "target_size": 218
+ },
+ "bt_discovery_start": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a3e6",
+  "target_entry": "0xc46a472",
+  "source_size": 40,
+  "target_size": 40
+ },
+ "bt_discovery_stop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a40e",
+  "target_entry": "0xc46a49a",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "bt_free": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc34cc7c",
+  "target_entry": "0xc34cd2c",
+  "source_size": 16,
+  "target_size": 16
+ },
+ "bt_get_bond_state": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a7f8",
+  "target_entry": "0xc46a884",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "bt_l2cap_disconnect": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86d4ec",
+  "target_entry": "0xc86e97c",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "bt_l2cap_submit_cid": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86d514",
+  "target_entry": "0xc86e9a4",
+  "source_size": 30,
+  "target_size": 30
+ },
+ "bt_queue_external": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86200c",
+  "target_entry": "0xc86349c",
+  "source_size": 200,
+  "target_size": 200
+ },
+ "bt_queue_free": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc856de0",
+  "target_entry": "0xc858270",
+  "source_size": 12,
+  "target_size": 12
+ },
+ "bt_remove_bond_private": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3d51e8",
+  "target_entry": "0xc3d5280",
+  "source_size": 142,
+  "target_size": 142
+ },
+ "bt_socket_client_sendrecv": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46a18c",
+  "target_entry": "0xc46a218",
+  "source_size": 150,
+  "target_size": 150
+ },
+ "bt_timer_add": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8c63d8",
+  "target_entry": "0xc8c7870",
+  "source_size": 80,
+  "target_size": 80
+ },
+ "bt_timer_cancel": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc861458",
+  "target_entry": "0xc8628e8",
+  "source_size": 64,
+  "target_size": 64
+ },
+ "bt_timer_cancel_owned": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8614a0",
+  "target_entry": "0xc862930",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "calendar_draw_buf_invalidate": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8b7800",
+  "target_entry": "0xc8b8c94",
+  "source_size": 42,
+  "target_size": 42
+ },
+ "calendar_font_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9964,
+  "source_entry": "0xc495010",
+  "target_entry": "0xc4950b0",
+  "source_size": 266,
+  "target_size": 266
+ },
+ "calendar_font_destroy": {
+  "verdict": "DIFFERENT",
+  "similarity": 0.8783,
+  "source_entry": "0xc492504",
+  "target_entry": "0xc49258c",
+  "source_size": 80,
+  "target_size": 80
+ },
+ "calendar_font_resolve": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc509354",
+  "target_entry": "0xc50939c",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "calendar_localtime": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc34fcec",
+  "target_entry": "0xc34fdfc",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "calendar_object_delete": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc384488",
+  "target_entry": "0xc384e6c",
+  "source_size": 136,
+  "target_size": 136
+ },
+ "calendar_premultiply": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc9079f8",
+  "target_entry": "0xc908e98",
+  "source_size": 352,
+  "target_size": 352
+ },
+ "calendar_realtime": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc34d45c",
+  "target_entry": "0xc34d50c",
+  "source_size": 88,
+  "target_size": 88
+ },
+ "calendar_root_style": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc502de8",
+  "target_entry": "0xc502e30",
+  "source_size": 116,
+  "target_size": 116
+ },
+ "calendar_snapshot": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6a2a48",
+  "target_entry": "0xc6a3f48",
+  "source_size": 36,
+  "target_size": 36
+ },
+ "calendar_snapshot_free": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6a2aa4",
+  "target_entry": "0xc6a3fa4",
+  "source_size": 20,
+  "target_size": 20
+ },
+ "calendar_text_align": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383a10",
+  "target_entry": "0xc387ee6",
+  "source_size": 22,
+  "target_size": 22
+ },
+ "calendar_text_color": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3839ae",
+  "target_entry": "0xc387e84",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "calendar_text_font": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3839e4",
+  "target_entry": "0xc387eba",
+  "source_size": 22,
+  "target_size": 22
+ },
+ "calendar_weekday": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc542d5c",
+  "target_entry": "0xc542da4",
+  "source_size": 66,
+  "target_size": 66
+ },
+ "feature_manager_post_task": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc491c48",
+  "target_entry": "0xc491cd0",
+  "source_size": 1002,
+  "target_size": 1002
+ },
+ "feature_register_feature": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc495e8c",
+  "target_entry": "0xc495f2c",
+  "source_size": 542,
+  "target_size": 542
+ },
+ "file_close": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3409ec",
+  "target_entry": "0xc340a24",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "file_dup3": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc341c42",
+  "target_entry": "0xc341c7a",
+  "source_size": 210,
+  "target_size": 210
+ },
+ "file_write": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33cc4c",
+  "target_entry": "0xc33cc4c",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "files_getfilep": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc332ba2",
+  "target_entry": "0xc332ba2",
+  "source_size": 34,
+  "target_size": 34
+ },
+ "font_reload_cache_acquire": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a37c8",
+  "target_entry": "0xc3a3860",
+  "source_size": 26,
+  "target_size": 26
+ },
+ "font_reload_cache_acquire_or_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a7aa4",
+  "target_entry": "0xc3a7b3c",
+  "source_size": 96,
+  "target_size": 96
+ },
+ "font_reload_cache_release": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8b7c4c",
+  "target_entry": "0xc8b90e0",
+  "source_size": 90,
+  "target_size": 90
+ },
+ "font_reload_count_cache_init": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a9d74",
+  "target_entry": "0xc3a9e0c",
+  "source_size": 82,
+  "target_size": 82
+ },
+ "font_reload_drop_face_id": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc39a38c",
+  "target_entry": "0xc39a424",
+  "source_size": 88,
+  "target_size": 88
+ },
+ "font_reload_face_compare": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3966ec",
+  "target_entry": "0xc396784",
+  "source_size": 46,
+  "target_size": 46
+ },
+ "font_reload_face_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc39671c",
+  "target_entry": "0xc3967b4",
+  "source_size": 866,
+  "target_size": 866
+ },
+ "font_reload_face_destroy": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc396a8c",
+  "target_entry": "0xc396b24",
+  "source_size": 56,
+  "target_size": 56
+ },
+ "font_reload_ft_mul_fix": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc424274",
+  "target_entry": "0xc424304",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "font_reload_ft_set_pixel_size": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8b6f20",
+  "target_entry": "0xc8b83b4",
+  "source_size": 136,
+  "target_size": 136
+ },
+ "font_reload_glyph_metrics": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc396ac4",
+  "target_entry": "0xc396b5c",
+  "source_size": 384,
+  "target_size": 384
+ },
+ "font_reload_glyph_pending_release": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc399aca",
+  "target_entry": "0xc399b62",
+  "source_size": 10,
+  "target_size": 10
+ },
+ "font_reload_gradient_pending_release": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc395b38",
+  "target_entry": "0xc395bd0",
+  "source_size": 16,
+  "target_size": 16
+ },
+ "font_reload_image_pending_release": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc395b48",
+  "target_entry": "0xc395be0",
+  "source_size": 10,
+  "target_size": 10
+ },
+ "font_reload_list_remove": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a4644",
+  "target_entry": "0xc3a46dc",
+  "source_size": 80,
+  "target_size": 80
+ },
+ "font_reload_lv_free": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3abdc0",
+  "target_entry": "0xc3abe58",
+  "source_size": 18,
+  "target_size": 18
+ },
+ "font_reload_lv_malloc": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3abd88",
+  "target_entry": "0xc3abe20",
+  "source_size": 16,
+  "target_size": 16
+ },
+ "font_reload_metrics_compare": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc39fd02",
+  "target_entry": "0xc39fd9a",
+  "source_size": 36,
+  "target_size": 36
+ },
+ "font_reload_metrics_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a5e1c",
+  "target_entry": "0xc3a5eb4",
+  "source_size": 222,
+  "target_size": 222
+ },
+ "font_reload_metrics_destroy": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc39fcfc",
+  "target_entry": "0xc326e0e",
+  "source_size": 6,
+  "target_size": 6
+ },
+ "font_reload_outline_acquire": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a7b70",
+  "target_entry": "0xc3a7c08",
+  "source_size": 102,
+  "target_size": 102
+ },
+ "font_reload_outline_compare": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc39fd34",
+  "target_entry": "0xc39fdcc",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "font_reload_outline_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9982,
+  "source_entry": "0xc3a8ae4",
+  "target_entry": "0xc3a8b7c",
+  "source_size": 1060,
+  "target_size": 1060
+ },
+ "font_reload_outline_destroy": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a095c",
+  "target_entry": "0xc3a09f4",
+  "source_size": 18,
+  "target_size": 18
+ },
+ "font_reload_outline_event": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc398138",
+  "target_entry": "0xc3981d0",
+  "source_size": 504,
+  "target_size": 504
+ },
+ "font_reload_outline_release": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3a08fa",
+  "target_entry": "0xc3a0992",
+  "source_size": 26,
+  "target_size": 26
+ },
+ "font_reload_sw_dispatch": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc394814",
+  "target_entry": "0xc3948ac",
+  "source_size": 94,
+  "target_size": 94
+ },
+ "font_reload_vector_compare": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc69e308",
+  "target_entry": "0xc69f808",
+  "source_size": 28,
+  "target_size": 28
+ },
+ "font_reload_vector_destroy": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc69f72c",
+  "target_entry": "0xc6a0c2c",
+  "source_size": 46,
+  "target_size": 46
+ },
+ "font_reload_vector_drop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc69f75c",
+  "target_entry": "0xc6a0c5c",
+  "source_size": 36,
+  "target_size": 36
+ },
+ "font_reload_vg_dispatch": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc391354",
+  "target_entry": "0xc3913ec",
+  "source_size": 120,
+  "target_size": 120
+ },
+ "fs_getfilep": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc332c90",
+  "target_entry": "0xc332c90",
+  "source_size": 64,
+  "target_size": 64
+ },
+ "fs_putfilep": {
+  "verdict": "SIMILAR",
+  "similarity": 0.994,
+  "source_entry": "0xc334998",
+  "target_entry": "0xc334998",
+  "source_size": 66,
+  "target_size": 66
+ },
+ "gap_host_stock_receive": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9837,
+  "source_entry": "0xc8620e0",
+  "target_entry": "0xc863570",
+  "source_size": 182,
+  "target_size": 182
+ },
+ "image_snapshot_release": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8f2acc",
+  "target_entry": "0xc8f3f6c",
+  "source_size": 58,
+  "target_size": 58
+ },
+ "l2_owner_timer_init": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3f089c",
+  "target_entry": "0xc3f0934",
+  "source_size": 52,
+  "target_size": 52
+ },
+ "l2_owner_timer_start": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3f09d6",
+  "target_entry": "0xc3f0a6e",
+  "source_size": 240,
+  "target_size": 240
+ },
+ "l2cap_accept_handler": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc871478",
+  "target_entry": "0xc872908",
+  "source_size": 74,
+  "target_size": 74
+ },
+ "l2cap_connect_handler": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86f9b0",
+  "target_entry": "0xc870e40",
+  "source_size": 164,
+  "target_size": 164
+ },
+ "l2cap_credit_queue_flush": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc869866",
+  "target_entry": "0xc86acf6",
+  "source_size": 106,
+  "target_size": 106
+ },
+ "l2cap_disconnect_channel": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc871218",
+  "target_entry": "0xc8726a8",
+  "source_size": 80,
+  "target_size": 80
+ },
+ "l2cap_disconnect_handler": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc871288",
+  "target_entry": "0xc872718",
+  "source_size": 134,
+  "target_size": 134
+ },
+ "l2cap_find_channel": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86bd28",
+  "target_entry": "0xc86d1b8",
+  "source_size": 40,
+  "target_size": 40
+ },
+ "l2cap_find_le_psm": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc867cdc",
+  "target_entry": "0xc86916c",
+  "source_size": 36,
+  "target_size": 36
+ },
+ "l2cap_queue_push": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8610e6",
+  "target_entry": "0xc862576",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "l2cap_register_psm_handler": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8686c0",
+  "target_entry": "0xc869b50",
+  "source_size": 136,
+  "target_size": 136
+ },
+ "l2cap_send_handler": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86cc50",
+  "target_entry": "0xc86e0e0",
+  "source_size": 516,
+  "target_size": 516
+ },
+ "l2cap_unregister_psm_handler": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc871314",
+  "target_entry": "0xc8727a4",
+  "source_size": 30,
+  "target_size": 30
+ },
+ "lv_draw_buf_create_ex": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc386c14",
+  "target_entry": "0xc3812b4",
+  "source_size": 178,
+  "target_size": 178
+ },
+ "lv_obj_set_local_style_prop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc383434",
+  "target_entry": "0xc3872b4",
+  "source_size": 304,
+  "target_size": 304
+ },
+ "miwear_session_crypto_ctr": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc98ad34",
+  "target_entry": "0xc98c1d4",
+  "source_size": 98,
+  "target_size": 98
+ },
+ "miwear_session_lookup": {
+  "verdict": "DIFFERENT",
+  "similarity": 0.7261,
+  "source_entry": "0xc98e330",
+  "target_entry": "0xc98f7d0",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "miwear_transport_l2_rx": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc98d4c0",
+  "target_entry": "0xc98e960",
+  "source_size": 514,
+  "target_size": 514
+ },
+ "miwear_transport_send": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc98d7f0",
+  "target_entry": "0xc98ec90",
+  "source_size": 360,
+  "target_size": 360
+ },
+ "native_font_create": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9799,
+  "source_entry": "0xc4942e0",
+  "target_entry": "0xc494380",
+  "source_size": 1228,
+  "target_size": 1228
+ },
+ "native_font_release": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9563,
+  "source_entry": "0xc915854",
+  "target_entry": "0xc916cf4",
+  "source_size": 228,
+  "target_size": 228
+ },
+ "native_font_wait": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3998a8",
+  "target_entry": "0xc399940",
+  "source_size": 70,
+  "target_size": 70
+ },
+ "nxsched_foreach": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc354f8c",
+  "target_entry": "0xc355564",
+  "source_size": 74,
+  "target_size": 74
+ },
+ "qjs_call": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3cca68",
+  "target_entry": "0xc3ccb00",
+  "source_size": 42,
+  "target_size": 42
+ },
+ "qjs_define_property_value_str": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3c3bae",
+  "target_entry": "0xc3c3c46",
+  "source_size": 64,
+  "target_size": 64
+ },
+ "qjs_free_cstring": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b895a",
+  "target_entry": "0xc3b89f2",
+  "source_size": 20,
+  "target_size": 20
+ },
+ "qjs_free_value": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b80a4",
+  "target_entry": "0xc3b813c",
+  "source_size": 26,
+  "target_size": 26
+ },
+ "qjs_get_array_buffer": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3e7f04",
+  "target_entry": "0xc3e7f9c",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "qjs_get_exception": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b78a6",
+  "target_entry": "0xc3b793e",
+  "source_size": 20,
+  "target_size": 20
+ },
+ "qjs_get_typed_array_buffer": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3e83f4",
+  "target_entry": "0xc3e848c",
+  "source_size": 88,
+  "target_size": 88
+ },
+ "qjs_is_function": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3bf1e8",
+  "target_entry": "0xc3bf280",
+  "source_size": 52,
+  "target_size": 52
+ },
+ "qjs_new_array_buffer_copy": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3e75dc",
+  "target_entry": "0xc3e7674",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "qjs_new_c_function2": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b9838",
+  "target_entry": "0xc3b98d0",
+  "source_size": 30,
+  "target_size": 30
+ },
+ "qjs_new_object": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b9794",
+  "target_entry": "0xc3b982c",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "qjs_new_string_len": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b6950",
+  "target_entry": "0xc3b69e8",
+  "source_size": 252,
+  "target_size": 252
+ },
+ "qjs_to_cstring_len2": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3b87a4",
+  "target_entry": "0xc3b883c",
+  "source_size": 364,
+  "target_size": 364
+ },
+ "sdp_builder_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8839a4",
+  "target_entry": "0xc884e34",
+  "source_size": 130,
+  "target_size": 130
+ },
+ "sdp_commit": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86d714",
+  "target_entry": "0xc86eba4",
+  "source_size": 268,
+  "target_size": 268
+ },
+ "sdp_set_raw_attribute": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86d588",
+  "target_entry": "0xc86ea18",
+  "source_size": 164,
+  "target_size": 164
+ },
+ "sdp_unregister": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc86d828",
+  "target_entry": "0xc86ecb8",
+  "source_size": 62,
+  "target_size": 62
+ },
+ "uv_async_init": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3f455c",
+  "target_entry": "0xc3f45f4",
+  "source_size": 158,
+  "target_size": 158
+ },
+ "uv_close": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9997,
+  "source_entry": "0xc3ea64c",
+  "target_entry": "0xc3ea6e4",
+  "source_size": 1054,
+  "target_size": 1054
+ },
+ "uv_mutex_init": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3f4acc",
+  "target_entry": "0xc3f4b64",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "uv_mutex_lock": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9821,
+  "source_entry": "0xc3f4b60",
+  "target_entry": "0xc3f4bf8",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "uv_mutex_unlock": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9821,
+  "source_entry": "0xc3f4b7c",
+  "target_entry": "0xc3f4c14",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "property_get": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc4af450",
+  "target_entry": "0xc4af4d8",
+  "source_size": 106,
+  "target_size": 106
+ },
+ "property_get_int32": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc4af554",
+  "target_entry": "0xc4af5dc",
+  "source_size": 78,
+  "target_size": 78
+ },
+ "protobuf_set_ordered_app_list": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc549f68",
+  "target_entry": "0xc549fb0",
+  "source_size": 386,
+  "target_size": 386
+ },
+ "pthread_create_internal": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9799,
+  "source_entry": "0xc91a3f4",
+  "target_entry": "0xc91b894",
+  "source_size": 328,
+  "target_size": 328
+ },
+ "quickapp_register_app": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc529630",
+  "target_entry": "0xc529678",
+  "source_size": 494,
+  "target_size": 494
+ },
+ "read": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33d74c",
+  "target_entry": "0xc33d784",
+  "source_size": 24,
+  "target_size": 24
+ },
+ "readdir": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3494ba",
+  "target_entry": "0xc34956a",
+  "source_size": 38,
+  "target_size": 38
+ },
+ "register_blockdriver": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc46c1ce",
+  "target_entry": "0xc46c25a",
+  "source_size": 88,
+  "target_size": 88
+ },
+ "register_driver": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc913424",
+  "target_entry": "0xc9148c4",
+  "source_size": 66,
+  "target_size": 66
+ },
+ "rename": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9993,
+  "source_entry": "0xc33d764",
+  "target_entry": "0xc33d79c",
+  "source_size": 728,
+  "target_size": 728
+ },
+ "rmmod": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc32a690",
+  "target_entry": "0xc32a690",
+  "source_size": 10,
+  "target_size": 10
+ },
+ "screen_session_create": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6cba84",
+  "target_entry": "0xc6ccf7c",
+  "source_size": 90,
+  "target_size": 90
+ },
+ "screen_session_restore_default": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6cd78c",
+  "target_entry": "0xc6cec84",
+  "source_size": 74,
+  "target_size": 74
+ },
+ "screen_session_set_auto_brightness": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9815,
+  "source_entry": "0xc6cbb40",
+  "target_entry": "0xc6cd038",
+  "source_size": 58,
+  "target_size": 58
+ },
+ "screen_session_set_brightness_value": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6cbbd0",
+  "target_entry": "0xc6cd0c8",
+  "source_size": 52,
+  "target_size": 52
+ },
+ "screen_session_start": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6cd630",
+  "target_entry": "0xc6ceb28",
+  "source_size": 92,
+  "target_size": 92
+ },
+ "screen_session_stop": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6cd6b8",
+  "target_entry": "0xc6cebb0",
+  "source_size": 80,
+  "target_size": 80
+ },
+ "screen_turn_on": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6cf254",
+  "target_entry": "0xc6d074c",
+  "source_size": 248,
+  "target_size": 248
+ },
+ "sem_post": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9982,
+  "source_entry": "0xc359a90",
+  "target_entry": "0xc359150",
+  "source_size": 194,
+  "target_size": 194
+ },
+ "sem_trywait": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9973,
+  "source_entry": "0xc359580",
+  "target_entry": "0xc358c40",
+  "source_size": 148,
+  "target_size": 148
+ },
+ "sem_wait": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9988,
+  "source_entry": "0xc359620",
+  "target_entry": "0xc358ce0",
+  "source_size": 288,
+  "target_size": 288
+ },
+ "service_manager_cleanup": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc5b4c98",
+  "target_entry": "0xc5b51b8",
+  "source_size": 72,
+  "target_size": 72
+ },
+ "service_manager_get_profile": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc54c81c",
+  "target_entry": "0xc54c864",
+  "source_size": 74,
+  "target_size": 74
+ },
+ "service_manager_register": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc570454",
+  "target_entry": "0xc5704a0",
+  "source_size": 72,
+  "target_size": 72
+ },
+ "service_manager_shutdown": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc90bd0c",
+  "target_entry": "0xc90d1ac",
+  "source_size": 78,
+  "target_size": 78
+ },
+ "service_manager_startup": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc90bd6c",
+  "target_entry": "0xc90d20c",
+  "source_size": 94,
+  "target_size": 94
+ },
+ "sport_titlebar_dispatch": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc341140",
+  "target_entry": "0xc341178",
+  "source_size": 310,
+  "target_size": 310
+ },
+ "system_get_state": {
+  "verdict": "SIMILAR",
+  "similarity": 0.998,
+  "source_entry": "0xc50441c",
+  "target_entry": "0xc504464",
+  "source_size": 494,
+  "target_size": 494
+ },
+ "system_router_app_wrapper": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc45ba4a",
+  "target_entry": "0xc45bada",
+  "source_size": 52,
+  "target_size": 52
+ },
+ "system_router_get_pages_wrapper": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc8e05e4",
+  "target_entry": "0xc8e1a7c",
+  "source_size": 264,
+  "target_size": 264
+ },
+ "thirdparty_submit_message_content": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc940ce0",
+  "target_entry": "0xc942180",
+  "source_size": 56,
+  "target_size": 56
+ },
+ "lv_event_get_indev": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37fc70",
+  "target_entry": "0xc37fca0",
+  "source_size": 52,
+  "target_size": 52
+ },
+ "lv_indev_get_point": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc399b90",
+  "target_entry": "0xc399c28",
+  "source_size": 36,
+  "target_size": 36
+ },
+ "lv_obj_get_scroll_y": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc37ff8c",
+  "target_entry": "0xc37ff5a",
+  "source_size": 14,
+  "target_size": 14
+ },
+ "lvx_image_set_scale": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc3ae3d6",
+  "target_entry": "0xc3ae46e",
+  "source_size": 262,
+  "target_size": 262
+ },
+ "lvx_object_add_flag": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc38221a",
+  "target_entry": "0xc38404c",
+  "source_size": 140,
+  "target_size": 140
+ },
+ "unlink": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33dbb4",
+  "target_entry": "0xc33dbec",
+  "source_size": 30,
+  "target_size": 30
+ },
+ "unregister_blockdriver": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc7b7926",
+  "target_entry": "0xc7b8e2e",
+  "source_size": 26,
+  "target_size": 26
+ },
+ "unregister_driver": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc665d60",
+  "target_entry": "0xc667180",
+  "source_size": 26,
+  "target_size": 26
+ },
+ "vendor_hci_transport_register": {
+  "verdict": "SIMILAR",
+  "similarity": 0.9802,
+  "source_entry": "0xc6c7608",
+  "target_entry": "0xc6c8b00",
+  "source_size": 104,
+  "target_size": 104
+ },
+ "vibrator_cancel": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6d4098",
+  "target_entry": "0xc6d5590",
+  "source_size": 52,
+  "target_size": 52
+ },
+ "vibrator_run": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6d3d30",
+  "target_entry": "0xc6d5228",
+  "source_size": 596,
+  "target_size": 596
+ },
+ "watchface_manager_delete_watchface": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc6c4a18",
+  "target_entry": "0xc6c5f10",
+  "source_size": 32,
+  "target_size": 32
+ },
+ "watchface_reset_watchface": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc5f1c24",
+  "target_entry": "0xc5f2a64",
+  "source_size": 66,
+  "target_size": 66
+ },
+ "write": {
+  "verdict": "IDENTICAL",
+  "similarity": 1.0,
+  "source_entry": "0xc33dc16",
+  "target_entry": "0xc33dc4e",
+  "source_size": 24,
+  "target_size": 24
+ }
+}

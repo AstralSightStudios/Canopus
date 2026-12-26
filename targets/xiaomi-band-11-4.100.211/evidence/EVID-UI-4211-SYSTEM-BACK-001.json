@@ -1,0 +1,22 @@
+{
+    "schema": 1,
+    "evidence_id": "EVID-UI-4211-SYSTEM-BACK-001",
+    "target_id": "xiaomi-band-11-4.100.211",
+    "status": "STATIC_RECOVERED",
+    "approval_state": "PENDING",
+    "device": "not_probed",
+    "observations": [
+        "System-back handler located in the .211 AP by the string reference 'page handles back pressed by itself': function interval [0xc69fa64, 0xc69fdde) in IDA space (890 bytes, raw VA 0xc5dfa64 = IDA - 0xC0000), interval sha256 a1bc3a21d1d844bf43373e82708f2962ec43fdc79dfae9b5e44b5e885bf3036d. The .188 handler found the same way is [0xc6a0474, 0xc6a07ee), also 890 bytes.",
+        "Callback contract preserved at the same offsets as .188: descriptor+0x68 function pointer (0xc69fad6 LDR R3,[R0,#0x68], .188 0xc6a04e6, both +0x72 from the handler start).",
+        "Completed-back phase identical to .188/.179/.155: 0xc69faf4 LDRH R3,[R4,#0xC]; 0xc69faf6 CMP R3,#0x48 (.188 0xc6a0504/0xc6a0506, both +0x90/+0x92). module_page_back_completed_phase() needs no change for .211; only the target-id disjunction must include it."
+    ],
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "handler_interval": {
+        "start_va": "0xc69fa64",
+        "end_va": "0xc69fdde",
+        "raw_start_va": "0xc5dfa64",
+        "source_188_va": "0xc6a0474",
+        "sha256": "a1bc3a21d1d844bf43373e82708f2962ec43fdc79dfae9b5e44b5e885bf3036d",
+        "completed_back_phase": 72
+    }
+}

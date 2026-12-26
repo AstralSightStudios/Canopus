@@ -47,6 +47,10 @@ if present then
     log("boot: /dev/canopus already present")
 else
     -- @CANOPUS_BOOT_LOAD@
+    local staged_id = read_all("/data/canopus/staged_supervisor.id", "rb")
+    if type(staged_id) == "string" and #staged_id > 0 then
+        write_all("/data/canopus/loaded_supervisor.id", staged_id)
+    end
 end
 
 local CMD_START_BOOT = 25

@@ -1,0 +1,3041 @@
+{
+ "source_target": "xiaomi-band-11-4.100.188",
+ "target_id": "xiaomi-band-11-4.100.211",
+ "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+ "unique_full_body_seeds": 26629,
+ "symbols": [
+  {
+   "name": "app_install",
+   "kind": "function",
+   "source_address": "0xc6b01e0",
+   "target_address": "0xc6b8358",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "app_launcher_add",
+   "kind": "function",
+   "source_address": "0xc54929c",
+   "target_address": "0xc548d08",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "app_launcher_data_init",
+   "kind": "function",
+   "source_address": "0xc344148",
+   "target_address": "0xc34414c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "app_launcher_del",
+   "kind": "function",
+   "source_address": "0xc575e28",
+   "target_address": "0xc57c914",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "app_lookup",
+   "kind": "function",
+   "source_address": "0xc6b1910",
+   "target_address": "0xc6ad2a0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "app_lookup_package",
+   "kind": "function",
+   "source_address": "0xc6b0bd4",
+   "target_address": "0xc6ae274",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 25/25 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_get_instance",
+   "kind": "function",
+   "source_address": "0xc571fa4",
+   "target_address": "0xc57ac74",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_get_scan_mode",
+   "kind": "function",
+   "source_address": "0xc66fb0c",
+   "target_address": "0xc675574",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_get_state",
+   "kind": "function",
+   "source_address": "0xc46ad8c",
+   "target_address": "0xc46ae0c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_register",
+   "kind": "function",
+   "source_address": "0xc46acce",
+   "target_address": "0xc46ad4e",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_register_a2dp_callbacks",
+   "kind": "function",
+   "source_address": "0xc8b2564",
+   "target_address": "0xc8babbc",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_register_hfp_ag_callbacks",
+   "kind": "function",
+   "source_address": "0xc8b2340",
+   "target_address": "0xc8ba998",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_unregister",
+   "kind": "function",
+   "source_address": "0xc46ad38",
+   "target_address": "0xc46adb8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_get_pairing_state",
+   "kind": "function",
+   "source_address": "0xc43f48c",
+   "target_address": "0xc43f022",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_l2cap_connect",
+   "kind": "function",
+   "source_address": "0xc870630",
+   "target_address": "0xc8800f0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "bt_pair_display_reply",
+   "kind": "function",
+   "source_address": "0xc46b33e",
+   "target_address": "0xc46b3be",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_pair_request_reply",
+   "kind": "function",
+   "source_address": "0xc46b304",
+   "target_address": "0xc46b384",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_socket_server_receive",
+   "kind": "function",
+   "source_address": "0xc4b3b5c",
+   "target_address": "0xc4b3c5c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "cache_barrier",
+   "kind": "function",
+   "source_address": "0xc927706",
+   "target_address": "0xc92e49e",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "same instruction offset (+0x12) inside the matching complete 28-byte function body (0xc92e48c, bytes equal to .188 0xc9276f4); bytes equal (interior leaf)"
+  },
+  {
+   "name": "cache_d_clean_all",
+   "kind": "function",
+   "source_address": "0xc9393da",
+   "target_address": "0xc94016a",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "same instruction offset (+0x6) inside the matching complete 20-byte function body (0xc940164, bytes equal to .188 0xc9393d4); bytes equal (interior leaf)"
+  },
+  {
+   "name": "cache_i_clean_invalidate_all",
+   "kind": "function",
+   "source_address": "0xc0c181e",
+   "target_address": "0xc0c181e",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "same instruction offset (+0x1e) inside the matching complete 34-byte function body (0xc0c1800, bytes equal to .188 0xc0c1800); bytes equal (interior leaf)"
+  },
+  {
+   "name": "calendar_icon_generate",
+   "kind": "function",
+   "source_address": "0xc549eec",
+   "target_address": "0xc549958",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_icon_publish",
+   "kind": "function",
+   "source_address": "0xc549e18",
+   "target_address": "0xc549884",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "clock_gettime",
+   "kind": "function",
+   "source_address": "0xc34d58c",
+   "target_address": "0xc34d58c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "close",
+   "kind": "function",
+   "source_address": "0xc33822c",
+   "target_address": "0xc3382c8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 63/63 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "closedir",
+   "kind": "function",
+   "source_address": "0xc34cd40",
+   "target_address": "0xc34cd40",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "controller_crash_dump",
+   "kind": "function",
+   "source_address": "0xc935548",
+   "target_address": "0xc93c2d8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "core_bt_pair_request_callback",
+   "kind": "function",
+   "source_address": "0xc4f5654",
+   "target_address": "0xc4f4204",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "driver_close_dispatch",
+   "kind": "function",
+   "source_address": "0xc53fe14",
+   "target_address": "0xc53ede4",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "driver_ioctl_dispatch",
+   "kind": "function",
+   "source_address": "0xc7db754",
+   "target_address": "0xc7e0b14",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "errno_location",
+   "kind": "function",
+   "source_address": "0xc349538",
+   "target_address": "0xc349538",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "firmware_log",
+   "kind": "function",
+   "source_address": "0xc36ce3c",
+   "target_address": "0xc36ce3c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "app_flash_erase",
+   "kind": "function",
+   "source_address": "0xc720ec0",
+   "target_address": "0xc721380",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "ROM thunk with identical bytes and the same ROM jump target 0x27A40D as .188 0xc720ec0; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate 0xc720fe8 jumps to a different ROM target and is rejected)"
+  },
+  {
+   "name": "app_flash_flush",
+   "kind": "function",
+   "source_address": "0xc721010",
+   "target_address": "0xc720e68",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "ROM thunk with identical bytes and the same ROM jump target 0x27A3E1 as .188 0xc721010; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate (same) jumps to a different ROM target and is rejected)"
+  },
+  {
+   "name": "app_flash_program",
+   "kind": "function",
+   "source_address": "0xc720ed0",
+   "target_address": "0xc720f50",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "ROM thunk with identical bytes and the same ROM jump target 0x26EB11 as .188 0xc720ed0; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate (same) jumps to a different ROM target and is rejected)"
+  },
+  {
+   "name": "font_manager_add_path",
+   "kind": "function",
+   "source_address": "0xc492e20",
+   "target_address": "0xc492f20",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_manager_generate_def_path",
+   "kind": "function",
+   "source_address": "0xc49181c",
+   "target_address": "0xc49191c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_manager_remove_path",
+   "kind": "function",
+   "source_address": "0xc90d874",
+   "target_address": "0xc9146f8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "heap_free",
+   "kind": "function",
+   "source_address": "0xc34cd2c",
+   "target_address": "0xc34cd2c",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "instruction-for-instruction equal to .188 0xc34cd2c after masking addresses (decompiler prototype differs only); callers 52/52 known callers hit and callees 1/1 map through mutually unique anchors"
+  },
+  {
+   "name": "heap_mallinfo",
+   "kind": "function",
+   "source_address": "0xc360a10",
+   "target_address": "0xc360b28",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "equal body; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "heap_malloc",
+   "kind": "function",
+   "source_address": "0xc3513e8",
+   "target_address": "0xc3513e8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 52/52 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "heap_zalloc",
+   "kind": "function",
+   "source_address": "0xc484d6c",
+   "target_address": "0xc484e70",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "hfp_ag_connect",
+   "kind": "function",
+   "source_address": "0xc46c718",
+   "target_address": "0xc46c798",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "hfp_ag_disconnect",
+   "kind": "function",
+   "source_address": "0xc532eac",
+   "target_address": "0xc53b83c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "hidden_and_show_app_cb",
+   "kind": "function",
+   "source_address": "0xc5490d0",
+   "target_address": "0xc548b3c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "firmware_build_string",
+   "kind": "string",
+   "source_address": "0xca15a2a",
+   "target_address": "0xca1b00a",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "build.prop build id value 'user-4.100.211-cn-202611301900' (ro.build.id) located with the same mapping as .188 0xca15a2a; unique hit in the .211 image"
+  },
+  {
+   "name": "firmware_version_string",
+   "kind": "string",
+   "source_address": "0xca159b2",
+   "target_address": "0xca1af92",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "build.prop version value '4.100.211' (ro.build.version=4.100.211) located with the same file-offset mapping as .188 0xca159b2; unique hit in the .211 image"
+  },
+  {
+   "name": "insmod",
+   "kind": "function",
+   "source_address": null,
+   "target_address": null,
+   "status": "FORBIDDEN",
+   "state": "NO_ADDRESS",
+   "basis": "source has no address"
+  },
+  {
+   "name": "interconnect_close",
+   "kind": "function",
+   "source_address": "0xc910ed0",
+   "target_address": "0xc917d54",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "interconnect_connect",
+   "kind": "function",
+   "source_address": "0xc3cd884",
+   "target_address": "0xc3cd7dc",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "interconnect_send",
+   "kind": "function",
+   "source_address": "0xc360714",
+   "target_address": "0xc36082c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "ioctl",
+   "kind": "function",
+   "source_address": "0xc341e78",
+   "target_address": "0xc341e7c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "kmem_free",
+   "kind": "function",
+   "source_address": "0xc34ccb8",
+   "target_address": "0xc34ccb8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lseek",
+   "kind": "function",
+   "source_address": "0xc33d550",
+   "target_address": "0xc33fce0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "screen_lua_states",
+   "kind": "data",
+   "source_address": "0x200d2ecc",
+   "target_address": "0x200d3418",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "accessor-mapping derivation: all 5 (function, instruction offset) sites of .188 0x200d2ecc translate through matched functions and reproduce 0x200d3418 uniquely (ratio 1.0, tools/fw-match/map_data.py)"
+  },
+  {
+   "name": "lv_bar_create",
+   "kind": "function",
+   "source_address": "0xc3ae2b0",
+   "target_address": "0xc3aacf8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 15/15 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lv_bar_set_range",
+   "kind": "function",
+   "source_address": "0xc3ae3dc",
+   "target_address": "0xc3ad1f8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_bar_set_value",
+   "kind": "function",
+   "source_address": "0xc3ae370",
+   "target_address": "0xc3ad18c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_cache_drop",
+   "kind": "function",
+   "source_address": "0xc8bfcba",
+   "target_address": "0xc8c77c2",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_display_get_horizontal_resolution",
+   "kind": "function",
+   "source_address": "0xc380e08",
+   "target_address": "0xc383118",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_event_get_code",
+   "kind": "function",
+   "source_address": "0xc0f7770",
+   "target_address": "0xc0f7770",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 14/14 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lv_event_get_user_data",
+   "kind": "function",
+   "source_address": "0xc721410",
+   "target_address": "0xc721220",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 63/63 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lv_image_cache_drop",
+   "kind": "function",
+   "source_address": "0xc3a4570",
+   "target_address": "0xc3a8034",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_image_create",
+   "kind": "function",
+   "source_address": "0xc3aec8c",
+   "target_address": "0xc3b2f48",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 62/63 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lv_image_decoder_get_info",
+   "kind": "function",
+   "source_address": "0xc38ee2c",
+   "target_address": "0xc3859f0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_image_set_src",
+   "kind": "function",
+   "source_address": "0xc3b342c",
+   "target_address": "0xc3b486c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "_lv_inv_area",
+   "kind": "function",
+   "source_address": "0xc382bb0",
+   "target_address": "0xc387954",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_add_event_cb",
+   "kind": "function",
+   "source_address": "0xc380470",
+   "target_address": "0xc382228",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_align_to",
+   "kind": "function",
+   "source_address": "0xc3880f4",
+   "target_address": "0xc38c76c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_clear_flag",
+   "kind": "function",
+   "source_address": "0xc3849f0",
+   "target_address": "0xc37a1fc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_get_style_prop",
+   "kind": "function",
+   "source_address": "0xc382da8",
+   "target_address": "0xc387c98",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_move_to_index",
+   "kind": "function",
+   "source_address": "0xc384fc4",
+   "target_address": "0xc389828",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_refresh_style",
+   "kind": "function",
+   "source_address": "0xc385b74",
+   "target_address": "0xc38a3d8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_remove_style_all",
+   "kind": "function",
+   "source_address": "0xc386180",
+   "target_address": "0xc38a874",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_scroll_by",
+   "kind": "function",
+   "source_address": "0xc384b54",
+   "target_address": "0xc3893b8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_scroll_to_x",
+   "kind": "function",
+   "source_address": "0xc385660",
+   "target_address": "0xc389ec4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_scroll_to_y",
+   "kind": "function",
+   "source_address": "0xc385688",
+   "target_address": "0xc389eec",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_hidden",
+   "kind": "function",
+   "source_address": "0xc721130",
+   "target_address": "0xc721338",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "instruction-for-instruction equal to .188 0xc721130 after masking addresses (decompiler prototype differs only); callers 59/59 known callers hit and callees 1/1 map through mutually unique anchors"
+  },
+  {
+   "name": "lv_obj_set_scroll_dir",
+   "kind": "function",
+   "source_address": "0xc380144",
+   "target_address": "0xc381044",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_scroll_snap_x",
+   "kind": "function",
+   "source_address": "0xc380164",
+   "target_address": "0xc381064",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_scroll_snap_y",
+   "kind": "function",
+   "source_address": "0xc380180",
+   "target_address": "0xc381080",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_scrollbar_mode",
+   "kind": "function",
+   "source_address": "0xc384aae",
+   "target_address": "0xc389312",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_style_bg_opa",
+   "kind": "function",
+   "source_address": "0xc6cd3e4",
+   "target_address": "0xc6d2c64",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_style_pad_bottom",
+   "kind": "function",
+   "source_address": "0xc3885b2",
+   "target_address": "0xc38cc2a",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_style_pad_top",
+   "kind": "function",
+   "source_address": "0xc38859c",
+   "target_address": "0xc38cc14",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_width",
+   "kind": "function",
+   "source_address": "0xc388472",
+   "target_address": "0xc38caea",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_tree_walk",
+   "kind": "function",
+   "source_address": "0xc380d74",
+   "target_address": "0xc382ff8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_timer_create",
+   "kind": "function",
+   "source_address": "0xc3ac7b8",
+   "target_address": "0xc3a9f0c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_timer_del",
+   "kind": "function",
+   "source_address": "0xc3ac908",
+   "target_address": "0xc3aa324",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "same two callees as .188 0xc3ac908 in the same order (list remove, then item free); the 'deleted' flag store is addressed through the returned list pointer instead of the global (same object); 56 of 58 known callers hit; no device use of the flag is claimed"
+  },
+  {
+   "name": "lvgl_posix_open",
+   "kind": "function",
+   "source_address": "0xc3a6db8",
+   "target_address": "0xc3a2504",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_content_pad_bottom",
+   "kind": "function",
+   "source_address": "0xc3885b2",
+   "target_address": "0xc38cc2a",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_label_create",
+   "kind": "function",
+   "source_address": "0xc3abce4",
+   "target_address": "0xc3b112c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 54/60 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lvx_label_set_long_mode",
+   "kind": "function",
+   "source_address": "0xc3b4764",
+   "target_address": "0xc3b5a44",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_label_set_text",
+   "kind": "function",
+   "source_address": "0xc3b4150",
+   "target_address": "0xc3b556c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_list_item_add_content",
+   "kind": "function",
+   "source_address": "0xc5110a0",
+   "target_address": "0xc5105d8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_list_item_create",
+   "kind": "function",
+   "source_address": "0xc510ab4",
+   "target_address": "0xc50ffec",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_list_item_update",
+   "kind": "function",
+   "source_address": "0xc51022c",
+   "target_address": "0xc50f764",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_list_row_create",
+   "kind": "function",
+   "source_address": "0xc791030",
+   "target_address": "0xc7965d8",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "equal body; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "lvx_list_row_trailing",
+   "kind": "function",
+   "source_address": "0xc3a1174",
+   "target_address": "0xc3a6a36",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "identical pseudocode; table context 1/2 mapped neighbouring pointers of the .188 slot 0xc379468 reproduce at .211 0xc379700, whose slot holds 0xc3a6a37"
+  },
+  {
+   "name": "lvx_msgbox_create",
+   "kind": "function",
+   "source_address": "0xc51138c",
+   "target_address": "0xc5108c4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 22/22 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lvx_msgbox_set_content",
+   "kind": "function",
+   "source_address": "0xc5103a4",
+   "target_address": "0xc50f8dc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_notification_insert_message",
+   "kind": "function",
+   "source_address": "0xc8fac80",
+   "target_address": "0xc90218c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 18/18 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lvx_object_align",
+   "kind": "function",
+   "source_address": "0xc3880cc",
+   "target_address": "0xc38c744",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_object_create",
+   "kind": "function",
+   "source_address": "0xc385e58",
+   "target_address": "0xc38310a",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 57/58 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lvx_object_delete",
+   "kind": "function",
+   "source_address": "0xc380c04",
+   "target_address": "0xc382e70",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_object_set_size",
+   "kind": "function",
+   "source_address": "0xc3884ec",
+   "target_address": "0xc38cb64",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 54/59 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lvx_page_content_create",
+   "kind": "function",
+   "source_address": "0xc3abc3c",
+   "target_address": "0xc3a7d64",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "equal body; table context 1/1 mapped neighbouring pointer of the .188 slot 0xc6d0004 reproduces at .211 0xc6d5928, whose slot holds 0xc3a7d65"
+  },
+  {
+   "name": "lvx_page_title_create",
+   "kind": "function",
+   "source_address": "0xc8ac2dc",
+   "target_address": "0xc8ae894",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "same control flow and call sequence as .188 0xc8ac2dc except register allocation; 54/54 known callers and 23/23 known callees map through anchors"
+  },
+  {
+   "name": "lvx_style_apply",
+   "kind": "function",
+   "source_address": "0xc4fd178",
+   "target_address": "0xc4fc68c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "mm_mallinfo",
+   "kind": "function",
+   "source_address": "0xc34f0a0",
+   "target_address": "0xc34f0a0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "mm_memalign",
+   "kind": "function",
+   "source_address": "0xc3507e8",
+   "target_address": "0xc3507e8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "modhandle",
+   "kind": "function",
+   "source_address": "0xc36e464",
+   "target_address": "0xc36e43c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "kmem_heap_slot",
+   "kind": "global",
+   "source_address": "0x200b02a8",
+   "target_address": "0x200b0298",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (6 matched owners)"
+  },
+  {
+   "name": "mpu_region_bitmap",
+   "kind": "global",
+   "source_address": "0x200f4428",
+   "target_address": "0x200f4ff8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (3 matched owners)"
+  },
+  {
+   "name": "umem_heap_descriptor",
+   "kind": "global",
+   "source_address": "0x3c356b40",
+   "target_address": "0x3c356b40",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "heap-start constant passed to the Umem heap initialisation by the boot task 0xc358090 (2796 bytes at the same address in .188 and .211); the DCD literal 0x3c356b40 occurs exactly once in the .211 image, at 0xc358344 inside that boot task, as in .188 and .230. The ensemble's data-object candidate 0x200b9d28 was wrong (a constant has no data owner) and is rejected."
+  },
+  {
+   "name": "umem_heap_slot",
+   "kind": "global",
+   "source_address": "0x200b2670",
+   "target_address": "0x200b2660",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (23 matched owners)"
+  },
+  {
+   "name": "fsync",
+   "kind": "function",
+   "source_address": "0xc33dca6",
+   "target_address": "0xc3404e6",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "mkdir",
+   "kind": "function",
+   "source_address": "0xc33d5a4",
+   "target_address": "0xc33fd34",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "rmdir",
+   "kind": "function",
+   "source_address": "0xc33dabc",
+   "target_address": "0xc34024c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "stat",
+   "kind": "function",
+   "source_address": "0xc33e96c",
+   "target_address": "0xc340308",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "offload_property_apply",
+   "kind": "function",
+   "source_address": "0xc468fb4",
+   "target_address": "0xc469034",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "on_resume_wrapped",
+   "kind": "function",
+   "source_address": "0xc69bb28",
+   "target_address": "0xc69ae84",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "open",
+   "kind": "function",
+   "source_address": "0xc342c94",
+   "target_address": "0xc342c98",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "opendir",
+   "kind": "function",
+   "source_address": "0xc351748",
+   "target_address": "0xc351748",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "page_finish",
+   "kind": "function",
+   "source_address": "0xc69fec0",
+   "target_address": "0xc69f5dc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "page_goto",
+   "kind": "function",
+   "source_address": "0xc8f4dc4",
+   "target_address": "0xc8fc2b4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "page_navigator_open_page",
+   "kind": "function",
+   "source_address": "0xc4efe2c",
+   "target_address": "0xc4eeb24",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "page_stack_get",
+   "kind": "function",
+   "source_address": "0xc69c360",
+   "target_address": "0xc69b6bc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "power_battery_ready",
+   "kind": "function",
+   "source_address": "0xc6b1cfc",
+   "target_address": "0xc6b0fc0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "power_battery_snapshot",
+   "kind": "function",
+   "source_address": "0xc6b1d18",
+   "target_address": "0xc6b0fdc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 9/9 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "wakelock_acquire",
+   "kind": "function",
+   "source_address": "0xc6b1b9c",
+   "target_address": "0xc6b0e60",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "wakelock_create",
+   "kind": "function",
+   "source_address": "0xc6b2f3c",
+   "target_address": "0xc6b3318",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "wakelock_release",
+   "kind": "function",
+   "source_address": "0xc6b1bc8",
+   "target_address": "0xc6b0e8c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "app_watchface_take_snapshot",
+   "kind": "function",
+   "source_address": "0xc5f68ec",
+   "target_address": "0xc5f5740",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "hal_cache_invalidate_rom_thunk",
+   "kind": "function",
+   "source_address": "0xc720f80",
+   "target_address": "0xc720ef0",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "ROM thunk with identical bytes and the same ROM jump target 0x275815 as .188 0xc720f80; the DCD literal is unique across the whole .211 image (the ensemble's pseudocode-only candidate (same) jumps to a different ROM target and is rejected)"
+  },
+  {
+   "name": "hal_cache_sync",
+   "kind": "function",
+   "source_address": "0xc9393d4",
+   "target_address": "0xc940164",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_display_remove_event_cb_with_user_data",
+   "kind": "function",
+   "source_address": "0xc3810d0",
+   "target_address": "0xc3833e0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_event_add",
+   "kind": "function",
+   "source_address": "0xc3a4c44",
+   "target_address": "0xc3a853c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "vg_lite_finish",
+   "kind": "function",
+   "source_address": "0xc929370",
+   "target_address": "0xc930108",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_update_layout",
+   "kind": "function",
+   "source_address": "0xc385564",
+   "target_address": "0xc389dc8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "background_object_event_add",
+   "kind": "function",
+   "source_address": "0xc380470",
+   "target_address": "0xc382228",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_remove_event_cb",
+   "kind": "function",
+   "source_address": "0xc3804b6",
+   "target_address": "0xc38226e",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_draw_rect",
+   "kind": "function",
+   "source_address": "0xc38ee5c",
+   "target_address": "0xc385a20",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "instruction stream equal to .188 0xc38ee5c except register allocation (r8/r11 versus r2); 26/26 known callers and 11/11 known callees map through anchors"
+  },
+  {
+   "name": "lv_draw_rect_dsc_init",
+   "kind": "function",
+   "source_address": "0xc38ea1c",
+   "target_address": "0xc384dbc",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "same set of field stores as .188 0xc38ea1c in a different order (register allocation); 29/29 known callers map through anchors"
+  },
+  {
+   "name": "lv_obj_area_is_visible",
+   "kind": "function",
+   "source_address": "0xc384804",
+   "target_address": "0xc389168",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "ble_advertising_start",
+   "kind": "function",
+   "source_address": "0xc46bee0",
+   "target_address": "0xc46bf60",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "ble_advertising_stop",
+   "kind": "function",
+   "source_address": "0xc46bfa4",
+   "target_address": "0xc46c024",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 12/12 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "ble_scan_start",
+   "kind": "function",
+   "source_address": "0xc46bfce",
+   "target_address": "0xc46c04e",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "ble_scan_stop",
+   "kind": "function",
+   "source_address": "0xc46c070",
+   "target_address": "0xc46c0f0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_enable",
+   "kind": "function",
+   "source_address": "0xc90e48a",
+   "target_address": "0xc91530e",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_adapter_set_scan_mode",
+   "kind": "function",
+   "source_address": "0xc785ab8",
+   "target_address": "0xc78ae78",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_alloc",
+   "kind": "function",
+   "source_address": "0xc351724",
+   "target_address": "0xc351724",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 55/55 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "bt_buffer_new",
+   "kind": "function",
+   "source_address": "0xc869768",
+   "target_address": "0xc871658",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_create_bond_private",
+   "kind": "function",
+   "source_address": "0xc342452",
+   "target_address": "0xc342456",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_discovery_start",
+   "kind": "function",
+   "source_address": "0xc46adb2",
+   "target_address": "0xc46ae32",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_discovery_stop",
+   "kind": "function",
+   "source_address": "0xc46adda",
+   "target_address": "0xc46ae5a",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_free",
+   "kind": "function",
+   "source_address": "0xc34cd2c",
+   "target_address": "0xc34cd2c",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "instruction-for-instruction equal to .188 0xc34cd2c after masking addresses (decompiler prototype differs only); callers 52/52 known callers hit and callees 1/1 map through mutually unique anchors"
+  },
+  {
+   "name": "bt_get_bond_state",
+   "kind": "function",
+   "source_address": "0xc46b1c4",
+   "target_address": "0xc46b244",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_l2cap_disconnect",
+   "kind": "function",
+   "source_address": "0xc8706b4",
+   "target_address": "0xc880174",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 7/7 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "bt_l2cap_owner",
+   "kind": "global",
+   "source_address": "0x200be988",
+   "target_address": "0x200be970",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (33 matched owners)"
+  },
+  {
+   "name": "bt_l2cap_submit_cid",
+   "kind": "function",
+   "source_address": "0xc8706dc",
+   "target_address": "0xc88019c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_miwear_ipc_instance",
+   "kind": "global",
+   "source_address": "0x200da530",
+   "target_address": "0x200db0f8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (45 matched owners)"
+  },
+  {
+   "name": "bt_queue_external",
+   "kind": "function",
+   "source_address": "0xc86a474",
+   "target_address": "0xc87234c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_queue_free",
+   "kind": "function",
+   "source_address": "0xc8681b8",
+   "target_address": "0xc86d5dc",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "instruction-for-instruction equal to .188 0xc8681b8 after masking addresses (decompiler prototype differs only); callers (none, table-invoked) and callees 1/1 map through mutually unique anchors"
+  },
+  {
+   "name": "bt_remove_bond_private",
+   "kind": "function",
+   "source_address": "0xc3d5d18",
+   "target_address": "0xc3d5c48",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_shared_adapter",
+   "kind": "global",
+   "source_address": "0x200c33b0",
+   "target_address": "0x200c3110",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (12 matched owners)"
+  },
+  {
+   "name": "bt_socket_client_sendrecv",
+   "kind": "function",
+   "source_address": "0xc46ab58",
+   "target_address": "0xc46abd8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_timer_add",
+   "kind": "function",
+   "source_address": "0xc8d0980",
+   "target_address": "0xc8d7064",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_timer_cancel",
+   "kind": "function",
+   "source_address": "0xc8699a8",
+   "target_address": "0xc871798",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "bt_timer_cancel_owned",
+   "kind": "function",
+   "source_address": "0xc8699f0",
+   "target_address": "0xc8717e0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_draw_buf_invalidate",
+   "kind": "function",
+   "source_address": "0xc8c0350",
+   "target_address": "0xc8c7e58",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_font_create",
+   "kind": "function",
+   "source_address": "0xc4959f0",
+   "target_address": "0xc495af0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_font_destroy",
+   "kind": "function",
+   "source_address": "0xc492ecc",
+   "target_address": "0xc492fcc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_font_resolve",
+   "kind": "function",
+   "source_address": "0xc505bf0",
+   "target_address": "0xc5042b0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_localtime",
+   "kind": "function",
+   "source_address": "0xc34fdfc",
+   "target_address": "0xc34fdfc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_object_delete",
+   "kind": "function",
+   "source_address": "0xc385784",
+   "target_address": "0xc389fe8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_premultiply",
+   "kind": "function",
+   "source_address": "0xc9120b0",
+   "target_address": "0xc918f34",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_realtime",
+   "kind": "function",
+   "source_address": "0xc34d50c",
+   "target_address": "0xc34d50c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_root_style",
+   "kind": "function",
+   "source_address": "0xc4fd088",
+   "target_address": "0xc4fc59c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_snapshot",
+   "kind": "function",
+   "source_address": "0xc6a952c",
+   "target_address": "0xc6aff58",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_snapshot_free",
+   "kind": "function",
+   "source_address": "0xc6a9588",
+   "target_address": "0xc6affb4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 35/35 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "calendar_text_align",
+   "kind": "function",
+   "source_address": "0xc38882a",
+   "target_address": "0xc38ceb8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_text_color",
+   "kind": "function",
+   "source_address": "0xc3887c8",
+   "target_address": "0xc38ce56",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_text_font",
+   "kind": "function",
+   "source_address": "0xc3887fe",
+   "target_address": "0xc38ce8c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "calendar_weekday",
+   "kind": "function",
+   "source_address": "0xc547c8c",
+   "target_address": "0xc5469d4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "feature_manager_post_task",
+   "kind": "function",
+   "source_address": "0xc492610",
+   "target_address": "0xc492710",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "feature_register_feature",
+   "kind": "function",
+   "source_address": "0xc49686c",
+   "target_address": "0xc49696c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "file_close",
+   "kind": "function",
+   "source_address": "0xc340a64",
+   "target_address": "0xc340a68",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "file_dup3",
+   "kind": "function",
+   "source_address": "0xc341cba",
+   "target_address": "0xc341cbe",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "file_write",
+   "kind": "function",
+   "source_address": "0xc33cc4c",
+   "target_address": "0xc33ccbc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 5/5 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "files_getfilep",
+   "kind": "function",
+   "source_address": "0xc332c42",
+   "target_address": "0xc332c42",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_cache_acquire",
+   "kind": "function",
+   "source_address": "0xc3a4548",
+   "target_address": "0xc3a801a",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_cache_acquire_or_create",
+   "kind": "function",
+   "source_address": "0xc3a879c",
+   "target_address": "0xc3ab518",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_cache_release",
+   "kind": "function",
+   "source_address": "0xc8c079c",
+   "target_address": "0xc8c8290",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_count_cache_class",
+   "kind": "data",
+   "source_address": null,
+   "target_address": null,
+   "status": "CANDIDATE",
+   "state": "NO_ADDRESS",
+   "basis": "source has no address"
+  },
+  {
+   "name": "font_reload_count_cache_init",
+   "kind": "function",
+   "source_address": "0xc3aaa3c",
+   "target_address": "0xc3ad310",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_display_list",
+   "kind": "global",
+   "source_address": "0x200bd2e0",
+   "target_address": "0x200bd2d0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (4 matched owners)"
+  },
+  {
+   "name": "font_reload_draw_unit_slot",
+   "kind": "global",
+   "source_address": "0x200bd408",
+   "target_address": "0x200bd3f8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (5 matched owners)"
+  },
+  {
+   "name": "font_reload_drop_face_id",
+   "kind": "function",
+   "source_address": "0xc39af0c",
+   "target_address": "0xc39f454",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_face_compare",
+   "kind": "function",
+   "source_address": "0xc397110",
+   "target_address": "0xc39cb90",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_face_create",
+   "kind": "function",
+   "source_address": "0xc397140",
+   "target_address": "0xc39cc18",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_face_destroy",
+   "kind": "function",
+   "source_address": "0xc3974b0",
+   "target_address": "0xc39cf88",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_freetype_context_slot",
+   "kind": "global",
+   "source_address": "0x200bd4dc",
+   "target_address": "0x200bd4cc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (7 matched owners)"
+  },
+  {
+   "name": "font_reload_ft_mul_fix",
+   "kind": "function",
+   "source_address": "0xc426a50",
+   "target_address": "0xc424bec",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_ft_set_pixel_size",
+   "kind": "function",
+   "source_address": "0xc8bfa70",
+   "target_address": "0xc8c7578",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_glyph_metrics",
+   "kind": "function",
+   "source_address": "0xc3974e8",
+   "target_address": "0xc39cff4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_glyph_pending_release",
+   "kind": "function",
+   "source_address": "0xc39a64a",
+   "target_address": "0xc38f98c",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "class-table context: all 12 mapped neighbouring function pointers of the .188 table slot (0xc3aa8f4) reproduce in the .211 table at 0xc3addf0, whose slot holds 0xc38f98d; the ensemble's top candidate 0xc3492c4 is rejected (one of many identical trivial bodies)"
+  },
+  {
+   "name": "font_reload_gradient_pending_release",
+   "kind": "function",
+   "source_address": "0xc396544",
+   "target_address": "0xc38fa2e",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "class-table context: 3/3 mapped neighbouring function pointers of the .188 slot 0xc3aa8d8 reproduce at .211 0xc3addd4, whose slot holds 0xc38fa2f"
+  },
+  {
+   "name": "font_reload_image_pending_release",
+   "kind": "function",
+   "source_address": "0xc39656c",
+   "target_address": "0xc39b5f4",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "class-table context: 5/5 mapped neighbouring function pointers of the .188 slot 0xc3aa8cc reproduce at .211 0xc3addc8, whose slot holds 0xc39b5f5"
+  },
+  {
+   "name": "font_reload_list_remove",
+   "kind": "function",
+   "source_address": "0xc3a53c4",
+   "target_address": "0xc3a89cc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_lv_free",
+   "kind": "function",
+   "source_address": "0xc3ac8f0",
+   "target_address": "0xc3aa024",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_lv_initialized",
+   "kind": "global",
+   "source_address": "0x200bd2dc",
+   "target_address": "0x200bd2cc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (2 matched owners)"
+  },
+  {
+   "name": "font_reload_lv_malloc",
+   "kind": "function",
+   "source_address": "0xc3ac8b8",
+   "target_address": "0xc3a7ffc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 60/60 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "font_reload_metrics_compare",
+   "kind": "function",
+   "source_address": "0xc395fde",
+   "target_address": "0xc39ad12",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_metrics_create",
+   "kind": "function",
+   "source_address": "0xc3976f8",
+   "target_address": "0xc39d28c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_metrics_destroy",
+   "kind": "function",
+   "source_address": "0xc326d78",
+   "target_address": "0xc326e0e",
+   "status": "CANDIDATE",
+   "state": "REVIEW",
+   "basis": "identical pseudocode but no caller or positional support"
+  },
+  {
+   "name": "font_reload_outline_acquire",
+   "kind": "function",
+   "source_address": "0xc3a87fc",
+   "target_address": "0xc39d204",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_outline_compare",
+   "kind": "function",
+   "source_address": "0xc3a087c",
+   "target_address": "0xc39ad44",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_outline_create",
+   "kind": "function",
+   "source_address": "0xc3a97ac",
+   "target_address": "0xc3a5d80",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_outline_destroy",
+   "kind": "function",
+   "source_address": "0xc3a16c4",
+   "target_address": "0xc39d530",
+   "status": "CANDIDATE",
+   "state": "MANUAL",
+   "basis": "class-table context: 3/4 mapped neighbouring function pointers of the .188 slot 0xca3a65c reproduce at .211 0xca4159c, whose slot holds 0xc39d531"
+  },
+  {
+   "name": "font_reload_outline_event",
+   "kind": "function",
+   "source_address": "0xc398cb8",
+   "target_address": "0xc39174c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_outline_release",
+   "kind": "function",
+   "source_address": "0xc3a16dc",
+   "target_address": "0xc39cfd8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_size_cache_class",
+   "kind": "data",
+   "source_address": null,
+   "target_address": null,
+   "status": "CANDIDATE",
+   "state": "NO_ADDRESS",
+   "basis": "source has no address"
+  },
+  {
+   "name": "font_reload_style_refresh_enabled",
+   "kind": "global",
+   "source_address": "0x200bd300",
+   "target_address": "0x200bd2f0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (11 matched owners)"
+  },
+  {
+   "name": "font_reload_sw_dispatch",
+   "kind": "function",
+   "source_address": "0xc3951f4",
+   "target_address": "0xc396e18",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_uikit_slot",
+   "kind": "global",
+   "source_address": "0x200bd2d8",
+   "target_address": "0x200bd2c8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (190 matched owners)"
+  },
+  {
+   "name": "font_reload_vector_cache_slot",
+   "kind": "global",
+   "source_address": "0x200d24d0",
+   "target_address": "0x200d30e8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (5 matched owners)"
+  },
+  {
+   "name": "font_reload_vector_compare",
+   "kind": "function",
+   "source_address": "0xc6a4858",
+   "target_address": "0xc6acef0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_vector_destroy",
+   "kind": "function",
+   "source_address": "0xc6a5a8c",
+   "target_address": "0xc6ade90",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_vector_draw_unit_slot",
+   "kind": "global",
+   "source_address": "0x200d24cc",
+   "target_address": "0x200d30e4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (2 matched owners)"
+  },
+  {
+   "name": "font_reload_vector_drop",
+   "kind": "function",
+   "source_address": "0xc6a5abc",
+   "target_address": "0xc6adec0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "font_reload_vector_label_class",
+   "kind": "data",
+   "source_address": null,
+   "target_address": null,
+   "status": "CANDIDATE",
+   "state": "NO_ADDRESS",
+   "basis": "source has no address"
+  },
+  {
+   "name": "font_reload_vg_dispatch",
+   "kind": "function",
+   "source_address": "0xc391d34",
+   "target_address": "0xc399680",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "fs_getfilep",
+   "kind": "function",
+   "source_address": "0xc332d30",
+   "target_address": "0xc332d30",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "fs_putfilep",
+   "kind": "function",
+   "source_address": "0xc334a38",
+   "target_address": "0xc334a88",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "gap_host_receive_slot",
+   "kind": "global",
+   "source_address": "0x200bdb78",
+   "target_address": "0x200bdb60",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (1 matched owners)"
+  },
+  {
+   "name": "gap_host_stock_receive",
+   "kind": "function",
+   "source_address": "0xc86a548",
+   "target_address": "0xc872420",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "image_snapshot_release",
+   "kind": "function",
+   "source_address": "0xc8fc06c",
+   "target_address": "0xc903710",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2_owner_timer_init",
+   "kind": "function",
+   "source_address": "0xc3f12c4",
+   "target_address": "0xc3f121c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2_owner_timer_start",
+   "kind": "function",
+   "source_address": "0xc3f13fe",
+   "target_address": "0xc3f1356",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_accept_handler",
+   "kind": "function",
+   "source_address": "0xc872bcc",
+   "target_address": "0xc879e74",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_connect_handler",
+   "kind": "function",
+   "source_address": "0xc87215c",
+   "target_address": "0xc879404",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_credit_queue_flush",
+   "kind": "function",
+   "source_address": "0xc8695fe",
+   "target_address": "0xc87ed80",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_disconnect_channel",
+   "kind": "function",
+   "source_address": "0xc87296c",
+   "target_address": "0xc879c14",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_disconnect_handler",
+   "kind": "function",
+   "source_address": "0xc8729dc",
+   "target_address": "0xc879c84",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_find_channel",
+   "kind": "function",
+   "source_address": "0xc86ebd0",
+   "target_address": "0xc876c84",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_find_le_psm",
+   "kind": "function",
+   "source_address": "0xc86773c",
+   "target_address": "0xc86cf74",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_queue_push",
+   "kind": "function",
+   "source_address": "0xc8692b2",
+   "target_address": "0xc8712de",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_register_psm_handler",
+   "kind": "function",
+   "source_address": "0xc86935c",
+   "target_address": "0xc871388",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "l2cap_send_handler",
+   "kind": "function",
+   "source_address": "0xc86fe14",
+   "target_address": "0xc87f198",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "same control flow and callees as .188 0xc86fe14 (516 vs 514 bytes: one extra register move, an int-to-pointer cast and a dropped 16-bit truncation in the decompiler output only); 13/13 known callees and the only caller map through anchors"
+  },
+  {
+   "name": "l2cap_unregister_psm_handler",
+   "kind": "function",
+   "source_address": "0xc872a68",
+   "target_address": "0xc879d10",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_draw_buf_create_ex",
+   "kind": "function",
+   "source_address": "0xc381a3c",
+   "target_address": "0xc383a30",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_set_local_style_prop",
+   "kind": "function",
+   "source_address": "0xc387bf8",
+   "target_address": "0xc38c270",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "miwear_session_crypto_ctr",
+   "kind": "function",
+   "source_address": "0xc995c70",
+   "target_address": "0xc99ca00",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "miwear_session_lookup",
+   "kind": "function",
+   "source_address": "0xc999634",
+   "target_address": "0xc9a03c4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "miwear_transport_l2_rx",
+   "kind": "function",
+   "source_address": "0xc99873c",
+   "target_address": "0xc99f4cc",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "miwear_transport_send",
+   "kind": "function",
+   "source_address": "0xc998a9c",
+   "target_address": "0xc99f82c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "native_font_create",
+   "kind": "function",
+   "source_address": "0xc494cc0",
+   "target_address": "0xc494dc0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "native_font_release",
+   "kind": "function",
+   "source_address": "0xc920558",
+   "target_address": "0xc9272f0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "native_font_wait",
+   "kind": "function",
+   "source_address": "0xc39a428",
+   "target_address": "0xc3936ec",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "nxsched_foreach",
+   "kind": "function",
+   "source_address": "0xc355564",
+   "target_address": "0xc355564",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "pipe_file_operations",
+   "kind": "global",
+   "source_address": "0x2caf0be4",
+   "target_address": "0x2cb16484",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (1 matched owners)"
+  },
+  {
+   "name": "qjs_application_vtable",
+   "kind": "global",
+   "source_address": "0x2ca86314",
+   "target_address": "0x2ca8d604",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (2 matched owners)"
+  },
+  {
+   "name": "qjs_call",
+   "kind": "function",
+   "source_address": "0xc3cd490",
+   "target_address": "0xc3cd320",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_define_property_value_str",
+   "kind": "function",
+   "source_address": "0xc3c45d6",
+   "target_address": "0xc3c3388",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_framework_instance",
+   "kind": "global",
+   "source_address": "0x200d89c4",
+   "target_address": "0x200d958c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (8 matched owners)"
+  },
+  {
+   "name": "qjs_framework_vtable",
+   "kind": "global",
+   "source_address": "0x2ca8a6c0",
+   "target_address": "0x2ca919b0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (1 matched owners)"
+  },
+  {
+   "name": "qjs_free_cstring",
+   "kind": "function",
+   "source_address": "0xc3b95d2",
+   "target_address": "0xc3bb2dc",
+   "status": "STATIC_RECOVERED",
+   "state": "MANUAL",
+   "basis": "instruction-for-instruction equal to .188 0xc3b95d2 after masking addresses (constant rendering differs only); callers 58/58 known callers hit and callees 2/2 map through mutually unique anchors"
+  },
+  {
+   "name": "qjs_free_value",
+   "kind": "function",
+   "source_address": "0xc3b8d1c",
+   "target_address": "0xc3b3f52",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 59/60 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "qjs_get_array_buffer",
+   "kind": "function",
+   "source_address": "0xc3e892c",
+   "target_address": "0xc3e8884",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_get_exception",
+   "kind": "function",
+   "source_address": "0xc3b84f6",
+   "target_address": "0xc3bbfb2",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_get_typed_array_buffer",
+   "kind": "function",
+   "source_address": "0xc3e8e1c",
+   "target_address": "0xc3e8d74",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_is_function",
+   "kind": "function",
+   "source_address": "0xc3bfc10",
+   "target_address": "0xc3bc694",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_new_array_buffer_copy",
+   "kind": "function",
+   "source_address": "0xc3e8004",
+   "target_address": "0xc3e7f5c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_new_c_function2",
+   "kind": "function",
+   "source_address": "0xc3ba4b0",
+   "target_address": "0xc3c2380",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_new_object",
+   "kind": "function",
+   "source_address": "0xc3ba40c",
+   "target_address": "0xc3bdbf0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_new_string_len",
+   "kind": "function",
+   "source_address": "0xc3b75a0",
+   "target_address": "0xc3c0308",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "qjs_to_cstring_len2",
+   "kind": "function",
+   "source_address": "0xc3b941c",
+   "target_address": "0xc3be774",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sdp_builder_create",
+   "kind": "function",
+   "source_address": "0xc884c34",
+   "target_address": "0xc88b4f8",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sdp_commit",
+   "kind": "function",
+   "source_address": "0xc8799a0",
+   "target_address": "0xc88039c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sdp_set_raw_attribute",
+   "kind": "function",
+   "source_address": "0xc879836",
+   "target_address": "0xc880210",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sdp_unregister",
+   "kind": "function",
+   "source_address": "0xc879ab4",
+   "target_address": "0xc8804b0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "style_misans_medium_24",
+   "kind": "global",
+   "source_address": "0x200c17d0",
+   "target_address": "0x200c1530",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (303 matched owners)"
+  },
+  {
+   "name": "style_misans_medium_28",
+   "kind": "global",
+   "source_address": "0x200c17dc",
+   "target_address": "0x200c153c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (549 matched owners)"
+  },
+  {
+   "name": "uv_async_init",
+   "kind": "function",
+   "source_address": "0xc3f4f84",
+   "target_address": "0xc3f4edc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "uv_close",
+   "kind": "function",
+   "source_address": "0xc3eb074",
+   "target_address": "0xc3eafcc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "uv_loop_key",
+   "kind": "global",
+   "source_address": "0x200bd534",
+   "target_address": "0x200bd524",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (2 matched owners)"
+  },
+  {
+   "name": "uv_mutex_init",
+   "kind": "function",
+   "source_address": "0xc3f54f4",
+   "target_address": "0xc3f544c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "uv_mutex_lock",
+   "kind": "function",
+   "source_address": "0xc3f5588",
+   "target_address": "0xc3f54e0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "uv_mutex_unlock",
+   "kind": "function",
+   "source_address": "0xc3f55a4",
+   "target_address": "0xc3f54fc",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "property_get",
+   "kind": "function",
+   "source_address": "0xc4b020c",
+   "target_address": "0xc4b0258",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "property_get_int32",
+   "kind": "function",
+   "source_address": "0xc4b0310",
+   "target_address": "0xc4b035c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "protobuf_set_ordered_app_list",
+   "kind": "function",
+   "source_address": "0xc54e518",
+   "target_address": "0xc54d3e8",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "pthread_create_internal",
+   "kind": "function",
+   "source_address": "0xc9250f8",
+   "target_address": "0xc92be90",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "quickapp_register_app",
+   "kind": "function",
+   "source_address": "0xc5250f0",
+   "target_address": "0xc52555c",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "read",
+   "kind": "function",
+   "source_address": "0xc33d7c4",
+   "target_address": "0xc33ff54",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 64/64 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "readdir",
+   "kind": "function",
+   "source_address": "0xc34956a",
+   "target_address": "0xc34956a",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "register_blockdriver",
+   "kind": "function",
+   "source_address": "0xc46cb9a",
+   "target_address": "0xc46cc1a",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "register_driver",
+   "kind": "function",
+   "source_address": "0xc91df14",
+   "target_address": "0xc924cac",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "rename",
+   "kind": "function",
+   "source_address": "0xc33d7dc",
+   "target_address": "0xc33ff6c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "rmmod",
+   "kind": "function",
+   "source_address": "0xc32a690",
+   "target_address": "0xc32a690",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent"
+  },
+  {
+   "name": "screen_session_create",
+   "kind": "function",
+   "source_address": "0xc6d2424",
+   "target_address": "0xc6d7ee0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "screen_session_restore_default",
+   "kind": "function",
+   "source_address": "0xc6d499c",
+   "target_address": "0xc6d9ec8",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "screen_session_set_auto_brightness",
+   "kind": "function",
+   "source_address": "0xc6d3d74",
+   "target_address": "0xc6d7f9c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "screen_session_set_brightness_value",
+   "kind": "function",
+   "source_address": "0xc6d3e04",
+   "target_address": "0xc6d802c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "screen_session_start",
+   "kind": "function",
+   "source_address": "0xc6d4840",
+   "target_address": "0xc6d9d6c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "screen_session_stop",
+   "kind": "function",
+   "source_address": "0xc6d48c8",
+   "target_address": "0xc6d9df4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "screen_state",
+   "kind": "global",
+   "source_address": "0x200c2c90",
+   "target_address": "0x200c29f0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (60 matched owners)"
+  },
+  {
+   "name": "screen_turn_on",
+   "kind": "function",
+   "source_address": "0xc6d6464",
+   "target_address": "0xc6dbda0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sem_post",
+   "kind": "function",
+   "source_address": "0xc359150",
+   "target_address": "0xc359150",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sem_trywait",
+   "kind": "function",
+   "source_address": "0xc358c40",
+   "target_address": "0xc358c40",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sem_wait",
+   "kind": "function",
+   "source_address": "0xc358ce0",
+   "target_address": "0xc358ce0",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "service_manager_cleanup",
+   "kind": "function",
+   "source_address": "0xc5b9f08",
+   "target_address": "0xc5b8ed4",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "service_manager_get_profile",
+   "kind": "function",
+   "source_address": "0xc54b7b4",
+   "target_address": "0xc54b220",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "service_manager_register",
+   "kind": "function",
+   "source_address": "0xc576564",
+   "target_address": "0xc57d050",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "service_manager_shutdown",
+   "kind": "function",
+   "source_address": "0xc9166f4",
+   "target_address": "0xc91d8c0",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "service_manager_startup",
+   "kind": "function",
+   "source_address": "0xc916754",
+   "target_address": "0xc91d920",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "sport_titlebar_dispatch",
+   "kind": "function",
+   "source_address": "0xc3411b8",
+   "target_address": "0xc3411bc",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "system_get_state",
+   "kind": "function",
+   "source_address": "0xc4fea70",
+   "target_address": "0xc4fea48",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "system_state",
+   "kind": "global",
+   "source_address": "0x200c1f74",
+   "target_address": "0x200c1cd4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "global ownership by access: the same accessor functions reference it (9 matched owners)"
+  },
+  {
+   "name": "system_router_app_wrapper",
+   "kind": "function",
+   "source_address": "0xc45cc42",
+   "target_address": "0xc45c73e",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "system_router_get_pages_wrapper",
+   "kind": "function",
+   "source_address": "0xc8e9010",
+   "target_address": "0xc8f0668",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "thirdparty_submit_message_content",
+   "kind": "function",
+   "source_address": "0xc94b9e0",
+   "target_address": "0xc952770",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_event_get_indev",
+   "kind": "function",
+   "source_address": "0xc3804f4",
+   "target_address": "0xc3822ac",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_indev_get_point",
+   "kind": "function",
+   "source_address": "0xc39a710",
+   "target_address": "0xc39ef10",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lv_obj_get_scroll_y",
+   "kind": "function",
+   "source_address": "0xc3807ae",
+   "target_address": "0xc382566",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "identical pseudocode; 58/58 anchored callers call the target; known callees consistent"
+  },
+  {
+   "name": "lvx_image_set_scale",
+   "kind": "function",
+   "source_address": "0xc3aef2a",
+   "target_address": "0xc3b31e6",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "lvx_object_add_flag",
+   "kind": "function",
+   "source_address": "0xc384964",
+   "target_address": "0xc37a170",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "unlink",
+   "kind": "function",
+   "source_address": "0xc33dc2c",
+   "target_address": "0xc34046c",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "unregister_blockdriver",
+   "kind": "function",
+   "source_address": "0xc7c3e06",
+   "target_address": "0xc7c91c6",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "unregister_driver",
+   "kind": "function",
+   "source_address": "0xc66c7dc",
+   "target_address": "0xc674454",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "vendor_hci_transport_register",
+   "kind": "function",
+   "source_address": "0xc6ce7b8",
+   "target_address": "0xc6d40dc",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "vibrator_cancel",
+   "kind": "function",
+   "source_address": "0xc6db294",
+   "target_address": "0xc6e05d4",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "vibrator_run",
+   "kind": "function",
+   "source_address": "0xc6daf2c",
+   "target_address": "0xc6e0330",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "watchface_manager_delete_watchface",
+   "kind": "function",
+   "source_address": "0xc6cbc68",
+   "target_address": "0xc6d14e4",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "watchface_reset_watchface",
+   "kind": "function",
+   "source_address": "0xc5f7224",
+   "target_address": "0xc5f6078",
+   "status": "CANDIDATE",
+   "state": "ACCEPTED",
+   "basis": "mutually unique full-body anchor; known callees consistent"
+  },
+  {
+   "name": "write",
+   "kind": "function",
+   "source_address": "0xc33dc8e",
+   "target_address": "0xc3404ce",
+   "status": "STATIC_RECOVERED",
+   "state": "ACCEPTED",
+   "basis": "equal body; 62/62 anchored callers call the target; known callees consistent"
+  }
+ ]
+}

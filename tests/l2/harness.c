@@ -15,7 +15,7 @@ static uintptr_t session = 0x20008000u;
 void *test_l2_loop = (void *)0x2000a000u;
 void *test_l2_bt_loop = (void *)0x2000b000u;
 static void (*bootstrap_tick)(void *), (*owner_tick)(void *), (*bt_tick)(void *);
-static uint32_t owner_init_count, bootstrap_deleted, bt_period, bt_starts;
+static uint32_t owner_init_count, bootstrap_deleted, owner_period, bt_period, bt_starts;
 static void *owner_handle, *bt_handle;
 
 #ifdef TEST_L2_PACKET_RX
@@ -76,7 +76,8 @@ int test_l2_owner_start(void *timer, void (*cb)(void *), uint64_t timeout,
                         uint64_t repeat)
 {
     if (timer == owner_handle) {
-        if (timeout != 10u || repeat != 10u) return -1;
+        if (timeout != repeat || (repeat != 2u && repeat != 10u)) return -1;
+        owner_period = (uint32_t)repeat;
         owner_tick = cb;
     } else if (timer == bt_handle) {
         if (timeout != repeat || (repeat != 2u && repeat != 10u)) return -1;
@@ -90,8 +91,8 @@ void test_l2_timer_delete(void *timer)
 {
     if (timer == (void *)0x20009000u) bootstrap_deleted++;
 }
-/* The deep request ring comes from the platform heap. */
-static uint32_t heap_buffer[16u * 160u];
+/* The large rings and TX scratch buffer come from a single platform heap allocation (~41 KiB). */
+static uint32_t heap_buffer[12288u];
 static uint32_t heap_allocs;
 static void *harness_heap_alloc(void *cookie, uint32_t size)
 {
@@ -118,8 +119,12 @@ int32_t canopus_supervisor_handle_l2_packet(struct canopus_supervisor_v1 *sup,
     const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap)
 {
     (void)sup; (void)cap;
-    if (len != 36u || in[0] != 0x32) return -1;
+    if (len < 36u || in[0] != 0x32) return -1;
     dispatched++;
+    /* NO_REPLY flag on CONNECT_SEND suppresses the response. */
+    if (in[16] == CANOPUS_CMD_CONNECT_SEND && (in[24] & CANOPUS_TRANSPORT_V2_FLAG_NO_REPLY) != 0u) {
+        return 0;
+    }
     out[0] = 0x42;
     return 1;
 }
@@ -150,7 +155,7 @@ int exercise(void)
     bootstrap_tick((void *)0x20009000u);
     if (connection[3] == L2_PROBE_RX || owner_init_count != 1u ||
         owner_tick == 0 || bootstrap_deleted != 1u) return 8;
-    if (sup_l2_request_slots(0) != 16u || heap_allocs != 1u) return 11;
+    if (sup_l2_request_slots(0) != 16u || sup_l2_max_payload(0) != 2048u || heap_allocs != 1u) return 11;
     if (canopus_sup_l2_start() != 0 || owner_init_count != 1u) return 9;
     /* Screen-off stops LVGL: only the independent owner timer fires below. */
     #ifdef TEST_L2_PACKET_RX
@@ -207,49 +212,55 @@ int exercise(void)
         frame[1] = 2;
         if (sup_l2_event(0, frame, 2u) != 0) return 74;
         frame[1] = 3;
-        if (sup_l2_event(0, frame, 2u) == 0) return 75; /* two event slots, both taken */
+        if (sup_l2_event(0, frame, 2u) != 0) return 74;
+        frame[1] = 4;
+        if (sup_l2_event(0, frame, 2u) != 0) return 74;
+        frame[1] = 5;
+        if (sup_l2_event(0, frame, 2u) == 0) return 75; /* four event slots, all taken */
         if (sup_l2_event(0, frame, 0u) == 0 || sup_l2_event(0, 0, 2u) == 0) return 76;
-        /* Two responses and two events wait: a response goes first, then they take turns, each
-         * queue in its own order, so an event never waits for the responses to run out. */
-        for (int i = 0; i < 4; i++) bt_tick(bt_handle);
-        if (sent != first + 4u || sent_head[first][0] != 0x42 ||
+        /* Two responses and four events wait: one healthy BT tick drains them in alternating
+         * order (response, event, response, event, event, event) and returns to idle period. */
+        bt_tick(bt_handle);
+        if (sent != first + 6u || bt_period != 10u || sent_head[first][0] != 0x42 ||
             sent_head[first + 1u][0] != 0xe7 || sent_head[first + 1u][1] != 1 ||
             sent_head[first + 2u][0] != 0x42 ||
-            sent_head[first + 3u][0] != 0xe7 || sent_head[first + 3u][1] != 2) return 77;
+            sent_head[first + 3u][0] != 0xe7 || sent_head[first + 3u][1] != 2 ||
+            sent_head[first + 4u][0] != 0xe7 || sent_head[first + 4u][1] != 3 ||
+            sent_head[first + 5u][0] != 0xe7 || sent_head[first + 5u][1] != 4) return 77;
         bt_tick(bt_handle);
-        if (sent != first + 4u) return 78;
+        if (sent != first + 6u) return 78;
         /* An event queued for a session that is gone is dropped, not sent. */
-        frame[1] = 4;
+        frame[1] = 6;
         if (sup_l2_event(0, frame, 2u) != 0) return 79;
         session += 4u;
         bt_tick(bt_handle);
-        if (sent != first + 4u) return 80;
+        if (sent != first + 6u) return 80;
         if (sup_l2_event(0, frame, 2u) != CANOPUS_SVC_ERR_STATE) return 81;
         bt_tick(bt_handle);
         bt_tick(bt_handle);
     }
 
-    /* A burst: the ring's four requests are all served by one owner tick, in order, and the
-     * answers wait on the response queue. A fifth request is not served while that queue is full
-     * (its answer would be lost); it is served after the Bluetooth timer made room. */
+    /* A burst: up to eight requests are served in one owner tick, in order, and the answers
+     * wait on the 8-slot response queue. A ninth waits while that queue is full (its answer
+     * would be lost), and is served once the Bluetooth timer drains the queue. */
     {
         uint32_t before = dispatched, first = sent;
         int i;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < 8; i++) {
             request[0] = 0x32;
             rx(7u, 0x43u, 2u, request, sizeof(request));
         }
         owner_tick(owner_handle);
-        if (dispatched != before + 4u) return 90;
+        if (dispatched != before + 8u) return 90;
         rx(7u, 0x43u, 2u, request, sizeof(request));
         owner_tick(owner_handle);
-        if (dispatched != before + 4u) return 91; /* waits: no room for its answer */
+        if (dispatched != before + 8u) return 91; /* waits: no room for its answer */
         bt_tick(bt_handle);
-        if (sent != first + 1u) return 92;
+        if (sent != first + 8u) return 92;
         owner_tick(owner_handle);
-        if (dispatched != before + 5u) return 93;
-        for (i = 0; i < 5; i++) bt_tick(bt_handle);
-        if (sent != first + 5u) return 94;
+        if (dispatched != before + 9u) return 93;
+        bt_tick(bt_handle);
+        if (sent != first + 9u || bt_period != 10u) return 94;
     }
 
     /* The deep ring: the phone may keep sixteen requests outstanding. A seventeenth finds no
@@ -261,7 +272,7 @@ int exercise(void)
             request[0] = 0x32;
             rx(7u, 0x43u, 2u, request, sizeof(request));
         }
-        for (i = 0; i < 40; i++) {
+        for (i = 0; i < 10; i++) {
             owner_tick(owner_handle);
             bt_tick(bt_handle);
         }
@@ -269,13 +280,14 @@ int exercise(void)
         if (bt_period != 10u) return 96;
     }
     /* A failed event remains at the head with its original bytes; retries each
-     * consume only one BT tick, preserve order, and keep the two slots occupied. */
+     * consume only one BT tick, preserve order, and keep all four slots occupied. */
     {
         uint8_t frame[2] = {0xe7, 0x31};
         uint32_t first = sent, attempts = send_attempts;
-        if (sup_l2_event(0, frame, 2u) != 0) return 100;
-        frame[1]++;
-        if (sup_l2_event(0, frame, 2u) != 0) return 101;
+        for (int i = 0; i < 4; i++) {
+            if (sup_l2_event(0, frame, 2u) != 0) return 100 + i;
+            frame[1]++;
+        }
         send_failure = 1;
         for (int i = 0; i < 3; i++) {
             bt_tick(bt_handle);
@@ -286,13 +298,11 @@ int exercise(void)
         if (sup_l2_event(0, frame, 2u) != CANOPUS_SVC_ERR_BUSY) return 103;
         send_failure = 0;
         bt_tick(bt_handle);
-        if (sent != first + 1u || sent_head[first][0] != 0xe7 ||
-            sent_head[first][1] != 0x31) return 104;
-        bt_tick(bt_handle);
-        if (sent != first + 2u || sent_head[first + 1u][1] != 0x32 ||
+        if (sent != first + 4u || sent_head[first][0] != 0xe7 ||
+            sent_head[first][1] != 0x31 || sent_head[first + 3u][1] != 0x34 ||
             bt_period != 10u) return 105;
         bt_tick(bt_handle);
-        if (sent != first + 2u) return 106;
+        if (sent != first + 4u) return 106;
     }
 
     /* Failed RPC responses exert backpressure without re-executing callbacks.
@@ -300,28 +310,26 @@ int exercise(void)
     {
         uint8_t frame[2] = {0xe7, 0x41};
         uint32_t first = sent, before = dispatched, attempts = send_attempts;
-        for (int i = 0; i < 5; i++) rx(7u, 0x43u, 2u, request, sizeof(request));
+        for (int i = 0; i < 9; i++) rx(7u, 0x43u, 2u, request, sizeof(request));
         owner_tick(owner_handle);
-        if (dispatched != before + 4u) return 110;
+        if (dispatched != before + 8u) return 110;
         if (sup_l2_event(0, frame, 2u) != 0) return 111;
         send_failure = 1;
         bt_tick(bt_handle);
         if (send_attempts != attempts + 1u || sent != first || attempted_head[0] != 0x42) return 112;
         owner_tick(owner_handle);
-        if (dispatched != before + 4u) return 113;
+        if (dispatched != before + 8u) return 113;
         bt_tick(bt_handle);
         if (send_attempts != attempts + 2u || attempted_head[0] != 0xe7 ||
             attempted_head[1] != 0x41) return 114;
         send_failure = 0;
         bt_tick(bt_handle);
-        if (sent != first + 1u || sent_head[first][0] != 0x42) return 115;
+        if (sent != first + 9u || sent_head[first][0] != 0x42 ||
+            sent_head[first + 1u][0] != 0xe7 || sent_head[first + 1u][1] != 0x41) return 115;
         owner_tick(owner_handle);
-        if (dispatched != before + 5u) return 116;
+        if (dispatched != before + 9u) return 116;
         bt_tick(bt_handle);
-        if (sent != first + 2u || sent_head[first + 1u][0] != 0xe7 ||
-            sent_head[first + 1u][1] != 0x41) return 117;
-        for (int i = 0; i < 4; i++) bt_tick(bt_handle);
-        if (sent != first + 6u || bt_period != 10u) return 118;
+        if (sent != first + 10u || bt_period != 10u) return 118;
     }
 
     /* Both queues discard a failed old-session frame after disconnect or

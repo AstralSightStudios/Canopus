@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.230.heap_mallinfo",
+  "target_id": "xiaomi-band-11-4.100.230",
+  "name": "heap_mallinfo",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void *(void *)",
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "provenance": {
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.230 image/IDB compared with xiaomi-band-11-4.100.179: eight-instruction wrapper; disassembly equals the source except the literal slot (0x2ca0d9f8 -> 0x2ca0f008, uniquely derived via accessor mapping) and call target (0xc35ede8 -> 0xc35e358, decompiled bodies semantically identical lazy setlocale initialiser)."
+  },
+  "entry_address": "0xc3608b8",
+  "notes": "eight-instruction wrapper; disassembly equals the source except the literal slot (0x2ca0d9f8 -> 0x2ca0f008, uniquely derived via accessor mapping) and call target (0xc35ede8 -> 0xc35e358, decompiled bodies semantically identical lazy setlocale initialiser). Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. eight-instruction wrapper; disassembly equals the source except the literal slot and call target, which are the matched heap object and callee. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. ensemble search candidate only; no semantic promotion. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending.",
+  "approval_state": "PENDING"
+}

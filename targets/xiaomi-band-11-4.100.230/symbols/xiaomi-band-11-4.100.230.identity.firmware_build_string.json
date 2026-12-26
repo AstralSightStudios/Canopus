@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.230.identity.firmware_build_string",
+  "target_id": "xiaomi-band-11-4.100.230",
+  "name": "firmware_build_string",
+  "kind": "string",
+  "instruction_set": "n/a",
+  "prototype": "const char[]",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.230 image/IDB compared with xiaomi-band-11-4.100.179: build.prop build value 'user-4.100.230-cn-202612072300' located with the same file-offset mapping verified against the .179 record (0xca0a836); unique hit in the .230 image."
+  },
+  "entry_address": "0xca0cbee",
+  "notes": "build.prop build value 'user-4.100.230-cn-202612072300' located with the same file-offset mapping verified against the .179 record (0xca0a836); unique hit in the .230 image. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. exact 4.100.179 identity bytes: LF-terminated build.prop token 'user-4.100.179-cn-202609302100'. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. exact .155 identity bytes and IDB SHA. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending. LF-terminated build.prop token.",
+  "approval_state": "PENDING"
+}

@@ -148,6 +148,12 @@ static uint32_t fake_l2_request_slots(void *cookie)
     return 16u;
 }
 
+static uint32_t fake_l2_max_payload(void *cookie)
+{
+    (void)cookie;
+    return CANOPUS_L2_MAX_PAYLOAD;
+}
+
 static const struct canopus_sup_platform_v1 fake_platform = {
     .target_id = "xiaomi-band-10-pro-3.101.030",
     .register_device = fake_register,
@@ -1926,20 +1932,21 @@ TEST(v2_l2_packet_handle_roundtrip)
     /* 2. Valid CPC2 QUERY_DEVICE over L2 */
     make_v2_request(req_buf, sizeof(req_buf), CANOPUS_CMD_QUERY_DEVICE, 0x4301, 0, 0);
     resp_len = canopus_supervisor_handle_l2_packet(&sup, req_buf, sizeof(req_buf), resp_buf, sizeof(resp_buf));
-    CHECK_EQ(resp_len, (int32_t)(CANOPUS_TRANSPORT_V2_HEADER_SIZE + CANOPUS_QUERY_DEVICE_SIZE));
+    CHECK_EQ(resp_len, (int32_t)(CANOPUS_TRANSPORT_V2_HEADER_SIZE + CANOPUS_QUERY_DEVICE_L2_SIZE));
 
     CHECK(canopus_transport_v2_decode_response(resp_buf, (uint32_t)resp_len, &resp, &opcode, &poff) == 0);
     CHECK_EQ(opcode, (uint32_t)CANOPUS_CMD_QUERY_DEVICE);
     CHECK_EQ(resp.request_id, 0x4301u);
     CHECK_EQ(resp.result_state, (uint32_t)CANOPUS_RESULT_COMPLETED);
-    CHECK_EQ(resp.payload_size, (uint32_t)CANOPUS_QUERY_DEVICE_SIZE);
+    CHECK_EQ(resp.payload_size, (uint32_t)CANOPUS_QUERY_DEVICE_L2_SIZE);
     CHECK_EQ(v2_word(resp_buf, poff), CANOPUS_QUERY_DEVICE_MAGIC);
 
     /* 3. Output buffer too small returns -1 */
     CHECK(canopus_supervisor_handle_l2_packet(&sup, req_buf, sizeof(req_buf), resp_buf, 20) == -1);
 
-    /* 4. The record ends with how many requests the L2 transport holds: the phone keeps that
-     * many in flight. The 84 bytes before it are what older Supervisors send. */
+    /* 4. The record ends with how many requests the L2 transport holds and its max payload:
+     * the phone keeps that many in flight and negotiates chunk/frame sizes accordingly.
+     * The 84 bytes before it are what older Supervisors send. */
     {
         struct canopus_sup_platform_v1 platform = fake_platform;
         platform.l2_request_slots = fake_l2_request_slots;
@@ -1948,7 +1955,30 @@ TEST(v2_l2_packet_handle_roundtrip)
                                                        resp_buf, sizeof(resp_buf));
         CHECK(canopus_transport_v2_decode_response(resp_buf, (uint32_t)resp_len, &resp, &opcode,
                                                    &poff) == 0);
-        CHECK_EQ(resp.payload_size, 88u);
+        CHECK_EQ(resp.payload_size, (uint32_t)CANOPUS_QUERY_DEVICE_L2_SIZE);
+        CHECK_EQ(v2_word(resp_buf, poff + 84u), 16u);
+        CHECK_EQ(v2_word(resp_buf, poff + 88u), 0u);
+
+        platform.l2_max_payload = fake_l2_max_payload;
+        canopus_supervisor_init(&sup, 7, &platform, 0);
+        resp_len = canopus_supervisor_handle_l2_packet(&sup, req_buf, sizeof(req_buf),
+                                                       resp_buf, sizeof(resp_buf));
+        CHECK(canopus_transport_v2_decode_response(resp_buf, (uint32_t)resp_len, &resp, &opcode,
+                                                   &poff) == 0);
+        CHECK_EQ(resp.payload_size, (uint32_t)CANOPUS_QUERY_DEVICE_L2_SIZE);
+        CHECK_EQ(v2_word(resp_buf, poff + 84u), 16u);
+        CHECK_EQ(v2_word(resp_buf, poff + 88u), (uint32_t)CANOPUS_L2_MAX_PAYLOAD);
+
+        /* /dev/canopus keeps the 88-byte record so on-device Lua watchfaces reading
+         * fixed 124-byte replies stay compatible. */
+        CHECK_EQ(canopus_supervisor_device_write(&sup, req_buf, sizeof(req_buf)),
+                 (int32_t)sizeof(req_buf));
+        resp_len = canopus_supervisor_device_read(&sup, resp_buf,
+                                                  CANOPUS_TRANSPORT_V2_HEADER_SIZE + CANOPUS_QUERY_DEVICE_SIZE);
+        CHECK_EQ(resp_len, (int32_t)(CANOPUS_TRANSPORT_V2_HEADER_SIZE + CANOPUS_QUERY_DEVICE_SIZE));
+        CHECK(canopus_transport_v2_decode_response(resp_buf, (uint32_t)resp_len, &resp, &opcode,
+                                                   &poff) == 0);
+        CHECK_EQ(resp.payload_size, (uint32_t)CANOPUS_QUERY_DEVICE_SIZE);
         CHECK_EQ(v2_word(resp_buf, poff + 84u), 16u);
     }
 }

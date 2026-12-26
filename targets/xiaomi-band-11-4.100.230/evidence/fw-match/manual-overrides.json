@@ -1,0 +1,102 @@
+{
+ "cache_barrier": {
+  "entry": "0xc91dea2",
+  "accepted": true,
+  "basis": "same instruction offset (+0x12) inside the matching complete 28-byte function body (0xc91de90, full fingerprint equal to .179 0xc91c9f0); bytes equal (interior leaf)"
+ },
+ "cache_d_clean_all": {
+  "entry": "0xc92fb7a",
+  "accepted": true,
+  "basis": "same instruction offset (+0x6) inside the matching complete 20-byte function body (0xc92fb74, full fingerprint equal to .179 0xc92e6d4); bytes equal (interior leaf)"
+ },
+ "cache_i_clean_invalidate_all": {
+  "entry": "0xc0c181e",
+  "accepted": true,
+  "basis": "same instruction offset (+0x1e) inside the matching complete 34-byte function body at the same address 0xc0c1800 (full fingerprint equal); bytes equal (interior leaf)"
+ },
+ "hal_cache_invalidate_rom_thunk": {
+  "entry": "0xc721158",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x275815 as .179 0xc7211e8; the DCD literal is unique across the whole .230 image"
+ },
+ "app_flash_erase": {
+  "entry": "0xc7210f8",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x27A40D as .179 0xc7212c8; the DCD literal is unique across the whole .230 image"
+ },
+ "app_flash_flush": {
+  "entry": "0xc7211c8",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x27A3E1 as .179 0xc7214a8; the DCD literal is unique across the whole .230 image"
+ },
+ "app_flash_program": {
+  "entry": "0xc721130",
+  "accepted": true,
+  "basis": "ROM thunk with identical bytes and the same ROM jump target 0x27A5D1 as .179 0xc720f20; the DCD literal is unique across the whole .230 image"
+ },
+ "heap_mallinfo": {
+  "entry": "0xc3608b8",
+  "accepted": true,
+  "basis": "eight-instruction wrapper; disassembly equals the source except the literal slot (0x2ca0d9f8 -> 0x2ca0f008, uniquely derived via accessor mapping) and call target (0xc35ede8 -> 0xc35e358, decompiled bodies semantically identical lazy setlocale initialiser)"
+ },
+ "font_reload_metrics_destroy": {
+  "entry": "0xc39fd94",
+  "accepted": true,
+  "basis": "empty function (push {r7, lr}; add r7, sp, #0; pop {r7, pc}) sitting directly before font_reload_metrics_compare (0xc39fd9a), exactly as in the source image; the matcher's pick 0xc326e0e is one of many identical empty bodies and is rejected"
+ },
+ "firmware_version_string": {
+  "entry": "0xca0cb76",
+  "accepted": true,
+  "basis": "build.prop version value '4.100.230' located with the same file-offset mapping verified against the .179 record (0xca0a7be); unique hit in the .230 image"
+ },
+ "firmware_build_string": {
+  "entry": "0xca0cbee",
+  "accepted": true,
+  "basis": "build.prop build value 'user-4.100.230-cn-202612072300' located with the same file-offset mapping verified against the .179 record (0xca0a836); unique hit in the .230 image"
+ },
+ "screen_lua_states": {
+  "entry": "0x200d2bac",
+  "accepted": true,
+  "basis": "accessor-mapping derivation: all 5 (function, instruction offset) sites of .179 0x200d2b4c translate through matched functions and reproduce 0x200d2bac uniquely (ratio 1.0)"
+ },
+ "umem_heap_descriptor": {
+  "entry": "0x3c356b40",
+  "accepted": true,
+  "basis": "heap-start constant passed to the Umem heap initialisation; the boot task body fingerprint (2796 bytes, 0xc3588dc -> 0xc358090) is equal and the DCD literal 0x3c356b40 is unique inside the .230 boot task; identical to the .188 constant"
+ },
+ "native.umem_heap_slot": {
+  "entry": "0x200b2460",
+  "accepted": true,
+  "basis": "accessor-mapping derivation: 95 of 101 (function, instruction offset) sites translate and reproduce 0x200b2460 uniquely (ratio 1.0)"
+ },
+ "font_reload_count_cache_class": {
+  "entry": "0x2ca16094",
+  "accepted": true,
+  "basis": "accessor-mapping derivation: all 7 (function, instruction offset) sites of .179 0x2ca14b08 translate and reproduce 0x2ca16094 uniquely (ratio 1.0, same flash_cached segment)"
+ },
+ "font_reload_size_cache_class": {
+  "entry": "0x2ca16014",
+  "accepted": true,
+  "basis": "accessor-mapping derivation: all 2 (function, instruction offset) sites of .179 0x2ca14a88 translate and reproduce 0x2ca16014 uniquely (ratio 1.0, same flash_cached segment)"
+ },
+ "font_reload_vector_label_class": {
+  "entry": "0x2ca6e3f8",
+  "accepted": true,
+  "basis": "accessor-mapping derivation: mapped sites of .179 0x2ca6cca8 reproduce 0x2ca6e3f8 uniquely (ratio 1.0, same flash_cached segment)"
+ },
+ "lvx_page_title_create": {
+  "entry": "0xc89e074",
+  "accepted": true,
+  "basis": "full pseudocode reviewed: identical widget offsets, branches, dimensions, style properties, format strings and event wiring; differences are a logically equivalent branch swap around the battery/session test, register reallocation and address renames; references the same 'lvx_page_title_create' assert strings"
+ },
+ "miwear_session_lookup": {
+  "entry": "0xc98f7d0",
+  "accepted": true,
+  "basis": "pseudocode semantically identical to .179 0xc98e330: walks the session list head (+4 links, handle at +14) and returns the node or the sentinel; differences are type rendering and the relocated head/sentinel globals (0x200a5024/0x200a5028 -> 0x200a504c/0x200a5050)"
+ },
+ "calendar_font_destroy": {
+  "entry": "0xc49258c",
+  "accepted": true,
+  "basis": "pseudocode semantically identical to .179 0xc492504: same NULL assert (uikit_font_manager.c line 121), same static-sentinel skip, same +28 chain teardown; differences are address renames only"
+ }
+}

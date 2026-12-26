@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "target_id": "xiaomi-band-11-4.100.230",
+  "symbol_id": "xiaomi-band-11-4.100.230.native.umem_heap_descriptor",
+  "name": "umem_heap_descriptor",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x3c356b40",
+  "prototype": "void *",
+  "status": "STATIC_RECOVERED",
+  "policy": "restricted",
+  "approval_state": "PENDING",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ]
+  },
+  "provenance": {
+    "firmware_sha256": "44388c5afac1381767abd2c5e72605cb78b3697d9a812233d8f89369953c5f7c",
+    "evidence_ids": [
+      "EVID-PORT-4230-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.230 image/IDB compared with xiaomi-band-11-4.100.179: heap-start constant passed to the Umem heap initialisation; the boot task body fingerprint (2796 bytes, 0xc3588dc -> 0xc358090) is equal and the DCD literal 0x3c356b40 is unique inside the .230 boot task; identical to the .188 constant."
+  },
+  "notes": "heap-start constant passed to the Umem heap initialisation; the boot task body fingerprint (2796 bytes, 0xc3588dc -> 0xc358090) is equal and the DCD literal 0x3c356b40 is unique inside the .230 boot task; identical to the .188 constant. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

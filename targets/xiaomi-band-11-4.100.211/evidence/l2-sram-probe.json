@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "target_id": "xiaomi-band-11-4.100.211",
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+  "addresses": {
+    "RX": "0x0c99f4cd",
+    "SEND": "0x0c99f82d",
+    "SESSION": "0x0c9a03c5",
+    "CRYPTO": "0x0c99ca01",
+    "CONNECTIONS": "0x200a5228",
+    "TIMER": "0x0c3a9f0d",
+    "TIMER_DELETE": "0x0c3aa325",
+    "OWNER_LOOP": "0x200c3680",
+    "BT_LOOP": "0x200db140",
+    "OWNER_TIMER_INIT": "0x0c3f121d",
+    "OWNER_TIMER_START": "0x0c3f1357",
+    "OWNER_TIMER_SIZE": "0x58",
+    "RX_PACKET_DATA_OFFSET": "0x11"
+  },
+  "abi": {
+    "rx": "void(uint16_t handle, uint8_t channel, uint8_t opcode, void *packet_owner, uint16_t offset, uint16_t len). Payload = packet_owner + 17 + offset.",
+    "crypto": "int(void *session, int encrypt, uint16_t len, const void *in, void *out)",
+    "send": "int(void *session, const struct l2_packet *), packet 28 bytes"
+  },
+  "evidence": [
+    "Exact .211 RX 0xc99f4cc is instruction-for-instruction equal to .188 0xc99873c after masking addresses: it loads offset and len from the stack, calls the packet-owner payload accessor and decrypts owner+17+offset. The six-argument packet-owner form therefore applies to this image. CRYPTO 0xc99ca00, SESSION 0xc9a03c4 and owner timer init/start 0xc3f121c/0xc3f1356 are equal in the same sense; SEND 0xc99f82c differs from .188 only in a stack-variable name.",
+    "TIMER 0xc3a9f0c is instruction-equal to .188 0xc3ac7b8. TIMER_DELETE 0xc3aa324 (lv timer delete) keeps the .188 call sequence; its 'deleted' flag store is addressed through the list pointer returned by the list-remove helper instead of the global. R0 is never written inside the .211 list-remove helper 0xc3a89cc (every exit is POP {R4,R5,R7,PC} with R0 untouched, or after a call to 0xc3a6b66/0xc3a6b72, two 12/14-byte leaves that only read R0 as a base and return with it unchanged; a null list returns 0 but lv_timer_del passes the constant list address 0x200bd344), so the returned pointer equals the first argument and the store STRB #1,[R0,#0xE] writes list+0xE, the same field .188 writes as [0x200bd354+0xE].",
+    "Data objects are re-derived from their accessor sites (tools/fw-match/map_data.py, evidence/fw-match/map-data-188-to-211.json): CONNECTIONS 0x200a5228 (36 of 39 sites, unique), OWNER_LOOP 0x200c3680 (161 of 177, unique), BT_LOOP 0x200db140 (105 of 115, unique).",
+    "The 88-byte (0x58) owner timer layout and RX_PACKET_DATA_OFFSET 0x11 follow from the instruction-equal init/start and RX bodies."
+  ],
+  "constraints": [
+    "Static evidence only. No emulator run and no physical-device approval for .211."
+  ]
+}

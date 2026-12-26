@@ -6,6 +6,8 @@
 //! - Xiaomi Band 11 (4.100.139): `generated_xiaomi_band_11_4_100_139.rs`
 //! - Xiaomi Band 11 (4.100.155): `generated_xiaomi_band_11_4_100_155.rs`
 //! - Xiaomi Band 11 (4.100.179): `generated_xiaomi_band_11_4_100_179.rs`
+//! - Xiaomi Band 11 (4.100.211): `generated_xiaomi_band_11_4_100_211.rs`
+//! - Xiaomi Band 11 (4.100.230): `generated_xiaomi_band_11_4_100_230.rs`
 //!
 //! Produced by `canopus target generate-rust-bindings <target>` and committed so the crate
 //! always has an exact-target source artifact. A regression test in
@@ -38,6 +40,12 @@ include!("generated_xiaomi_band_11_4_100_155.rs");
 
 #[cfg(feature = "target-xiaomi-band-11-4-100-188")]
 include!("generated_xiaomi_band_11_4_100_188.rs");
+
+#[cfg(feature = "target-xiaomi-band-11-4-100-211")]
+include!("generated_xiaomi_band_11_4_100_211.rs");
+
+#[cfg(feature = "target-xiaomi-band-11-4-100-230")]
+include!("generated_xiaomi_band_11_4_100_230.rs");
 
 #[cfg(feature = "target-xiaomi-band-11-4-100-179")]
 include!("generated_xiaomi_band_11_4_100_179.rs");

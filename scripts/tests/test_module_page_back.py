@@ -18,6 +18,8 @@ TARGETS = (
     "xiaomi-band-11-4.100.155",
     "xiaomi-band-11-4.100.179",
     "xiaomi-band-11-4.100.188",
+    "xiaomi-band-11-4.100.211",
+    "xiaomi-band-11-4.100.230",
     "xiaomi-band-10-pro-3.101.043",
     "redmi-watch-6-3.100.031",
 )

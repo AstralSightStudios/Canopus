@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.lvx_list_row_trailing",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "lvx_list_row_trailing",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3a6a36",
+  "prototype": "void *(void *row)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: identical pseudocode; table context 1/2 mapped neighbouring pointers of the .188 slot 0xc379468 reproduce at .211 0xc379700, whose slot holds 0xc3a6a37."
+  },
+  "approval_state": "REJECTED",
+  "notes": "identical pseudocode; table context 1/2 mapped neighbouring pointers of the .188 slot 0xc379468 reproduce at .211 0xc379700, whose slot holds 0xc3a6a37. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. identical pseudocode; neighbouring anchors keep their relative function distance; known callees consistent. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. equal body; neighbouring anchors keep their relative function distance; known callees consistent. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Baseline semantic rejection retained; address correspondence cannot reverse that rejection. callback reference correspondence plus complete callee body equality. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending."
+}

@@ -89,9 +89,10 @@ static void v2_put_u32(uint8_t *out, uint32_t offset, uint32_t value)
     out[offset + 3u] = (uint8_t)((value >> 24) & 0xffu);
 }
 
-int canopus_transport_v2_decode_request(const uint8_t *buf, uint32_t len,
-                                        struct canopus_proto_request_v1 *req,
-                                        uint32_t *payload_offset)
+int canopus_transport_v2_decode_request_max(const uint8_t *buf, uint32_t len,
+                                            uint32_t max_payload,
+                                            struct canopus_proto_request_v1 *req,
+                                            uint32_t *payload_offset)
 {
     uint32_t magic, total_size, payload_size, request_id;
     uint16_t header_size, kind, major, minor;
@@ -124,7 +125,7 @@ int canopus_transport_v2_decode_request(const uint8_t *buf, uint32_t len,
     if (minor > CANOPUS_ABI_MINOR) {
         return -1; /* append-only minor: unknown newer minor fails closed */
     }
-    if (payload_size > CANOPUS_PROTO_MAX_PAYLOAD) {
+    if (payload_size > max_payload) {
         return -1;
     }
     /* total_size must equal header + payload and fit the caller buffer */
@@ -154,6 +155,14 @@ int canopus_transport_v2_decode_request(const uint8_t *buf, uint32_t len,
     return 0;
 }
 
+int canopus_transport_v2_decode_request(const uint8_t *buf, uint32_t len,
+                                        struct canopus_proto_request_v1 *req,
+                                        uint32_t *payload_offset)
+{
+    return canopus_transport_v2_decode_request_max(
+        buf, len, CANOPUS_PROTO_MAX_PAYLOAD, req, payload_offset);
+}
+
 int canopus_transport_v2_encode_request(const struct canopus_proto_request_v1 *req,
                                         const void *payload,
                                         uint8_t *out, uint32_t cap)
@@ -163,7 +172,7 @@ int canopus_transport_v2_encode_request(const struct canopus_proto_request_v1 *r
         req->struct_size != CANOPUS_PROTO_REQUEST_SIZE ||
         req->abi_major != CANOPUS_ABI_MAJOR ||
         req->abi_minor > CANOPUS_ABI_MINOR || req->request_id == 0u ||
-        req->payload_size > CANOPUS_PROTO_MAX_PAYLOAD ||
+        req->payload_size > CANOPUS_L2_MAX_PAYLOAD ||
         (req->flags & ~CANOPUS_TRANSPORT_V2_FLAGS_KNOWN) != 0u ||
         (req->payload_size != 0u && payload == 0)) {
         return -1;
@@ -217,7 +226,7 @@ int canopus_transport_v2_decode_response(const uint8_t *buf, uint32_t len,
         kind != CANOPUS_TRANSPORT_V2_RESPONSE ||
         major != CANOPUS_ABI_MAJOR || minor > CANOPUS_ABI_MINOR ||
         request_id == 0u || payload_size > CANOPUS_PROTO_MAX_PAYLOAD ||
-        (v2_u32(buf + 24) & ~CANOPUS_TRANSPORT_V2_FLAGS_KNOWN) != 0u ||
+        v2_u32(buf + 24) != 0u ||
         v2_u32(buf + 16) == 0u ||
         v2_u32(buf + 28) < CANOPUS_RESULT_REJECTED ||
         v2_u32(buf + 28) > CANOPUS_RESULT_REBOOT_REQUIRED ||
