@@ -24,11 +24,6 @@ class NativeInstallerTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("clang") and shutil.which("ld.lld"), "needs ARM clang and LLD")
     def test_entry_and_payload_validation(self):
-        for target in (TARGET, "redmi-watch-6-3.100.043"):
-            with self.subTest(target=target):
-                self.check_payload(target)
-
-    def check_payload(self, target):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             obj, binary = work / "entry.o", work / "module.elf"
@@ -38,15 +33,15 @@ class NativeInstallerTests(unittest.TestCase):
                            input=f"int {name}(void) {{ return 0; }}".encode(), check=True)
             subprocess.run(["ld.lld", "-r", "-e", name, obj, "-o", binary], check=True)
             elf = binary.read_bytes()
-            profile = installer.native_profile(target, elf)
+            profile = installer.native_profile(TARGET, elf)
             (work / "profile").write_bytes(profile)
             for wrong in (0, installer.native_entry(elf) + 2):
                 with self.subTest(entry=wrong), self.assertRaises(ValueError):
-                    installer.native_profile(target, elf[:24] + struct.pack("<I", wrong) + elf[28:])
+                    installer.native_profile(TARGET, elf[:24] + struct.pack("<I", wrong) + elf[28:])
             if not shutil.which("lua"):
                 self.skipTest("Lua interpreter required for readback test")
             subprocess.run(["lua", "-", installer.FAMILY / "src/insmod.lua", binary,
-                            work / "profile", target], input=r'''
+                            work / "profile", TARGET], input=r'''
 local function read(path)
     local file = assert(io.open(path, "rb"))
     local bytes = file:read("*a")
@@ -70,10 +65,7 @@ local loader = dofile(arg[1]).create({
         return false
     end,
 })
-local other = id:sub(-3) == "043" and "redmi-watch-6-3.100.031" or "redmi-watch-6-3.100.043"
-storage["canopus_insmod-"..other..".bin"] = meta
-assert(not loader.select_target(other))
-assert(not loader.select_target("xiaomi-band-10-pro-3.101.043"))
+assert(not loader.select_target("redmi-watch-6-3.100.043"))
 assert(loader.select_target(id))
 storage[resource] = elf:sub(1, 24)..string.rep("\0", 4)..elf:sub(29)
 assert(not loader.resources_ready())

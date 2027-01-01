@@ -262,6 +262,11 @@ echo "[3/3] Canopus ELF verifier"
 "$ROOT/target/debug/canopus" verify "$OUT/canopus_supervisor.elf" \
     --target "$TARGET_ID" --targets-dir "$ROOT/targets" --max-resident "$MAX_RESIDENT"
 
+if [ "$TARGET_ID" = redmi-watch-6-3.100.043 ]; then
+    python3 "$ROOT/scripts/build_rw6_043.py"
+    exit 0
+fi
+
 TARGET_STAGE="$ROOT/watchfaces/canopus-installer/canopus_supervisor-$TARGET_ID.bin"
 PROD_FAMILY_STAGE="$ROOT/watchfaces/canopus-installer-prod/$PROD_FAMILY"
 MANAGER_ICON_SOURCE="$ROOT/watchfaces/canopus-installer/manager_icon.bin"

@@ -221,7 +221,7 @@ local steps = {
 
 local firmware_version = detect_firmware_version()
 local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
-local native = insmod_loader.supports(target_id)
+local native = target_id == "redmi-watch-6-3.100.031"
 local backend = native and insmod_loader or staged_loader
 local loader = backend and backend.create({
     script_path = SCRIPT_PATH,

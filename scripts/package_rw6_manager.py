@@ -9,13 +9,11 @@ import struct
 import subprocess
 import argparse
 from PIL import Image, ImageDraw, ImageFont
-import build_redmi_watch_installer as installer
+import build_rw6_043 as installer
+from build_rw6_043 import TARGET, SUP, META
 
-TARGET = 'redmi-watch-6-3.100.043'
 FACE_ID = '000000000043'
 SIZE = (432, 514)
-SUP = f'canopus_supervisor-{TARGET}.bin'
-META = f'canopus_insmod-{TARGET}.bin'
 ASSETS = ['manager_icon.bin', 'canopus_i18n.bin', 'status_idle.bin', 'status_ok.bin',
           'status_warn.bin', 'status_err.bin']
 
@@ -67,7 +65,7 @@ def package(files, image):
     table = 328
     result = bytearray(table + 16*(1+len(files)))
     # Same face ID, newer container version for AstroBox in-place updates.
-    struct.pack_into('<II', result, 0, 0x1234a55a, 0x00010003)
+    struct.pack_into('<II', result, 0, 0x1234a55a, 0x00010004)
     struct.pack_into('<II', result, 16, 0x800, 0x10000)
     struct.pack_into('<HH', result, 28, 1, 0x20)
     struct.pack_into('<64s64s', result, 40, FACE_ID.encode(), b'Canopus')
@@ -97,11 +95,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
-    root = installer.FAMILY
+    root = installer.FACE
     elf = (root/SUP).read_bytes()
-    if not 512 <= len(elf) <= 139264 or installer.native_profile(TARGET, elf) != (root/META).read_bytes():
+    if not 512 <= len(elf) <= 139264 or installer.profile(elf) != (root/META).read_bytes():
         raise ValueError('invalid Supervisor or mismatched CNS1 profile')
-    files = {'main.lua': installer.render(native_only=True).encode()}
+    files = {'main.lua': (root/'main.lua').read_bytes()}
+    if files['main.lua'] != installer.render() or elf != (installer.BUILD/'canopus_supervisor.elf').read_bytes():
+        raise ValueError('stale .043 artifacts: rebuild Supervisor before packaging')
     files.update({name:(root/name).read_bytes() for name in [META, SUP, *ASSETS]})
     subprocess.run(['luac', '-p', '-'], input=files['main.lua'], check=True)
     image = preview(files['manager_icon.bin'])

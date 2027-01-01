@@ -10,6 +10,7 @@ import package_rw6_manager as pack
 
 
 def verify(blob):
+    assert b'3.100.031' not in blob
     def word(pos):
         return struct.unpack_from('<I', blob, pos)[0]
     assert word(0) == 0x1234a55a and word(16) == 0x800
@@ -30,11 +31,11 @@ def verify(blob):
             assert name == 'lua/main.lua'
         files[name] = blob[pos+20+n:pos+size]
     assert launch == 0x5000000
-    assert files['lua/main.lua'] == pack.installer.render(native_only=True).encode()
+    assert files['lua/main.lua'] == pack.installer.render()
     for name in [pack.SUP,pack.META,*pack.ASSETS]:
-        assert files['lua/'+name] == (pack.installer.FAMILY/name).read_bytes(), name
+        assert files['lua/'+name] == (pack.installer.FACE/name).read_bytes(), name
     elf = files['lua/'+pack.SUP]
-    assert pack.installer.native_profile(pack.TARGET, elf) == files['lua/'+pack.META]
+    assert pack.installer.profile(elf) == files['lua/'+pack.META]
     assert b'3.100.043' in elf and b'd516af0:nx_best1502p_ap' in elf
     p = word(32)
     assert struct.unpack_from('<IHH', blob, p) == (0x410,432,514)
@@ -61,13 +62,33 @@ local function read(name)
 end
 local source=read('main.lua')
 assert(load(source))
-local module=assert(load(source:match('^(.-)local staged_loader = nil')..'return insmod_loader'))()
+-- Run the real packaged version detection + preflight, without device I/O.
+local preflight=assert(source:match('^(.-)local expected_fp =')) .. '\nreturn firmware_version,resources_available,resource_error'
+local function startup(raw, missing)
+    local env=setmetatable({SCRIPT_PATH='',print=function() end,require=function() return {} end}, {__index=_G})
+    env.os={execute=function(cmd) assert(cmd:find('getprop',1,true));return raw~=nil end,remove=function() end}
+    env.io={open=function(path,mode)
+        if path=='/data/canopus-p65-043-version.tmp' then
+            return {read=function() return raw end,close=function() end}
+        end
+        if path~=missing and not path:find('/',1,true) then return io.open(path,mode) end
+    end}
+    return assert(load(preflight,'preflight','t',env))()
+end
+local v,ok,err=startup('3.100.043\r\n');assert(v=='3.100.043' and ok and err==nil)
+assert(select(2,startup(' 3.100.043\0\n')))
+assert(not select(2,startup('3.100.031')) and not select(2,startup('3.101.043')))
+assert(not select(2,startup(nil)) and not select(2,startup('3.100.043x')))
+assert(select(3,startup('3.100.043','p65_043r5_meta.bin'))=='CNS1 missing')
+assert(select(3,startup('3.100.043','p65_043r5.bin'))=='ELF missing')
+print('PASS: packaged preflight, exact version, version read failure and missing resources')
+local module=assert(load(source:match('^(.-)local progress =')..'return insmod_loader'))()
 local id='redmi-watch-6-3.100.043'
 local stored, calls, corrupt=nil,0,false
 local loader=module.create({script_path='',read_all=function(path)
     if path=='/data/canopus/supervisor.elf' then return stored end
     local bytes=read(path)
-    if corrupt and path:find('canopus_supervisor',1,true) then return bytes:sub(2) end
+    if corrupt and path=='p65_043r5.bin' then return bytes:sub(2) end
     return bytes
 end,write_all=function(path,bytes)
     assert(path=='/data/canopus/supervisor.elf'); stored=bytes; return true

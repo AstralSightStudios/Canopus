@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""RW6 P65 smoke using a full OTA, a fresh Mirage library and the real UI.
+"""RW6 P65 .031 smoke using a full OTA, a fresh Mirage library and the real UI.
 
-Set CANOPUS_RW6_VERSION=043 for .043 (default 031).
-Set CANOPUS_RW6_031_OTA / CANOPUS_RW6_043_OTA or pass --ota. Requires miragectl
-and the AstroBox smoke bridge. Facetory with Lua layouts is required on .031;
-.043 can instead use the bundled packager (Pillow, DejaVu Sans Bold, luac). Apply mirage-canopus-receipts.patch
+Set CANOPUS_RW6_031_OTA or pass --ota. Requires miragectl, Facetory with Lua
+layout support, and the AstroBox smoke bridge. Apply mirage-canopus-receipts.patch
 in the test copy of AstroBoxBridge to retain CPC2 command results. For builds
 that take the first SDP result, apply astrobox-rw6-spp.patch to its AstroBox dependency.
 Every cold boot explicitly runs the installer face. No startup script is edited.
@@ -26,16 +24,13 @@ from band11_smoke import validate_report, verify_ap
 from emu_config import BRIDGE, CANOPUS, MIRAGECTL, PACKAGER, ROOT
 from ui_pages import Band11, GALLERY_TITLE_BACK, ctl, pixel, png_rows, preview_png
 
-VERSION = os.getenv("CANOPUS_RW6_VERSION", "031")
-if VERSION not in ("031", "043"):
-    raise ValueError("CANOPUS_RW6_VERSION must be 031 or 043")
-TARGET = f"redmi-watch-6-3.100.{VERSION}"
+TARGET = "redmi-watch-6-3.100.031"
 PACK = ROOT / "targets" / TARGET
 CONFIG = tomllib.loads((PACK / "target.toml").read_text())
 IDENTITY = json.loads((PACK / "evidence/firmware-identity.json").read_text())
 ARCHIVE = IDENTITY["archive"]
 FIRMWARE = Path(ARCHIVE["name"]).stem
-FACE_ID = VERSION.zfill(12)
+FACE_ID = "000000000031"
 EXPECTED_PROBE = Band11.expected_probe + ["open 0/3/1", "detail 1/3/1", "pop 0/3/1", "close 0/3/1"]
 EXPECTED_SKIPS = {"QuickApp Features: no QuickApp dispatch on this target"}
 
@@ -69,12 +64,8 @@ def build(work, packages):
                  *(f"canopus_{part}-{TARGET}.bin" for part in ("insmod", "supervisor"))):
         shutil.copyfile(source / item, face / item)
     preview_png(face / "preview.png", (432, 514))
-    if VERSION == '043' and not PACKAGER.is_file():
-        subprocess.run([sys.executable, ROOT / 'scripts/package_rw6_manager.py',
-                        work / 'installer.bin'], check=True)
-    else:
-        subprocess.run([PACKAGER, face, "--name", "Canopus", "--package-id", FACE_ID, "--width", "432",
-                        "--height", "514", "-o", work / "installer.bin"], check=True)
+    subprocess.run([PACKAGER, face, "--name", "Canopus", "--package-id", FACE_ID, "--width", "432",
+                    "--height", "514", "-o", work / "installer.bin"], check=True)
     for name in packages:
         package = work / f"{name}.canopus"
         manifest = ROOT / f"modules/examples/{name}/Canopus.toml"
@@ -655,7 +646,7 @@ class Watch:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ota", type=Path, default=os.getenv(f"CANOPUS_RW6_{VERSION}_OTA") or os.getenv("CANOPUS_FW_OTA_DIR"))
+    parser.add_argument("--ota", type=Path, default=os.getenv("CANOPUS_RW6_031_OTA") or os.getenv("CANOPUS_FW_OTA_DIR"))
     parser.add_argument("--shots", type=Path, help="Save screenshots in a new subdirectory")
     scenario = parser.add_mutually_exclusive_group()
     scenario.add_argument("--gallery", action="store_const", const="gallery", dest="scenario",
@@ -671,14 +662,8 @@ def main():
     ota = args.ota.expanduser() if args.ota else None
     if ota and ota.is_dir():
         ota /= ARCHIVE["name"]
-    required = [MIRAGECTL, BRIDGE, CANOPUS]
-    if VERSION == '031':
-        required.append(PACKAGER)
-    missing = [str(p) for p in required if not p.is_file()]
-    if not ota or not ota.is_file():
-        missing.append(f'RW6 .{VERSION} full OTA')
-    if missing:
-        print('Skipping, missing: ' + ', '.join(missing))
+    if not ota or not ota.is_file() or not all(p.is_file() for p in (MIRAGECTL, PACKAGER, BRIDGE, CANOPUS)):
+        print("Missing RW6 .031 full OTA, miragectl, Facetory, AstroBox smoke bridge or Canopus. Skipping.")
         return 77
     check_file(ota, ARCHIVE)
     with tempfile.TemporaryDirectory(prefix="canopus-p65-") as tmp:
