@@ -79,8 +79,8 @@ local v,ok,err=startup('3.100.043\r\n');assert(v=='3.100.043' and ok and err==ni
 assert(select(2,startup(' 3.100.043\0\n')))
 assert(not select(2,startup('3.100.031')) and not select(2,startup('3.101.043')))
 assert(not select(2,startup(nil)) and not select(2,startup('3.100.043x')))
-assert(select(3,startup('3.100.043','p65_043r5_meta.bin'))=='CNS1 missing')
-assert(select(3,startup('3.100.043','p65_043r5.bin'))=='ELF missing')
+assert(select(3,startup('3.100.043','canopus_insmod-redmi-watch-6-3.100.043.bin'))=='CNS1 missing')
+assert(select(3,startup('3.100.043','canopus_supervisor-redmi-watch-6-3.100.043.bin'))=='ELF missing')
 print('PASS: packaged preflight, exact version, version read failure and missing resources')
 local module=assert(load(source:match('^(.-)local progress =')..'return insmod_loader'))()
 local id='redmi-watch-6-3.100.043'
@@ -88,7 +88,7 @@ local stored, calls, corrupt=nil,0,false
 local loader=module.create({script_path='',read_all=function(path)
     if path=='/data/canopus/supervisor.elf' then return stored end
     local bytes=read(path)
-    if corrupt and path=='p65_043r5.bin' then return bytes:sub(2) end
+    if corrupt and path=='canopus_supervisor-redmi-watch-6-3.100.043.bin' then return bytes:sub(2) end
     return bytes
 end,write_all=function(path,bytes)
     assert(path=='/data/canopus/supervisor.elf'); stored=bytes; return true

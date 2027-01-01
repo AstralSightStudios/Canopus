@@ -11,9 +11,9 @@ TARGET = 'redmi-watch-6-3.100.043'
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'watchfaces/canopus-installer-prod' / TARGET / 'src'
 BUILD = ROOT / 'watchfaces/canopus-installer/build' / TARGET
-FACE = BUILD / 'face-r5'
-SUP = 'p65_043r5.bin'
-META = 'p65_043r5_meta.bin'
+FACE = BUILD / 'face'
+SUP = f'canopus_supervisor-{TARGET}.bin'
+META = f'canopus_insmod-{TARGET}.bin'
 
 
 def render():

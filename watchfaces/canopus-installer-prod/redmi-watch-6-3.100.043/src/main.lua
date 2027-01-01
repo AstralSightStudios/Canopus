@@ -14,7 +14,7 @@
 
 local lvgl = require("lvgl")
 
-local VERSION_LABEL = "v" .. CANOPUS_VERSION .. " / 043 R5"
+local VERSION_LABEL = "v" .. CANOPUS_VERSION
 local TARGET_ID_PREFIX = "redmi-watch-6-"
 local FIRMWARE_VERSION_PROPERTY = "ro.build.version"
 local FIRMWARE_VERSION_OUTPUT = "/data/canopus-p65-043-version.tmp"
@@ -234,7 +234,7 @@ if resources_available then
 end
 local expected_fp = resources_available
     and installer_ui.supervisor_fingerprint(target_id,
-        SCRIPT_PATH .. "p65_043r5.bin")
+        SCRIPT_PATH .. "canopus_supervisor-" .. target_id .. ".bin")
     or nil
 
 local function open_manager()
@@ -416,7 +416,7 @@ ui = installer_ui.create(lvgl, {
 
 if not resources_available then
     if not firmware_version then
-        ui.set_status("err", tr("unknown_ver"), "043 R5: getprop")
+        ui.set_status("err", tr("unknown_ver"), tr("unknown_ver"))
     elseif not insmod_loader.supports(target_id) then
         ui.set_status("err", tr("fw_unsupported"), firmware_version .. " / 3.100.043")
     else
