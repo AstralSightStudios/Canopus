@@ -7,9 +7,12 @@ never been deployed by Canopus.
   (p65, best1502p, 11,793,540 bytes).
 - UI family: **LVGL v9**, same generation as Band 10 Pro; the v9 backend family
   applies (no new v8 backend needed).
-- Selected loading style: **Band-11-style Lua-owned staged loader** — PIC stage1,
-  stage2 with the portable ELF32 loader, Supervisor as `ET_REL`. No `insmod`, no
-  Lua-level `os.execute` recovery.
+- Selected loading style for the `.043` Manager build: **stock `insmod` with a
+  native Supervisor entry**, matching the reviewed `.031` path. The Supervisor
+  remains an ARM ELF32 `ET_REL`; child modules retain the portable loader.
+  `insmod` availability on the exact `.043` device is still `NOT_PROBED`.
+- Historical staged-loader work remains in `bootstrap.toml` and the recovered
+  ABI notes below for comparison; it is not the selected `.043` build path.
 - History: a 2026-09 experimental P65 deployment boot-looped to the Logo and
   required a REC data wipe (ADR-CAN-007). Treat any device test as a fresh,
   gated experiment with a known recovery path.
