@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.flash.hal_norflash_write",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "hal_norflash_write",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0026cc04",
+  "callable_address": "0x0026cc05",
+  "prototype": "int(int id, uint32_t start_address, const void *buf, uint32_t len)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-BOOT-PERSIST-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-BOOT-PERSIST-001"
+    ],
+    "source": "exact 3.1.33 vela_ap.bin: called by up_progmem_write (0x0c0ecaf6 via veneer 0x0c4e1310 -> 0x0026cc05) and by SRAM norflash_api_write (RAM 0x0027b920, LMA 0x0c0afb7c) at 0x0027b9c4 (bl #0x26cc04) with id=0, addr, buf, len."
+  },
+  "notes": "RAM-resident BES hal_norflash_write: synchronously programs len bytes into NOR flash on HAL_FLASH_ID_0. Only clears bits. Called by pinned-start writer inside BASEPRI 0x80."
+}

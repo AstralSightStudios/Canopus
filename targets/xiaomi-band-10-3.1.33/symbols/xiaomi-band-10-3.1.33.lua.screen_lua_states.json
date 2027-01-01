@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.lua.screen_lua_states",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "screen_lua_states",
+  "kind": "data",
+  "instruction_set": "n/a",
+  "entry_address": "0x200b9db0",
+  "type": "lua_State *[3]",
+  "contexts": {
+    "allowed": [
+      "any-task"
+    ]
+  },
+  "ownership": {
+    "argument": "Firmware-owned table of borrowed lua_State pointers; Canopus only clears the slot that holds the calling interpreter's own state.",
+    "return_value": "No ownership transfer."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-BOOT-PERSIST-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-BOOT-PERSIST-001"
+    ],
+    "source": "exact 3.1.33 vela_ap.bin: literal pool of luaopen_screen (0x0c462ba8, logging 'multiple miwear lua instances detected.') at 0x0c462c24 holds 0x200b9db0 and screen_state_cb 0x0c462aed. Same 3-slot lua_State table mechanism as Band 10 Pro / Band 11."
+  },
+  "notes": "NSH `lua` opens the miwear screen library and leaves its freed lua_State in this 3-slot table on exit; boot.lua clears its own slot via `mw` before exiting."
+}

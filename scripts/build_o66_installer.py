@@ -11,6 +11,7 @@ import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_band11_installer import build_stages
+import generate_boot_config
 import generate_installer_ui_assets
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +81,9 @@ def bundle_resources(output, sources):
         for kind in ('loader_profile', 'stage1', 'stage2', 'supervisor'):
             name = f'canopus_{kind}-{target}.bin'
             resources[name] = (directory / name).read_bytes()
+        boot_name = f'canopus_boot-{target}.bin'
+        if (directory / boot_name).is_file():
+            resources[boot_name] = (directory / boot_name).read_bytes()
         icon = (directory / 'manager_icon.bin').read_bytes()
         if 'manager_icon.bin' in resources and resources['manager_icon.bin'] != icon:
             raise ValueError('manager icon differs between installer targets')
@@ -162,6 +166,9 @@ def main():
     source += '  fingerprints = {\n' + ''.join(
         f'    {{{address}, 0x{word:08x}}},\n' for address, word in profile['fingerprints'].items()) + '  },\n}\n'
     (out / f'canopus_loader_profile-{target}.bin').write_text(source)
+    if (ROOT / 'targets' / target / 'evidence' / 'boot-persistence.json').is_file():
+        boot_lua = generate_boot_config.boot_payload(target, profile_lua=source)
+        (out / f'canopus_boot-{target}.bin').write_text(boot_lua, encoding='utf-8')
     write_rendered(out, BAND10_TARGETS if target in BAND10_TARGETS else (target,))
     (work / 'owned-manifest.json').write_text(json.dumps({
         'target': target, 'firmware_sha256': profile['firmware_sha256'],

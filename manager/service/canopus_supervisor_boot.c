@@ -15,10 +15,18 @@ static volatile uint32_t boot_phase;
 static int boot_started;
 static uint32_t boot_next_ms;
 static uint32_t boot_proven_ms; /* when the finished sequence may clear boot.pending */
+static uint32_t boot_launcher_ms;
 static int boot_lit;            /* the screen was lit since the sequence finished */
+static uint8_t boot_ready;      /* boot_phase 1..5 finished without error */
+static uint8_t boot_reinstall;  /* re-register Manager on next screen-off if dropped */
+#if CANOPUS_BOOT_FLASH_DIRECT
+#define BOOT_STEP_MS 300u    /* fast settle on first wake (o66 allows lit install) */
+#else
 #define BOOT_STEP_MS 1000u   /* the installer's own Run paces its steps the same way */
+#endif
 #define BOOT_SETTLE_MS 3000u /* after the screen was last seen lit */
 #define BOOT_PROVEN_MS 60000u
+#define BOOT_LAUNCHER_POLL_MS 200u
 
 #if CANOPUS_BOOT_ENABLED
 /* The startup script lives in the XIP image, and its 8 KiB erase block also
@@ -40,6 +48,16 @@ static int boot_lit;            /* the screen was lit since the sequence finishe
 
 enum { BOOT_UNKNOWN, BOOT_ORIGINAL, BOOT_PROBED, BOOT_PATCHED, BOOT_NEUTRAL };
 
+#if CANOPUS_BOOT_FLASH_DIRECT
+typedef int (*boot_hal_erase_fn)(int id, uint32_t addr, uint32_t len);
+typedef int (*boot_hal_write_fn)(int id, uint32_t addr, const void *data, uint32_t len);
+typedef void (*boot_hal_cache_inv_fn)(int id, uint32_t addr, uint32_t len);
+typedef int (*boot_hal_set_bp_fn)(int id, uint32_t bp);
+#define BOOT_HAL_ERASE ((boot_hal_erase_fn)(uintptr_t)CANOPUS_BOOT_FLASH_ERASE)
+#define BOOT_HAL_WRITE ((boot_hal_write_fn)(uintptr_t)CANOPUS_BOOT_FLASH_PROGRAM)
+#define BOOT_HAL_CACHE_INV ((boot_hal_cache_inv_fn)(uintptr_t)CANOPUS_BOOT_FLASH_FLUSH)
+#define BOOT_HAL_SET_BP ((boot_hal_set_bp_fn)(uintptr_t)CANOPUS_BOOT_FLASH_SET_BP)
+#else
 typedef int (*boot_erase_fn)(int bank, uint32_t offset, uint32_t len);
 typedef int (*boot_program_fn)(int bank, uint32_t offset, const void *data, uint32_t len,
                                uint8_t sync);
@@ -47,6 +65,7 @@ typedef int (*boot_flush_fn)(int bank, int kind);
 #define BOOT_ERASE ((boot_erase_fn)(uintptr_t)CANOPUS_BOOT_FLASH_ERASE)
 #define BOOT_PROGRAM ((boot_program_fn)(uintptr_t)CANOPUS_BOOT_FLASH_PROGRAM)
 #define BOOT_FLUSH ((boot_flush_fn)(uintptr_t)CANOPUS_BOOT_FLASH_FLUSH)
+#endif
 
 static const volatile uint8_t *const boot_block =
     (const volatile uint8_t *)(uintptr_t)(BOOT_UNCACHED + CANOPUS_BOOT_BLOCK_OFFSET);
@@ -86,37 +105,35 @@ static int boot_state_coherent(void)
     return boot_state_from(boot_block_cached) == uncached ? uncached : BOOT_UNKNOWN;
 }
 
+static int boot_addr_in_flash(uintptr_t addr)
+{
+    return (addr >= 0x0C000000u && addr < 0x10000000u) ||
+           (addr >= 0x28000000u && addr < 0x30000000u);
+}
+
 static uint32_t boot_mask(void)
 {
     uint32_t saved;
+#if CANOPUS_BOOT_FLASH_DIRECT
+    /* Match stock o66 norflash_api (0x0027ad74): mask all IRQs via PRIMASK so
+     * no high-priority ISR (< BASEPRI 0x80) can fetch XIP flash mid-erase. */
+    __asm volatile("mrs %0, primask" : "=r"(saved));
+    __asm volatile("cpsid i\n\tdsb\n\tisb" : : : "memory");
+#else
     __asm volatile("mrs %0, basepri" : "=r"(saved));
     __asm volatile("msr basepri, %0" : : "r"(0x80u) : "memory");
+#endif
     return saved;
 }
 
 static void boot_unmask(uint32_t saved)
 {
+#if CANOPUS_BOOT_FLASH_DIRECT
+    __asm volatile("dsb\n\tisb" : : : "memory");
+    __asm volatile("msr primask, %0\n\tisb" : : "r"(saved) : "memory");
+#else
     __asm volatile("msr basepri, %0" : : "r"(saved) : "memory");
-}
-
-/* Clears bits in place. */
-static void boot_program(uint32_t at, const char *data, uint32_t len)
-{
-    uint32_t saved = boot_mask();
-    (void)BOOT_PROGRAM(0, CANOPUS_BOOT_BLOCK_OFFSET + at, data, len, 1u);
-    (void)BOOT_FLUSH(0, 1);
-    boot_unmask(saved);
-}
-
-/* Nothing else runs between the erase and the last programmed byte. */
-static void boot_rewrite(const uint8_t *block)
-{
-    uint32_t saved = boot_mask();
-    (void)BOOT_ERASE(0, CANOPUS_BOOT_BLOCK_OFFSET, CANOPUS_BOOT_BLOCK_SIZE);
-    (void)BOOT_FLUSH(0, 2);
-    (void)BOOT_PROGRAM(0, CANOPUS_BOOT_BLOCK_OFFSET, block, CANOPUS_BOOT_BLOCK_SIZE, 1u);
-    (void)BOOT_FLUSH(0, 1);
-    boot_unmask(saved);
+#endif
 }
 
 /* One "<step> <value>" line per step, synced, for a device retest. */
@@ -136,14 +153,84 @@ static void boot_note(struct canopus_supervisor_v1 *sup, int fd, const char *ste
     if (pf->file_sync != 0) (void)pf->file_sync(sup->platform_cookie, fd);
 }
 
+/* Clears bits in place. */
+static int boot_program(uint32_t at, const char *data, uint32_t len)
+{
+    int rc_bp0 = 0, rc_wr = 0, rc_bp1 = 0;
+    uint32_t saved;
+#if CANOPUS_BOOT_FLASH_DIRECT
+    uint8_t aligned_buf[32];
+    uint32_t aligned_at, aligned_len, i;
+#endif
+    if (boot_addr_in_flash((uintptr_t)&boot_program) || boot_addr_in_flash((uintptr_t)data))
+        return CANOPUS_SVC_ERR_STATE;
+    if (at + len > CANOPUS_BOOT_BLOCK_SIZE)
+        return CANOPUS_SVC_ERR_STATE;
+#if CANOPUS_BOOT_FLASH_DIRECT
+    /* Dual-chip NOR interleaves bytes across two chips; pad short or unaligned
+     * writes to 4-byte boundaries using existing block bytes so only cleared
+     * bits change. */
+    aligned_at = at & ~3u;
+    aligned_len = ((at + len + 3u) & ~3u) - aligned_at;
+    if (aligned_len > sizeof(aligned_buf) || aligned_at + aligned_len > CANOPUS_BOOT_BLOCK_SIZE)
+        return CANOPUS_SVC_ERR_STATE;
+    for (i = 0u; i < aligned_len; i++) aligned_buf[i] = boot_block[aligned_at + i];
+    for (i = 0u; i < len; i++) aligned_buf[(at - aligned_at) + i] = (uint8_t)data[i];
+#endif
+    saved = boot_mask();
+#if CANOPUS_BOOT_FLASH_DIRECT
+    rc_bp0 = BOOT_HAL_SET_BP(0, 0u);
+    if (rc_bp0 == 0)
+        rc_wr = BOOT_HAL_WRITE(0, BOOT_CACHED + CANOPUS_BOOT_BLOCK_OFFSET + aligned_at,
+                               aligned_buf, aligned_len);
+    rc_bp1 = BOOT_HAL_SET_BP(0, 0x7Cu);
+    BOOT_HAL_CACHE_INV(0, BOOT_CACHED + CANOPUS_BOOT_BLOCK_OFFSET, CANOPUS_BOOT_BLOCK_SIZE);
+#else
+    rc_wr = BOOT_PROGRAM(0, CANOPUS_BOOT_BLOCK_OFFSET + at, data, len, 1u);
+    (void)BOOT_FLUSH(0, 1);
+#endif
+    boot_unmask(saved);
+    return (rc_bp0 != 0 || rc_wr != 0 || rc_bp1 != 0) ? CANOPUS_SVC_ERR_IO : 0;
+}
+
+/* Nothing else runs between the erase and the last programmed byte. */
+static int boot_rewrite(const uint8_t *block)
+{
+    int rc_bp0 = 0, rc_er = 0, rc_wr = 0, rc_bp1 = 0;
+    uint32_t saved;
+    if (boot_addr_in_flash((uintptr_t)&boot_rewrite) || boot_addr_in_flash((uintptr_t)block))
+        return CANOPUS_SVC_ERR_STATE;
+    saved = boot_mask();
+#if CANOPUS_BOOT_FLASH_DIRECT
+    rc_bp0 = BOOT_HAL_SET_BP(0, 0u);
+    if (rc_bp0 == 0) {
+        rc_er = BOOT_HAL_ERASE(0, BOOT_CACHED + CANOPUS_BOOT_BLOCK_OFFSET, CANOPUS_BOOT_BLOCK_SIZE);
+        if (rc_er == 0)
+            rc_wr = BOOT_HAL_WRITE(0, BOOT_CACHED + CANOPUS_BOOT_BLOCK_OFFSET, block, CANOPUS_BOOT_BLOCK_SIZE);
+    }
+    rc_bp1 = BOOT_HAL_SET_BP(0, 0x7Cu);
+    BOOT_HAL_CACHE_INV(0, BOOT_CACHED + CANOPUS_BOOT_BLOCK_OFFSET, CANOPUS_BOOT_BLOCK_SIZE);
+#else
+    rc_er = BOOT_ERASE(0, CANOPUS_BOOT_BLOCK_OFFSET, CANOPUS_BOOT_BLOCK_SIZE);
+    (void)BOOT_FLUSH(0, 2);
+    if (rc_er == 0) {
+        rc_wr = BOOT_PROGRAM(0, CANOPUS_BOOT_BLOCK_OFFSET, block, CANOPUS_BOOT_BLOCK_SIZE, 1u);
+        (void)BOOT_FLUSH(0, 1);
+    }
+#endif
+    boot_unmask(saved);
+    return (rc_bp0 != 0 || rc_er != 0 || rc_wr != 0 || rc_bp1 != 0) ? CANOPUS_SVC_ERR_IO : 0;
+}
+
 static int boot_rewrite_until(struct canopus_supervisor_v1 *sup, int fd, const uint8_t *block,
                               int want)
 {
     int attempt, state = BOOT_UNKNOWN;
     for (attempt = 0; attempt < BOOT_ATTEMPTS && state != want; attempt++) {
-        boot_rewrite(block);
+        int rc = boot_rewrite(block);
         state = boot_state_coherent();
         boot_note(sup, fd, "rewrite", state);
+        if (rc == CANOPUS_SVC_ERR_STATE) return BOOT_UNKNOWN;
     }
     return state;
 }
@@ -208,7 +295,7 @@ static int boot_power(struct canopus_supervisor_v1 *sup, int fd)
     return charging || percent >= BOOT_MIN_BATTERY ? 0 : CANOPUS_SVC_ERR_BUSY;
 }
 
-static int boot_pin(struct canopus_supervisor_v1 *sup, int fd, int state)
+static int boot_check_files(struct canopus_supervisor_v1 *sup)
 {
     const struct canopus_sup_platform_v1 *pf = sup->platform;
     static const char *const files[] = {
@@ -224,15 +311,23 @@ static int boot_pin(struct canopus_supervisor_v1 *sup, int fd, int state)
     if (rc <= 0 || canopus_strcmp(target, pf->target_id) != 0) return CANOPUS_SVC_ERR_STATE;
     for (i = 0; i < 4; i++)
         if (pf->file_stat(sup->platform_cookie, files[i], &st) != 0) return CANOPUS_SVC_ERR_NOTFOUND;
+    return 0;
+}
+
+static int boot_pin(struct canopus_supervisor_v1 *sup, int fd, int state)
+{
+    int rc = boot_check_files(sup);
+    if (rc != 0) return rc;
     rc = boot_power(sup, fd);
     if (rc != 0) return rc;
     /* Before the first erase, a bits-only edit of the line the pin drops
      * shows the HAL programs this block and the read-back sees it. */
     if (state == BOOT_ORIGINAL) {
-        boot_program(BOOT_TAIL_AT, CANOPUS_BOOT_PROBE, sizeof(CANOPUS_BOOT_PROBE) - 1u);
+        rc = boot_program(CANOPUS_BOOT_PROBE_AT,
+                          CANOPUS_BOOT_PROBE, sizeof(CANOPUS_BOOT_PROBE) - 1u);
         state = boot_state_coherent();
         boot_note(sup, fd, "probe", state);
-        if (state != BOOT_PROBED) return CANOPUS_SVC_ERR_IO;
+        if (rc != 0 || state != BOOT_PROBED) return CANOPUS_SVC_ERR_IO;
     }
     return boot_commit(sup, fd, 1);
 }
@@ -242,7 +337,8 @@ static int boot_pin(struct canopus_supervisor_v1 *sup, int fd, int state)
 static int boot_unpin(struct canopus_supervisor_v1 *sup, int fd)
 {
     int state, rc;
-    boot_program(CANOPUS_BOOT_NEUTRAL_AT, CANOPUS_BOOT_NEUTRAL, sizeof(CANOPUS_BOOT_NEUTRAL) - 1u);
+    (void)boot_program(CANOPUS_BOOT_NEUTRAL_AT,
+                       CANOPUS_BOOT_NEUTRAL, sizeof(CANOPUS_BOOT_NEUTRAL) - 1u);
     state = boot_state_coherent();
     boot_note(sup, fd, "neutral", state);
     if (state == BOOT_NEUTRAL) return 0;
@@ -317,24 +413,44 @@ void canopus_supervisor_boot_poll(struct canopus_supervisor_v1 *sup)
     int rc = 0;
     uint32_t now = pf->monotonic_ms != 0 ? pf->monotonic_ms(sup->platform_cookie) : 0u;
     int lit;
-    if (sup != boot_supervisor || (boot_phase == 0u && boot_proven_ms == 0u)) return;
+    if (sup != boot_supervisor || !boot_started) return;
     lit = pf->screen_state != 0 && pf->screen_state(sup->platform_cookie) != 0;
     if (boot_phase == 0u) {
-        /* Sequence finished: wait for the minute and the wake. */
-        if (lit) {
-            boot_lit = 1;
-        } else if (boot_lit && (int32_t)(now - boot_proven_ms) >= 0) {
-            (void)pf->file_remove(sup->platform_cookie, "/data/canopus/boot.pending");
-            boot_proven_ms = 0u;
+        /* Sequence finished: publish Manager into the Launcher whenever the
+         * screen is lit (and re-register safely on screen-off if firmware
+         * dropped the app after its last page closed), and clear boot.pending
+         * once the stability window has elapsed. */
+        if (boot_ready) {
+            if (lit) {
+                if (pf->publish_launcher != 0 &&
+                    (int32_t)(now - boot_launcher_ms) >= 0) {
+                    int prc = pf->publish_launcher(sup->platform_cookie);
+                    boot_launcher_ms = now + BOOT_LAUNCHER_POLL_MS;
+                    if (prc == -1) boot_reinstall = 1u;
+                }
+            } else if (boot_reinstall) {
+                boot_reinstall = 0u;
+                (void)pf->stage_package(sup->platform_cookie, 0, 0u);
+            }
+        }
+        if (boot_proven_ms != 0u) {
+            if (lit) {
+                boot_lit = 1;
+            } else if (boot_lit && (int32_t)(now - boot_proven_ms) >= 0) {
+                (void)pf->file_remove(sup->platform_cookie, "/data/canopus/boot.pending");
+                boot_proven_ms = 0u;
+            }
         }
         return;
     }
+#if !CANOPUS_BOOT_FLASH_DIRECT
     /* Registering the Manager while the screen is lit resets the emulated band
      * (Mirage), so the sequence only advances with the screen off. */
     if (lit) {
         boot_next_ms = now + BOOT_SETTLE_MS;
         return;
     }
+#endif
     if ((int32_t)(now - boot_next_ms) < 0) return;
     boot_next_ms = now + BOOT_STEP_MS;
     switch (boot_phase++) {
@@ -355,6 +471,8 @@ void canopus_supervisor_boot_poll(struct canopus_supervisor_v1 *sup)
         break;
     default:
         boot_phase = 0u;
+        boot_ready = 1u;
+        boot_launcher_ms = now;
         boot_proven_ms = now + BOOT_PROVEN_MS;
         break;
     }

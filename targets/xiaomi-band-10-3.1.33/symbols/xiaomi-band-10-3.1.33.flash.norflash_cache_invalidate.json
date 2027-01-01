@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.33.flash.norflash_cache_invalidate",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "name": "norflash_cache_invalidate",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0027ae2c",
+  "callable_address": "0x0027ae2d",
+  "prototype": "void(int id, uint32_t cached_addr, uint32_t len)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-BOOT-PERSIST-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+    "evidence_ids": [
+      "EVID-BOOT-PERSIST-001"
+    ],
+    "source": "exact 3.1.33 vela_ap.bin: RAM 0x0027ae2c (LMA 0x0c0af088), called by norflash_api_erase (0x0027b8ca) and norflash_api_write (0x0027b9f0) right after hal_norflash_erase/write. For id=0 and addr in 0x2C000000..0x2CFFFFFF, invokes hal_cache_invalidate (0x00275f9c) for both I-cache (0) and D-cache (1)."
+  },
+  "notes": "RAM-resident cache invalidation helper for cached XIP NOR flash writes on HAL_FLASH_ID_0."
+}

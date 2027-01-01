@@ -15,15 +15,16 @@ BLOCK = 8192  # erase sector of the dual-chip bes_flash (page 512, sector 8 KiB)
 PROBE = b" #"  # over "ec" of the first dropped echo: a comment, bits only cleared
 NEUTRAL = b"#"  # over "s" of the hook: a comment, bits only cleared
 FLASH_HAL = ("app_flash_erase", "app_flash_program", "app_flash_flush")
+FLASH_HAL_DIRECT = ("hal_norflash_erase", "hal_norflash_write", "norflash_cache_invalidate", "hal_norflash_set_block_protection")
 
 
 def cleared_only(old, new):
     return all(n & ~o == 0 for o, n in zip(old, new))
 
 
-def recover(target):
+def recover(target, image_path=None):
     pack = ROOT / "targets" / target
-    image = (ROOT / "fwbins" / target / "vela_ap.bin").read_bytes()
+    image = (Path(image_path) if image_path else ROOT / "fwbins" / target / "vela_ap.bin").read_bytes()
     manifest = tomllib.loads((pack / "target.toml").read_text())
     if hashlib.sha256(image).hexdigest() != manifest["firmware_sha256"]:
         raise ValueError("firmware hash does not match the target")
@@ -43,17 +44,28 @@ def recover(target):
                     return lookup(child, wanted[1:])
                 return off, (end + 16) & ~15, length
             off = next_entry & ~15
-        raise ValueError("rc.sysinit missing")
+        raise ValueError(f"{'/'.join(wanted)} missing")
 
     first = (rom.index(0, 16) + 16) & ~15
     header, data, length = lookup(first, ["init.d", "rc.sysinit"])
     original = rom[data:data + length].decode()
     echoes = [m for m in re.finditer(r'echo "mount [^"]*"\n', original)]
     drop = echoes[-2:]
-    if len(drop) != 2 or drop[0].start() < original.index("/dev/nand_data /data"):
-        raise ValueError("unexpected startup script")
-    tail = drop[0].start()
-    patched = original[:tail] + original[tail:].replace(drop[0].group(), "", 1).replace(drop[1].group(), "", 1) + HOOK
+    probe = PROBE
+    probe_rel = 0
+    if len(drop) == 2 and drop[0].start() >= original.index("/dev/nand_data /data"):
+        tail = drop[0].start()
+        patched = original[:tail] + original[tail:].replace(drop[0].group(), "", 1).replace(drop[1].group(), "", 1) + HOOK
+    else:
+        header, data, length = lookup(first, ["init.d", "rcS"])
+        original = rom[data:data + length].decode()
+        m = re.search(r'if \[ -d /data/logmaskr \];then\nsetlogmask r &\nfi\n', original)
+        if not m:
+            raise ValueError("unexpected startup script")
+        tail = m.start()
+        patched = original[:tail] + original[m.end():] + HOOK
+        probe = b"p"  # over 'r' of /data/logmaskr: clears bit 1 only, valid NSH
+        probe_rel = original.index("logmaskr", tail) + len("logmask") - tail
     if HOOK in original or len(patched) > length:
         raise ValueError("unexpected startup script")
     patched += "\n" * (length - len(patched))
@@ -66,19 +78,20 @@ def recover(target):
     flash_offset = ap + base + data
     block = flash_offset & ~(BLOCK - 1)
     at = flash_offset - block
+    probe_at = at + probe_rel
     hook_at = at + patched.index(HOOK)
-    if at + len(original) > BLOCK or (at + 1) // 512 != at // 512:
+    if at + len(original) > BLOCK or (probe_at + len(probe) - 1) // 512 != probe_at // 512:
         raise ValueError("startup script tail crosses its erase block or the probe a page")
     states = {"original": bytearray(image[block - ap:block - ap + BLOCK])}
     if bytes(states["original"][at:at + len(original)]) != original.encode():
         raise ValueError("startup script not where recovered")
     states["probed"] = bytearray(states["original"])
-    states["probed"][at:at + len(PROBE)] = PROBE
+    states["probed"][probe_at:probe_at + len(probe)] = probe
     states["patched"] = bytearray(states["original"])
     states["patched"][at:at + len(patched)] = patched.encode()
     states["neutral"] = bytearray(states["patched"])
     states["neutral"][hook_at:hook_at + len(NEUTRAL)] = NEUTRAL
-    if not (cleared_only(states["original"][at:], states["probed"][at:])
+    if not (cleared_only(states["original"][probe_at:], states["probed"][probe_at:])
             and cleared_only(states["patched"][hook_at:], states["neutral"][hook_at:])):
         raise ValueError("probe or neutral bytes would set bits")
     path = pack / "evidence" / "boot-persistence.json"
@@ -95,8 +108,9 @@ def recover(target):
         "script_header_offset": header,
         "erase_block": block,
         "erase_size": BLOCK,
-        "probe_at": at,
+        "probe_at": probe_at,
         "neutral_at": hook_at,
+        **({"probe": probe.decode()} if probe != PROBE else {}),
         "block_crc32": {name: zlib.crc32(content) for name, content in states.items()},
         "live_after_romfs": sum(1 for b in image[base + size:block - ap + BLOCK] if b),
         "original": original,
@@ -144,16 +158,19 @@ def lua_release(target):
 def boot_payload(target=None, profile_lua=None):
     source = (ROOT / "watchfaces/canopus-installer-prod/boot.lua").read_text()
     source = source.replace("-- @CANOPUS_LUA_RELEASE@\n", lua_release(target) if target else "")
-    if target and target.startswith("xiaomi-band-11-"):
+    owned = bool(target and (target.startswith("xiaomi-band-11-")
+                             or (ROOT / "targets" / target / "loader" / "owned.toml").exists()))
+    if owned:
         loader = (ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-11/src/native_loader.lua").read_text()
         if profile_lua is None:
-            profile_path = ROOT / "watchfaces/canopus-installer-prod/xiaomi-band-11" / f"canopus_loader_profile-{target}.bin"
+            family = "xiaomi-band-11" if target.startswith("xiaomi-band-11-") else "xiaomi-band-10"
+            profile_path = ROOT / "watchfaces/canopus-installer-prod" / family / f"canopus_loader_profile-{target}.bin"
             if profile_path.exists():
                 profile_lua = profile_path.read_text()
             else:
                 profile_lua = "return {}\n"
         load = (
-            "    log(\"boot: invoking native loader for Band 11\")\n"
+            f"    log(\"boot: invoking native loader for {target}\")\n"
             "    local native_loader = (function()\n"
             f"{loader}\n"
             "    end)()\n"
@@ -175,16 +192,20 @@ def boot_payload(target=None, profile_lua=None):
 
 
 def flash_hal(target, firmware_sha256):
-    addresses = []
-    for name in FLASH_HAL:
-        path = ROOT / "targets" / target / "symbols" / f"{target}.flash.{name}.json"
-        if not path.exists():
-            return None
-        record = json.loads(path.read_text())
-        if record["provenance"]["firmware_sha256"] != firmware_sha256 or record["status"] in ("FORBIDDEN", "WITHDRAWN"):
-            raise ValueError(f"{path.name}: not usable for {target}")
-        addresses.append(int(record["callable_address"], 16))
-    return addresses
+    for names, direct in ((FLASH_HAL, False), (FLASH_HAL_DIRECT, True)):
+        addresses = []
+        for name in names:
+            path = ROOT / "targets" / target / "symbols" / f"{target}.flash.{name}.json"
+            if not path.exists():
+                addresses = None
+                break
+            record = json.loads(path.read_text())
+            if record["provenance"]["firmware_sha256"] != firmware_sha256 or record["status"] in ("FORBIDDEN", "WITHDRAWN"):
+                raise ValueError(f"{path.name}: not usable for {target}")
+            addresses.append(int(record["callable_address"], 16))
+        if addresses is not None:
+            return addresses, direct
+    return None, False
 
 
 # Pinned start needs the owner pump to run its start sequence. Until the owner pump stood on its
@@ -201,13 +222,15 @@ def generate(target, output):
     l2 = ROOT / "targets" / target / "evidence" / "l2-sram-probe.json"
     record = json.loads(path.read_text()) if path.exists() else None
     retest = os.environ.get("CANOPUS_BOOT_DEVICE_TEST") == "1"
-    hal = flash_hal(target, record["firmware_sha256"]) if record else None
+    hal, direct = flash_hal(target, record["firmware_sha256"]) if record else (None, False)
     if record is None or hal is None or not l2.exists() or (record["device"] == "failed" and not retest):
         output.write_text("#define CANOPUS_BOOT_ENABLED 0\n")
         return
     crc = record["block_crc32"]
+    probe_text = record.get("probe", PROBE.decode())
     output.write_text(
         "#define CANOPUS_BOOT_ENABLED 1\n"
+        f"#define CANOPUS_BOOT_FLASH_DIRECT {1 if direct else 0}\n"
         f"#define CANOPUS_BOOT_FLASH_OFFSET {record['flash_offset']}u\n"
         f"#define CANOPUS_BOOT_BLOCK_OFFSET {record['erase_block']}u\n"
         f"#define CANOPUS_BOOT_BLOCK_SIZE {record['erase_size']}u\n"
@@ -220,7 +243,8 @@ def generate(target, output):
         f"#define CANOPUS_BOOT_FLASH_ERASE 0x{hal[0]:08X}u\n"
         f"#define CANOPUS_BOOT_FLASH_PROGRAM 0x{hal[1]:08X}u\n"
         f"#define CANOPUS_BOOT_FLASH_FLUSH 0x{hal[2]:08X}u\n"
-        f"#define CANOPUS_BOOT_PROBE {json.dumps(PROBE.decode())}\n"
+        + (f"#define CANOPUS_BOOT_FLASH_SET_BP 0x{hal[3]:08X}u\n" if direct else "")
+        + f"#define CANOPUS_BOOT_PROBE {json.dumps(probe_text)}\n"
         f"#define CANOPUS_BOOT_NEUTRAL {json.dumps(NEUTRAL.decode())}\n"
         f"static const char boot_original[] = {json.dumps(record['original'])};\n"
         f"static const char boot_patched[] = {json.dumps(record['patched'])};\n")
@@ -231,10 +255,11 @@ if __name__ == "__main__":
     parser.add_argument("target")
     parser.add_argument("output", nargs="?", type=Path)
     parser.add_argument("--recover", action="store_true")
+    parser.add_argument("--image", type=Path, default=None)
     parser.add_argument("--payload", action="store_true")
     args = parser.parse_args()
     if args.recover:
-        recover(args.target)
+        recover(args.target, args.image)
     elif args.payload:
         args.output.write_text(boot_payload(args.target))
     else:
