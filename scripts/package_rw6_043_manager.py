@@ -65,7 +65,7 @@ def package(files, image):
     table = 328
     result = bytearray(table + 16*(1+len(files)))
     # Same face ID, newer container version for AstroBox in-place updates.
-    struct.pack_into('<II', result, 0, 0x1234a55a, 0x00010005)
+    struct.pack_into('<II', result, 0, 0x1234a55a, installer.FACE_VERSION)
     struct.pack_into('<II', result, 16, 0x800, 0x10000)
     struct.pack_into('<HH', result, 28, 1, 0x20)
     struct.pack_into('<64s64s', result, 40, FACE_ID.encode(), b'Canopus')

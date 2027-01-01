@@ -8,6 +8,7 @@
 -- even if an individual third-party module encounters an activation error.
 
 -- @CANOPUS_VERSION@
+-- @CANOPUS_RESOURCE_TAG@
 -- @CANOPUS_LOADER@
 -- @CANOPUS_PROGRESS@
 -- @CANOPUS_UI@
@@ -222,6 +223,7 @@ local firmware_version = detect_firmware_version()
 local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
 local loader = insmod_loader.create({
     script_path = SCRIPT_PATH,
+    resource_tag = CANOPUS_RESOURCE_TAG,
     run = run,
     read_all = read_all,
     write_all = write_all,
@@ -234,7 +236,7 @@ if resources_available then
 end
 local expected_fp = resources_available
     and installer_ui.supervisor_fingerprint(target_id,
-        SCRIPT_PATH .. "canopus_supervisor-" .. target_id .. ".bin")
+        SCRIPT_PATH .. "canopus_supervisor-" .. target_id .. "-" .. CANOPUS_RESOURCE_TAG .. ".bin")
     or nil
 
 local function open_manager()

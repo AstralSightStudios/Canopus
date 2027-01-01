@@ -16,15 +16,16 @@ end
 
 function M.create(deps)
     local resource, size, entry, checksum
+    local suffix = deps.resource_tag and ('-' .. deps.resource_tag) or ''
     local function select_target(id)
         resource, size, entry, checksum = nil, nil, nil, nil
         if not M.supports(id) then return false, "FW mismatch" end
-        local meta = deps.read_all(deps.script_path .. "canopus_insmod-" .. id .. ".bin")
+        local meta = deps.read_all(deps.script_path .. "canopus_insmod-" .. id .. suffix .. ".bin")
         if not meta then return false, "CNS1 missing" end
         if meta:sub(1, 4) ~= "CNS1" or meta:sub(17) ~= id then return false, "CNS1 target" end
         size, entry, checksum = string.unpack("<I4I4I4", meta, 5)
         if size < 512 or size > 139264 or entry % 2 ~= 1 or entry >= size then return false, "CNS1 entry" end
-        resource = deps.script_path .. "canopus_supervisor-" .. id .. ".bin"
+        resource = deps.script_path .. "canopus_supervisor-" .. id .. suffix .. ".bin"
         return true
     end
 

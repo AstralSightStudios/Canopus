@@ -12,14 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'watchfaces/canopus-installer-prod' / TARGET / 'src'
 BUILD = ROOT / 'watchfaces/canopus-installer/build' / TARGET
 FACE = BUILD / 'face'
-SUP = f'canopus_supervisor-{TARGET}.bin'
-META = f'canopus_insmod-{TARGET}.bin'
+FACE_VERSION = 0x00010006
+RESOURCE_TAG = f'{FACE_VERSION:x}'
+SUP = f'canopus_supervisor-{TARGET}-{RESOURCE_TAG}.bin'
+META = f'canopus_insmod-{TARGET}-{RESOURCE_TAG}.bin'
 
 
 def render():
     text = (SOURCE / 'main.lua').read_text(encoding='utf-8')
     blocks = {
         'VERSION': 'local CANOPUS_VERSION = ' + json.dumps(assets.canopus_version()),
+        'RESOURCE_TAG': 'local CANOPUS_RESOURCE_TAG = ' + json.dumps(RESOURCE_TAG),
         'LOADER': 'local insmod_loader = (function()\n' + (SOURCE / 'insmod.lua').read_text() + '\nend)()',
         'PROGRESS': 'local progress = (function()\n' + shared.PROGRESS.read_text() + '\nend)()',
         'UI': 'local installer_ui = (function()\n' + (shared.COMMON / 'installer_ui.lua').read_text() + '\nend)()',
@@ -47,6 +50,11 @@ def main():
     elf = (BUILD / 'canopus_supervisor.elf').read_bytes()
     meta = profile(elf)
     FACE.mkdir(parents=True, exist_ok=True)
+    # The build directory is disposable; remove stale target resource names so
+    # a package cannot pick up an older ELF/profile beside the new pair.
+    for pattern in ('canopus_supervisor-*.bin', 'canopus_insmod-*.bin'):
+        for old in FACE.glob(pattern):
+            old.unlink()
     (FACE / SUP).write_bytes(elf)
     (FACE / META).write_bytes(meta)
     (FACE / 'main.lua').write_bytes(render())

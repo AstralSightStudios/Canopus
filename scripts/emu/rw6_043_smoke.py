@@ -26,8 +26,8 @@ from ui_pages import Band11, GALLERY_TITLE_BACK, ctl, pixel, png_rows, preview_p
 
 VERSION = '043'
 TARGET = 'redmi-watch-6-3.100.043'
-SUP_FILE = f'canopus_supervisor-{TARGET}.bin'
-META_FILE = f'canopus_insmod-{TARGET}.bin'
+SUP_FILE = f'canopus_supervisor-{TARGET}-10006.bin'
+META_FILE = f'canopus_insmod-{TARGET}-10006.bin'
 PACK = ROOT / "targets" / TARGET
 CONFIG = tomllib.loads((PACK / "target.toml").read_text())
 IDENTITY = json.loads((PACK / "evidence/firmware-identity.json").read_text())
