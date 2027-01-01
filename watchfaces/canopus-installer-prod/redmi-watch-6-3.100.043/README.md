@@ -5,8 +5,8 @@ Build from the repository root with the host CLI, ARM Clang/LLD, Python 3.11+, P
 ```sh
 cargo build --locked -p canopus-cli
 CANOPUS_TARGET=redmi-watch-6-3.100.043 sh scripts/build_canopus_supervisor.sh
-python3 scripts/package_rw6_manager.py /tmp/rw6-043.bin
-python3 scripts/verify_rw6_manager.py /tmp/rw6-043.bin
+python3 scripts/package_rw6_043_manager.py /tmp/rw6-043.bin
+python3 scripts/verify_rw6_043_manager.py /tmp/rw6-043.bin
 ```
 
 This target uses `src/main.lua` and `src/insmod.lua` here, with a separate staging directory under `watchfaces/canopus-installer/build/redmi-watch-6-3.100.043/face`. Do not package the `redmi-watch` family directory for .043. The original .031 source, tests, and `scripts/emu/rw6_smoke.py` are unchanged from upstream. For .043 use `python3 scripts/emu/rw6_043_smoke.py --ota <full-OTA>` with Mirage and the AstroBox bridge.

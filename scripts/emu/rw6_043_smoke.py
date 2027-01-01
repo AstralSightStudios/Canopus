@@ -67,7 +67,7 @@ def build(work, packages):
         shutil.copyfile(source / item, face / item)
     preview_png(face / "preview.png", (432, 514))
     if not PACKAGER.is_file():
-        subprocess.run([sys.executable, ROOT / 'scripts/package_rw6_manager.py',
+        subprocess.run([sys.executable, ROOT / 'scripts/package_rw6_043_manager.py',
                         work / 'installer.bin'], check=True)
     else:
         subprocess.run([PACKAGER, face, "--name", "Canopus", "--package-id", FACE_ID, "--width", "432",

@@ -6,7 +6,7 @@ import hashlib
 import tempfile
 import subprocess
 from pathlib import Path
-import package_rw6_manager as pack
+import package_rw6_043_manager as pack
 
 
 def verify(blob):
