@@ -1170,7 +1170,7 @@ impl<'a> TargetConfigGen<'a> {
         }
         out.push_str("#define CANOPUS_SUP_TARGET_ID CANOPUS_TARGET_ID\n");
         if self.pack.target_id == "redmi-watch-6-3.100.043" {
-            out.push_str("#define CANOPUS_MGR_MODULE_LIST_NO_TITLE_BACK 1\n");
+            out.push_str("#define CANOPUS_MGR_NO_TITLE_BACK 1\n");
         }
         if self.pack.target_id == "redmi-watch-6-3.100.031" {
             out.push_str("#define CANOPUS_SUP_REGISTRY_REQUIRE_WRITE 1\n");

@@ -93,7 +93,7 @@
 #define CANOPUS_SUP_SYSTEM_GET_STATE UINT32_C(0x0C931D05)
 #define CANOPUS_SUP_SYSTEM_STATE UINT32_C(0x3C47A328)
 #define CANOPUS_SUP_TARGET_ID CANOPUS_TARGET_ID
-#define CANOPUS_MGR_MODULE_LIST_NO_TITLE_BACK 1
+#define CANOPUS_MGR_NO_TITLE_BACK 1
 #define CANOPUS_SUP_REGISTER_DRIVER(path, fops, mode, priv) \
     canopus_fw_register_driver((path), (fops), (mode), (priv))
 #define CANOPUS_SUP_UNREGISTER_DRIVER(path) canopus_fw_unregister_driver(path)
