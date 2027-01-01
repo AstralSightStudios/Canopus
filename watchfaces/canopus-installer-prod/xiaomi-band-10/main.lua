@@ -1609,6 +1609,7 @@ local profile
 local stage1_resource
 local stage2_resource
 local supervisor_resource
+local boot_resource
 local primary_mode = "install"
 local module_warning = nil
 local runner, operation, current_step
@@ -1692,6 +1693,7 @@ local function select_target(selected_target)
     stage1_resource = SCRIPT_PATH .. "canopus_stage1-" .. target_id .. ".bin"
     stage2_resource = SCRIPT_PATH .. "canopus_stage2-" .. target_id .. ".bin"
     supervisor_resource = SCRIPT_PATH .. "canopus_supervisor-" .. target_id .. ".bin"
+    boot_resource = SCRIPT_PATH .. "canopus_boot-" .. target_id .. ".bin"
     return true
 end
 
@@ -1785,6 +1787,37 @@ local function stage_manager_icon()
     checkpoint(tr("prep_ext_dir"))
     run("mkdir /data/canopus/inbox")
     checkpoint(tr("mgr_icon_ready"), "ok")
+    return true
+end
+
+local function stage_boot_files(target, fp)
+    local boot_bin = boot_resource and read_all(boot_resource, "rb")
+    if not boot_bin then
+        return true
+    end
+    checkpoint(tr("prep_boot_payload"))
+    local files = {
+        { "/data/canopus/stage1.bin", read_all(stage1_resource, "rb") },
+        { "/data/canopus/stage2.bin", read_all(stage2_resource, "rb") },
+        { "/data/canopus/supervisor.elf", read_all(supervisor_resource, "rb") },
+        { "/data/canopus/boot.lua", boot_bin },
+        { "/data/canopus/boot.target", target },
+        { "/data/canopus/b", "sleep 30\nlua /data/canopus/boot.lua\n" },
+    }
+    for _, item in ipairs(files) do
+        if type(item[2]) ~= "string" then return false, "missing boot payload: " .. item[1] end
+        local output = io.open(item[1], "wb")
+        if not output then return false, "cannot stage " .. item[1] end
+        local write_ok, write_result = pcall(output.write, output, item[2])
+        local close_ok, close_result = pcall(output.close, output)
+        if not write_ok or write_result == nil or not close_ok or close_result == nil
+            or read_all(item[1], "rb") ~= item[2] then
+            return false, "cannot write " .. item[1]
+        end
+    end
+    pcall(os.remove, "/data/canopus/boot.pending")
+    if fp then installer_ui.write_staged_id(fp) end
+    checkpoint(tr("boot_payload_written"), "ok")
     return true
 end
 
@@ -1963,6 +1996,10 @@ local function click_install()
             check(verify_module_file(supervisor_resource))
             check(stage_manager_icon())
             check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
+            if installer_ui.has_pinned_boot_files() then
+                check(stage_boot_files(target_id, expected_fp))
+                checkpoint(tr("update_boot_synced"), "ok")
+            end
             checkpoint(tr("update_rebooting"), "warn")
             run("reboot")
             return tr("update_reboot_manual")
@@ -2009,6 +2046,7 @@ local function click_install()
         else
             checkpoint(tr("dev_exists_skip"), "ok")
         end
+        check(stage_boot_files(target_id, expected_fp))
         for _, step in ipairs(steps) do
             checkpoint(tr("step_running", step.progress))
             local ok, message = execute_step(step.command, step.arg0)

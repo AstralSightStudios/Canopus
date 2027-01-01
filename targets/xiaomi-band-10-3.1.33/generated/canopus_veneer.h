@@ -4,7 +4,7 @@
  * firmware : 3.1.33 (e1fe402:nx_bestbsp_ap)
  * sha256   : f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7
  * revision : 1
- * input_digest: d3ed9e500b0beb97
+ * input_digest: 51d0916a3783dd71
  * STATIC TEST ABI: restricted STATIC_RECOVERED records are
 * emitted as addresses for loader bring-up. This is not an
 * approval and must not be shipped as a production artifact.
@@ -590,6 +590,26 @@ static inline int canopus_fw_l2cap_connect_handler(void * a0, uint32_t a1, void 
     return ((canopus_fw_l2cap_connect_handler_fn)(uintptr_t)0xc3c3b69)(a0, a1, a2);
 }
 
+typedef int (*canopus_fw_hal_norflash_erase_fn)(int, uint32_t, uint32_t);
+static inline int canopus_fw_hal_norflash_erase(int a0, uint32_t a1, uint32_t a2) {
+    return ((canopus_fw_hal_norflash_erase_fn)(uintptr_t)0x0026cad9)(a0, a1, a2);
+}
+
+typedef int (*canopus_fw_hal_norflash_set_block_protection_fn)(int, uint32_t);
+static inline int canopus_fw_hal_norflash_set_block_protection(int a0, uint32_t a1) {
+    return ((canopus_fw_hal_norflash_set_block_protection_fn)(uintptr_t)0x0026c9dd)(a0, a1);
+}
+
+typedef int (*canopus_fw_hal_norflash_write_fn)(int, uint32_t, const void *, uint32_t);
+static inline int canopus_fw_hal_norflash_write(int a0, uint32_t a1, const void * a2, uint32_t a3) {
+    return ((canopus_fw_hal_norflash_write_fn)(uintptr_t)0x0026cc05)(a0, a1, a2, a3);
+}
+
+typedef void (*canopus_fw_norflash_cache_invalidate_fn)(int, uint32_t, uint32_t);
+static inline void canopus_fw_norflash_cache_invalidate(int a0, uint32_t a1, uint32_t a2) {
+    return ((canopus_fw_norflash_cache_invalidate_fn)(uintptr_t)0x0027ae2d)(a0, a1, a2);
+}
+
 /* Recovered global `launcher_app_instance` at 0x200ab2e4. */
 #define canopus_fw_launcher_app_instance ((void *)(uintptr_t)0x200ab2e4u)
 
@@ -757,6 +777,9 @@ static inline void canopus_fw_lv_obj_move_to_index(void * a0, int32_t a1) {
 
 /* qjs_is_function: skipped (argument type not mappable) */
 /* gap_host_stock_receive: skipped (argument type not mappable) */
+/* Recovered global `screen_lua_states` at 0x200b9db0. */
+#define canopus_fw_screen_lua_states ((void *)(uintptr_t)0x200b9db0u)
+
 typedef int (*canopus_fw_interconnect_close_fn)(void *);
 static inline int canopus_fw_interconnect_close(void * a0) {
     return ((canopus_fw_interconnect_close_fn)(uintptr_t)0xc3b0c45)(a0);

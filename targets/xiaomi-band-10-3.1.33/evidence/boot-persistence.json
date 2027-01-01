@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-BOOT-PERSIST-001",
+  "target_id": "xiaomi-band-10-3.1.33",
+  "firmware_sha256": "f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7",
+  "verdict": "STATIC_RECOVERED",
+  "device": "passed",
+  "flash_offset": 6610606,
+  "romfs_image_offset": 5953640,
+  "script_header_offset": 1248,
+  "erase_block": 6602752,
+  "erase_size": 8192,
+  "probe_at": 7875,
+  "neutral_at": 7871,
+  "probe": "p",
+  "block_crc32": {
+    "original": 3795749854,
+    "probed": 3262896947,
+    "patched": 249499527,
+    "neutral": 2532607256
+  },
+  "live_after_romfs": 0,
+  "original": "if [ -d /data/logmaskr ];then\nsetlogmask r &\nfi\nsetfactoryinfo &\n",
+  "patched": "setfactoryinfo &\nsh /data/canopus/b &\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "findings": [
+    "Static recovery from o66cn_3.1.33/vela_ap.bin (OTA_CODE_OFFSET=0x0A0000, USER_SEC_SIZE=0x2000, FLASH_DUAL_CHIP=1): bes_flash MTD does not register app_flash module 0; writes call RAM-resident hal_norflash_erase (0x0026cad9) and hal_norflash_write (0x0026cc05) directly, wrapped in hal_norflash_set_block_protection (0x0026c9dd, unlock 0 / restore 0x7c) and norflash_api_cache_invalidate (0x0027ae2d) on 0x2C000000.",
+    "QEMU o66 verification passed: pin -> 0x3 (live uncached & cached CRC32 0x0edf0f87) -> unpin -> 0x1 (neutral CRC32 0x96f48518) -> re-pin -> 0x3 with CFSR=0 HFSR=0 and NOR disk persistence; cold boot from patched NOR ran rcS -> /data/canopus/b -> boot.lua -> /dev/canopus and cleared boot.pending.",
+    "Physical Xiaomi Smart Band 10 (o66, 3.1.33) verification passed end-to-end: pin, cold boot auto-start (rcS -> /data/canopus/b -> boot.lua), boot.pending cleanup, and Canopus Manager icon publishing into the Launcher on first wake."
+  ]
+}

@@ -4,7 +4,7 @@
 // firmware : 3.1.33 (e1fe402:nx_bestbsp_ap)
 // sha256   : f8d5e314c6297e43d24078c5dc1f3b7205612d9a49f8d29d2ec45a2f959b9df7
 // revision : 1
-// input_digest: d3ed9e500b0beb97
+// input_digest: 51d0916a3783dd71
 //
 // All firmware calls are `unsafe`; safe wrappers exist only
 // where the ABI and ownership have been proven (architecture §12.1).
@@ -609,6 +609,21 @@ pub const CANOPUS_FW_FILE_DUP3_CALLABLE: usize = canopus_thumb_callable(0xc3911f
 /// Recovered `launcher_order_alloc` at 0xc2da324. Thumb callable address 0xc2da325.
 pub const CANOPUS_FW_LAUNCHER_ORDER_ALLOC_CALLABLE: usize = canopus_thumb_callable(0xc2da325usize);
 
+/// Recovered `hal_norflash_erase` at 0x0026cad8. Thumb callable address 0x0026cad9.
+pub const CANOPUS_FW_HAL_NORFLASH_ERASE_CALLABLE: usize = canopus_thumb_callable(0x0026cad9usize);
+
+/// Recovered `hal_norflash_set_block_protection` at 0x0026c9dc. Thumb callable address 0x0026c9dd.
+pub const CANOPUS_FW_HAL_NORFLASH_SET_BLOCK_PROTECTION_CALLABLE: usize = canopus_thumb_callable(0x0026c9ddusize);
+
+/// Recovered `hal_norflash_write` at 0x0026cc04. Thumb callable address 0x0026cc05.
+pub const CANOPUS_FW_HAL_NORFLASH_WRITE_CALLABLE: usize = canopus_thumb_callable(0x0026cc05usize);
+
+/// Recovered `norflash_cache_invalidate` at 0x0027ae2c. Thumb callable address 0x0027ae2d.
+pub const CANOPUS_FW_NORFLASH_CACHE_INVALIDATE_CALLABLE: usize = canopus_thumb_callable(0x0027ae2dusize);
+
+/// Recovered global `screen_lua_states` at 0x200b9db0.
+pub const canopus_fw_screen_lua_states: usize = 0x200b9db0usize;
+
 // ---- excluded symbols ----
 // app_install: restricted - not exported until context/ownership approved
 // app_is_quickapp: restricted - not exported until context/ownership approved
@@ -670,6 +685,9 @@ pub const CANOPUS_FW_LAUNCHER_ORDER_ALLOC_CALLABLE: usize = canopus_thumb_callab
 // fsync: restricted - not exported until context/ownership approved
 // gap_host_stock_receive: restricted - not exported until context/ownership approved
 // gap_scan_start_impl: restricted - not exported until context/ownership approved
+// hal_norflash_erase: restricted - not exported until context/ownership approved
+// hal_norflash_set_block_protection: restricted - not exported until context/ownership approved
+// hal_norflash_write: restricted - not exported until context/ownership approved
 // heap_free: restricted - not exported until context/ownership approved
 // heap_mallinfo: restricted - not exported until context/ownership approved
 // heap_malloc: restricted - not exported until context/ownership approved
@@ -761,6 +779,7 @@ pub const CANOPUS_FW_LAUNCHER_ORDER_ALLOC_CALLABLE: usize = canopus_thumb_callab
 // mpu_region_allocate: restricted - not exported until context/ownership approved
 // mpu_region_configure: restricted - not exported until context/ownership approved
 // mpu_region_release: restricted - not exported until context/ownership approved
+// norflash_cache_invalidate: restricted - not exported until context/ownership approved
 // nxsched_foreach: restricted - not exported until context/ownership approved
 // offload_property_apply: restricted - not exported until context/ownership approved
 // open: restricted - not exported until context/ownership approved
