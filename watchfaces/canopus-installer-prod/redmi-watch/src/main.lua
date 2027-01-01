@@ -1,8 +1,8 @@
 -- Production Canopus installer for REDMI Watch 6 (432x514, LuaLVGL v9).
 --
 -- Run performs, in order:
---   NSH mw/exec stage-1 -> stage-2 -> Supervisor constructor
---   -> INSTALL 0 (Manager app) -> PUBLISH_LAUNCHER (Manager Launcher + verify)
+--   target-specific Supervisor load
+--   -> INSTALL 0 (Manager app) -> publish Manager launcher (deferred on .043)
 --   -> apply restored boot intents (third-party modules) -> INSTALL 1 -> INSTALL 2.
 -- Prioritizing Manager ensures the Canopus Manager UI is always accessible,
 -- even if an individual third-party module encounters an activation error.
@@ -177,6 +177,13 @@ local function tr(key, ...)
     return installer_ui.tr(key, ...)
 end
 
+local preflight_failed = ({
+    en = "Stage-0 preflight failed",
+    zh = "Stage-0 预检未通过",
+    tw = "Stage-0 預檢未通過",
+    ja = "Stage-0 事前確認に失敗",
+})[installer_ui.lang] or "Stage-0 preflight failed"
+
 local ERROR_HINTS = {
     [-21] = tr("err_21"),
     [-22] = tr("err_22"),
@@ -198,26 +205,34 @@ local function execute_step(command, arg0)
     return true
 end
 
+local firmware_version = detect_firmware_version()
+local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
+local native = target_id == "redmi-watch-6-3.100.031"
+local deferred = target_id == "redmi-watch-6-3.100.043"
 -- Register Manager first so the native Manager UI stays accessible even if a
 -- third-party module fails activation during restore.
 local steps = {
     { command = CMD_INSTALL, arg0 = 0,
       progress = tr("step_register_mgr"), critical = true },
-    { command = CMD_PUBLISH_LAUNCHER,
+    { command = deferred and CMD_PUBLISH_LAUNCHER or CMD_INSTALL, arg0 = 2,
       progress = tr("step_publish_icon"), critical = true },
-    { command = CMD_PUBLISH_LAUNCHER,
-      progress = tr("verify_env_ready"), critical = true },
     { command = CMD_RESTORE_AFTER_BOOT, arg0 = 0,
       progress = tr("step_restore_mods"), critical = false },
     { command = CMD_INSTALL, arg0 = 1,
       progress = tr("step_register_pages"), critical = false },
     { command = CMD_INSTALL, arg0 = 2,
       progress = tr("step_update_apps"), critical = false },
-    { command = CMD_PUBLISH_LAUNCHER,
-      progress = tr("verify_env_ready"), critical = true },
 }
 
-local loader = staged_loader.create({
+if deferred then
+    -- Wait one more turn for the firmware registry, then check again after restore.
+    local verify = { command = CMD_PUBLISH_LAUNCHER,
+                     progress = tr("verify_env_ready"), critical = true }
+    table.insert(steps, 3, verify)
+    table.insert(steps, verify)
+end
+local backend = native and insmod_loader or staged_loader
+local loader = backend and backend.create({
     script_path = SCRIPT_PATH,
     run = run,
     read_all = read_all,
@@ -225,11 +240,13 @@ local loader = staged_loader.create({
     checkpoint = checkpoint,
 })
 
-local firmware_version = detect_firmware_version()
-local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
-local resources_available = target_id ~= nil
+local resources_available = target_id ~= nil and loader ~= nil
     and loader.select_target(target_id)
     and loader.resources_ready()
+local expected_fp = resources_available
+    and installer_ui.supervisor_fingerprint(target_id,
+        SCRIPT_PATH .. "canopus_supervisor-" .. target_id .. ".bin")
+    or nil
 
 local function open_manager()
     local reply, message = exchange(CMD_OPEN_MANAGER, nil, CPC2_HEADER)
@@ -244,12 +261,39 @@ end
 
 local function primary_label()
     if primary_mode == "open" then return tr("open_canopus") end
+    if primary_mode == "reboot_update" then return tr("reboot_to_update") end
+    if primary_mode == "reboot" then return tr("reboot_device") end
+    if primary_mode == "update_ready" then return tr("complete_update") end
     return tr("install_canopus")
+end
+
+local function primary_confirm()
+    if primary_mode == "reboot_update" or primary_mode == "reboot" then
+        return tr("tap_again_reboot")
+    end
+    return nil
+end
+
+local function sync_idle_status()
+    local state = installer_ui.check_runtime_state(supervisor_present(), expected_fp)
+    if state == "running" then
+        primary_mode = "open"
+        ui.set_status("ok", tr("status_running"), VERSION_LABEL)
+    elseif state == "update_reboot" then
+        primary_mode = "reboot_update"
+        ui.set_status("warn", tr("status_reboot_update"), tr("sub_reboot_update"))
+    elseif state == "update_ready" then
+        primary_mode = "update_ready"
+        ui.set_status("idle", tr("status_update_ready"), VERSION_LABEL)
+    else
+        primary_mode = "install"
+        ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
+    end
 end
 
 local function update_rows()
     local ready = operation == nil and resources_available
-    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled")
+    ui.set_install_row(primary_label(), ready and primary_mode ~= "disabled", primary_confirm())
     ui.set_clear_enabled(ready)
     ui.set_log_enabled(ready)
 end
@@ -284,13 +328,43 @@ local function click_install()
         end
         return
     end
+    if primary_mode == "reboot_update" then
+        ui.open_log(tr("preparing_update"), true)
+        ui.set_log_busy(true)
+        ui.append_log("Canopus " .. VERSION_LABEL, "dim")
+        ui.append_log(tr("target_fmt", tostring(target_id)), "dim")
+        ui.append_log(tr("update_old_running"), "warn")
+        start_operation("reboot", function()
+            checkpoint(tr("recheck_sup_file"))
+            check(loader.verify_supervisor())
+            checkpoint(tr("read_mgr_icon"))
+            check(stage_manager_icon())
+            check(installer_ui.stage_i18n_pack(SCRIPT_PATH))
+            checkpoint(tr("mgr_icon_ready"), "ok")
+            checkpoint(tr("update_rebooting"), "warn")
+            run("reboot")
+            return tr("update_reboot_manual")
+        end)
+        return
+    end
+    if primary_mode == "reboot" then
+        ui.open_log(tr("rebooting_title"), true)
+        ui.set_log_busy(true)
+        ui.append_log("Canopus " .. VERSION_LABEL, "dim")
+        start_operation("reboot", function()
+            checkpoint(tr("reboot_only_msg"), "warn")
+            run("reboot")
+            return tr("update_reboot_manual")
+        end)
+        return
+    end
     module_warning = nil
     ui.open_log(tr("installing"), true)
     ui.set_log_busy(true)
     ui.append_log("Canopus " .. VERSION_LABEL, "dim")
     ui.append_log(tr("target_fmt", tostring(target_id)), "dim")
     start_operation("run", function()
-        if loader.device_status() == "DEVICE_REJECTED" then
+        if not native and loader.device_status() == "DEVICE_REJECTED" then
             error("stage-0 candidate rejected", 0)
         end
         checkpoint(tr("recheck_sup_file"))
@@ -301,10 +375,11 @@ local function click_install()
         checkpoint(tr("mgr_icon_ready"), "ok")
         checkpoint(tr("check_env_loaded"))
         if not supervisor_present() then
-            checkpoint(tr("load_mw_exec"))
+            checkpoint(tr(native and "load_insmod" or "load_mw_exec"))
             local loaded, load_error = loader.load_supervisor()
             check(loaded and supervisor_present(),
                 tostring(load_error or tr("no_canopus_dev")))
+            installer_ui.write_loaded_id(expected_fp)
             checkpoint(tr("sup_ready"), "ok")
         else
             checkpoint(tr("dev_exists_skip"), "ok")
@@ -382,6 +457,13 @@ end, function(success, message)
             end
             ui.append_log(tostring(message), "ok")
             ui.append_log(tr("log_back_hint"), "dim")
+        elseif message == "stage-0 preflight mismatch" then
+            -- The last painted checkpoint describes file staging, not this check.
+            primary_mode = "disabled"
+            ui.set_log_title(tr("install_blocked"))
+            ui.append_log(preflight_failed, "err")
+            ui.append_log(message, "err")
+            ui.set_status("err", tr("install_blocked"), preflight_failed)
         else
             primary_mode = "disabled"
             ui.set_log_title(tr("install_failed_title"))
@@ -390,12 +472,16 @@ end, function(success, message)
             ui.append_log(tr("reboot_retry_hint"), "warn")
             ui.set_status("err", tr("install_failed_title"), tr("reboot_retry_sub"))
         end
+    elseif completed == "reboot" then
+        ui.set_log_title(tr("need_reboot"))
+        ui.append_log(tostring(message), "warn")
+        ui.append_log(tr("log_back_hint"), "dim")
     elseif completed == "clear" then
         if success then
             ui.set_log_title(tr("clear_done_title"))
             ui.append_log(tostring(message), "ok")
             if supervisor_present() then
-                primary_mode = "disabled"
+                primary_mode = "reboot"
                 ui.set_status("warn", tr("need_reboot"), tr("env_cleared"))
             else
                 primary_mode = "install"
@@ -404,7 +490,7 @@ end, function(success, message)
         else
             ui.set_log_title(tr("clear_failed_title"))
             ui.append_log(tostring(message), "err")
-            primary_mode = supervisor_present() and "open" or "install"
+            sync_idle_status()
             ui.set_status("err", tr("clear_failed_title"), tr("check_logs"))
         end
     end
@@ -416,11 +502,5 @@ ui.on_delete(function()
     operation = nil
 end)
 
-if supervisor_present() then
-    primary_mode = "open"
-    ui.set_status("ok", tr("status_running"), VERSION_LABEL)
-else
-    primary_mode = "install"
-    ui.set_status("idle", tr("status_not_installed"), VERSION_LABEL)
-end
+sync_idle_status()
 update_rows()

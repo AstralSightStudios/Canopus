@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.031.file_write",
+  "target_id": "redmi-watch-6-3.100.031",
+  "name": "file_write",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x1c159a90",
+  "callable_address": "0x1c159a91",
+  "calling_convention": "arm-aapcs",
+  "prototype": "ssize_t(struct file *file, const void *data, size_t length)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ],
+    "source": "Exact AP Thumb comparison and runtime entry check, EVID-ABI-P65-031-001 / matches / file_write."
+  }
+}

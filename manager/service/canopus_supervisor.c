@@ -1411,7 +1411,8 @@ static uint32_t render_v2_query_payload(
     const struct canopus_supervisor_v1 *sup,
     const struct canopus_proto_request_v1 *req,
     const struct canopus_proto_response_v1 *resp,
-    uint8_t out[CANOPUS_PROTO_MAX_PAYLOAD])
+    uint8_t out[CANOPUS_PROTO_MAX_PAYLOAD],
+    int over_l2)
 {
     /* Every answer to a chunk of an open stream, accepted or rejected, carries the receiver's
      * position: the sender keeps several chunks in flight and resumes a rejected or lost one from
@@ -1433,9 +1434,12 @@ static uint32_t render_v2_query_payload(
     }
     if (req->command == CANOPUS_CMD_QUERY_DEVICE) {
         uint32_t locale = sup->locale;
-        canopus_memset(out, 0, CANOPUS_QUERY_DEVICE_SIZE);
+        uint32_t record_size = over_l2
+                                   ? CANOPUS_QUERY_DEVICE_L2_SIZE
+                                   : CANOPUS_QUERY_DEVICE_SIZE;
+        canopus_memset(out, 0, record_size);
         put_wire_u32(out, 0u, CANOPUS_QUERY_DEVICE_MAGIC);
-        put_wire_u32(out, 4u, CANOPUS_QUERY_DEVICE_SIZE);
+        put_wire_u32(out, 4u, record_size);
         put_wire_u32(out, 8u, sup->framework_revision);
         put_wire_u32(out, 12u, sup->safe_mode);
         put_wire_u32(out, 16u, sup->module_count);
@@ -1450,7 +1454,10 @@ static uint32_t render_v2_query_payload(
         if (sup->platform != 0 && sup->platform->l2_request_slots != 0) {
             put_wire_u32(out, 84u, sup->platform->l2_request_slots(sup->platform_cookie));
         }
-        return CANOPUS_QUERY_DEVICE_SIZE;
+        if (over_l2 && sup->platform != 0 && sup->platform->l2_max_payload != 0) {
+            put_wire_u32(out, 88u, sup->platform->l2_max_payload(sup->platform_cookie));
+        }
+        return record_size;
     }
     if (req->command == CANOPUS_CMD_QUERY_MODULE &&
         sup->selected >= 0 &&
@@ -1561,7 +1568,8 @@ int32_t canopus_supervisor_device_write(struct canopus_supervisor_v1 *sup,
         magic = (uint32_t)b[0] | ((uint32_t)b[1] << 8) |
                 ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
         if (magic == CANOPUS_TRANSPORT_V2_MAGIC) {
-            if (canopus_transport_v2_decode_request(b, count, &req, &poff) != 0) {
+            if (canopus_transport_v2_decode_request(b, count, &req, &poff) != 0 ||
+                req.flags != 0u) {
                 return -1; /* malformed v2 record: reject, consume nothing */
             }
             sup->last_kind = 1;
@@ -1571,7 +1579,7 @@ int32_t canopus_supervisor_device_write(struct canopus_supervisor_v1 *sup,
                 return -1;
             }
             response_payload_len = render_v2_query_payload(
-                sup, &req, &resp, response_payload);
+                sup, &req, &resp, response_payload, 0);
             resp.payload_size = response_payload_len;
             sup->v2_response_len = (uint32_t)canopus_transport_v2_encode_response(
                 &resp, magic,
@@ -1655,7 +1663,8 @@ int32_t canopus_supervisor_handle_l2_packet(struct canopus_supervisor_v1 *sup,
         return -1;
     }
 
-    if (canopus_transport_v2_decode_request(l2_payload, l2_payload_len, &req, &poff) != 0) {
+    if (canopus_transport_v2_decode_request_max(
+            l2_payload, l2_payload_len, CANOPUS_L2_MAX_PAYLOAD, &req, &poff) != 0) {
         return -1;
     }
 
@@ -1663,11 +1672,22 @@ int32_t canopus_supervisor_handle_l2_packet(struct canopus_supervisor_v1 *sup,
      * slot, status snapshot, error code or last_kind is touched. */
     if (req.command == CANOPUS_CMD_CONNECT_SEND || req.command == CANOPUS_CMD_CONNECT_LISTEN) {
         uint8_t status;
-        canopus_proto_response_init(&resp, req.request_id,
-            canopus_supervisor_connect_request(&req, l2_payload + poff, &status), 1u);
+        uint32_t result;
+        if (req.command == CANOPUS_CMD_CONNECT_LISTEN && req.flags != 0u) {
+            return -1;
+        }
+        result = canopus_supervisor_connect_request(&req, l2_payload + poff, &status);
+        if (req.command == CANOPUS_CMD_CONNECT_SEND &&
+            (req.flags & CANOPUS_TRANSPORT_V2_FLAG_NO_REPLY) != 0u) {
+            return 0;
+        }
+        canopus_proto_response_init(&resp, req.request_id, result, 1u);
         enc_len = canopus_transport_v2_encode_response(&resp, req.command, &status, 1u,
                                                        resp_buf, resp_cap);
         return enc_len < 0 ? -1 : (int32_t)enc_len;
+    }
+    if (req.flags != 0u) {
+        return -1;
     }
 
     sup->last_kind = 1;
@@ -1677,7 +1697,7 @@ int32_t canopus_supervisor_handle_l2_packet(struct canopus_supervisor_v1 *sup,
         return -1;
     }
 
-    response_payload_len = render_v2_query_payload(sup, &req, &resp, response_payload);
+    response_payload_len = render_v2_query_payload(sup, &req, &resp, response_payload, 1);
     resp.payload_size = response_payload_len;
 
     enc_len = canopus_transport_v2_encode_response(

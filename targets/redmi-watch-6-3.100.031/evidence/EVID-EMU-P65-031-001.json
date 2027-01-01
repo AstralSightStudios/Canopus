@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-EMU-P65-031-001",
+  "target_id": "redmi-watch-6-3.100.031",
+  "question": "Does the isolated Mirage P65 full OTA run the installer, Supervisor, Manager, native pages and module lifecycle across cold boots on this specific AP?",
+  "verdict": "HOST_TESTED",
+  "created": "2026-12-19T08:42:36Z",
+  "reviewers": [],
+  "control_flow_evidence": [
+    "Mirage QEMU 11.1.2, four disposable libraries with shell disabled. Each run checks all imported partition hashes, the runtime kernel, the connected firmware version, delivery receipts and encrypted companion state. Each shutdown checks the power-on count, installed ELF, primary and backup registry bytes and absence of registry.tmp.",
+    "The portable run moves the primary registry offline after enablement. The next boot loads the backup without an Activate request. The module persists one activation. The core run checks notification content, the module inbox and a KV marker across restarts.",
+    "The separate registry failure probes used an earlier Supervisor build and an isolated diagnostic shell. Their ELF digest and observations are recorded separately."
+  ],
+  "unsafe_assumptions": [
+    "Run on the installer face is required on each boot. These runs do not verify persistent autoload, physical hardware or production readiness.",
+    "QuickApp feature dispatch is unavailable. The service checks for the display and haptic preset cover firmware calls and return values only.",
+    "Earlier diagnostic shell experiments with mounting, early startup and off-owner UI work encountered resets. The reset location was not established. The normal installer runs do not exercise these paths."
+  ],
+  "artifacts": [
+    {
+      "uri": "fw://redmi-watch-6-3.100.031/vela_ap.bin",
+      "role": "QEMU kernel",
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-core.json",
+      "role": "Manager lifecycle, native page navigation, services and KV restore",
+      "sha256": "d2167c675553931377569f29b8a677a078550b1cc11baedb731ea7c2473e46e0"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-portable.json",
+      "role": "Shared ABI-2 ELF, backup-only restore and companion lifecycle",
+      "sha256": "c331ac1be9045493297ec26d07fb6d4de6c65fc62575420272ed103febe0b4e2"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-gallery.json",
+      "role": "Six Gallery pages and ordered UI events",
+      "sha256": "5955cd0ef2ed3988957e509e54f0a57b74a83e319304f9dc62a61e50c6f5019e"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-lab.json",
+      "role": "Native layout, style, virtual list, input and UI post probes",
+      "sha256": "5d898e17bec3449ae6928821732e390e9082dd035c08a64fedc99c31295b9353"
+    },
+    {
+      "uri": "file://targets/redmi-watch-6-3.100.031/evidence/mirage-registry-negative.json",
+      "role": "Earlier ELF only: fail-closed registry and import diagnostics",
+      "sha256": "ab27ba522af745357a160dda5d3adbe60a6de470440d2f0fbc24527975768ce9"
+    }
+  ]
+}

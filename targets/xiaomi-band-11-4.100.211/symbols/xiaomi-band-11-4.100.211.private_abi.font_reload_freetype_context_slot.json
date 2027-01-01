@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.private_abi.font_reload_freetype_context_slot",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "font_reload_freetype_context_slot",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x200bd4cc",
+  "type": "void *",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ]
+  },
+  "ownership": {
+    "argument": "Borrowed firmware-owned identity/storage; no direct free. FreeType context root at global base+516; native teardown 0x0c3a9f40 clears it after destroying face cache/context. Pointer equality cannot establish an epoch across restart.",
+    "return_value": "No ownership transfer."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: global ownership by access: the same accessor functions reference it (7 matched owners)."
+  },
+  "notes": "global ownership by access: the same accessor functions reference it (7 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. global ownership by access: the same accessor functions reference it (7 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. global ownership by access: the same accessor functions reference it (7 matched owners). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target."
+}

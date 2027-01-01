@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.identity.firmware_version_string",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "firmware_version_string",
+  "kind": "string",
+  "instruction_set": "n/a",
+  "prototype": "const char[]",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: build.prop version value '4.100.211' (ro.build.version=4.100.211) located with the same file-offset mapping as .188 0xca159b2; unique hit in the .211 image."
+  },
+  "notes": "build.prop version value '4.100.211' (ro.build.version=4.100.211) located with the same file-offset mapping as .188 0xca159b2; unique hit in the .211 image. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Exact independently located LF-terminated build.prop token in .188 raw AP image. No device approval.",
+  "approval_state": "PENDING",
+  "entry_address": "0xca1af92"
+}

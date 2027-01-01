@@ -1,0 +1,71 @@
+schema = 1
+target_id = "redmi-watch-6-3.100.031"
+firmware_sha256 = "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+loader_family = "staged-kmem-mpu"
+status = "STATIC_RECOVERED"
+device_status = "STATIC_CANDIDATE"
+command_family = "mw-exec"
+
+[stage0]
+kind = "unassigned_privileged_ram_gap"
+base = 0x2019E800
+size = 0x400
+exec_size = 0x40
+stage0_region = 7
+result_word = 0x2019E840
+# Require the idle contents observed at cold boot in the exact P65 emulator.
+original_words_known = true
+preserve_original = false
+status = "STATIC_CANDIDATE"
+stage0_mpu = false
+requires_mpu_sync = false
+image_mpu_lease = true
+
+[stage]
+stage2_path = "/data/canopus/stage2.bin"
+supervisor_path = "/data/canopus/supervisor.elf"
+entry_argument = "unspecified-r0"
+thumb_entry = true
+entry_mode = "cave"
+
+[firmware]
+# The direct entry does not call NSH handler pointers.
+exec_handler = 0
+mw_handler = 0
+open = 0x1C1580E4
+close = 0x1C154D9C
+read = 0x1C158720
+memalign = 0x0C50B308
+free = 0x0C50B29C
+kmem_malloc = 0x0C50B2E0
+kmem_free = 0x0C50B29C
+mpu_alloc = 0x0C0C017C
+mpu_configure = 0x0C9676FC
+mpu_release = 0x0C967788
+inode_lock = 0x1C154F50
+inode_reserve = 0x1C155888
+inode_unlock = 0x1C154F70
+
+[architecture]
+mpu_rnr = 0xE000ED98
+mpu_rbar = 0xE000ED9C
+mpu_rlar = 0xE000EDA0
+mpu_region_count = 8
+exec_access_attr = 1
+exec_mem_attr = 1
+ro_access_attr = 4
+rw_access_attr = 0
+
+[sram_text]
+base = 0x2019E800
+size = 0x400
+cave = 0x2019E800
+result_word = 0x2019E840
+original_words = [0, 0, 0, 0, 0, 0, 0, 0]
+
+[evidence]
+ids = ["EVID-ABI-P65-031-001"]
+unsafe_assumptions = [
+  "The interval between BSS and MSPLIM was checked only in the exact AP and isolated Mirage instance. Physical ownership is unverified.",
+  "No mailbox-handler ABI or production installation is authorized.",
+]

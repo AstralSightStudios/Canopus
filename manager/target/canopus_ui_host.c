@@ -71,13 +71,19 @@
 #define HOST_LABEL_LINE_CHARS 18u
 #endif /* CANOPUS_MGR_BAND11 */
 #define HOST_ROW_HEIGHT 96
+#define HOST_ROW_TEXT_INSET 8u
+#define HOST_STYLE_PAD_LEFT 18u
 #define HOST_SIZE_CONTENT UINT32_C(0x200007D1) /* LV_SIZE_CONTENT */
 #define HOST_ROW_GAP 8
 #define HOST_BAR_HEIGHT 12
 #define HOST_TEXT_GAP 4
 #define HOST_EVENT_ALL 0u
 #define HOST_EVENT_CLICKED 7u
+#ifdef FW_UI_EVENT_VALUE_CHANGED
+#define HOST_EVENT_VALUE_CHANGED FW_UI_EVENT_VALUE_CHANGED
+#else
 #define HOST_EVENT_VALUE_CHANGED 30u
+#endif
 
 /* Reviewed image-fit primitives are available only on exact targets. No fit
  * capability is inferred from another firmware's addresses. */
@@ -645,8 +651,15 @@ static void *host_title_create(struct canopus_ui_host_view *view,
                  (uintptr_t)FW_LVX_PAGE_TITLE_CREATE)(
         view->root, text, mode, back, (void *)(uintptr_t)token);
 #else /* CANOPUS_MGR_BAND11 */
+#ifdef FW_LVX_TITLE_USER_DATA
+    /* P65 .031 forwards the fifth argument to both children's event handlers.
+     * Sender identity is checked in host_title_dispatch. */
+    title = ((void *(*)(void *, const char *, uint32_t, void (*)(void *), void *))
+                 (uintptr_t)FW_LV_PAGE_TITLE_CREATE)(view->root, text, mode, back, NULL);
+#else
     title = ((void *(*)(void *, const char *, uint32_t, void (*)(void *)))
                  (uintptr_t)FW_LV_PAGE_TITLE_CREATE)(view->root, text, mode, back);
+#endif
     if (title != NULL) {
         ((void (*)(void *, const void *, uint32_t, uint32_t))(uintptr_t)
              FW_LVX_STYLE_APPLY)(
@@ -1061,16 +1074,26 @@ static void host_row_plain(void *object)
     host_style_property(object, 48u, 0u);
 #endif
 }
+static void host_foreground(void *object, const struct canopus_ui_style_v1 *s,
+                            const struct canopus_ui_visual_v1 *v)
+{
+    if (s->foreground != CANOPUS_UI_COLOR_INHERIT || (v->flags & CANOPUS_UI_VISUAL_FLAG_FOREGROUND_RGB))
+        host_style_property(object, 88u, v->flags & CANOPUS_UI_VISUAL_FLAG_FOREGROUND_RGB ? v->foreground_rgb : host_color(s->foreground));
+    else if (s->variant == CANOPUS_UI_VARIANT_DESTRUCTIVE)
+        host_style_property(object, 88u, host_color(CANOPUS_UI_COLOR_DANGER));
+}
 static void host_style(void *object, const struct canopus_ui_style_v1 *s,
                         const struct canopus_ui_visual_v1 *v, int overall_opacity)
 {
     uint32_t background = s->background;
     (void)overall_opacity;
     if (background == CANOPUS_UI_COLOR_INHERIT && (s->variant == CANOPUS_UI_VARIANT_FILLED || s->variant == CANOPUS_UI_VARIANT_TONAL)) background = CANOPUS_UI_COLOR_SURFACE_ALT;
-    if (s->variant == CANOPUS_UI_VARIANT_DESTRUCTIVE && s->foreground == CANOPUS_UI_COLOR_INHERIT)
-        host_style_property(object, 88u, host_color(CANOPUS_UI_COLOR_DANGER));
-    if (s->foreground != CANOPUS_UI_COLOR_INHERIT || (v->flags & CANOPUS_UI_VISUAL_FLAG_FOREGROUND_RGB))
-        host_style_property(object, 88u, v->flags & CANOPUS_UI_VISUAL_FLAG_FOREGROUND_RGB ? v->foreground_rgb : host_color(s->foreground));
+    host_foreground(object, s, v);
+#if defined(CANOPUS_MGR_REDMI_WATCH) && defined(FW_UI_STYLE_OPA)
+    /* The heading borrows the section's surface. A second local border
+       and background would frame just the heading inside the card. */
+    if (!overall_opacity) return;
+#endif
     if (background != CANOPUS_UI_COLOR_INHERIT || (v->flags & CANOPUS_UI_VISUAL_FLAG_BACKGROUND_RGB)) {
         host_style_property(object, 28u, v->flags & CANOPUS_UI_VISUAL_FLAG_BACKGROUND_RGB ? v->background_rgb : host_color((uint16_t)background));
         host_style_property(object, 29u, background == CANOPUS_UI_COLOR_TRANSPARENT ? 0u : 255u);
@@ -1202,6 +1225,11 @@ static int32_t host_create_node(struct canopus_ui_host_node *slot, void *parent,
         if (object != NULL) {
             ((void *(*)(void *,const void *,const char *,const char *,int32_t,uint8_t,uint8_t))(uintptr_t)FW_LVX_LIST_ITEM_ADD_CONTENT)(object,NULL,primary,secondary,0,(node->flags & (CANOPUS_UI_NODE_FLAG_CHECKED|CANOPUS_UI_NODE_FLAG_SELECTED)) != 0,trailing);
             slot->event_object = kind == HOST_ROW_SWITCH ? *(void **)((uint8_t *)object + FW_LVX_LIST_TRAILING_OFFSET) : object;
+#ifndef CANOPUS_MGR_REDMI_WATCH
+            /* Only a row with a trailing mark keeps its text left; the stock item centres a
+             * row without one, and a left padding would push that text off centre. */
+            if (trailing != 0u) host_style_property(object, HOST_STYLE_PAD_LEFT, HOST_ROW_TEXT_INSET);
+#endif
             /* The stock item keeps 32-bit object pointers at fixed fields (four
                bytes apart); keep them so the row thunk can listen on every
                hit target. A 32-bit read is the pointer itself on target and an
@@ -1210,10 +1238,10 @@ static int32_t host_create_node(struct canopus_ui_host_node *slot, void *parent,
             slot->hit_extra[0] = (void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)object + FW_LVX_LIST_PRIMARY_OFFSET);
             slot->hit_extra[1] = (void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)object + FW_LVX_LIST_SECONDARY_OFFSET);
 #endif
-            /* Band 11 sends separate clicks to the forward indicator and the
+            /* Band 11 and P65 .031 send separate clicks to the indicator and the
                row for one tap. The row owns activation. A switch already uses
                the trailing object as its value-change target above. */
-#ifdef CANOPUS_MGR_REDMI_WATCH
+#if defined(CANOPUS_MGR_REDMI_WATCH) && !defined(FW_LVX_FORWARD_MIRRORS_ROW)
             slot->hit_extra[2] = *(void **)((uint8_t *)object + FW_LVX_LIST_TRAILING_OFFSET);
 #endif
         }
@@ -1582,11 +1610,19 @@ static int32_t host_apply(void *cookie, const struct canopus_ui_snapshot_v1 *sna
                     host_hit_add(slot,host_row_events[map[i]],(void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)slot->object + FW_LVX_LIST_PRIMARY_OFFSET));
                     host_hit_add(slot,host_row_events[map[i]],(void *)(uintptr_t)*(const uint32_t *)((const uint8_t *)slot->object + FW_LVX_LIST_SECONDARY_OFFSET));
 #endif
-#ifdef CANOPUS_MGR_REDMI_WATCH
+#if defined(CANOPUS_MGR_REDMI_WATCH) && !defined(FW_LVX_FORWARD_MIRRORS_ROW)
                     host_hit_add(slot,host_row_events[map[i]],*(void **)((uint8_t *)slot->object + FW_LVX_LIST_TRAILING_OFFSET));
 #endif
 #endif
                 }
+#if defined(CANOPUS_MGR_REDMI_WATCH) && defined(FW_LVX_LIST_PRIMARY_OFFSET)
+                /* P65 .031 gives the primary label its own style. Setting only
+                   the row's inherited foreground leaves that label white. */
+                if (style_changed) {
+                    void *label = *(void **)((uint8_t *)slot->object + FW_LVX_LIST_PRIMARY_OFFSET);
+                    if (label != NULL) host_foreground(label, &snapshot->styles[i], v);
+                }
+#endif
             } else if (n->type == CANOPUS_UI_NODE_IMAGE) {
                 void *image = slot->object;
 #ifdef HOST_IMAGE_FIT

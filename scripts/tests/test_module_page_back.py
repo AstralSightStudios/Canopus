@@ -1,4 +1,4 @@
-"""Execute real module-page descriptor/back glue for the three reviewed targets.
+"""Execute real module-page descriptor/back glue for the reviewed targets.
 
 The ARM target source and portable UI/model/client runtime are real; registry,
 heap, rendering and firmware finish are modeled. This is host/emulator evidence.
@@ -18,9 +18,12 @@ TARGETS = (
     "xiaomi-band-11-4.100.155",
     "xiaomi-band-11-4.100.179",
     "xiaomi-band-11-4.100.188",
+    "xiaomi-band-11-4.100.211",
     "xiaomi-band-11-4.100.230",
     "xiaomi-band-10-pro-3.101.043",
+    "redmi-watch-6-3.100.031",
 )
+ROUTE_TARGETS = (*TARGETS, "redmi-watch-6-3.100.043")
 PAYLOAD = 0x203F1001  # Borrowed payload need not be uint16-aligned.
 EXPORTS = (
     "test_prepare", "test_open", "test_callback", "test_other_descriptor",
@@ -64,7 +67,7 @@ class ModulePageBackTests(unittest.TestCase):
                    "manager/ui/canopus_manager_native.c", "manager/client/canopus_client.c",
                    "manager/protocol/canopus_protocol.c", "runtime/module/canopus_module.c",
                    "runtime/lifecycle/canopus_lifecycle.c")
-        for target in (*TARGETS, "xiaomi-band-10-pro-3.101.036", "redmi-watch-6-3.100.043"):
+        for target in (*ROUTE_TARGETS, "xiaomi-band-10-pro-3.101.036"):
             out = Path(cls.temp.name) / target
             out.mkdir()
             try:
@@ -104,7 +107,7 @@ class ModulePageBackTests(unittest.TestCase):
         self.phase = 0x4a if target.endswith(".043") else 0x48
         native = self.call(u, "test_finish_address")
         u.mem_map(native & ~0xFFF, 0x1000)
-        expected_arg = self.descriptor if target.endswith(".043") else (
+        expected_arg = self.descriptor if target in ("xiaomi-band-10-pro-3.101.043", "redmi-watch-6-3.100.031") else (
             (0xcc << 16) if launcher else (0xca << 16) | 3)
 
         def finish(uc, address, size, data):
@@ -146,6 +149,11 @@ class ModulePageBackTests(unittest.TestCase):
         def navigate(uc, address, size, data):
             uc.reg_write(self.regs.UC_ARM_REG_PC, self.symbols["test_route_goto"] | 1)
         def pop(uc, address, size, data):
+            if target == "redmi-watch-6-3.100.031":
+                page = uc.reg_read(self.regs.UC_ARM_REG_R0)
+                page_id, app_id = struct.unpack("<HH", uc.mem_read(page + 20, 4))
+                self.assertEqual(app_id, 0xcc)
+                self.assertLess(page_id, 16)
             uc.reg_write(self.regs.UC_ARM_REG_PC, self.symbols["test_route_pop"] | 1)
         u.hook_add(self.unicorn.UC_HOOK_CODE, navigate, begin=goto & ~1, end=goto & ~1)
         u.hook_add(self.unicorn.UC_HOOK_CODE, pop, begin=finish & ~1, end=finish & ~1)
@@ -184,7 +192,7 @@ class ModulePageBackTests(unittest.TestCase):
                     self.assertEqual(self.call(u,"test_manager_interactive"),failure)
 
     def test_deferred_routes_bind_subpages_and_restore_root_without_reopening(self):
-        for target in (*TARGETS, "redmi-watch-6-3.100.043"):
+        for target in ROUTE_TARGETS:
             for resume_first in (0, 1):
                 with self.subTest(target=target, resume_first=resume_first):
                     u = self.route_machine(target, resume_first)
@@ -234,7 +242,7 @@ class ModulePageBackTests(unittest.TestCase):
                 self.assertEqual(self.state(u, 5), 0)
 
     def test_delete_return_skips_the_removed_packages_detail_page(self):
-        for target in (*TARGETS, "redmi-watch-6-3.100.043"):
+        for target in ROUTE_TARGETS:
             for resume_first in (0, 1):
                 with self.subTest(target=target, resume_first=resume_first):
                     u = self.route_machine(target, resume_first)
@@ -257,7 +265,7 @@ class ModulePageBackTests(unittest.TestCase):
                     self.assertEqual(self.state(u, 4), 0)
 
     def test_accepted_async_goto_stays_pending_and_rejected_goto_restores_source(self):
-        for target in (*TARGETS, "redmi-watch-6-3.100.043"):
+        for target in ROUTE_TARGETS:
             with self.subTest(target=target):
                 u = self.route_machine(target)
                 self.call(u, "test_route_goto_mode", 1)
@@ -279,7 +287,7 @@ class ModulePageBackTests(unittest.TestCase):
                 self.assertEqual(self.state(u, 4), 0)
 
     def test_external_pause_cancels_a_queued_move_without_leaving_route_busy(self):
-        for target in (*TARGETS, "redmi-watch-6-3.100.043"):
+        for target in ROUTE_TARGETS:
             with self.subTest(target=target):
                 u = self.route_machine(target)
                 self.assertEqual(self.call(u, "test_route_request", 1), 0)
@@ -292,7 +300,7 @@ class ModulePageBackTests(unittest.TestCase):
                 self.assertEqual(self.state(u, 4), 0)
 
     def test_close_during_posted_commit_waits_for_outer_commit_and_closes_once(self):
-        for target in (*TARGETS, "redmi-watch-6-3.100.043"):
+        for target in ROUTE_TARGETS:
             for resume_first in (0, 1):
                 with self.subTest(target=target, resume_first=resume_first):
                     u = self.route_machine(target, resume_first)

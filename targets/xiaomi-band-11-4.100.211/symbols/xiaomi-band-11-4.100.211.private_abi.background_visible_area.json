@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.private_abi.background_visible_area",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "lv_obj_area_is_visible",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc389168",
+  "prototype": "int(void *object, int32_t *area)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: mutually unique full-body anchor; known callees consistent."
+  },
+  "notes": "mutually unique full-body anchor; known callees consistent. Source semantic status was CANDIDATE; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. body differs (instruction fingerprint and pseudocode). Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. Exact .179 static recovery from complete .177/.179 body and ABI review is recorded in EVID-RESOURCE-VISIBILITY-4179-001; the earlier .155 comparison differed and was only CANDIDATE. Thumb callable encoding is recorded for this exact recovered entry only; policy restricted, approval PENDING and device not_probed remain unchanged, with no promotion record or public codegen approval. Serialized target-private UI owner only; intersects caller area with object/ancestor clips, rejects hidden ancestors and screens outside active/previous/top/bottom/system screen membership. Device/GPU/restart/storage behavior remains unproven."
+}

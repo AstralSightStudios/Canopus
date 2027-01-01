@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.031.font_reload_uikit_slot",
+  "target_id": "redmi-watch-6-3.100.031",
+  "name": "font_reload_uikit_slot",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x3c4530f0",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+    "evidence_ids": [
+      "EVID-ABI-P65-031-001"
+    ],
+    "source": "0x1c128b34 loads LVGL base, +0x1e0 contains the UI kit root. The root owns the font manager at +28."
+  }
+}

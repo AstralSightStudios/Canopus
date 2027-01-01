@@ -45,9 +45,9 @@
  * resolves paths before checking the /dev, /proc and /sys deny prefixes).
  * Keep this outside /data, which is a mounted filesystem. */
 #define CANOPUS_SUP_INSTALLER_PATH "/canopus/install"
-/* Read-only wire image of the slot table. The REDMI Watch 6 VFS refuses to
- * create files from the supervisor's call path, so the installer watchface
- * reads this node and writes /data/canopus/registry.bin itself. */
+/* Read-only wire image of the REDMI slot table. The .043 installer can
+ * publish it when the Supervisor cannot create a file. On .031 persistence
+ * is acknowledged only after a verified write and rename by the Supervisor. */
 #define CANOPUS_SUP_REGISTRY_DEVICE_PATH "/canopus/registry"
 #define CANOPUS_SUP_INBOX_ROOT "/data/canopus/inbox/"
 /* Package kinds: generation A, generation B, and the staging area the
@@ -322,7 +322,16 @@ static int sup_register_device(void *cookie)
     /* The exact firmware wrapper discards inode_reserve failures and returns
      * the inode-lock release result. Remove a stale same-name inode first so
      * repeated loader attempts cannot be misreported as successful register. */
-#ifndef CANOPUS_SUP_RESIDENT_DRIVER
+#if defined(CANOPUS_SUP_INSMOD_ENTRY)
+    /* A failed modlib entry releases the ELF. Never take another driver's
+     * node or leave our file operations installed after returning an error. */
+    const char *const paths[] = { CANOPUS_SUP_DEVICE_PATH,
+        CANOPUS_SUP_INSTALLER_PATH, CANOPUS_SUP_REGISTRY_DEVICE_PATH };
+    for (unsigned i = 0; i < sizeof(paths) / sizeof(paths[0]); i++) {
+        fd = open_file(paths[i], CANOPUS_SUP_NUTTX_O_RDONLY);
+        if (fd >= 0) { (void)close_file(fd); return -17; }
+    }
+#elif !defined(CANOPUS_SUP_RESIDENT_DRIVER)
     (void)CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_DEVICE_PATH);
     (void)CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_INSTALLER_PATH);
 #endif
@@ -357,6 +366,25 @@ static int sup_register_device(void *cookie)
 #endif
     rc = sup_register_driver_exact(CANOPUS_SUP_INSTALLER_PATH,
                                    (const void *)&s_installer_fops, (void *)0);
+#ifdef CANOPUS_SUP_INSMOD_ENTRY
+    if (rc != 0) goto remove_control;
+    fd = open_file(CANOPUS_SUP_INSTALLER_PATH, CANOPUS_SUP_NUTTX_O_RDONLY);
+    if (fd < 0) {
+        rc = -(CANOPUS_SUP_REGISTER_VERIFY_ERRNO_BASE + 2);
+        goto remove_installer;
+    }
+    (void)close_file(fd);
+    rc = sup_register_driver_exact(CANOPUS_SUP_REGISTRY_DEVICE_PATH,
+                                   (const void *)&s_registry_fops, (void *)0);
+    if (rc != 0) goto remove_installer;
+    fd = open_file(CANOPUS_SUP_REGISTRY_DEVICE_PATH, CANOPUS_SUP_NUTTX_O_RDONLY);
+    if (fd < 0) {
+        (void)CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_REGISTRY_DEVICE_PATH);
+        rc = -(CANOPUS_SUP_REGISTER_VERIFY_ERRNO_BASE + 2);
+        goto remove_installer;
+    }
+    (void)close_file(fd);
+#else
     if (rc != 0) return rc;
     fd = open_file(CANOPUS_SUP_INSTALLER_PATH, CANOPUS_SUP_NUTTX_O_RDONLY);
     if (fd < 0) return -(CANOPUS_SUP_REGISTER_VERIFY_ERRNO_BASE + 2);
@@ -366,8 +394,16 @@ static int sup_register_device(void *cookie)
                                    (const void *)&s_registry_fops, (void *)0);
     if (rc != 0) return rc;
 #endif
+#endif
     (void)canopus_sup_l2_start();
     return 0;
+#ifdef CANOPUS_SUP_INSMOD_ENTRY
+remove_installer:
+    (void)CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_INSTALLER_PATH);
+remove_control:
+    (void)CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_DEVICE_PATH);
+    return rc;
+#endif
 }
 
 static int sup_unregister_device(void *cookie)
@@ -376,6 +412,9 @@ static int sup_unregister_device(void *cookie)
 #ifdef CANOPUS_SUP_RESIDENT_DRIVER
     return -38; /* resident Supervisor: teardown is reboot, not an unverified ABI */
 #else
+#ifdef CANOPUS_SUP_INSMOD_ENTRY
+    (void)CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_REGISTRY_DEVICE_PATH);
+#endif
     (void)CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_INSTALLER_PATH);
     return CANOPUS_SUP_UNREGISTER_DRIVER(CANOPUS_SUP_DEVICE_PATH);
 #endif
@@ -543,7 +582,8 @@ static int sup_verify_file(const char *path, const uint8_t *expected,
         }
         used += (uint32_t)got;
     }
-    if (read_file(fd, chunk, 1u) != 0 || close_file(fd) < 0) return -1;
+    int32_t trailing = read_file(fd, chunk, 1u);
+    if (close_file(fd) < 0 || trailing != 0) return -1;
     return 0;
 }
 
@@ -1127,7 +1167,7 @@ static int sup_registry_persist(void *cookie, const uint8_t *data, uint32_t len)
     /* Keep a failed temp file as evidence. A successful rename consumes it. */
     (void)sup_unlink_path(CANOPUS_SUP_REGISTRY_TMP_PATH);
     rc = sup_write_all(CANOPUS_SUP_REGISTRY_TMP_PATH, data, len);
-#if defined(CANOPUS_MGR_REDMI_WATCH)
+#if defined(CANOPUS_MGR_REDMI_WATCH) && !defined(CANOPUS_SUP_REGISTRY_REQUIRE_WRITE)
     if (rc != 0) {
         /* The registry diagnostic keeps the failing stage and errno. The record
          * stays on /canopus/registry for the installer watchface to publish, and
@@ -1146,6 +1186,14 @@ static int sup_registry_persist(void *cookie, const uint8_t *data, uint32_t len)
         sup_registry_diag(CANOPUS_SUP_REG_STAGE_RENAME, sup_registry_errno());
         return CANOPUS_SUP_ERR_REGISTRY_RENAME;
     }
+#ifdef CANOPUS_SUP_REGISTRY_REQUIRE_WRITE
+    /* P65 can accept a rename into a directory. Confirm the actual restore
+     * path before acknowledging the intent or replacing the last good backup. */
+    if (sup_verify_file(CANOPUS_SUP_REGISTRY_PATH, data, len) != 0) {
+        sup_registry_diag(CANOPUS_SUP_REG_STAGE_VERIFY_FINAL, sup_registry_errno());
+        return CANOPUS_SUP_ERR_REGISTRY_VERIFY_FINAL;
+    }
+#endif
     /* Best-effort redundant copy so a sudden reset mid-rename never leaves
      * the slot table absent or truncated. */
     if (sup_write_all(CANOPUS_SUP_REGISTRY_TMP_PATH, data, len) == 0) {
@@ -1966,8 +2014,12 @@ static int s_vibration_id;
 static int sup_vibrate_preset(void *cookie, uint32_t preset)
 {
     typedef int (*run_fn)(const void *);
+#if defined(CANOPUS_SUP_VIBRATOR_CLICK_EFFECT)
+    const uint32_t params[3] = {CANOPUS_SUP_VIBRATOR_CLICK_EFFECT, 0u, 0u};
+#else
     /* o66 launcher scroll callback 0xc29a328 uses this stock tactile pulse. */
     const uint32_t params[3] = {18u, 0u, 0u};
+#endif
     int id;
     (void)cookie;
 
@@ -2266,5 +2318,10 @@ const struct canopus_sup_platform_v1 canopus_sup_platform = {
     sup_catalog_alloc, sup_catalog_release,
 #else
     0, 0,
+#endif
+#if CANOPUS_SUP_HAS_L2
+    sup_l2_max_payload,
+#else
+    0, /* l2_max_payload */
 #endif
 };

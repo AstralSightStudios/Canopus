@@ -1779,7 +1779,7 @@ TEST(l2_receive_registration_is_validated_delivered_and_released)
 
 static int g_connect_calls;
 static uint32_t g_connect_kind, g_connect_len;
-static uint8_t g_connect_data[CANOPUS_CONNECT_DATA_MAX + 1u];
+static uint8_t g_connect_data[CANOPUS_L2_MAX_PAYLOAD];
 static int g_connect_text_terminated;
 static const struct canopus_context_v1 *g_connect_ctx;
 static void *g_connect_user;
@@ -1799,7 +1799,7 @@ static void on_connect(const struct canopus_context_v1 *ctx, uint32_t kind, cons
 static uint32_t connect_raw(struct canopus_supervisor_v1 *sup, uint32_t command,
                             const uint8_t *payload, uint32_t len, uint8_t *status)
 {
-    uint8_t request[CANOPUS_TRANSPORT_V2_HEADER_SIZE + CANOPUS_PROTO_MAX_PAYLOAD];
+    uint8_t request[CANOPUS_TRANSPORT_V2_HEADER_SIZE + CANOPUS_L2_MAX_PAYLOAD];
     uint8_t response[CANOPUS_TRANSPORT_V2_HEADER_SIZE + CANOPUS_PROTO_MAX_PAYLOAD];
     struct canopus_proto_request_v1 req = { CANOPUS_PROTO_MAGIC, CANOPUS_PROTO_REQUEST_SIZE,
         CANOPUS_ABI_MAJOR, CANOPUS_ABI_MINOR, 0, 77u, 0, 0 };
@@ -1823,7 +1823,7 @@ static uint32_t connect_raw(struct canopus_supervisor_v1 *sup, uint32_t command,
 static uint32_t connect_rpc(struct canopus_supervisor_v1 *sup, uint32_t command, uint8_t first,
                             const char *id, const void *data, uint32_t len, uint8_t *status)
 {
-    uint8_t payload[CANOPUS_PROTO_MAX_PAYLOAD];
+    uint8_t payload[CANOPUS_L2_MAX_PAYLOAD];
     uint32_t id_len = (uint32_t)strlen(id);
     payload[0] = first;
     payload[1] = (uint8_t)id_len;
@@ -1848,7 +1848,7 @@ TEST(connect_delivers_phone_messages_to_the_module_and_refuses_what_it_cannot_de
 {
     struct canopus_supervisor_v1 sup;
     const struct canopus_context_v1 *ctx;
-    uint8_t status, big[CANOPUS_CONNECT_DATA_MAX + 1u], bad[4] = {1u, 0u, 'a', 'b'};
+    uint8_t status, big[CANOPUS_L2_MAX_PAYLOAD], bad[4] = {1u, 0u, 'a', 'b'};
     int token = 0;
     uint32_t i;
     setup_hw(&sup);
@@ -1883,12 +1883,58 @@ TEST(connect_delivers_phone_messages_to_the_module_and_refuses_what_it_cannot_de
     CHECK_EQ(g_connect_len, 4u);
     CHECK(memcmp(g_connect_data, "\0\1\2\377", 4) == 0);
 
+    for (i = 0u; i < sizeof(big); i++) big[i] = (uint8_t)('a' + (i % 26u));
+    CHECK_EQ(phone_sends(&sup, CANOPUS_CONNECT_TEXT, "echo", big, CANOPUS_CONNECT_DATA_MAX, &status), CANOPUS_RESULT_COMPLETED);
+    CHECK_EQ(g_connect_len, CANOPUS_CONNECT_DATA_MAX);
+    CHECK(g_connect_text_terminated);
+    CHECK(memcmp(g_connect_data, big, CANOPUS_CONNECT_DATA_MAX) == 0);
+    CHECK_EQ(phone_sends(&sup, CANOPUS_CONNECT_TEXT, "echo", big, CANOPUS_CONNECT_DATA_MAX + 1u, &status), CANOPUS_RESULT_REJECTED);
+    CHECK_EQ(status, CANOPUS_CONNECT_STATUS_FORMAT);
+
     for (i = 0u; i < sizeof(big); i++) big[i] = (uint8_t)i;
     CHECK_EQ(phone_sends(&sup, CANOPUS_CONNECT_BINARY, "echo", big, CANOPUS_CONNECT_DATA_MAX, &status), CANOPUS_RESULT_COMPLETED);
     CHECK_EQ(g_connect_len, CANOPUS_CONNECT_DATA_MAX);
     CHECK(memcmp(g_connect_data, big, CANOPUS_CONNECT_DATA_MAX) == 0);
-    CHECK_EQ(phone_sends(&sup, CANOPUS_CONNECT_BINARY, "echo", big, CANOPUS_CONNECT_DATA_MAX + 1u, &status), CANOPUS_RESULT_REJECTED);
-    CHECK_EQ(status, CANOPUS_CONNECT_STATUS_FORMAT);
+    /* Large binary frames up to CANOPUS_L2_MAX_PAYLOAD - (2 + id_len) are delivered zero-copy. */
+    CHECK_EQ(phone_sends(&sup, CANOPUS_CONNECT_BINARY, "echo", big, CANOPUS_L2_MAX_PAYLOAD - 6u, &status), CANOPUS_RESULT_COMPLETED);
+    CHECK_EQ(g_connect_len, CANOPUS_L2_MAX_PAYLOAD - 6u);
+    CHECK(memcmp(g_connect_data, big, CANOPUS_L2_MAX_PAYLOAD - 6u) == 0);
+
+    /* NO_REPLY suppresses the CPC2 response on CONNECT_SEND while still delivering to the module,
+     * and fails closed on non-CONNECT_SEND commands and unknown flag bits. */
+    {
+        uint8_t req_buf[CANOPUS_TRANSPORT_V2_HEADER_SIZE + 16u];
+        uint8_t resp_buf[CANOPUS_TRANSPORT_V2_HEADER_SIZE + 64u];
+        uint8_t body[10u] = { CANOPUS_CONNECT_BINARY, 4u, 'e', 'c', 'h', 'o', 0xdeu, 0xadu, 0xbeu, 0xefu };
+        struct canopus_proto_request_v1 req = {
+            .magic = CANOPUS_PROTO_MAGIC,
+            .struct_size = CANOPUS_PROTO_REQUEST_SIZE,
+            .abi_major = CANOPUS_ABI_MAJOR,
+            .abi_minor = CANOPUS_ABI_MINOR,
+            .command = CANOPUS_CMD_CONNECT_SEND,
+            .request_id = 88u,
+            .payload_size = sizeof(body),
+            .flags = CANOPUS_TRANSPORT_V2_FLAG_NO_REPLY,
+        };
+        int n = canopus_transport_v2_encode_request(&req, body, req_buf, sizeof(req_buf));
+        CHECK(n > 0);
+        g_connect_calls = 0;
+        CHECK_EQ(canopus_supervisor_handle_l2_packet(&sup, req_buf, (uint32_t)n, resp_buf, sizeof(resp_buf)), 0);
+        CHECK_EQ(g_connect_calls, 1);
+        CHECK_EQ(g_connect_len, 4u);
+        CHECK(memcmp(g_connect_data, body + 6u, 4u) == 0);
+
+        /* Non-CONNECT_SEND with NO_REPLY must fail closed. */
+        req.command = CANOPUS_CMD_QUERY_DEVICE;
+        req.payload_size = 0u;
+        n = canopus_transport_v2_encode_request(&req, 0, req_buf, sizeof(req_buf));
+        CHECK(n > 0);
+        CHECK_EQ(canopus_supervisor_handle_l2_packet(&sup, req_buf, (uint32_t)n, resp_buf, sizeof(resp_buf)), -1);
+
+        /* Unknown flag bit on wire fails closed. */
+        req_buf[24] = 0x02u;
+        CHECK_EQ(canopus_supervisor_handle_l2_packet(&sup, req_buf, (uint32_t)n, resp_buf, sizeof(resp_buf)), -1);
+    }
 
     /* malformed frames never reach the module */
     g_connect_calls = 0;

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.031",
+  "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "evidence_ids": [
+    "EVID-ABI-P65-031-001"
+  ],
+  "addresses": {
+    "RX": "0x0CA9CA01",
+    "SEND": "0x0CA9CD0D",
+    "SESSION": "0x0CA9DA1D",
+    "CRYPTO": "0x0CA9A251",
+    "TIMER": "0x0C78222D",
+    "TIMER_DELETE": "0x0C7822A1",
+    "OWNER_TIMER_INIT": "0x0C62A711",
+    "OWNER_TIMER_START": "0x0C62A8F5",
+    "CONNECTIONS": "0x3C3CFBE0",
+    "BT_LOOP": "0x3C44CEA0",
+    "OWNER_LOOP": "0x3C479CA8",
+    "OWNER_TIMER_SIZE": "0x98"
+  },
+  "evidence": [
+    "Exact .031 thumb-full-v1 matches and addresses are in EVID-ABI-P65-031-001. The SAR registration publishes the receive callback, and receive and send call the existing MiWear session codec. Use only the stock encrypted transport.",
+    "SAR open references the connections list. The profile uses the existing five-argument receive ABI and 28-byte transmit packet. Matching the entry does not verify a live peer.",
+    "miwear_main stores the default loop at 0x3c479ca8 and uses init/start at 0x0c92df5a/84. The Bluetooth owner uses a different loop at 0x3c44cea0. The timer stores the 64-bit start id at +144. LVGL timer create and delete both reference 0x3c452f94."
+  ],
+  "constraints": [
+    "No plaintext fallback. No device approval."
+  ]
+}

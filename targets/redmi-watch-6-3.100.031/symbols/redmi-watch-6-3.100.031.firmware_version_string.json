@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.031.firmware_version_string",
+  "target_id": "redmi-watch-6-3.100.031",
+  "name": "firmware_version_string",
+  "kind": "string",
+  "instruction_set": "n/a",
+  "prototype": "const char[]",
+  "entry_address": "0xc3bee7d",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ID-P65-031-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+    "evidence_ids": [
+      "EVID-ID-P65-031-001"
+    ],
+    "source": "AP file offset 0x2fee7d, following ro.build.version=, terminated by LF."
+  },
+  "notes": "Exact ro.build.version value 3.100.031."
+}

@@ -1,0 +1,438 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.031",
+  "ota_sha256": "29136140c15c9493b496795e4eb9beda8a9b40d010f7ae31c5fcd0d9237530a8",
+  "startup": "manual_installer_face",
+  "boots": [
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_demo",
+              3,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_demo",
+              5,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_demo",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_demo",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "delivery": {
+        "ok": true,
+        "moduleId": "ui_demo",
+        "targetId": "redmi-watch-6-3.100.031",
+        "bytes": 106496
+      },
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "1332fb0428abf5b7d53f9f1c554b213105f54f2e8213d2670c5eff59b2aab53b",
+      "backup_identical": true,
+      "registry_tmp": false,
+      "probe": [
+        "open 0/0/0",
+        "toggle 0/0/1",
+        "add 0/1/1",
+        "add 0/2/1",
+        "add 0/3/1",
+        "detail 1/3/1",
+        "pop 0/3/1",
+        "close 0/3/1",
+        "open 0/3/1",
+        "detail 1/3/1",
+        "pop 0/3/1",
+        "close 0/3/1"
+      ]
+    },
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [
+            [
+              "ui_demo",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_demo",
+              14,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "02c3acccccd1ed93a4e967908fd5d39734e4b87268048c1ff5de6e3ec76eeee2",
+      "backup_identical": true,
+      "registry_tmp": false
+    },
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [
+            [
+              "ui_demo",
+              3,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "ui_demo",
+              20,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "1cc760849f72af21690c8af70fe61363e6997f8abad476eecfd4ae6021dc04e5",
+      "backup_identical": true,
+      "registry_tmp": false
+    },
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "services_test",
+              3,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "services_test",
+              5,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "services_test",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "delivery": {
+        "ok": true,
+        "moduleId": "services_test",
+        "targetId": "redmi-watch-6-3.100.031",
+        "bytes": 602112
+      },
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "17e67d6f7a1452bae199068d2774c4dedda247a6e4868b4cd38bd10a727ee973",
+      "backup_identical": true,
+      "registry_tmp": false,
+      "service_results": [
+        "[PASS] Hook: Inline function hook & trampoline call",
+        "[PASS] Hook: Pointer slot hook & restore",
+        "[PASS] Hook: Auto-deduced pointer hook & unhook slot cleanup",
+        "[PASS] Hook: boundary check & duplicate hook defense",
+        "[PASS] Hook: registered function redirects mock RAM slot",
+        "[PASS] KV: roundtrip, clear & persistent reboot probe",
+        "[PASS] FS: open, write, sync, size, seek, tell, read, close",
+        "[PASS] FS: write_all, read_all, stat, exists, rename, mkdir, remove",
+        "[PASS] FS: absolute path, append, protected Canopus state & NOTFOUND code",
+        "[PASS] FS: opendir, readdir, closedir",
+        "[PASS] Mem: alloc 256B, realloc 512B, overflow reject, calloc 64B & free (128K heap)",
+        "[PASS] System: target, module, model, version, uptime, battery, property & reboot ptr",
+        "[PASS] I18n: locale and missing catalog",
+        "[PASS] Time: clocks & sleep duration",
+        "[PASS] Timers: callback dispatch, stop & destroy",
+        "[PASS] Haptics: preset click & cancel",
+        "[PASS] Display: screen state is 0 or 1",
+        "[PASS] Display: brightness override & readback",
+        "[PASS] Display: resolution",
+        "[PASS] Display: owned wake lock acquire/release",
+        "[PASS] Display: wake screen",
+        "[PASS] Bus: subscribe, publish & synchronous dispatch",
+        "[PASS] Bluetooth: link, adapter state & L2 registration",
+        "[PASS] Log: multi-level logger API calls",
+        "[PASS] Notify: title, icon path refusals & haptic result",
+        "[PASS] Connect: listen, send & remote listening",
+        "[PASS] UI: declarative builder using snapshot test backend",
+        "[PASS] UI pages: entry registered, validated and removed",
+        "[SKIP] QuickApp Features: no QuickApp dispatch on this target",
+        "SUMMARY: 28/29 PASSED, FAILS=0, SKIPS=1"
+      ],
+      "kv_reboot_marker": false
+    },
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [
+            [
+              "services_test",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "caa6c472bb8530752f17510f5afebd183c3fe6f9063d04e350640a12b6806a2c",
+      "backup_identical": true,
+      "registry_tmp": false,
+      "service_results": [
+        "[PASS] Hook: Inline function hook & trampoline call",
+        "[PASS] Hook: Pointer slot hook & restore",
+        "[PASS] Hook: Auto-deduced pointer hook & unhook slot cleanup",
+        "[PASS] Hook: boundary check & duplicate hook defense",
+        "[PASS] Hook: registered function redirects mock RAM slot",
+        "[PASS] KV: roundtrip, clear & persistent reboot probe",
+        "[PASS] FS: open, write, sync, size, seek, tell, read, close",
+        "[PASS] FS: write_all, read_all, stat, exists, rename, mkdir, remove",
+        "[PASS] FS: absolute path, append, protected Canopus state & NOTFOUND code",
+        "[PASS] FS: opendir, readdir, closedir",
+        "[PASS] Mem: alloc 256B, realloc 512B, overflow reject, calloc 64B & free (128K heap)",
+        "[PASS] System: target, module, model, version, uptime, battery, property & reboot ptr",
+        "[PASS] I18n: locale and missing catalog",
+        "[PASS] Time: clocks & sleep duration",
+        "[PASS] Timers: callback dispatch, stop & destroy",
+        "[PASS] Haptics: preset click & cancel",
+        "[PASS] Display: screen state is 0 or 1",
+        "[PASS] Display: brightness override & readback",
+        "[PASS] Display: resolution",
+        "[PASS] Display: owned wake lock acquire/release",
+        "[PASS] Display: wake screen",
+        "[PASS] Bus: subscribe, publish & synchronous dispatch",
+        "[PASS] Bluetooth: link, adapter state & L2 registration",
+        "[PASS] Log: multi-level logger API calls",
+        "[PASS] Notify: title, icon path refusals & haptic result",
+        "[PASS] Connect: listen, send & remote listening",
+        "[PASS] UI: declarative builder using snapshot test backend",
+        "[PASS] UI pages: entry registered, validated and removed",
+        "[SKIP] QuickApp Features: no QuickApp dispatch on this target",
+        "SUMMARY: 28/29 PASSED, FAILS=0, SKIPS=1"
+      ],
+      "kv_reboot_marker": true
+    }
+  ],
+  "partitions": {
+    "vela_ap.bin": {
+      "bytes": 11797884,
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    "vela_audio.bin": {
+      "bytes": 2901204,
+      "sha256": "b778b8ae7f98f702dd9d798636bdec7586aac607cc8e59546cb1e24da07b3e87"
+    },
+    "vela_ota.bin": {
+      "bytes": 917504,
+      "sha256": "dffd047764c61373c092cdb4055eef4b99a9ef3e23fd812cf20b6a12b8193df6"
+    },
+    "vela_resource.bin": {
+      "bytes": 218460160,
+      "sha256": "665c89a74effe723f405a140e30615532e150bb27124f8013558233cac88f711"
+    },
+    "vela_sensor.bin": {
+      "bytes": 1500684,
+      "sha256": "75a4f8b34317a30bb768a87197e1f450aa2302ee233bccf0ae3ab032419893b2"
+    }
+  },
+  "artifacts": {
+    "installer.bin": {
+      "bytes": 617998,
+      "sha256": "676b019c06074c3156b82bc0b46f96e88af3cf08a2e1a678a48a896c7c8b230c"
+    },
+    "all-services-test.canopus": {
+      "bytes": 602112,
+      "sha256": "c4ebf2b030140aaf5a27f713a9efb5c08c4466d13bbb73b2f60114b6d1ea9dd6"
+    },
+    "ui-demo.canopus": {
+      "bytes": 106496,
+      "sha256": "fb44bb3f0e2ea2f2d28bbaa793569bdbdb115284563db25a262fb53e459bcc8d"
+    },
+    "canopus_loader_profile-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1294,
+      "sha256": "7d0e85ce162eefd0014dc2837dd42e814205af16872bb5a0f4d9523b3dc669a6"
+    },
+    "canopus_stage1-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1280,
+      "sha256": "6900c9ea2828c32957b52d6c2ed53f5e5a9e92b63ff08b2b85c7d98c00676994"
+    },
+    "canopus_stage2-redmi-watch-6-3.100.031.bin": {
+      "bytes": 3504,
+      "sha256": "8e0edba1e3852e98914a0fb90813dffa698d90c5fe9a599d2af41006de034d30"
+    },
+    "canopus_supervisor-redmi-watch-6-3.100.031.bin": {
+      "bytes": 129912,
+      "sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5"
+    }
+  },
+  "finished_at": "2026-12-19T08:39:59Z",
+  "screens": {
+    "1-activate-confirm.png": "76e97cd5474fec605d1a9a27fb17da6d5ba634d51540ee6a8ae7ac0a5011716a",
+    "1-activate.png": "93410bd63e523c273159db8396eec466af1faf32f5d507a2703f383d694ad8c6",
+    "1-demo.png": "7f82c77bcf64ddc9c4fb108dbdf4db2fd131b8f8dd6771697f5a1f0c7618d29d",
+    "1-detail.png": "0b66dc9bfc6801a642d2155f9daf4c6836f1a2cc0629e21463948e27dc4079ae",
+    "1-enable-confirm.png": "c057d2c63e10385a0f450f31bde2267764fabeb51680e1f51d81b66bed386b2c",
+    "1-enable.png": "5afc9420ea468bbfbebdc59e1e64a07a397207523f6b2d95cc2560bf0ef99bd0",
+    "1-installed.png": "7e1f1e424383410755c0941998138f567ef16b9821610009e57ab32218a4e23a",
+    "1-installer.png": "300bff404b526e210ff85f53a2b17d192b0be1f917b7d3d691123a97918f928c",
+    "1-launcher-top.png": "b6b4291b07c4190a93382b4cfe0c642508476ed15564a4c8db9b1efc593533d7",
+    "1-launcher.png": "73af37c595de9419f7040513a44eb8748318b10776511f97fcf48458835391a9",
+    "1-level-two.png": "7094d09dfeba29c9de2f0f46533f30ca13ddb9ed44b352123d52c34915abca54",
+    "1-manager.png": "716fe705470c0018d4d08792f62337e350e08bb86b84c0f8731f7fe3852ae140",
+    "1-modules.png": "43b4c888d90f87fcfd93f99e1f8ea48440ba7643b913a9008234d94969f50279",
+    "1-onboarding.png": "f1bab2028390115a6b477c227e7480c2c87431a749edd10c2652fff842c43d52",
+    "1-second-open.png": "7094d09dfeba29c9de2f0f46533f30ca13ddb9ed44b352123d52c34915abca54",
+    "1-stock.png": "e05f1bf720406ed572cdbfcf4afc407853ac634ad0cd4a6e55234f24a425c44a",
+    "1-swipe-close.png": "e3287d994a51ac2bc14d391cf2da2e2b20c92d83c42fce936a6636dd932105b7",
+    "1-swipe-pop.png": "ed234f3f84b3cedf28f2fa69fe125c9f3f6398a06f0cf9a0a9a0bb9708fff884",
+    "1-three-clicks.png": "4251d9b30b979d85edbf5bb794fad47f0d3d00952583097eb0991c636c5d5613",
+    "1-title-close.png": "e3287d994a51ac2bc14d391cf2da2e2b20c92d83c42fce936a6636dd932105b7",
+    "1-title-pop.png": "ed234f3f84b3cedf28f2fa69fe125c9f3f6398a06f0cf9a0a9a0bb9708fff884",
+    "2-detail.png": "93410bd63e523c273159db8396eec466af1faf32f5d507a2703f383d694ad8c6",
+    "2-disable-confirm.png": "70b12b4afd1850739fd31d41d0b00c3e264ad2a21b32eebf2750b60b7ea6fca0",
+    "2-disable.png": "8f54db2ec7f4900bb5f405e6bab620354850be87e279e577581052b144389f5b",
+    "2-installed.png": "010d23c9fb00778ea5743f2831bd007de4f48f7de4cce4a2cfc6d3e8b6285c06",
+    "2-installer.png": "777d7cfea6b1e1e1527373478608420297fa158ace9e0647d9801df2bcc7444b",
+    "2-launcher-top.png": "fb60e6d08ff647c70be94de6c64ea96a841deb36236b1882096b921391b9435b",
+    "2-launcher.png": "73af37c595de9419f7040513a44eb8748318b10776511f97fcf48458835391a9",
+    "2-manager.png": "0264e810db35c75c96563fd65f8ba099606ca8f0b506abfc9d562b94e750d584",
+    "2-modules.png": "f7d19d868f1a98703702e6e10976e0e7bbc5f8c426e5350ed327abd00d3cb98d",
+    "3-detail.png": "0b66dc9bfc6801a642d2155f9daf4c6836f1a2cc0629e21463948e27dc4079ae",
+    "3-installed.png": "a24bf63e445733464d3dc2908399fd06b3b05567dcd99f4b2710d8100411d775",
+    "3-installer.png": "777d7cfea6b1e1e1527373478608420297fa158ace9e0647d9801df2bcc7444b",
+    "3-launcher-top.png": "fb60e6d08ff647c70be94de6c64ea96a841deb36236b1882096b921391b9435b",
+    "3-launcher.png": "73af37c595de9419f7040513a44eb8748318b10776511f97fcf48458835391a9",
+    "3-manager.png": "716fe705470c0018d4d08792f62337e350e08bb86b84c0f8731f7fe3852ae140",
+    "3-modules.png": "43b4c888d90f87fcfd93f99e1f8ea48440ba7643b913a9008234d94969f50279",
+    "3-remove-confirm.png": "8935db4184b9b9bc93192345a1250155f99e21a193b343e4b0afab2715390f60",
+    "3-remove.png": "65ea62ec191459f80c1aa89f9f313a381f4ff1e7af8012fdd91b8649e62fcb83",
+    "4-installed.png": "010d23c9fb00778ea5743f2831bd007de4f48f7de4cce4a2cfc6d3e8b6285c06",
+    "4-installer.png": "777d7cfea6b1e1e1527373478608420297fa158ace9e0647d9801df2bcc7444b",
+    "4-notifications.png": "10c4b6d8be3f8518c2a7925f698423ed949e8058cc907dc563816e86e4ba0a5d",
+    "5-installed.png": "010d23c9fb00778ea5743f2831bd007de4f48f7de4cce4a2cfc6d3e8b6285c06",
+    "5-installer.png": "777d7cfea6b1e1e1527373478608420297fa158ace9e0647d9801df2bcc7444b"
+  }
+}

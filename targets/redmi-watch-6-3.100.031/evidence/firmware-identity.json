@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.031",
+  "firmware_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+  "archive": {
+    "name": "miwear.watch.p65_v3.100.031_full_29136140.bin",
+    "bytes": 120043876,
+    "sha256": "29136140c15c9493b496795e4eb9beda8a9b40d010f7ae31c5fcd0d9237530a8"
+  },
+  "partitions": {
+    "vela_ap.bin": {
+      "bytes": 11797884,
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    "vela_audio.bin": {
+      "bytes": 2901204,
+      "sha256": "b778b8ae7f98f702dd9d798636bdec7586aac607cc8e59546cb1e24da07b3e87"
+    },
+    "vela_ota.bin": {
+      "bytes": 917504,
+      "sha256": "dffd047764c61373c092cdb4055eef4b99a9ef3e23fd812cf20b6a12b8193df6"
+    },
+    "vela_resource.bin": {
+      "bytes": 218460160,
+      "sha256": "665c89a74effe723f405a140e30615532e150bb27124f8013558233cac88f711"
+    },
+    "vela_sensor.bin": {
+      "bytes": 1500684,
+      "sha256": "75a4f8b34317a30bb768a87197e1f450aa2302ee233bccf0ae3ab032419893b2"
+    }
+  },
+  "strings": {
+    "firmware_version_string": {
+      "file_offset": "0x2fee7d",
+      "entry_address": "0xc3bee7d",
+      "value": "3.100.031",
+      "terminator": "LF"
+    },
+    "firmware_build_string": {
+      "file_offset": "0xb40550",
+      "entry_address": "0xcc00550",
+      "value": "5265391:nx_best1502p_ap",
+      "terminator": "LF"
+    }
+  },
+  "boot": {
+    "chip": "best1502p",
+    "kernel": "NUTTX",
+    "build_date": "Aug  5 2026 00:16:18",
+    "cached_base": "0x2c0c0000",
+    "xip_base": "0xc0c0000",
+    "noncached_base": "0x280c0000",
+    "entry": "0xc0c0010",
+    "msp": "0x2019ffe0",
+    "init_romfs": "0x2fea5c",
+    "resource_romfs_bytes": 218457536
+  },
+  "method": "Compared all five ZIP members byte-for-byte with the extracted images and a fresh Mirage OTA import. AP offset 0x10 loads the Thumb entry literal at 0x64. FLASH_BASE plus OTA_CODE_OFFSET gives the cached alias. build.prop and the boot trailer supply distinct identity lines. The ARMv8-M Mainline attributes are from the OTA ELF, not an AP ELF. The soft-float module profile uses integer/pointer calls."
+}

@@ -5,13 +5,13 @@
 enum { HOME, CARD, LIST, DRAG, SELECT };
 enum { GO_CARD = 1, GO_LIST, GO_DRAG, GO_SELECT, BACK, UPDATE_CARD,
        CHECK = 30, RADIO_A, RADIO_B, HEADER = 34, POINTER, SCROLL, PICK = 1000 };
-enum { LIST_KEY = 10, DRAG_KEY = 20, ROW_HEIGHT = 72, ITEM_COUNT = 100, WINDOW = 10 };
+enum { LIST_KEY = 10, DRAG_KEY = 20, ITEM_COUNT = 100, WINDOW = 10 };
 #define ON (CANOPUS_UI_NODE_FLAG_ENABLED | CANOPUS_UI_NODE_FLAG_VISIBLE)
 #define LIST_CAPS (CANOPUS_UI_CAP_LAYOUT | CANOPUS_UI_CAP_VISUAL | CANOPUS_UI_CAP_SCROLL | CANOPUS_UI_CAP_VIRTUAL_CONTENT)
 #define DRAG_CAPS (CANOPUS_UI_CAP_LAYOUT | CANOPUS_UI_CAP_VISUAL | CANOPUS_UI_CAP_POINTER_EVENTS | CANOPUS_UI_CAP_CAPTURE | CANOPUS_UI_CAP_TRANSLATE)
 
 static struct {
-    uint32_t route, caps, width, height, first, selected, checked, radio, header, card, styles;
+    uint32_t route, caps, width, height, row_height, first, selected, checked, radio, header, card, styles;
     int32_t scroll_y, drag_x, drag_y, start_x, start_y, pointer_x, pointer_y;
     uint32_t captured, moved, posting, posted;
 } state;
@@ -173,7 +173,7 @@ static int32_t build_list(const struct canopus_context_v1 *ctx, struct canopus_u
     rc = component(ctx,t,LIST_KEY,CANOPUS_UI_NODE_SCROLL,"","",SCROLL,ON,0);
     l.width = (int16_t)(state.width-16u); l.height = (int16_t)(state.height-100u);
     v.flags = CANOPUS_UI_VISUAL_FLAG_VIRTUAL_CONTENT | CANOPUS_UI_VISUAL_FLAG_CLIP;
-    v.content_height = ITEM_COUNT*ROW_HEIGHT; v.scroll_y = state.scroll_y;
+    v.content_height = ITEM_COUNT*state.row_height; v.scroll_y = state.scroll_y;
     if (rc == 0) rc = ctx->ui->node_set_layout(t,LIST_KEY,&l);
     if (rc == 0) rc = ctx->ui->node_set_visual(t,LIST_KEY,&v);
     for (i = state.first; rc == 0 && i < ITEM_COUNT && i < state.first+WINDOW; i++) {
@@ -181,8 +181,8 @@ static int32_t build_list(const struct canopus_context_v1 *ctx, struct canopus_u
         title[0]='I'; title[1]='t'; title[2]='e'; title[3]='m'; title[4]=' ';
         number(title+5,i+1u);
         rc = action(ctx,t,100u+i,title,state.selected == i+1u ? "Selected" : "Tap to select",PICK+i);
-        if (rc == 0) rc = box(ctx,t,100u+i,(int16_t)(state.width-24u),ROW_HEIGHT,0,
-                             (int16_t)(i*ROW_HEIGHT),state.selected == i+1u ? 0x124b70u : 0x18222cu,1);
+        if (rc == 0) rc = box(ctx,t,100u+i,(int16_t)(state.width-24u),(int16_t)state.row_height,0,
+                             (int16_t)(i*state.row_height),state.selected == i+1u ? 0x124b70u : 0x18222cu,1);
     }
     if (rc == 0) rc = ctx->ui->end(t);
     return rc;
@@ -277,6 +277,7 @@ static int32_t on_open(const struct canopus_context_v1 *ctx, struct canopus_ui_c
     int32_t rc;
     (void)user; state.route=HOME; state.caps=ctx->ui->capabilities(ui);
     ctx->display->get_resolution(ctx,&state.width,&state.height);
+    state.row_height = state.width >= 432u ? 96u : 72u;
     probe(ctx,"open",state.caps);
     rc=render(ctx,ui);
     return rc == 0 ? post_after_callback(ctx) : rc;
@@ -286,7 +287,7 @@ static int32_t on_event(const struct canopus_context_v1 *ctx, struct canopus_ui_
 {
     (void)user;
     if (e->event_id == SCROLL && e->type == CANOPUS_UI_EVENT_SCROLL) {
-        uint32_t first = (uint32_t)e->scroll_y/ROW_HEIGHT;
+        uint32_t first = (uint32_t)e->scroll_y/state.row_height;
         if (first > ITEM_COUNT-WINDOW) first=ITEM_COUNT-WINDOW;
         state.scroll_y=e->scroll_y;
         if (first == state.first) return 0;

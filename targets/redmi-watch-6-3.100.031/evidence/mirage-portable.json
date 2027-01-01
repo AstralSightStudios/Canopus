@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.031",
+  "ota_sha256": "29136140c15c9493b496795e4eb9beda8a9b40d010f7ae31c5fcd0d9237530a8",
+  "startup": "manual_installer_face",
+  "boots": [
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "hello_portable",
+              3,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "hello_portable",
+              5,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "delivery": {
+        "ok": true,
+        "moduleId": "hello_portable",
+        "targetId": "redmi-watch-6-3.100.031",
+        "bytes": 26112
+      },
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "5c09af0f5bba76fda1d7dc2322da75a6258b23f2c327703401db652baffe1043",
+      "backup_identical": true,
+      "registry_tmp": false
+    },
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [
+            [
+              "hello_portable",
+              9,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "hello_portable",
+              14,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "restore_source": "registry.bak",
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "89065b16f69a830aed96eff81c9b2e41dff3410d24ca20d6faf19c6e2143802b",
+      "backup_identical": true,
+      "registry_tmp": false,
+      "activations": 1
+    },
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [
+            [
+              "hello_portable",
+              3,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        },
+        {
+          "modules": [
+            [
+              "hello_portable",
+              20,
+              0
+            ]
+          ],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "2737af06c9417f254175af60270f1ed0badd411577dab6cb75a63676759934ab",
+      "backup_identical": true,
+      "registry_tmp": false
+    },
+    {
+      "kernel_sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620",
+      "cpc2": [
+        {
+          "modules": [],
+          "encrypted": true,
+          "channel": 5,
+          "safe_mode": false,
+          "error": 0,
+          "window": 16
+        }
+      ],
+      "power_on_count": 1,
+      "elf_sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5",
+      "registry_bytes": 784,
+      "registry_sha256": "83dd47842e49224af0632b7c606f49b4ef82d93c364ca5cb477feeb4499e4255",
+      "backup_identical": true,
+      "registry_tmp": false
+    }
+  ],
+  "partitions": {
+    "vela_ap.bin": {
+      "bytes": 11797884,
+      "sha256": "ad3701867dd2c6a74cfefd2f8506269471822a521479c92825c9d26558a13620"
+    },
+    "vela_audio.bin": {
+      "bytes": 2901204,
+      "sha256": "b778b8ae7f98f702dd9d798636bdec7586aac607cc8e59546cb1e24da07b3e87"
+    },
+    "vela_ota.bin": {
+      "bytes": 917504,
+      "sha256": "dffd047764c61373c092cdb4055eef4b99a9ef3e23fd812cf20b6a12b8193df6"
+    },
+    "vela_resource.bin": {
+      "bytes": 218460160,
+      "sha256": "665c89a74effe723f405a140e30615532e150bb27124f8013558233cac88f711"
+    },
+    "vela_sensor.bin": {
+      "bytes": 1500684,
+      "sha256": "75a4f8b34317a30bb768a87197e1f450aa2302ee233bccf0ae3ab032419893b2"
+    }
+  },
+  "artifacts": {
+    "installer.bin": {
+      "bytes": 617998,
+      "sha256": "676b019c06074c3156b82bc0b46f96e88af3cf08a2e1a678a48a896c7c8b230c"
+    },
+    "hello-portable.canopus": {
+      "bytes": 26112,
+      "sha256": "01182e7cf9227623078b4cbee783b2afb883fe986043a9c3f9e32aca219f3185"
+    },
+    "canopus_loader_profile-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1294,
+      "sha256": "7d0e85ce162eefd0014dc2837dd42e814205af16872bb5a0f4d9523b3dc669a6"
+    },
+    "canopus_stage1-redmi-watch-6-3.100.031.bin": {
+      "bytes": 1280,
+      "sha256": "6900c9ea2828c32957b52d6c2ed53f5e5a9e92b63ff08b2b85c7d98c00676994"
+    },
+    "canopus_stage2-redmi-watch-6-3.100.031.bin": {
+      "bytes": 3504,
+      "sha256": "8e0edba1e3852e98914a0fb90813dffa698d90c5fe9a599d2af41006de034d30"
+    },
+    "canopus_supervisor-redmi-watch-6-3.100.031.bin": {
+      "bytes": 129912,
+      "sha256": "1e867707e0754751a600cb54ce8c218218cddd807a4e3d15c49bb56d5dae56c5"
+    }
+  },
+  "finished_at": "2026-12-19T08:41:08Z",
+  "screens": {
+    "1-installed.png": "d378f5ef1af375fa275dda9141f3db151e4fafc9ad0b7bd845446dfdf1ab2429",
+    "1-installer.png": "300bff404b526e210ff85f53a2b17d192b0be1f917b7d3d691123a97918f928c",
+    "1-onboarding.png": "f1bab2028390115a6b477c227e7480c2c87431a749edd10c2652fff842c43d52",
+    "1-stock.png": "7fb136eafff6e8df1c36ea00eb22eb1e279400be3e06af971f15ae22fa31c320",
+    "2-installed.png": "010d23c9fb00778ea5743f2831bd007de4f48f7de4cce4a2cfc6d3e8b6285c06",
+    "2-installer.png": "777d7cfea6b1e1e1527373478608420297fa158ace9e0647d9801df2bcc7444b",
+    "3-installed.png": "010d23c9fb00778ea5743f2831bd007de4f48f7de4cce4a2cfc6d3e8b6285c06",
+    "3-installer.png": "777d7cfea6b1e1e1527373478608420297fa158ace9e0647d9801df2bcc7444b",
+    "4-installed.png": "a24bf63e445733464d3dc2908399fd06b3b05567dcd99f4b2710d8100411d775",
+    "4-installer.png": "777d7cfea6b1e1e1527373478608420297fa158ace9e0647d9801df2bcc7444b"
+  }
+}

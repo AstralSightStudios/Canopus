@@ -6,6 +6,7 @@
 //! - Xiaomi Band 11 (4.100.139): `generated_xiaomi_band_11_4_100_139.rs`
 //! - Xiaomi Band 11 (4.100.155): `generated_xiaomi_band_11_4_100_155.rs`
 //! - Xiaomi Band 11 (4.100.179): `generated_xiaomi_band_11_4_100_179.rs`
+//! - Xiaomi Band 11 (4.100.211): `generated_xiaomi_band_11_4_100_211.rs`
 //! - Xiaomi Band 11 (4.100.230): `generated_xiaomi_band_11_4_100_230.rs`
 //!
 //! Produced by `canopus target generate-rust-bindings <target>` and committed so the crate
@@ -40,6 +41,9 @@ include!("generated_xiaomi_band_11_4_100_155.rs");
 #[cfg(feature = "target-xiaomi-band-11-4-100-188")]
 include!("generated_xiaomi_band_11_4_100_188.rs");
 
+#[cfg(feature = "target-xiaomi-band-11-4-100-211")]
+include!("generated_xiaomi_band_11_4_100_211.rs");
+
 #[cfg(feature = "target-xiaomi-band-11-4-100-230")]
 include!("generated_xiaomi_band_11_4_100_230.rs");
 
@@ -57,6 +61,19 @@ include!("generated_xiaomi_band_10_3_1_28.rs");
 
 #[cfg(feature = "target-xiaomi-band-10-3-1-33")]
 include!("generated_xiaomi_band_10_3_1_33.rs");
+
+#[cfg(feature = "target-redmi-watch-6-3-100-031")]
+include!("generated_redmi_watch_6_3_100_031.rs");
+
+#[cfg(all(feature = "target-redmi-watch-6-3-100-031", target_arch = "arm"))]
+const _: () = {
+    use core::mem::{align_of, offset_of, size_of};
+    assert!(size_of::<stock_timespec_t>() == 16);
+    assert!(align_of::<stock_timespec_t>() == 8);
+    assert!(offset_of!(stock_timespec_t, tv_nsec) == 8);
+    assert!(size_of::<file_operations>() == 48);
+    assert!(offset_of!(file_operations, ioctl) == 20);
+};
 
 #[cfg(feature = "target-redmi-watch-6-3-100-043")]
 include!("generated_redmi_watch_6_3_100_043.rs");

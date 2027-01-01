@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.211.private_abi.bt_free",
+  "target_id": "xiaomi-band-11-4.100.211",
+  "name": "bt_free",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc34cd2c",
+  "prototype": "void(void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "88b17bc5b6f7942985b59421ff0521ca37d14d51b388f0d8ad1ec2932e61126b",
+    "evidence_ids": [
+      "EVID-PORT-4211-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.211 image/IDB compared with xiaomi-band-11-4.100.188: instruction-for-instruction equal to .188 0xc34cd2c after masking addresses (decompiler prototype differs only); callers 52/52 known callers hit and callees 1/1 map through mutually unique anchors."
+  },
+  "approval_state": "PENDING",
+  "notes": "instruction-for-instruction equal to .188 0xc34cd2c after masking addresses (decompiler prototype differs only); callers 52/52 known callers hit and callees 1/1 map through mutually unique anchors. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. identical pseudocode; 54/54 anchored callers call the target; known callees consistent. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. alias of heap_free in the source image as well; 54 of 54 anchored callers call it. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the source record only within the audited port scope. Physical device validation pending; no approval carries over from the source target. matching full instruction body; unique identity or ordered reference corroboration. Source semantic status was STATIC_RECOVERED; matching does not upgrade an uncertain source name/prototype. ABI and ownership follow the baseline record only within the audited port scope. Physical device validation pending.",
+  "callable_address": "0xc34cd2d"
+}
