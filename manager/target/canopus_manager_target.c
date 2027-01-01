@@ -809,9 +809,16 @@ static int manager_page_on_create(struct canopus_target_page *page,
     canopus_manager_target_record.create_count += 1u;
     canopus_manager_target_record.root_object = (uintptr_t)root;
     (void)canopus_supervisor_ui_pump_ensure(canopus_supervisor_get());
-    canopus_ui_host_attach(&context->view, root, page, &manager_view_hooks,
-                           (uint32_t)page->page_id == CANOPUS_TARGET_PAGE_OVERVIEW
-                               ? CANOPUS_UI_HOST_ROOT_PAGE : 0u);
+    uint32_t title_flags = (uint32_t)page->page_id == CANOPUS_TARGET_PAGE_OVERVIEW
+                               ? CANOPUS_UI_HOST_ROOT_PAGE : 0u;
+#ifdef CANOPUS_MGR_MODULE_LIST_NO_TITLE_BACK
+    /* P65 .043 crashes on the Modules title button. Use the plain title
+     * without a click callback; leave the native navigation stack intact. */
+    if ((uint32_t)page->page_id == CANOPUS_TARGET_PAGE_MODULES) {
+        title_flags = CANOPUS_UI_HOST_ROOT_PAGE;
+    }
+#endif
+    canopus_ui_host_attach(&context->view, root, page, &manager_view_hooks, title_flags);
     context->page_index = (uint8_t)page->page_id;
 #ifndef CANOPUS_MGR_BAND11
     /* This runs on the regular page-owner task, after the supervisor's own

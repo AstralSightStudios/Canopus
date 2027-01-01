@@ -1,5 +1,8 @@
--- P65 .031 stock modlib uses the ELF entry, not the child-module init array.
+-- P65 stock modlib uses the ELF entry, not the child-module init array.
 local M = {}
+function M.supports(id)
+    return id == "redmi-watch-6-3.100.031" or id == "redmi-watch-6-3.100.043"
+end
 local path = "/data/canopus/supervisor.elf"
 
 local function crc32(data)
@@ -14,7 +17,8 @@ end
 function M.create(deps)
     local resource, size, entry, checksum
     local function select_target(id)
-        if id ~= "redmi-watch-6-3.100.031" then return false end
+        resource, size, entry, checksum = nil, nil, nil, nil
+        if not M.supports(id) then return false end
         local meta = deps.read_all(deps.script_path .. "canopus_insmod-" .. id .. ".bin")
         if not meta or meta:sub(1, 4) ~= "CNS1" or meta:sub(17) ~= id then return false end
         size, entry, checksum = string.unpack("<I4I4I4", meta, 5)

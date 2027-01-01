@@ -75,6 +75,10 @@ TARGET_FLAGS="--target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=soft \
 # and 3.1.190: the latter's launcher_load_app_info reads the metadata callback
 # at +0x1c. Select the 3.1.190 layout for targets whose IDB proved it.
 case "$TARGET_ID" in
+    redmi-watch-6-3.100.043)
+        # P65 uses the v9 Manager backend. Expose its module launcher callbacks
+        # even though child modules use the portable Band 9 loader.
+        TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_HAS_LAUNCHER_PUBLISH=1" ;;
     xiaomi-band-9-pro-3.1.190)
         TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_APPINFO_190 -DCANOPUS_MGR_SCREEN_WIDTH=336 -DCANOPUS_MGR_TITLE_USER_DATA -DCANOPUS_MGR_PAGE_ROOT_SLOT=0x2c -DCANOPUS_MGR_TEXT_FONT_PROP=0x57 -DCANOPUS_MGR_HAS_MODULE_UI=1 -DCANOPUS_MGR_HAS_LAUNCHER_PUBLISH=1" ;;
     xiaomi-band-10-3.1.28|xiaomi-band-10-3.1.33)

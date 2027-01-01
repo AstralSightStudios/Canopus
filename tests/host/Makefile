@@ -17,6 +17,10 @@ INC = -I. -I../../sdk/c -I../../runtime/lifecycle -I../../runtime/resources \
       -I../../runtime/ui -I../../runtime/app -I../../manager/target \
       -I../../third_party/sha256
 override CFLAGS += -DCANOPUS_HOST=1
+ifeq ($(shell uname -s),Linux)
+# glibc hides nanosleep, lstat and SSIZE_MAX under strict C11.
+override CFLAGS += -D_DEFAULT_SOURCE
+endif
 
 # Bare-metal portable sources (freestanding, no libc) — the cross-thumb
 # sanity build checks exactly these.

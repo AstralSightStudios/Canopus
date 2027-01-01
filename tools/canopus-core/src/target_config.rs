@@ -1094,6 +1094,14 @@ impl<'a> TargetConfigGen<'a> {
         let mapped = FW_9
             .iter()
             .chain(SUP_9.iter())
+            // Only the LVGL v8 launcher allocates its own order record. The
+            // P65 v9 backend does not call it; never borrow the .031 address.
+            .filter(|m| {
+                !(self.pack.target_id == "redmi-watch-6-3.100.043"
+                    && self.static_test()
+                    && self.native_config
+                    && m.macro_name == "FW_LAUNCHER_ORDER_ALLOC")
+            })
             .all(|mapping| self.mapping_available(*mapping));
         let veneer = [
             "register_driver",
@@ -1161,6 +1169,9 @@ impl<'a> TargetConfigGen<'a> {
             out.push_str("/* Platform ABI incomplete: firmware call macros are withheld. */\n");
         }
         out.push_str("#define CANOPUS_SUP_TARGET_ID CANOPUS_TARGET_ID\n");
+        if self.pack.target_id == "redmi-watch-6-3.100.043" {
+            out.push_str("#define CANOPUS_MGR_MODULE_LIST_NO_TITLE_BACK 1\n");
+        }
         if self.pack.target_id == "redmi-watch-6-3.100.031" {
             out.push_str("#define CANOPUS_SUP_REGISTRY_REQUIRE_WRITE 1\n");
             // P65's stock UI uses effect 3. Its effect table has no entry at 18.
