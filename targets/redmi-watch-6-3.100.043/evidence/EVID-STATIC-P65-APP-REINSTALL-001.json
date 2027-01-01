@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-STATIC-P65-APP-REINSTALL-001",
+  "target_id": "redmi-watch-6-3.100.043",
+  "question": "Which REDMI Watch 6 3.100.043 entries locate and restore a previously uninstalled app record without mutating the persistent uninstall database directly?",
+  "candidate_symbols": [
+    "redmi-watch-6-3.100.043.calendar_app_lookup_other",
+    "redmi-watch-6-3.100.043.app_reinstall"
+  ],
+  "prototype_hypothesis": "void *(uint16_t app_id), void(const launcher_app_descriptor *); ARM AAPCS Thumb.",
+  "callsite_evidence": [
+    "calendar_app_lookup_other at 0x1c151140 (callable 0x1c151141, 0x38 bytes past app_lookup 0x1c151108) walks the secondary recoverable/uninstalled app list comparing the 16-bit app_id at descriptor +0x10.",
+    "app_reinstall at 0x1c151cb4 (callable 0x1c151cb5, sibling of app_install 0x1c151ae4) moves a recoverable app descriptor back into the active app registry off_3C3CF91C, re-registers its page descriptors from descriptor +0x30, and emits the firmware reinstall event so launcher/uninstall listeners clear the uninstall record and publish the icon."
+  ],
+  "control_flow_evidence": [
+    "When com.canopus.manager was previously uninstalled on device, app_install(0x1c151ae4) initially inserts 0xca into off_3C3CF91C and posts event 27; the firmware uninstall listener then moves that descriptor from off_3C3CF91C into the secondary recoverable list walked by 0x1c151140.",
+    "Caller preflight verifies that the recoverable pointer equals the exact descriptor just registered by canopus_manager_native_install, app_id == 0xca, package_name == \"com.canopus.manager\", launcher_metadata_callback == manager_display_name, page_registry count == 5, (flags & 0x08) == 0, descriptor +0x24 == 0, and owned_string_20 (+0x14) != NULL before invoking 0x1c151cb5, then re-verifies active registry presence via app_lookup(0xca)."
+  ],
+  "ownership_analysis": "Both entries operate on firmware-owned descriptors allocated by app_install. Manager never fabricates a raw list node or edits the uninstall database directly; 0x1c151cb5 is invoked only on the exact verified Manager descriptor from the current install session.",
+  "unsafe_assumptions": [
+    "Both records remain policy=restricted, approval_state=PENDING, device=not_probed; neither is exported as a public module veneer.",
+    "Recovery applies strictly to the Manager app descriptor verified against all five pages and current-session pointer identity."
+  ],
+  "recommended_probe": "Unicorn recovery simulation plus single-device uninstall/reinstall verification on REDMI Watch 6 3.100.043.",
+  "reviewers": [],
+  "verdict": "STATIC_RECOVERED",
+  "created": "2026-12-20T00:00:00Z",
+  "artifacts": [
+    {
+      "uri": "fw://redmi-watch-6-3.100.043/vela_ap.bin",
+      "sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+      "role": "firmware_image"
+    }
+  ]
+}

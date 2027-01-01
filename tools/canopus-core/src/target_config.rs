@@ -1123,10 +1123,12 @@ impl<'a> TargetConfigGen<'a> {
             out.push_str("/* Static bring-up ABI only: restricted records are addresses,\n * not approvals. Do not ship this build as a production artifact. */\n#define CANOPUS_SUP_STATIC_TEST_ABI 1\n");
         }
         out.push('\n');
-        // A zero completeness flag must not accompany executable candidate
-        // addresses: consumers other than the Supervisor build script can
-        // include this header. Incomplete custom targets expose identity only.
-        if complete {
+        // Keep the .043 bring-up ABI separate from production completeness.
+        let emit_abi = complete
+            || (self.pack.target_id == "redmi-watch-6-3.100.043"
+                && self.static_test()
+                && self.native_config);
+        if emit_abi {
             self.emit(&mut out, if custom { FW_9 } else { FW_10 }, false);
             if custom {
                 self.emit(&mut out, FW_LAUNCHER_OPTIONAL, false);
@@ -1166,7 +1168,7 @@ impl<'a> TargetConfigGen<'a> {
             // P65's stock UI uses effect 3. Its effect table has no entry at 18.
             out.push_str("#define CANOPUS_SUP_VIBRATOR_CLICK_EFFECT 3u\n");
         }
-        if complete && custom {
+        if emit_abi && custom {
             if matches!(
                 self.pack.target_id.as_str(),
                 "redmi-watch-6-3.100.031" | "redmi-watch-6-3.100.043"
@@ -1182,7 +1184,7 @@ impl<'a> TargetConfigGen<'a> {
         } else if complete {
             out.push_str("#define CANOPUS_SUP_REGISTER_DRIVER(path, fops, mode, priv) \\\n    canopus_fw_register_driver((path), (fops), (mode), (priv))\n");
         }
-        if complete {
+        if emit_abi {
             out.push_str(
                 "#define CANOPUS_SUP_UNREGISTER_DRIVER(path) canopus_fw_unregister_driver(path)\n",
             );

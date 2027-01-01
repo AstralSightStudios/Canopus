@@ -4,7 +4,7 @@
  * firmware : 3.100.043 (d516af0:nx_best1502p_ap)
  * sha256   : a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858
  * revision : 3
- * input_digest: 7e8f018e53e0833f
+ * input_digest: 5ebc3a999e574371
  * STATIC TEST ABI: restricted STATIC_RECOVERED records are
 * emitted as addresses for loader bring-up. This is not an
 * approval and must not be shipped as a production artifact.
@@ -302,6 +302,11 @@ static inline void * canopus_fw_screen_session_create(const char * a0) {
 
 /* Recovered global `system_state` at 0x3c47a328. */
 #define canopus_fw_system_state ((void *)(uintptr_t)0x3c47a328u)
+
+typedef void (*canopus_fw_app_reinstall_fn)(const void *);
+static inline void canopus_fw_app_reinstall(const void * a0) {
+    return ((canopus_fw_app_reinstall_fn)(uintptr_t)0x1c151cb5)(a0);
+}
 
 typedef void (*canopus_fw_p65_bg_clear_flag_fn)(void *, uint32_t);
 static inline void canopus_fw_p65_bg_clear_flag(void * a0, uint32_t a1) {
@@ -929,6 +934,11 @@ static inline const char * canopus_fw_calendar_localized_text(const char * a0) {
     return ((canopus_fw_calendar_localized_text_fn)(uintptr_t)0xc4f8459)(a0);
 }
 
+typedef void * (*canopus_fw_calendar_app_lookup_other_fn)(uint16_t);
+static inline void * canopus_fw_calendar_app_lookup_other(uint16_t a0) {
+    return ((canopus_fw_calendar_app_lookup_other_fn)(uintptr_t)0x1c151141)(a0);
+}
+
 typedef int (*canopus_fw_power_battery_level_fn)(void);
 static inline int canopus_fw_power_battery_level(void) {
     return ((canopus_fw_power_battery_level_fn)(uintptr_t)0xca61d71)();
@@ -1011,7 +1021,6 @@ static inline void canopus_fw_native_font_wait(void * a0) {
  * calendar_app_lookup: restricted - not exported until context/ownership approved
  * calendar_app_lookup_name: restricted - not exported until context/ownership approved
  * calendar_app_lookup_name_other: restricted - not exported until context/ownership approved
- * calendar_app_lookup_other: restricted - not exported until context/ownership approved
  * calendar_app_signal: restricted - not exported until context/ownership approved
  * calendar_eventbus_send: restricted - not exported until context/ownership approved
  * calendar_font_day: restricted - not exported until context/ownership approved

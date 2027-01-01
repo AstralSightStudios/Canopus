@@ -3,7 +3,7 @@
 --
 -- Run performs, in order:
 --   target-specific Supervisor load
---   -> INSTALL 0 (Manager app) -> INSTALL 2 (Manager Launcher)
+--   -> INSTALL 0 (Manager app) -> publish Manager launcher (deferred on .043)
 --   -> apply restored boot intents (third-party modules) -> INSTALL 1 -> INSTALL 2.
 -- Prioritizing Manager ensures the Canopus Manager UI is always accessible,
 -- even if an individual third-party module encounters an activation error.
@@ -2150,6 +2150,7 @@ local CMD_QUERY_DEVICE = 9
 local CMD_INSTALL = 13
 local CMD_RESTORE_AFTER_BOOT = 14
 local CMD_OPEN_MANAGER = 29
+local CMD_PUBLISH_LAUNCHER = 30
 local RESULT_COMPLETED = 5
 local request_id = 0
 
@@ -2326,12 +2327,16 @@ local function execute_step(command, arg0)
     return true
 end
 
+local firmware_version = detect_firmware_version()
+local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
+local native = target_id == "redmi-watch-6-3.100.031"
+local deferred = target_id == "redmi-watch-6-3.100.043"
 -- Register Manager first so the native Manager UI stays accessible even if a
 -- third-party module fails activation during restore.
 local steps = {
     { command = CMD_INSTALL, arg0 = 0,
       progress = tr("step_register_mgr"), critical = true },
-    { command = CMD_INSTALL, arg0 = 2,
+    { command = deferred and CMD_PUBLISH_LAUNCHER or CMD_INSTALL, arg0 = 2,
       progress = tr("step_publish_icon"), critical = true },
     { command = CMD_RESTORE_AFTER_BOOT, arg0 = 0,
       progress = tr("step_restore_mods"), critical = false },
@@ -2341,9 +2346,13 @@ local steps = {
       progress = tr("step_update_apps"), critical = false },
 }
 
-local firmware_version = detect_firmware_version()
-local target_id = firmware_version and (TARGET_ID_PREFIX .. firmware_version) or nil
-local native = target_id == "redmi-watch-6-3.100.031"
+if deferred then
+    -- Wait one more turn for the firmware registry, then check again after restore.
+    local verify = { command = CMD_PUBLISH_LAUNCHER,
+                     progress = tr("verify_env_ready"), critical = true }
+    table.insert(steps, 3, verify)
+    table.insert(steps, verify)
+end
 local backend = native and insmod_loader or staged_loader
 local loader = backend and backend.create({
     script_path = SCRIPT_PATH,

@@ -6,6 +6,7 @@
   "kind": "function",
   "instruction_set": "thumb",
   "entry_address": "0x1c151140",
+  "callable_address": "0x1c151141",
   "prototype": "void *(uint16_t)",
   "calling_convention": "arm-aapcs",
   "contexts": {
@@ -22,19 +23,21 @@
     "native_calendar_snapshot_or_launcher_update"
   ],
   "proof": {
-    "static": "candidate",
+    "static": "recovered",
     "device": "not_probed",
     "evidence_ids": [
-      "EVID-PORT-P65-001"
+      "EVID-PORT-P65-001",
+      "EVID-STATIC-P65-APP-REINSTALL-001"
     ]
   },
   "policy": "restricted",
-  "status": "CANDIDATE",
+  "status": "STATIC_RECOVERED",
   "approval_state": "PENDING",
   "provenance": {
     "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
     "evidence_ids": [
-      "EVID-PORT-P65-001"
+      "EVID-PORT-P65-001",
+      "EVID-STATIC-P65-APP-REINSTALL-001"
     ],
     "source": "Exact redmi-watch-6-3.100.043 image/IDB compared with xiaomi-band-10-pro-3.101.043: identical pseudocode but no caller or positional support."
   },

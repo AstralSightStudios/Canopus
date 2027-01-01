@@ -4,10 +4,13 @@
   "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
   "evidence_ids": [
     "EVID-STATIC-P65-002",
+    "EVID-STATIC-P65-APP-REINSTALL-001",
     "EVID-UI-P65-FONT-LIFECYCLE-001"
   ],
   "bindings": {
     "FW_APP_LAUNCHER_ADD": "app_launcher_add",
+    "FW_APP_LOOKUP_RECOVERABLE": "calendar_app_lookup_other",
+    "FW_APP_REINSTALL": "app_reinstall",
     "FW_BUILD_ADDRESS": "firmware_build_string",
     "FW_LVX_ALIGN_TO": "lv_obj_align_to",
     "FW_LVX_BAR_CREATE": "lv_bar_create",

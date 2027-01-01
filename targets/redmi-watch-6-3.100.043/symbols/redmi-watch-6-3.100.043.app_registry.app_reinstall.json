@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.app_reinstall",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "app_reinstall",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x1c151cb4",
+  "callable_address": "0x1c151cb5",
+  "prototype": "void(const void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "app_registry_owner"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Borrowed recoverable app descriptor returned by calendar_app_lookup_other",
+    "return_value": "void"
+  },
+  "side_effects": [
+    "restores_app_into_active_registry",
+    "reregisters_app_pages",
+    "emits_app_reinstall_event"
+  ],
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-P65-APP-REINSTALL-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-STATIC-P65-APP-REINSTALL-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 app-registry reinstall routine at 0x1c151cb4 (sibling of app_install 0x1c151ae4)."
+  },
+  "notes": "Restores a previously uninstalled app record from the secondary recoverable list back into off_3C3CF91C, re-registers its pages, and emits the reinstall event so system listeners clear the uninstall record and publish the launcher icon. Restricted/PENDING; device not_probed."
+}
