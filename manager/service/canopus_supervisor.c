@@ -1599,6 +1599,18 @@ int32_t canopus_supervisor_device_write(struct canopus_supervisor_v1 *sup,
             if (rc != 0) {
                 return -1;
             }
+            /* Band 9 module-installer faces use /dev/canopus (this path), not
+             * the /canopus/install endpoint.  The latter is the only place that
+             * ran the finish hook, so a successful token INSTALL here never
+             * reached sup_finish_installer -> the "new module installed"
+             * notification.  Mirror the completed-INSTALL hook here. */
+            if (req.command == CANOPUS_CMD_INSTALL &&
+                (resp.result_state == CANOPUS_RESULT_COMPLETED ||
+                 resp.result_state == CANOPUS_RESULT_REBOOT_REQUIRED) &&
+                sup->platform != 0 && sup->platform->finish_installer != 0) {
+                sup->platform->finish_installer(sup->platform_cookie,
+                                                (const char *)(b + poff));
+            }
             response_payload_len = render_v2_query_payload(
                 sup, &req, &resp, response_payload, 0);
             resp.payload_size = response_payload_len;
