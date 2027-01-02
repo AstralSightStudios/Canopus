@@ -66,6 +66,10 @@ echo "[1/3] compile supervisor (Cortex-M33 Thumb soft-float)"
 # Backend selection follows the exact target configuration, not a user opt-in.
 python3 "$ROOT/scripts/generate_l2_probe_config.py" "$TARGET_ID" "$OUT/canopus_l2_probe_config.h"
 python3 "$ROOT/scripts/generate_boot_config.py" "$TARGET_ID" "$OUT/canopus_boot_config.h"
+if [ "$TARGET_ID" = redmi-watch-6-3.100.043 ]; then
+    CANOPUS_SUP_OPT=${CANOPUS_SUP_OPT:--Oz}
+    TARGET_DEFINES="$TARGET_DEFINES -DCANOPUS_P65_LOW_RAM=1"
+fi
 TARGET_FLAGS="--target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=soft \
   -ffreestanding -fno-common -fno-builtin -fno-jump-tables \
   -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables \
@@ -75,6 +79,10 @@ TARGET_FLAGS="--target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=soft \
 # and 3.1.190: the latter's launcher_load_app_info reads the metadata callback
 # at +0x1c. Select the 3.1.190 layout for targets whose IDB proved it.
 case "$TARGET_ID" in
+    redmi-watch-6-3.100.043)
+        # P65 uses the v9 Manager backend. Expose its module launcher callbacks
+        # even though child modules use the portable Band 9 loader.
+        TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_HAS_LAUNCHER_PUBLISH=1" ;;
     xiaomi-band-9-pro-3.1.190)
         TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_APPINFO_190 -DCANOPUS_MGR_SCREEN_WIDTH=336 -DCANOPUS_MGR_TITLE_USER_DATA -DCANOPUS_MGR_PAGE_ROOT_SLOT=0x2c -DCANOPUS_MGR_TEXT_FONT_PROP=0x57 -DCANOPUS_MGR_HAS_MODULE_UI=1 -DCANOPUS_MGR_HAS_LAUNCHER_PUBLISH=1" ;;
     xiaomi-band-10-3.1.28|xiaomi-band-10-3.1.33)
@@ -257,6 +265,11 @@ echo "      module size: $actual_size / $MAX_SIZE bytes"
 echo "[3/3] Canopus ELF verifier"
 "$ROOT/target/debug/canopus" verify "$OUT/canopus_supervisor.elf" \
     --target "$TARGET_ID" --targets-dir "$ROOT/targets" --max-resident "$MAX_RESIDENT"
+
+if [ "$TARGET_ID" = redmi-watch-6-3.100.043 ]; then
+    python3 "$ROOT/scripts/build_rw6_043.py"
+    exit 0
+fi
 
 TARGET_STAGE="$ROOT/watchfaces/canopus-installer/canopus_supervisor-$TARGET_ID.bin"
 PROD_FAMILY_STAGE="$ROOT/watchfaces/canopus-installer-prod/$PROD_FAMILY"

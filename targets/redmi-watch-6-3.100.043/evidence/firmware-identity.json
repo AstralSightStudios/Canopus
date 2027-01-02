@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "target_id": "redmi-watch-6-3.100.043",
+  "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+  "archive": {
+    "name": "miwear.watch.p65_v3.100.043_full_662aa7db.bin",
+    "bytes": 120039968,
+    "sha256": "662aa7db5dd7ec98c4b7da0f7bec3066478ff45563c57b4cf3f16a2558cbc987"
+  },
+  "partitions": {
+    "vela_ap.bin": {
+      "bytes": 11793540,
+      "sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858"
+    },
+    "vela_audio.bin": {
+      "bytes": 2901204,
+      "sha256": "e6013c449d6b0b2a762babb280c804356b34ba4ae681a84b4f1a4d9a61bae13c"
+    },
+    "vela_ota.bin": {
+      "bytes": 917504,
+      "sha256": "1acffe086481169337d954bb3d417fcf1c1577a0569bc60a29284661a8a5c273"
+    },
+    "vela_resource.bin": {
+      "bytes": 218460160,
+      "sha256": "17d0667f3ab5af38979ac29a555c3c30baaa83276d64d77263252f3cd75ff96a"
+    },
+    "vela_sensor.bin": {
+      "bytes": 1500676,
+      "sha256": "cca10d93d83e82253c8a965c9b57d6c1dcab3f4b94d0834a959e74714c3a47be"
+    }
+  },
+  "strings": {
+    "firmware_version_string": {
+      "file_offset": "0x2ff9fd",
+      "entry_address": "0xc3bf9fd",
+      "value": "3.100.043",
+      "terminator": "LF"
+    },
+    "firmware_build_string": {
+      "file_offset": "0xb3f458",
+      "entry_address": "0xcbff458",
+      "value": "d516af0:nx_best1502p_ap",
+      "terminator": "LF"
+    }
+  }
+}

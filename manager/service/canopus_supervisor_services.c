@@ -17,7 +17,11 @@
 #endif
 
 
+#ifdef CANOPUS_P65_LOW_RAM
+#define SVC_LOG_ENTRIES 16u
+#else
 #define SVC_LOG_ENTRIES 64u
+#endif
 #define SVC_FS_PATH_MAX CANOPUS_FS_PATH_MAX
 #define SVC_FS_ROOT "/data/canopus/m."
 

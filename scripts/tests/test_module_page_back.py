@@ -32,7 +32,7 @@ EXPORTS = (
     "test_state", "test_finish_destroy",
     "test_route_prepare", "test_route_request", "test_route_poll", "test_route_goto",
     "test_route_pop", "test_route_posted_close", "test_route_memory",
-    "test_manager_open", "test_manager_interactive",
+    "test_manager_open", "test_manager_interactive", "test_manager_title_flags",
     "test_route_goto_mode", "test_route_complete_goto", "test_route_suspend_resume",
 )
 
@@ -71,18 +71,14 @@ class ModulePageBackTests(unittest.TestCase):
             out = Path(cls.temp.name) / target
             out.mkdir()
             try:
-                source=wrapper
-                if target=="redmi-watch-6-3.100.043":
-                    # These firmware operations are intercepted at this seam.
-                    # p65's public config deliberately withholds their addresses;
-                    # private model PCs do not add production firmware bindings.
-                    modeled=("NUTTX_OPEN","NUTTX_CLOSE","NUTTX_READ","NUTTX_WRITE",
-                             "ACTIVITY_NAVIGATE","ACTIVITY_FINISH","APP_INSTALL","APP_LOOKUP")
-                    source="".join(f"#define FW_{name} 0x{0x0d000001+i*0x100:08x}u\n"
-                                   for i,name in enumerate(modeled))+source
+                source = wrapper + 'uint32_t test_manager_title_flags(uint32_t page) { return manager_title_flags(page); }\n'
+                exports = EXPORTS
+                if target == 'redmi-watch-6-3.100.043':
+                    source = '#define CANOPUS_P65_LOW_RAM 1\n' + source
+                    exports += ('test_lazy_manager',)
                 cls.images[target] = build_image(
                     out, target, [], cc, linker, helper.load_elf,
-                    wrapper_source=source, exports=EXPORTS, sources=sources)
+                    wrapper_source=source, exports=exports, sources=sources)
             except subprocess.CalledProcessError as exc:
                 raise RuntimeError(exc.stderr) from exc
 
@@ -140,6 +136,20 @@ class ModulePageBackTests(unittest.TestCase):
         if opened:
             self.assertEqual(self.call(u, "test_open"), 0)
         return u
+
+    def test_p65_lazy_manager(self):
+        u = self.machine('redmi-watch-6-3.100.043', opened=False)
+        self.assertGreater(self.call(u, 'test_lazy_manager'), 12000)
+
+    def test_manager_title_buttons(self):
+        # Overview, Modules, Detail (including confirmation), Device Info.
+        # Module UI (3) has its own navigation header, not manager_page_on_create.
+        for target in ROUTE_TARGETS:
+            with self.subTest(target=target):
+                u = self.machine(target, opened=False)
+                flags = [self.call(u, 'test_manager_title_flags', page) for page in (0, 1, 2, 4)]
+                self.assertEqual(flags, [1, 1, 1, 1] if target == 'redmi-watch-6-3.100.043'
+                                 else [1, 0, 0, 0])
 
     def route_machine(self, target, resume_first=0):
         blob, segments, self.symbols = self.images[target]
