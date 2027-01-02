@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.bt_buffer_new",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "bt_buffer_new",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc2a5bbc",
+  "prototype": "void *(uint16_t,uint16_t)",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ],
+    "source": "Exact 3.1.35 image recovery: fn entry push at 0xC2A5BBC. Two u16 args (len, flags): size = a0 + (a1+4) capped u16, allocates size+6 via stock allocator 0xC06AE70, zeroes, stores total at +0 and len+4 at +2. Called from l2cap send fragment path (0xC2B193A)."
+  },
+  "notes": "Exact 3.1.35 image recovery: fn entry push at 0xC2A5BBC. Two u16 args (len, flags): size = a0 + (a1+4) capped u16, allocates size+6 via stock allocator 0xC06AE70, zeroes, stores total at +0 and len+4 at +2. Called from l2cap send fragment path (0xC2B193A).",
+  "calling_convention": "arm-aapcs",
+  "callable_address": "0xc2a5bbd"
+}

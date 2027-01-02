@@ -1,0 +1,52 @@
+# xiaomi-band-9-3.1.35 — Xiaomi Band 9 firmware 3.1.35
+# Exact-target static pack for the n66nfc 3.1.35 image (user-supplied
+# full OTA package, all section md5s verified against ota.json).
+# Records recovered by independent static analysis of this exact image
+# (capstone disassembly + string/literal-pool xrefs); 3.1.32 records are
+# used as naming clues only, never as address sources.
+schema = 1
+target_id = "xiaomi-band-9-3.1.35"
+rust_module = "xiaomi_band_9_3_1_35"
+static_test_abi = true
+family = "xiaomi-band-9"
+device_family = "xiaomi-smart-band"
+device_model = "Xiaomi Band 9"
+board_revision = "n66nfc"
+os_family = "nuttx-derived"
+architecture = "armv8-m.main"
+cpu = "cortex-m33"
+instruction_set = "thumb2"
+endianness = "little"
+float_abi = "soft"
+loader = "custom-staged-band11-style-static-test"
+firmware_sha256 = "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522"
+firmware_version = "3.1.35"
+firmware_build = "Oct 10 2026 16:23:30"
+# The version address points into build.prop and is LF-terminated.
+identity_terminator = "line"
+module_abi = 1
+relocation_profile = "best1503-v1"
+revision = 1
+
+# Same verifier policy as 3.1.32: scan only firmware code space.
+firmware_address_ranges = [
+  { base = 0x0C000000, size = 0x00800000 },
+]
+
+# Identity guard and the exact-target L2CAP records recovered for
+# bt_tether. Other platform capabilities remain restricted until their
+# own runtime gates.
+capabilities = ["identity-guard", "clock.gettime"]
+
+[provenance]
+source_repo = "upd_miwear.watch.n66nfc.zip (user-supplied full OTA package)"
+source_findings = [
+  "2027-01-02: full n66nfc 3.1.35 OTA package received; 12/12 section md5s match ota.json; sw_version=3.1.35, magic n66, res.version=1.0.2",
+  "vela_ap.bin sha256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522 (6,794,200 bytes); BUILD_DATE=Oct 10 2026 16:23:30, REV_INFO=5e6aab1:nx_bestbsp_ap",
+  "Identity strings located byte-exact: '3.1.35'+LF at XIP 0xC4FCA3D (embedded build.prop), 'Oct 10 2026 16:23:30'+LF at XIP 0xC67AB91 (AP footer)",
+  "L2CAP family records independently recovered on this exact image via capstone string/literal-pool analysis; all restricted/STATIC_RECOVERED/PENDING, device not probed",
+  "Nothing here is device verified. static_test_abi records are for loader bring-up and test builds only.",
+]
+import_date = "2027-01-02"
+maintainer = "canopus-maintainer"
+reviewers = ["canopus-maintainer"]

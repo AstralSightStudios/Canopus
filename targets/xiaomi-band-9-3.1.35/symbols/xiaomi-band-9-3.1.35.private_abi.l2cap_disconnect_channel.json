@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.l2cap_disconnect_channel",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "l2cap_disconnect_channel",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc2b3630",
+  "prototype": "int(uintptr_t,uint16_t)",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ],
+    "source": "Exact 3.1.35 image recovery: fn entry push at 0xC2B3630. State byte at channel+0x78; cmp #9 then #7 (8/9 path), cmp #2 and cmp #0x83(131) reject path, teardown with policy|=0x400 (orr r1,#0x400) - full shape match with recorded N66 semantics."
+  },
+  "notes": "Exact 3.1.35 image recovery: fn entry push at 0xC2B3630. State byte at channel+0x78; cmp #9 then #7 (8/9 path), cmp #2 and cmp #0x83(131) reject path, teardown with policy|=0x400 (orr r1,#0x400) - full shape match with recorded N66 semantics.",
+  "calling_convention": "arm-aapcs",
+  "callable_address": "0xc2b3631"
+}

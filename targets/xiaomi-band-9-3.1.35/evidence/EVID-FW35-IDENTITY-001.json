@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-FW35-IDENTITY-001",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "question": "What is the exact identity of the n66nfc 3.1.35 firmware image, and where are its identity anchors?",
+  "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+  "findings": [
+    "User-supplied full OTA package upd_miwear.watch.n66nfc.zip (outer zip -> md5-named .bin -> inner zip). 12/12 section md5s match ota.json.",
+    "ota.json: magic_string=n66, sw_version=3.1.35, ota_version=1.0; version file: res.version=1.0.2.",
+    "vela_ap.bin 6,794,200 bytes, sha256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522.",
+    "XIP base 0x0C000000. 'ro.build.version=3.1.35\\n' at XIP 0xC4FCA2C; the version VALUE '3.1.35' starts at 0xC4FCA3D, LF-terminated.",
+    "AP footer 'BUILD_DATE=Oct 10 2026 16:23:30\\nREV_INFO=5e6aab1:nx_bestbsp_ap\\n'; build value starts at XIP 0xC67AB91, LF-terminated.",
+    "Platform strings: miwear.watch.n66nfc (also n66cn/n66gl/n66gln/n66tc variants in image), NuttX-3.6.1 NSH, Lua 5.4.0, Cortex-M33.",
+    "Comparison with 3.1.32 identity anchors (0xC5FC5C1 / 0xC77A139): both shifted by different deltas (-0x101B84 / -0xF45A8), confirming per-symbol re-recovery is mandatory (no offset translation)."
+  ],
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING"
+}

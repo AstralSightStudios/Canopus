@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.bt_l2cap_owner",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "bt_l2cap_owner",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x200abf7c",
+  "prototype": "void *",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ],
+    "source": "Exact 3.1.35 image recovery: global at SRAM 0x200ABF7C loaded via literal pool by l2cap_find_channel (lit 0xC2B1538), l2cap_register_psm_handler (lit 0xC2AF8AC) and l2cap_disconnect_channel (lit 0xC2B3728); double dereference reaches registry root."
+  },
+  "notes": "Exact 3.1.35 image recovery: global at SRAM 0x200ABF7C loaded via literal pool by l2cap_find_channel (lit 0xC2B1538), l2cap_register_psm_handler (lit 0xC2AF8AC) and l2cap_disconnect_channel (lit 0xC2B3728); double dereference reaches registry root."
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.identity.firmware_version_string",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "firmware_version_string",
+  "kind": "string",
+  "instruction_set": "n/a",
+  "entry_address": "0xc4fca3d",
+  "type": "const char[]",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": ["EVID-FW35-IDENTITY-001"]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": ["EVID-FW35-IDENTITY-001"],
+    "source": "Exact AP bytes at XIP 0xC4FCA3D contain '3.1.35' followed by LF in embedded build.prop ('ro.build.version=3.1.35\\n'); target identity_terminator=line."
+  }
+}
