@@ -62,6 +62,27 @@ static void sup_swap_generations(struct canopus_sup_module_v1 *m)
     m->previous_gen = active + 1u;
 }
 
+/* A module's resources are only reachable through active_gen and previous_gen.
+ * CANOPUS_SUP_GENERATIONS is 3 and publish_resources clears only the generation
+ * it is about to fill, so every generation switch strands a full resource tree
+ * (and the staging generation is stranded too once the upload ends). Nothing
+ * else deletes them: a module that ships resources therefore leaks one copy per
+ * switch until the data partition fills, which shows up as a reboot partway
+ * through the next resource upload. Collect everything a module no longer
+ * references, including the staging generation. */
+static void sup_collect_resources(struct canopus_supervisor_v1 *sup, uint32_t slot)
+{
+    struct canopus_sup_module_v1 *m = &sup->modules[slot];
+    const char *id = (const char *)m->module_id;
+    uint32_t gen;
+    if (m->state == 0u || m->module_id[0] == '\0') return;
+    for (gen = 0u; gen <= CANOPUS_SUP_GENERATIONS; gen++) {
+        if (gen == m->active_gen) continue;
+        if (m->previous_gen != 0u && gen == m->previous_gen - 1u) continue;
+        (void)canopus_supervisor_clear_resources(sup, id, gen);
+    }
+}
+
 /* Public flags mirror the on-disk generation state. */
 static void sup_refresh_flags(struct canopus_supervisor_v1 *sup, uint32_t slot)
 {
@@ -1986,6 +2007,9 @@ int canopus_supervisor_stage_token(struct canopus_supervisor_v1 *sup,
     }
     sup_refresh_flags(sup, (uint32_t)slot);
     canopus_supervisor_module_changed(sup, (uint32_t)slot);
+    /* The generation just committed owns its resource tree; anything else this
+     * module left behind is unreachable and only costs partition space. */
+    sup_collect_resources(sup, (uint32_t)slot);
     return fresh ? 0 : 1;
 }
 
@@ -2153,6 +2177,9 @@ static int sup_restore_registry(struct canopus_supervisor_v1 *sup,
     }
     for (i = 0; i < CANOPUS_SUP_MODULE_SLOTS; i++) {
         sup_refresh_flags(sup, i);
+        /* Boot is the only place that can reclaim trees stranded by installs
+         * made before sup_collect_resources existed. */
+        sup_collect_resources(sup, i);
     }
     if (load_enabled_modules && sup->platform->load_module != 0) {
         (void)canopus_supervisor_activate_restored_modules(sup);
