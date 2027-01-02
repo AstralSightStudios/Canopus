@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.l2cap_connect_handler",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "l2cap_connect_handler",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc2b231c",
+  "prototype": "int(uintptr_t,uint32_t,void *)",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ],
+    "source": "Exact 3.1.35 image recovery: fn entry push.w at 0xC2B231C. Struct offsets verified on this image: flags+8 (ldrb r6,[r2,#8]), callback+0xC (ldr r3,[r2,#0xc]), PSM+2 (ldrh r0,[r2,#2]), address+0x10 (add sl,r4,#0x10); allocates channel via 0xC2B153C."
+  },
+  "notes": "Exact 3.1.35 image recovery: fn entry push.w at 0xC2B231C. Struct offsets verified on this image: flags+8 (ldrb r6,[r2,#8]), callback+0xC (ldr r3,[r2,#0xc]), PSM+2 (ldrh r0,[r2,#2]), address+0x10 (add sl,r4,#0x10); allocates channel via 0xC2B153C.",
+  "calling_convention": "arm-aapcs",
+  "callable_address": "0xc2b231d"
+}

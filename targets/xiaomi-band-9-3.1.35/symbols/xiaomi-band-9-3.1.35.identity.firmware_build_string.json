@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.identity.firmware_build_string",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "firmware_build_string",
+  "kind": "string",
+  "instruction_set": "n/a",
+  "entry_address": "0xc67ab91",
+  "type": "const char[]",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": ["EVID-FW35-IDENTITY-001"]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": ["EVID-FW35-IDENTITY-001"],
+    "source": "Exact AP footer 'BUILD_DATE=Oct 10 2026 16:23:30\\nREV_INFO=5e6aab1:nx_bestbsp_ap\\n'; value starts at XIP 0xC67AB91 and is LF terminated."
+  },
+  "notes": "Firmware build identity is exact footer BUILD_DATE, not a synthetic name. identity_terminator=line."
+}

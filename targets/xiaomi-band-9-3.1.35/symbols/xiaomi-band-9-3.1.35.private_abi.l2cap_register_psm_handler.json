@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.l2cap_register_psm_handler",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "l2cap_register_psm_handler",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc2af820",
+  "prototype": "int(uintptr_t,uint32_t,void *)",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-FW35-L2CAP-001"
+    ],
+    "source": "Exact 3.1.35 image recovery: fn entry push.w at 0xC2AF820. Dynamic LE PSM selection 128..255 confirmed (mov r6,#0x80 / mov r8,#0xff bounds); reads request PSM+4 and type+6 matching the registry layout; inserts node via registry at *0x200ABF7C."
+  },
+  "notes": "Exact 3.1.35 image recovery: fn entry push.w at 0xC2AF820. Dynamic LE PSM selection 128..255 confirmed (mov r6,#0x80 / mov r8,#0xff bounds); reads request PSM+4 and type+6 matching the registry layout; inserts node via registry at *0x200ABF7C.",
+  "calling_convention": "arm-aapcs",
+  "callable_address": "0xc2af821"
+}

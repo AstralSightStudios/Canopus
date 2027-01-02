@@ -53,6 +53,9 @@ include!("generated_xiaomi_band_11_4_100_179.rs");
 #[cfg(feature = "target-xiaomi-band-9-3-1-32")]
 include!("generated_xiaomi_band_9_3_1_32.rs");
 
+#[cfg(feature = "target-xiaomi-band-9-3-1-35")]
+include!("generated_xiaomi_band_9_3_1_35.rs");
+
 #[cfg(feature = "target-xiaomi-band-9-pro-3-1-190")]
 include!("generated_xiaomi_band_9_pro_3_1_190.rs");
 

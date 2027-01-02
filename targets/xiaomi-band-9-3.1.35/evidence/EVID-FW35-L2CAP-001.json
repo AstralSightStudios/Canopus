@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-FW35-L2CAP-001",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "question": "Where is the Bluelet L2CAP owner/registry family in the exact 3.1.35 n66nfc image, and do the recorded N66 semantic shapes hold?",
+  "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+  "method": [
+    "capstone disassembly of vela_ap.bin (XIP base 0x0C000000) on this exact image only; 3.1.32 records used strictly as naming/semantic clues, never as address sources",
+    "location hints from the 3.1.32/3.1.35 anchor delta were used only to focus the search; every recorded entry was then verified independently by its own disassembly shape on 3.1.35",
+    "cross-verified via BL xref scan and literal-pool analysis (shared registry global 0x200ABF7C)"
+  ],
+  "findings": [
+    "Registry/owner global at SRAM 0x200ABF7C (3.1.32 had it at 0x200AC004 - different image, different address; recovered here from three independent literal pools)",
+    "l2cap_register_psm_handler 0xC2AF820: dynamic LE PSM selection bounds 0x80..0xFF present in code (mov r6,#0x80 / mov r8,#0xff), request layout PSM+4/type+6",
+    "l2cap_send_handler 0xC2B17E8: fragment node construction with two-byte length prefix, single caller 0xC2B26B4",
+    "l2cap_connect_handler 0xC2B231C: request struct reads PSM+2 / flags+8 / callback+0xC / address+0x10 - exact offset match with the recorded N66 callsite evidence",
+    "l2cap_find_channel 0xC2B1510: list walk via node-8 link, compares descriptor+0 and CID+116 (0x74) - exact offset match",
+    "l2cap_disconnect_channel 0xC2B3630: state byte channel+0x78, states 8/9 disconnect (cmp #9/#7), 2/131 reject (cmp #2 / #0x83), teardown policy|=0x400 - full semantic match",
+    "bt_buffer_new 0xC2A5BBC: void*(uint16_t,uint16_t) stock buffer allocator (size+6 alloc via 0xC06AE70, header stores at +0/+2), called from the l2cap fragment path",
+    "All entries are even function entries (push/push.w prologues); callable = entry|1"
+  ],
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "constraints": [
+    "No device probe performed; shapes verified by static disassembly only",
+    "Prototypes mirror the recorded N66 contracts where offsets matched exactly; unchanged semantics assumed but not device-proven",
+    "static_test_abi bring-up records only; not production approval"
+  ]
+}
