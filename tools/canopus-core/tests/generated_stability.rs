@@ -106,6 +106,10 @@ fn additional_target_artifacts_regenerate_identically() {
             "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_9_3_1_32.rs",
         ),
         (
+            "xiaomi-band-9-3.1.35",
+            "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_9_3_1_35.rs",
+        ),
+        (
             "xiaomi-band-9-pro-3.1.190",
             "sdk/rust/canopus-target-generated/src/generated_xiaomi_band_9_pro_3_1_190.rs",
         ),

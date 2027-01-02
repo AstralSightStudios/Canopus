@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void *(void *list)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.launcher_order_alloc",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "launcher_order_alloc",
+  "entry_address": "0x0c28b308",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ],
+    "source": "launcher_reset_order_info at 0x0c4c7310 calls 0x0c28b308 with the stock order list at 0x2006f4a8; the callee allocates a list node (head->entry_size + 8) and returns its payload, which the caller fills with app id (u16) and flags (u8). Same role as the 3.1.28 record at 0xc31f394."
+  },
+  "notes": "Allocator used by the stock launcher order rebuild. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c28b309"
+}

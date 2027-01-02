@@ -37,6 +37,13 @@ pub mod band10_pro;
 ))]
 pub mod band11;
 
+#[cfg(feature = "target-xiaomi-band-9-3-1-35")]
+pub mod band9;
+
+#[cfg(feature = "target-xiaomi-band-9-3-1-35")]
+#[path = "targets/xiaomi_band_9_3_1_35.rs"]
+mod selected;
+
 #[cfg(feature = "target-xiaomi-band-10-pro-3-101-036")]
 #[path = "targets/xiaomi_band_10_pro_3_101_036.rs"]
 mod selected;

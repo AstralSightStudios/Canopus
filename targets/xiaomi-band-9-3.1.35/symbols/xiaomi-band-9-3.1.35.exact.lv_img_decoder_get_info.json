@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "int(const char *src, void *header)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_img_decoder_get_info",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_img_decoder_get_info",
+  "entry_address": "0x0c27ced8",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "Allocates a 4-byte decoder handle, walks the built-in decoder list at 0x2008928c then the extended list at 0x200892c0, and returns 1 once a decoder's info_cb at node+0 reports success."
+  },
+  "notes": "LVGL v8 lv_img_decoder_get_info; matches the Corona RH_FW_IMAGE_GET_INFO call sites, which test for a return of 1. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c27ced9"
+}

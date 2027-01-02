@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-BAND9-N66-LAUNCHER-001",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "question": "What is the exact Band 9 (n66) launcher ABI, and why does app_publish have no n66 implementation?",
+  "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+  "method": "IDA disassembly of launcher_load_app_info (0x0c2c8e9c) and app_install (0x0c459650) in the 3.1.35 AP image.",
+  "descriptor_layout": {
+    "note": "Read directly from launcher_load_app_info and app_install. The struct comment in canopus_manager_target_lvgl_v8.c already matches.",
+    "registry_prev": "0x00",
+    "registry_next": "0x04",
+    "package_name": "0x08",
+    "launcher_icon_resource": "0x0c",
+    "app_id": "0x10",
+    "flags": "0x12",
+    "launcher_metadata_callback": "0x14",
+    "launcher_activate_callback": "0x18",
+    "page_registry": "0x1c",
+    "secondary_page_registry": "0x20",
+    "extension_callback": "0x24",
+    "hidden_flags": "0x28"
+  },
+  "evidence": [
+    "launcher_load_app_info 0x0c2c8ebc: LDR R6,[R0,#0xC] then CBNZ -> launcher_icon_resource at +0x0c must be non-NULL or it logs and returns 0.",
+    "launcher_load_app_info 0x0c2c8eda: LDRB R1,[R0,#0x28] then ANDS #1 -> hidden_flags at +0x28, bit 0 hides the entry.",
+    "launcher_load_app_info 0x0c2c8f1c: LDR R3,[R5,#0x14] then BLX R3 -> launcher_metadata_callback at +0x14 is invoked to obtain the label.",
+    "launcher_load_app_info 0x0c2c8f24: LDRH R3,[R5,#0x10] -> app_id at +0x10 is copied into the order node.",
+    "launcher_load_app_info 0x0c2c8f3a: LDRB R3,[R5,#0x12] -> flags at +0x12, bit 1 is propagated into the order node.",
+    "launcher_load_app_info 0x0c2c8f16: allocates a 0x14-byte order node through launcher_order_alloc (0x0c28b308, already recorded).",
+    "app_install 0x0c45967e..0x0c45968c: STRD/STR link the caller's descriptor pointer itself into the registry list head at 0x2006e868. It does NOT copy the descriptor, so the descriptor must stay resident for the lifetime of the entry.",
+    "app_install 0x0c459694: STR R0,[R4,#0x1C] overwrites page_registry with a freshly allocated array of (page_count + 2) pointers, so +0x1c is firmware-owned after install.",
+    "app_install 0x0c4596c4: LDRB R3,[R4,#0x28] then BFC #0,1 clears hidden_flags bit 0, and 0x0c4596c8 loads package_name from +0x08.",
+    "app_install 0x0c4596ba: STRH R6,[R3] writes page_count into the new page registry header."
+  ],
+  "divergence_from_appinfo_1028": [
+    "The Band 10 (o66) APPINFO_1028 path in canopus_manager_target_app_publish assumes app_install copies a 0x40-byte descriptor. Band 9's app_install links the pointer instead, so a stack or reused descriptor would be published and then dangle.",
+    "APPINFO_1028 places launcher_metadata_callback at +0x1c; Band 9 reads it from +0x14 and would call the page_registry slot instead.",
+    "APPINFO_1028 hides with hidden_flags bit 1 at +0x3c; Band 9 reads bit 0 at +0x28."
+  ],
+  "why_unsupported_today": "canopus_manager_target_app_publish and canopus_manager_target_launcher_step are both compiled only under CANOPUS_MGR_APPINFO_1028 and return CANOPUS_SVC_ERR_UNSUPPORTED otherwise. Separately, manager/service/canopus_supervisor_platform.c compiles SUP_APP_PUBLISH to 0 under CANOPUS_SUP_BAND9_BOOTSTRAP without CANOPUS_MGR_APPINFO_1028, so CANOPUS_SVC_LAUNCHER is version 0 and ctx->launcher is NULL. Both facts are why Corona's native app stage 2 returned -38.",
+  "unsafe_assumptions": [
+    "Static evidence only; no device run has exercised the n66 launcher path.",
+    "app_install's callers were not resolved (no xrefs to 0x0c459651 were created before this analysis), so the exact argument contract beyond the three observed registers is unverified."
+  ],
+  "recommended_probe": "Implement the n66 app_publish/launcher_step with a heap-resident descriptor, rebuild the Supervisor, install the framework watchface, and confirm a Corona entry appears in the band application list.",
+  "verdict": "STATIC_RECOVERED"
+}

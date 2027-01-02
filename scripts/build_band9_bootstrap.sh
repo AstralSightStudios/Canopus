@@ -21,6 +21,8 @@ else
 fi
 PROFILE="$ROOT/targets/$TARGET_ID/loader/bootstrap.toml"
 TARGET_TOML="$ROOT/targets/$TARGET_ID/target.toml"
+# Runtime build.prop token this target binds to (3.1.35 OTA still reports 3.1.32).
+FIRMWARE_VERSION=$(python3 -c "import sys,tomllib;print(tomllib.load(open(sys.argv[1],'rb'))['firmware_version'])" "$TARGET_TOML")
 CONFIG="$OUT/canopus_band9_loader_config.h"
 CC=${CC:-clang}
 CANOPUS=${CANOPUS_CLI:-"$ROOT/target/debug/canopus"}
@@ -114,6 +116,11 @@ if [ "$MODE" = stage ]; then
     python3 "$ROOT/tools/band9-stage1-lua.py" "$OUT/stage1.bin" \
         "$OUT/canopus_stage1.lua"
     mkdir -p "$STAGE_ROOT"
+    # The installer UI is shared by the whole family; the only target-specific
+    # value in it is TARGET_ID, which selects the staged profile below.
+    sed -e "s/@TARGET_ID@/$TARGET_ID/g" -e "s/@FIRMWARE_VERSION@/$FIRMWARE_VERSION/g" \
+        "$ROOT/watchfaces/canopus-installer-prod/xiaomi-band-9/main.lua.in" \
+        > "$STAGE_ROOT/main.lua"
     PROFILE_STAGE="$STAGE_ROOT/canopus_loader_profile-$TARGET_ID.bin"
     STAGE1_STAGE="$STAGE_ROOT/canopus_stage1-$TARGET_ID.bin"
     STAGE2_STAGE="$STAGE_ROOT/canopus_stage2-$TARGET_ID.bin"

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void(void *disp, const void *area)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_inv_area",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_inv_area",
+  "entry_address": "0x0c274228",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "Allocates an area node holding (disp, area), appends it to the invalid-area array at disp+0x0c with the count at disp+0x24, and fills the node's +0x18/+0x1a with hor_res-1/ver_res-1."
+  },
+  "notes": "LVGL v8 _lv_inv_area; the Band 9 full-redraw request. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c274229"
+}

@@ -60,6 +60,14 @@ elif [ -f "$PACK_DIR/loader/bootstrap.toml" ]; then
         --header "$OUT/canopus_band9_loader_config.h"
 fi
 
+# The 2026-12 upstream refactor pushes the Band 9 v8 Supervisor past the
+# 133,120-byte build budget at -Os (136,652 B measured); -Oz measures
+# 132,004 B and the verifier still PASSes. Keep the smaller setting for this
+# family so a plain `CANOPUS_TARGET=xiaomi-band-9-3.1.35` build reproduces it.
+if [ "$PROD_FAMILY" = xiaomi-band-9 ]; then
+    CANOPUS_SUP_OPT=${CANOPUS_SUP_OPT:--Oz}
+fi
+
 echo "[1/3] compile supervisor (Cortex-M33 Thumb soft-float)"
 # Flags mirror native/scripts/build_btpatch_phase5.sh; -fno-function-sections
 # is btpatch's proven configuration for a boot-resident constructor module.
@@ -81,6 +89,10 @@ case "$TARGET_ID" in
         TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_APPINFO_1028 -DCANOPUS_MGR_SCREEN_WIDTH=212" ;;
     xiaomi-band-9-3.1.32)
         TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_SCREEN_WIDTH=192 -DCANOPUS_MGR_TITLE_PLAIN -DCANOPUS_MGR_PAGE_ROOT_SLOT=0x2c -DCANOPUS_MGR_TEXT_FONT_PROP=0x57" ;;
+    xiaomi-band-9-3.1.35)
+        # n66 keeps the 3.1.32 descriptor layout (no APPINFO_1028/190) and has no
+        # o66 launcher item list, so it uses its own lane marker.
+        TARGET_FLAGS="$TARGET_FLAGS -DCANOPUS_MGR_SCREEN_WIDTH=192 -DCANOPUS_MGR_TITLE_PLAIN -DCANOPUS_MGR_PAGE_ROOT_SLOT=0x2c -DCANOPUS_MGR_TEXT_FONT_PROP=0x57 -DCANOPUS_MGR_APPINFO_N66" ;;
 esac
 
 if [ -f "$PACK_DIR/loader/owned.toml" ]; then
@@ -128,6 +140,15 @@ if [ "$IS_STAGED_V8" = 1 ]; then
     UI_HOST_OBJECT=""
 fi
 
+# Band 9 has no QuickApp Feature dispatch ABI; leaving the object out keeps the
+# L2-enabled Supervisor inside its resident budget.
+QUICKAPP_SRC="manager/service/canopus_supervisor_quickapp.c"
+QUICKAPP_OBJ="$OUT/canopus_supervisor_quickapp.o"
+if [ "$PROD_FAMILY" = xiaomi-band-9 ]; then
+    QUICKAPP_SRC=""
+    QUICKAPP_OBJ=""
+fi
+
 # The v2 transport (CAN-P0-008) pulls the protocol codec and the snapshot
 # helpers into the module; both are freestanding (no libc).
 for s in \
@@ -139,7 +160,7 @@ for s in \
     manager/service/canopus_supervisor_l2.c \
     manager/service/canopus_supervisor_module.c \
     manager/service/canopus_supervisor_platform.c \
-    manager/service/canopus_supervisor_quickapp.c \
+    $QUICKAPP_SRC \
     manager/protocol/canopus_protocol.c \
     manager/client/canopus_client.c \
     manager/package/canopus_installer_bundle.c \
@@ -183,6 +204,8 @@ for s in \
     case "$PROD_FAMILY" in
         xiaomi-band-10|xiaomi-band-9-pro|xiaomi-band-10-pro|xiaomi-band-11) SOURCE_FLAGS="-Oz" ;;
     esac
+    # Band 9: the n66 animation-classifier wrapper pushed this backend 192 B over the file budget.
+    [ "$s" != manager/target/lvgl_v8/canopus_manager_target_lvgl_v8.c ] || [ "$PROD_FAMILY" != xiaomi-band-9 ] || SOURCE_FLAGS="-Oz"
     $CC $TARGET_FLAGS $SOURCE_FLAGS $INC -c "$ROOT/$s" -o "$OUT/${base%.c}.o"
 done
 
@@ -197,7 +220,7 @@ ld.lld -r $SUP_ENTRY_FLAGS -T "$ROOT/scripts/canopus_supervisor_sections.ld" \
     "$OUT/canopus_supervisor_l2.o" \
     "$OUT/canopus_supervisor_module.o" \
     "$OUT/canopus_supervisor_platform.o" \
-    "$OUT/canopus_supervisor_quickapp.o" \
+    $QUICKAPP_OBJ \
     "$OUT/canopus_protocol.o" \
     "$OUT/canopus_client.o" \
     "$OUT/canopus_installer_bundle.o" \
@@ -271,6 +294,8 @@ if [ "$TARGET_ID" = xiaomi-band-9-pro-3.1.190 ]; then
     # The v8 firmware generation reads an lv_img_header_t, not the v9 header.
     python3 "$ROOT/scripts/convert_manager_icon.py" "$MANAGER_ICON_SOURCE" "$PROD_FAMILY_STAGE/manager_icon.bin"
 elif [ "$TARGET_ID" = xiaomi-band-9-3.1.32 ]; then
+    python3 "$ROOT/scripts/convert_manager_icon.py" --rgb565 "$MANAGER_ICON_SOURCE" "$PROD_FAMILY_STAGE/manager_icon.bin"
+elif [ "$TARGET_ID" = xiaomi-band-9-3.1.35 ]; then
     python3 "$ROOT/scripts/convert_manager_icon.py" --rgb565 "$MANAGER_ICON_SOURCE" "$PROD_FAMILY_STAGE/manager_icon.bin"
 else
     cp "$MANAGER_ICON_SOURCE" "$PROD_FAMILY_STAGE/manager_icon.bin"

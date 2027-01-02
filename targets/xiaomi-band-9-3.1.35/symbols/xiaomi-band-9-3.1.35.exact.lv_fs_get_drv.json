@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void *(uint32_t letter)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_fs_get_drv",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_fs_get_drv",
+  "entry_address": "0x0c28b22c",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "Walks the fs driver list head at 0x20089274 ([0]=node size 4, [4]=head), compares drv->letter at drv+0 and returns the driver pointer, or 0."
+  },
+  "notes": "LVGL v8 lv_fs_get_drv. Called by lv_fs_open at 0x0c28f440 with path[0]. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c28b22d"
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_obj_set_local_style_prop",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_obj_set_local_style_prop",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c2782dc",
+  "prototype": "int32_t(void *, uint32_t, void *, uint32_t)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin, SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522); addresses ported from the 3.1.32 corpus and re-anchored in this image"
+  },
+  "approval_state": "PENDING",
+  "notes": "LVGL v8 local-style setter: (obj, property, value, selector); property 90 is the text font. Recovered for the v8 Manager text; not device probed.",
+  "callable_address": "0x0c2782dd"
+}

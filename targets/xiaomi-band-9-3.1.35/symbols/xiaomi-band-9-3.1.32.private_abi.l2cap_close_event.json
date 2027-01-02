@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.l2cap_close_event",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "l2cap_close_event",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c3b3300",
+  "callable_address": "0x0c3b3301",
+  "prototype": "int(uintptr_t,uint16_t)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "bluetooth_owner"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Allocates12-byte close CID0/reason2/peer4;callback6 then frees channel-8."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin, SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522); addresses ported from the 3.1.32 corpus and re-anchored in this image"
+  }
+}

@@ -1,0 +1,54 @@
+# xiaomi-band-9-3.1.35 — Xiaomi Band 9 / 9 NFC, real 3.1.35 full OTA
+#
+# vela_ap.bin SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522, ota.json sw_version 3.1.35, build.prop
+# ro.build.version=3.1.35, build date Oct 10 2026 16:23:30.
+# Every recorded address was re-anchored inside this image (EVID-PORT-3135-001);
+# nothing is inherited from the 3.1.32 pack.
+schema = 1
+target_id = "xiaomi-band-9-3.1.35"
+rust_module = "xiaomi_band_9_3_1_35"
+static_test_abi = true
+family = "xiaomi-band-9"
+device_family = "xiaomi-smart-band"
+device_model = "Xiaomi Band 9"
+board_revision = "n66nfc"
+os_family = "nuttx-derived"
+architecture = "armv8-m.main"
+cpu = "cortex-m33"
+instruction_set = "thumb2"
+endianness = "little"
+float_abi = "soft"
+loader = "custom-staged-band11-style-static-test"
+firmware_sha256 = "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522"
+firmware_version = "3.1.35"
+firmware_build = "Oct 10 2026 16:23:30"
+# The approved version address points into build.prop and is LF-terminated.
+identity_terminator = "line"
+module_abi = 1
+relocation_profile = "best1503-v1"
+revision = 1
+
+# Match the proven target-pack verifier policy: scan only firmware code space.
+# Raw-data scanning is intentionally not extended to whole flash aliases/RAM:
+# ordinary UTF-8 text can alias RAM-valued words, while code/global records are
+# independently evidenced below. Broad RAM scanning rejected valid .rodata.
+firmware_address_ranges = [
+  { base = 0x0C000000, size = 0x00800000 },
+]
+
+# The staged loader and monotonic clock have exact target records. Other
+# platform capabilities remain restricted until their own runtime gates.
+capabilities = ["identity-guard", "clock.gettime"]
+
+[provenance]
+source_repo = "miwear.watch.n66nfc v3.1.35 full OTA (886b4e357c4d878fbaec25b4482c8839_upd_miwear.watch.n66nfc.bin)"
+source_findings = [
+  "2026-11-21: vela_ap.bin extracted; SHA-256 03e83885...2522, ota.json sw_version 3.1.35, build.prop ro.build.version=3.1.35",
+  "Every address re-anchored inside this image (EVID-PORT-3135-001): 233/233 functions, 8/14 globals, all loader primitives",
+  "The pack named '3.1.35' in the repo root is really 3.1.32; running its addresses on this device hard-faults at the first mw",
+  "RAM layout moved: BSS end 0x200CB1DC, Kmem base 0x200DB220; stage-0 cave 0x200D0000 still inside the gap",
+  "Records stay restricted/PENDING with proof.device=not_probed; Supervisor builds and passes the ELF verifier",
+]
+import_date = "2026-11-21"
+maintainer = "zopus"
+reviewers = ["zopus"]

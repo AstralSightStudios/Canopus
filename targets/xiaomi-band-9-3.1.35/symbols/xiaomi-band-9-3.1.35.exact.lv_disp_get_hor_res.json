@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "int32_t(void *disp)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_disp_get_hor_res",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_disp_get_hor_res",
+  "entry_address": "0x0c28aba4",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "Falls back to the default display at 0x200892d0 when disp is NULL, loads disp->driver, and returns driver+0 or driver+2 depending on the rotation bit at driver+0x10."
+  },
+  "notes": "LVGL v8 horizontal resolution accessor; used by the invalid-area bounds check. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c28aba5"
+}

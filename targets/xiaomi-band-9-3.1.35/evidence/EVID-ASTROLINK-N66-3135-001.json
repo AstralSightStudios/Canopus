@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-ASTROLINK-N66-3135-001",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "type": "symbol-correction",
+  "status": "STATIC_RECOVERED",
+  "device_status": "NOT_PROBED",
+  "question": "Which of the records Astrolink depends on were mis-anchored by EVID-PORT-3135-001, and what are their exact 3.1.35 values?",
+  "inputs": {
+    "target_image": "vela_ap.bin, SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522 (IDB: _fw/vela_ap_3135.bin.i64)",
+    "source_image": "vela_ap.bin, SHA-256 9c02dab4020b2cc9666ee7d34cf27d311b76aadcec519a38361bbcbd94c53264 (extracted from 小米手环9 + NFC通用_3.1.32全量包.bin)",
+    "idb_addressing": "The IDB segment ROM runs 0x0C000000..0x0C67ABD8 for the 3.1.35 image; pack addresses are file_offset + 0x0C100000, so IDB address = pack address - 0x100000. Read-only data (.rodata) is reachable through the +0x20000000 alias: pack data address 0x2Cxxxxxx == pack code address 0x0Cxxxxxx."
+  },
+  "method": [
+    "Entry re-anchoring: a 16-byte window taken at the 3.1.32 entry must occur exactly once in the 3.1.32 image and once in the 3.1.35 image; the delta gives the new entry. Longer windows at offsets up to 0x100 are the fallback.",
+    "Function identity: instruction-by-instruction comparison of the 3.1.32 body against the candidate 3.1.35 body, allowing only BL/BLX displacement changes. Literal-pool words are compared by slot offset, never by content, because pool content holds moved addresses.",
+    "Globals: the LDR-literal instruction that produces each reference is decoded in the 3.1.32 function, its slot offset within the function is measured, and the same slot offset is read in the 3.1.35 function. Only functions whose code was verified instruction-identical are used as anchors.",
+    "Structure-built addresses: a global that is never materialised as a literal (bts_adapter_ready) is recovered from the access shape the consuming function uses."
+  ],
+  "results": {
+    "functions": "182 of 233 function records anchor uniquely on a 16-byte window with zero mismatches; the remaining 51 resolve with longer or offset windows. 58 of the 60 Astrolink-facing functions are instruction-identical to 3.1.32; the residual differences are literal-pool content only.",
+    "signatures": {
+      "legacy_advertising_start": "0x0C3D8794 2de9f04790b006460c4602af",
+      "legacy_scan_start": "0x0C3D7718 2de9f0478cb0054604af0720",
+      "bt_queue_external": "0x0C3AEA64 2de9f04f83b0dff8c4a08146",
+      "l2cap_connect_handler": "0x0C3B231C 2de9f04782b0167a144606f0"
+    },
+    "application_vtable_slot_19": "0x2C6B838C + 76 = 0x0C404AA1 (legacy_application_destroy), so LEGACY_APPLICATION_DESTROY_SLOT stays 19 on this build; N67's slot 8 does not apply."
+  },
+  "corrections": [
+    {
+      "name": "uv_mutex_lock",
+      "kind": "function",
+      "pack_value": "0x0c1d5ecc",
+      "verified_value": "0x0c1d5cd8",
+      "why": "The pack address holds unrelated code (0xf104...). The 3.1.35 body at 0x0c1d5cd8 is instruction-identical to the 3.1.32 entry (80b5 00af BL 28b1 0022 40f2 5511 0148 BL 80bd) and calls the pthread mutex lock at 0x0c1652d6, matching the 3.1.32 call to 0x0c1652e6."
+    },
+    {
+      "name": "uv_mutex_unlock",
+      "kind": "function",
+      "pack_value": "0x0c1d5ee8",
+      "verified_value": "0x0c1d5cf4",
+      "why": "Same body pattern as 3.1.32 with the same movw immediate 0x6911; it calls the pthread unlock at 0x0c13ced0, matching the 3.1.32 call to 0x0c13cedc."
+    },
+    {
+      "name": "uv_loop_key",
+      "kind": "global",
+      "pack_value": "0x2006d47c",
+      "verified_value": "0x2006d498",
+      "why": "uv_key_get was re-anchored at 0x0c1d1ba4 by instruction-identical body; the literal slot at +0x6c that the 3.1.32 getter uses for 0x2006d47c reads 0x2006d498 here. The pack value is not referenced anywhere in this image."
+    },
+    {
+      "name": "pipe_file_operations",
+      "kind": "global",
+      "pack_value": "0x2c724530",
+      "verified_value": "0x2c725248",
+      "why": "nx_pipe was re-anchored at 0x0c4e89b8 (instruction-identical body, +0x1a0). The literal slot at +0x68 that the 3.1.32 nx_pipe passes to register_inode as i_ops reads 0x2c725248 here. The pack value has zero references in this image."
+    },
+    {
+      "name": "legacy_typed_array_element_shifts",
+      "kind": "global",
+      "pack_value": "0x2c602807",
+      "verified_value": "0x2c6050df",
+      "why": "Six independent literal slots inside qjs_define_property_value_str, qjs_get_array_buffer and qjs_new_c_function2 all read 0x2c6050df here."
+    },
+    {
+      "name": "ferry_application_vtable",
+      "kind": "global",
+      "pack_value": "0x2c6b769c",
+      "verified_value": "0x2c6b838c",
+      "why": "The legacy_application_init literal slot at +5796 reads 0x2c6b838c. The whole vtable region moved by +0xcf0 in this build (0x2c6b4b6c->0x2c6b585c, 0x2c6aab04->0x2c6ab7f4, 0x2c6b769c->0x2c6b838c)."
+    },
+    {
+      "name": "ferry_framework_vtable",
+      "kind": "global",
+      "pack_value": "0x2c693a28",
+      "verified_value": "0x2c694718",
+      "why": "The bt_timer_add literal slot at +1456 reads 0x2c694718, the same +0xcf0 vtable shift."
+    },
+    {
+      "name": "bts_adapter_ready",
+      "kind": "global",
+      "pack_value": "0x200ac470",
+      "verified_value": "0x200ac3e8",
+      "why": "This global is never materialised as a literal; advertising and send reach it through a struct base. In 3.1.32 legacy_advertising_start at 0x0c3d869e loads base 0x200ac2e4 from its literal slot and tests (base+0x18c) & 0x300 == 0x300, i.e. 0x200ac470. The same instruction sequence at 0x0c3d881e in this image loads base 0x200ac25c, i.e. 0x200ac3e8, which is also the -0x88 shift measured for bts_service_loop (0x200ac608 -> 0x200ac580)."
+    },
+    {
+      "name": "current_task",
+      "kind": "global",
+      "pack_value": "no entry_address (record used a bare \"address\" key)",
+      "verified_value": "0x2007da18",
+      "why": "Sixteen literal slots inside verified functions (clock_gettime and the sem_wait family) pair 0x2007da18 in 3.1.32 with 0x2007da18 here, so the value did not move; the record only had to carry it in the schema's entry_address field so codegen can emit it."
+    }
+  ],
+  "confirmed_unchanged": {
+    "legacy_extension_list": "0x2007b0b0",
+    "ferry_framework_instance": "0x200a9d80",
+    "bt_l2cap_owner": "0x200abf7c",
+    "bts_service_loop": "0x200ac580",
+    "miwear_bluetooth_owner_loop": "0x200ac580",
+    "current_task": "0x2007da18"
+  },
+  "limits": [
+    "Static and build level only; nothing here is a device result.",
+    "Every corrected record keeps policy=restricted, status=STATIC_RECOVERED, approval_state=PENDING and proof.device=not_probed. No record is promoted.",
+    "Structure offsets (loop, TCB, filelist, framework/manager) were not re-derived; the Band 9 family shares them with 3.1.32, and Astrolink's 3.1.32 port uses the same values."
+  ],
+  "verdict": "STATIC_RECOVERED"
+}

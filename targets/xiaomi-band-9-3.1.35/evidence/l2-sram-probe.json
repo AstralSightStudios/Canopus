@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "target_id": "xiaomi-band-9-3.1.35",
+  "status": "STATIC_RECOVERED",
+  "device": "not_probed",
+  "approval_state": "PENDING",
+  "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+  "addresses": {
+    "RX": "0x0C5594A5",
+    "SEND": "0x0C5596F5",
+    "SESSION": "0x0C55A325",
+    "CRYPTO": "0x0C557015",
+    "CONNECTIONS": "0x2007C680",
+    "BT_LOOP": "0x200AC580",
+    "TIMER": "0x0C28BCDD",
+    "TIMER_DELETE": "0x0C28B9C5",
+    "OWNER_LOOP_FN": "0x0C1D5C05",
+    "OWNER_TIMER_INIT": "0x0C1D7175",
+    "OWNER_TIMER_START": "0x0C1D72AD",
+    "OWNER_TIMER_SIZE": "0x58"
+  },
+  "abi": {
+    "rx": "void(uint16_t handle, uint8_t channel, uint8_t opcode, void *payload, uint16_t len)",
+    "session": "void *(uint16_t handle)",
+    "crypto": "int(void *session, int encrypt, uint16_t len, const void *in, void *out)",
+    "send": "int(void *session, const struct l2_packet *)",
+    "list": "head+4 prev link; node+12 connection; connection+12 RX callback",
+    "packet": "channel +0, opcode +1, payload +4, len +8, callbacks/cookies +12/+16/+20/+24 (28 bytes)",
+    "owner_timer": "88-byte base uv_timer_t, 8-byte aligned; init/start only on owner task"
+  },
+  "scope": "Encrypted L2 transport (CanopusConnect) and the owner pump for Xiaomi Band 9 3.1.35, ported from the 3.1.32 evidence and re-anchored in the 3.1.35 AP image.",
+  "evidence": [
+    "RX 0x0C5594A4 calls session lookup 0x0C55A324 (walks list 0x2007C6A4, node+0xE handle) and decrypts opcode 2 through 0x0C557014(session, 0, len, payload, tmp).",
+    "SEND 0x0C5596F4 uses connection lookup 0x0C558240 (list 0x2007C680, node+0xC connection, connection+6 handle) and submits through 0x0C558C18.",
+    "CRYPTO 0x0C557014: session+0x10 key, AES-CTR 0x0C214390; encrypt flag selects direction.",
+    "TIMER/TIMER_DELETE are the target's lv_timer_create / lv_timer_del (0x0C28BCDC / 0x0C28B9C4).",
+    "BT_LOOP 0x200AC580 is miwear_bluetooth_owner_loop; OWNER_LOOP uses uv_get_default_loop() on the UI owner task.",
+    "OWNER_TIMER_INIT/START are uv_timer_init / uv_timer_start (0x0C1D7174 / 0x0C1D72AC)."
+  ],
+  "constraints": [
+    "Exact N66 3.1.35 AP recovery only; no production approval",
+    "Encrypted WearPacket L2 only; failed decryption never dispatches",
+    "Receive/transmit on Bluetooth owner; owner timer init/start on native UI owner",
+    "SAR callback replacement only in RAM; no flash patching",
+    "No new threads or work queues"
+  ]
+}

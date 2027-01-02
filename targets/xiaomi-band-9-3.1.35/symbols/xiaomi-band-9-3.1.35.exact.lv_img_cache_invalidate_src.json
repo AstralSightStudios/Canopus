@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void(const char *src)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_img_cache_invalidate_src",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_img_cache_invalidate_src",
+  "entry_address": "0x0c27d350",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "Walks the cache array at 0x200894e0 for 0x200894e8 entries of 0x2c bytes, compares src via 0x0c27c0d8, releases the match through 0x0c27c06c and zeroes the entry. A NULL src releases every entry."
+  },
+  "notes": "LVGL v8 replacement for the v9 lv_cache_drop. Corona's Band 9 retirement path. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c27d351"
+}

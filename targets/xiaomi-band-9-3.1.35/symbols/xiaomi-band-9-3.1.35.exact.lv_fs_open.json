@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "int(void *file, const char *path, int mode)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_fs_open",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_fs_open",
+  "entry_address": "0x0c28f418",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "Assert block at 0x0c28f4e0..0x0c28f4f4 carries the lv_fs.c strings: 'Can't open file: path is NULL', 'unknown driver letter', 'driver not ready', 'open function not exists'. Calls drv->ready_cb at drv+4 and drv->open_cb at drv+8, strips the 'letter:' prefix, and allocates a 16-byte fd table only when cache_size at drv+2 is non-zero."
+  },
+  "notes": "LVGL v8 lv_fs_open. The '/'-driver dispatch entry. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c28f419"
+}
