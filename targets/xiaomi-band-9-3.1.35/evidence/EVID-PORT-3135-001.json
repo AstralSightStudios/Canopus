@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-PORT-3135-001",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "type": "symbol-port",
+  "status": "STATIC_RECOVERED",
+  "device_status": "NOT_PROBED",
+  "method": [
+    "Anchor matching: a 16-byte window that occurs exactly once in the 3.1.32 image is located in the 3.1.35 image; the entry is derived from the window delta.",
+    "Fallbacks: 24/32-byte windows at offsets up to 0x100, then LVGL veneer-literal matching (the veneer bank at 0xC534xxx keeps the same 215 targets).",
+    "Globals: a 32-bit literal that references the global inside a ported function is re-read at the same instruction offset in the new function."
+  ],
+  "results": {
+    "functions": "233 of 233 function records anchored uniquely",
+    "globals": "8 of 14 addressed globals resolved by literal reference; the rest keep their 3.1.32 address and remain restricted/PENDING",
+    "strings": {
+      "firmware_version_string": "0x0C5FCA3D",
+      "firmware_build_string": "0x0C77AB91"
+    }
+  },
+  "loader_primitives": {
+    "exec_handler": "0x0C1CCE18",
+    "mw_handler": "0x0C1CB8F0",
+    "open": "0x0C394420",
+    "close": "0x0C3903DC",
+    "read": "0x0C3935E6",
+    "memalign": "0x0C16AB7C",
+    "free": "0x0C16A414",
+    "kmem_malloc": "0x0C16AEF4",
+    "kmem_free": "0x0C16A4A4",
+    "mpu_alloc": "0x0C522A4C",
+    "mpu_configure": "0x0C5228D4",
+    "mpu_release": "0x0C522AA4",
+    "mpu_sync": "0x0C522882",
+    "inode_lock": "0x0C3901D8",
+    "inode_reserve": "0x0C4F7D1C",
+    "inode_unlock": "0x0C390A44"
+  },
+  "spot_checks": [
+    "mpu_sync 0x0C522882 disassembles to DSB SY; ISB SY; BX LR (bf f3 4f 8f / bf f3 6f 8f / 70 47).",
+    "register_driver 0x0C4F7DE0 keeps the same PUSH.W {R4-R8,LR} prologue as the 3.1.32 record.",
+    "exec_handler 0x0C1CCE18 keeps the same PUSH {R4-R7,LR}; SUB SP,#12 prologue.",
+    "Supervisor built for this pack passes the Canopus ELF verifier (0 undefined, 2419 relocs, 2 ctors)."
+  ],
+  "limits": [
+    "No device execution yet; static and build level only.",
+    "The 6 unresolved global records must not be used until they are re-anchored."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.bts_ble_connect",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "bts_ble_connect",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c3d51fc",
+  "callable_address": "0x0c3d51fd",
+  "prototype": "int(uint32_t,const void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "arg0 is the owner key registered through gap_register_callbacks; arg1 points at a 26-byte connection request that is copied before return. Returns 0 when the request was queued, -1 when the owner is unknown, the pointer is NULL, the adapter state gate (0x200AC25C+0x18C & 0x300 == 0x300) fails, or the BT service queue is not ready.",
+    "side_effects": "mallocs a 26-byte request, copies it, and posts it to the BT service queue; the completion callback runs on the BT service thread."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-BLE-CONNECT-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-BLE-CONNECT-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin); recovered from the __func__ literal pool entry \"bts_ble_connect\" at 0x2C69F3A2 and the log format \"[1507][bts_gap]: %s, ret:%lu\", corroborated by the legacy extension export table entry 0x0C7786F8 next to bts_ble_disconnect"
+  },
+  "notes": "26-byte request layout (see docs/ble-connect.md): +0x00 flags, +0x01 u8[6] peer BD_ADDR, +0x07 addr type (4 = random), +0x08 flags, +0x09 conn type/phy, then eight LE u16 parameters at +0x0A..+0x19 matching the HCI LE Create Connection argument block (scan interval/window, conn interval min/max, latency, supervision timeout, min/max CE length). Requires gap_register_callbacks to have registered this owner first."
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void(void *obj, const void *area)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_obj_invalidate",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_obj_invalidate",
+  "entry_address": "0x0c275fd4",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "Falls back to the default display at 0x200892d0 when obj is NULL, rejects a display with bit 2 set at disp+0x28, intersects the area and appends to the invalid-area array; disp+0x150 counts the retained areas."
+  },
+  "notes": "LVGL v8 object invalidation. Takes an object, not the v9 (display, area) pair. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c275fd5"
+}

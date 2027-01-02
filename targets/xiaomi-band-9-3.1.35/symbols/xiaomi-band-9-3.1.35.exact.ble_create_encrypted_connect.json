@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.ble_create_encrypted_connect",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "ble_create_encrypted_connect",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c3deef0",
+  "callable_address": "0x0c3deef1",
+  "prototype": "int(uint32_t,int,const void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "arg0 is unused, arg1 must be > 0, arg2 points at a two-word parameter block: word0 is a pointer to a 17-character \"AA:BB:CC:DD:EE:FF\" string, word1 is an unused u32. Returns 0 on success, -1 when arg1 <= 0.",
+    "side_effects": "builds the same 26-byte request on the stack and calls the gap client interface slot +0x8C directly; depends on the BT stack having initialised *(u32*)0x200AC6F0 and *(u32*)0x200AC6F8."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-BLE-CONNECT-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-BLE-CONNECT-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin); disassembled at 0x0C3DEEF0, where it memset()s a 26-byte stack request, parses the BD_ADDR string into bytes 1..6 in reverse order, sets request[7]=4 and request[8]=1, then calls gap client interface +0x8C"
+  },
+  "notes": "Second, independent path onto the same 26-byte request format and the same gap interface slot +0x8C as bts_ble_connect, which is what makes the request layout trustworthy. No owner registration is needed, but the two RAM globals must already be populated by the BT stack."
+}

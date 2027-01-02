@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "evidence_id": "EVID-IDENT-3135-001",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "type": "firmware-identity",
+  "status": "STATIC_RECOVERED",
+  "device_status": "NOT_PROBED",
+  "source": {
+    "package": "886b4e357c4d878fbaec25b4482c8839_upd_miwear.watch.n66nfc.bin",
+    "container": "ZIP; 13 partitions",
+    "image": "vela_ap.bin",
+    "image_size": 6794200,
+    "image_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "ota_sw_version": "3.1.35"
+  },
+  "observations": [
+    "ota.json reports sw_version 3.1.35 and magic_string n66.",
+    "build.prop at image address 0x0C5FCA2C reads ro.build.version=3.1.35; the value token itself starts at 0x0C5FCA3D.",
+    "build string at 0x0C77AB91 reads 'Oct 10 2026 16:23:30' with REV_INFO=5e6aab1:nx_bestbsp_ap.",
+    "Image base 0x0C100000: the build.prop text sits at file offset 0x4FCA2C and the recorded identity address is 0x0C5FCA2C.",
+    "The earlier package named '3.1.35' (SHA 9c02dab4...) was in fact the 3.1.32 AP: this file supersedes it. The instant reboot on Run was caused by running 3.1.32 addresses against this image."
+  ],
+  "consequences": [
+    "firmware_version is now the real runtime token 3.1.35, so the installer version gate and the Supervisor identity guard both expect 3.1.35.",
+    "RAM layout moved: BSS end 0x200CB1DC (was 0x200CB3D4), Kmem heap base 0x200DB220 (was 0x200DB418). The stage-0 cave 0x200D0000 still lies inside the unassigned gap (0x200CB1DC..0x200DB220)."
+  ]
+}

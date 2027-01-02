@@ -142,21 +142,25 @@ static int resource_name_ok(const uint8_t *name, uint32_t len)
     return 1;
 }
 
-/* Verify the staged bytes, including exact EOF, before publishing the file. */
+/* Verify the staged bytes, including exact EOF, before publishing the file.
+ * The block buffer is static rather than stack-local: the resource stage runs
+ * on the owner loop, which is already several frames deep (CPC2 response
+ * buffer, the two path buffers in resource_upload), and a 1 KiB frame here is
+ * what a resource-only module adds over the artifact stage. Installs are
+ * serialized by the supervisor, so one buffer is enough. */
 static int resource_verify(struct canopus_supervisor_v1 *sup, const char *path)
 {
     const struct canopus_sup_platform_v1 *pf = sup->platform;
+    static uint8_t chunk[1024];
     SHA256_CTX sha;
-    /* One publish-time readback per file; larger blocks keep the flash syscall
-     * count down (bounded by this task's stack). */
-    uint8_t chunk[1024], digest[32];
+    uint8_t digest[32];
     uint32_t left = sup->resource_upload.size, i;
     int fd = pf->file_open(sup->platform_cookie, path, CANOPUS_FS_READ);
     int rc = -1;
     if (fd < 0) return -1;
     sha256_init(&sha);
     while (left != 0u) {
-        uint32_t want = left < sizeof(chunk) ? left : sizeof(chunk);
+        uint32_t want = left < sizeof(chunk) ? left : (uint32_t)sizeof(chunk);
         int32_t n = pf->file_read(sup->platform_cookie, fd, chunk, want);
         if (n <= 0 || (uint32_t)n > want) goto done;
         sha256_update(&sha, chunk, (uint32_t)n);

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.ferry_application_vtable",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "ferry_application_vtable",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x2c6b838c",
+  "type": "uintptr_t",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001",
+      "EVID-ASTROLINK-N66-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001",
+      "EVID-ASTROLINK-N66-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin, SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522); re-anchored from the 3.1.32 corpus by instruction-identical body and literal-slot comparison, EVID-ASTROLINK-N66-3135-001"
+  },
+  "notes": "Exact N66 local producer/consumer recovery; entry corrected against EVID-ASTROLINK-N66-3135-001 (vtable region shifted +0xcf0). No device result or public-call approval."
+}

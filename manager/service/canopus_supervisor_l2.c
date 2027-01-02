@@ -22,6 +22,18 @@ static uint32_t s_owner_period;
 static void (*s_background_poll)(void *);
 static void *s_background_data;
 
+/* Some targets do not keep the UI loop in a fixed global; resolve it on the
+ * UI owner task with uv_get_default_loop() and keep it in a local slot, because
+ * l2_native_timer_start() expects the address of a pointer-sized loop slot. */
+#if defined(L2_PROBE_OWNER_LOOP_FN)
+static void *s_owner_loop_value;
+#define L2_OWNER_LOOP_ADDR()                                                  \
+    (s_owner_loop_value = ((void *(*)(void))(uintptr_t)L2_PROBE_OWNER_LOOP_FN)(), \
+     (uintptr_t)&s_owner_loop_value)
+#else
+#define L2_OWNER_LOOP_ADDR() ((uintptr_t)L2_PROBE_OWNER_LOOP)
+#endif
+
 static int l2_native_timer_start(uintptr_t loop_addr, void *timer,
                                   int *initialized, void (*tick)(void *), uint32_t period)
 {
@@ -29,6 +41,7 @@ static int l2_native_timer_start(uintptr_t loop_addr, void *timer,
     typedef int (*start_fn)(void *, void (*)(void *), uint64_t, uint64_t);
     void *loop = *(void *volatile *)loop_addr;
     int err;
+    if (loop == 0) return -1;
     if (!*initialized) {
         err = ((init_fn)(uintptr_t)L2_PROBE_OWNER_TIMER_INIT)(loop, timer);
         if (err != 0) return err;
@@ -526,7 +539,7 @@ static void l2_owner_tick(void *timer)
         }
         period = (s_owner_fast_ticks != 0u || pending) ? 2u : 10u;
         if (s_owner_period != period &&
-            l2_native_timer_start(L2_PROBE_OWNER_LOOP, s_owner_timer,
+            l2_native_timer_start(L2_OWNER_LOOP_ADDR(), s_owner_timer,
                                   &s_owner_initialized, l2_owner_tick, period) == 0) {
             s_owner_period = period;
         }
@@ -551,7 +564,7 @@ static void l2_tick(void *timer)
     /* Bootstrap on the UI owner, never mutate its libuv heap from NSH/BT.
      * The vendor stops miwear-refresh (and thus LVGL) on screen-off; this
      * separate resident libuv timer stays on the same owner loop. */
-    if (l2_native_timer_start(L2_PROBE_OWNER_LOOP, s_owner_timer,
+    if (l2_native_timer_start(L2_OWNER_LOOP_ADDR(), s_owner_timer,
                               &s_owner_initialized, l2_owner_tick, 10u) != 0) return;
     s_owner_period = 10u;
     s_owner_running = 1;

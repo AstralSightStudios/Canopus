@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.miwear.quickapp_register_app",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "quickapp_register_app",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c2e8370",
+  "callable_address": "0x0c2e8371",
+  "prototype": "int(uint16_t, const canopus_interconnect_app_info *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "connection_framework_owner"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "return_value": "0_on_acceptance_else_negative_errno"
+  },
+  "side_effects": [
+    "updates_quickapp_registry_launcher_state_and_registration_notifications"
+  ],
+  "proof": {
+    "static": "recovered",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ],
+    "device": "not_probed"
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin, SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522); addresses ported from the 3.1.32 corpus and re-anchored in this image"
+  },
+  "approval_state": "PENDING",
+  "notes": "Promoted from ensemble v2 as a restricted address record; semantic contract and public callable approval remain pending. 2026-10-24 restored exact 3.1.32 records; earlier approval withdrawn, restricted/PENDING, device not probed. Loader is now Band-11-style staged, not the rejected NSH path."
+}

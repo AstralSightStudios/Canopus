@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.bts_adapter_ready",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "bts_adapter_ready",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "entry_address": "0x200ac3e8",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Producer flags bit0x300 checked by advertising0xC3D8614 and send0xC3D5450."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001",
+      "EVID-ASTROLINK-N66-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001",
+      "EVID-ASTROLINK-N66-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin, SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522); re-anchored from the 3.1.32 corpus by instruction-identical body and literal-slot comparison, EVID-ASTROLINK-N66-3135-001"
+  },
+  "type": "uintptr_t",
+  "notes": "Exact N66 local producer/consumer recovery; entry corrected against EVID-ASTROLINK-N66-3135-001 (reached via base+0x18c, base moved -0x88). No device result or public-call approval."
+}

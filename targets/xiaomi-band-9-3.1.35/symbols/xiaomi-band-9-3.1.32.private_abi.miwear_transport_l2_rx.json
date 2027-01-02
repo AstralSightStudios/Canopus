@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.35.private_abi.miwear_transport_l2_rx",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "miwear_transport_l2_rx",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c5594a4",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "confirmed",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-PORT-3135-001"
+    ],
+    "source": "exact Xiaomi Band 9 3.1.35 AP image (vela_ap.bin, SHA-256 03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522); addresses ported from the 3.1.32 corpus and re-anchored in this image"
+  },
+  "notes": "L2 receive dispatcher; decrypts opcode2 before ordinary dispatch and rejects decrypt failures.",
+  "prototype": "void(uint16_t, uint8_t, uint8_t, void *, uint16_t)",
+  "callable_address": "0x0c5594a5"
+}

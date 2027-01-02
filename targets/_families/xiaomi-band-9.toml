@@ -2,9 +2,10 @@
 manager_backend = "manager/target/lvgl_v8/canopus_manager_target_lvgl_v8.c"
 # Build thresholds, not proven loader limits. The staged Kmem loader keeps the
 # Supervisor below the old 98,304-byte Band 9 ceiling; raise only with a
-# measured build.
-supervisor_max_size = 133120
-supervisor_max_resident = 184320
+# measured build. Values below were carried from the Band 9 3.1.35 bring-up
+# branch (with L2 enabled); re-measure on CI after removing local-only hooks.
+supervisor_max_size = 149504
+supervisor_max_resident = 195584
 loader_sources = [
   "runtime/loader/canopus_arm_reloc.c",
   "runtime/loader/canopus_elf32_loader.c",

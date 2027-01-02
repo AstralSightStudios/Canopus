@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "int(void *drv, const char *path, int mode)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "symbol_id": "xiaomi-band-9-3.1.35.exact.lv_fs_posix_open_cb",
+  "target_id": "xiaomi-band-9-3.1.35",
+  "name": "lv_fs_posix_open_cb",
+  "entry_address": "0x0c28391c",
+  "provenance": {
+    "firmware_sha256": "03e838857f68a98688173053c19990571c44a561cbb90d92a7fa798c85a32522",
+    "evidence_ids": [
+      "EVID-IDENT-3135-001",
+      "EVID-CORONA-BAND9-V8-001"
+    ],
+    "source": "The '/' driver's open_cb, stored at drv+8 by lv_init at 0x0c2734ec..0x0c2734f0. Maps mode 1/2/3 to flags 6/1/7, copies the path into a 256-byte stack buffer with format string 0x2c5f0ce6, calls open() at 0x0c394420 and returns fd+1 on success, 0 on failure."
+  },
+  "notes": "The Band 9 redirection seam: the path reaches open() unmodified, so replacing this slot redirects every LVGL file read. Recovered statically from the 3.1.35 AP image; device not probed. Restricted/PENDING, not an approval.",
+  "approval_state": "PENDING",
+  "callable_address": "0x0c28391d"
+}

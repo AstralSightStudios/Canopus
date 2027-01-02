@@ -6,6 +6,7 @@
 //! - Xiaomi Band 11 (4.100.139): `generated_xiaomi_band_11_4_100_139.rs`
 //! - Xiaomi Band 11 (4.100.155): `generated_xiaomi_band_11_4_100_155.rs`
 //! - Xiaomi Band 11 (4.100.179): `generated_xiaomi_band_11_4_100_179.rs`
+//! - Xiaomi Band 9 (3.1.35): `generated_xiaomi_band_9_3_1_35.rs`
 //! - Xiaomi Band 11 (4.100.211): `generated_xiaomi_band_11_4_100_211.rs`
 //! - Xiaomi Band 11 (4.100.230): `generated_xiaomi_band_11_4_100_230.rs`
 //!
@@ -52,6 +53,9 @@ include!("generated_xiaomi_band_11_4_100_179.rs");
 
 #[cfg(feature = "target-xiaomi-band-9-3-1-32")]
 include!("generated_xiaomi_band_9_3_1_32.rs");
+
+#[cfg(feature = "target-xiaomi-band-9-3-1-35")]
+include!("generated_xiaomi_band_9_3_1_35.rs");
 
 #[cfg(feature = "target-xiaomi-band-9-pro-3-1-190")]
 include!("generated_xiaomi_band_9_pro_3_1_190.rs");
