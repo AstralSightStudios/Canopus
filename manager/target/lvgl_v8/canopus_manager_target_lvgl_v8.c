@@ -24,7 +24,14 @@
 
 /* Capability defaults: layout macros (CANOPUS_MGR_APPINFO_1028 / 190) only select
  * firmware struct offsets; UI, style, color, and launcher-publish features are
- * controlled by orthogonal capability macros below. */
+ * controlled by orthogonal capability macros below.
+ *
+ * n66 (Band 9 3.1.35) needs HAS_MODULE_UI too. It is the lane that publishes
+ * module pages at all -- canopus_manager_target_app_publish has an n66 branch --
+ * but it selects neither APPINFO_1028 nor APPINFO_190, so without this every
+ * module-page branch compiled out. A module's NAVIGATION_HEADER then fell
+ * through the pre-scan to the "not a row" refusal and the whole tree was
+ * rejected with ERR_BACKEND: a module page that renders nothing. */
 #if defined(CANOPUS_MGR_APPINFO_1028)
 #ifndef CANOPUS_MGR_COLOR_ARGB8888
 #define CANOPUS_MGR_COLOR_ARGB8888 1
@@ -41,6 +48,10 @@
 #elif defined(CANOPUS_MGR_APPINFO_190)
 #ifndef CANOPUS_MGR_COLOR_ARGB8888
 #define CANOPUS_MGR_COLOR_ARGB8888 1
+#endif
+#elif defined(CANOPUS_MGR_APPINFO_N66)
+#ifndef CANOPUS_MGR_HAS_MODULE_UI
+#define CANOPUS_MGR_HAS_MODULE_UI 1
 #endif
 #endif
 
@@ -62,6 +73,9 @@
 #define CANOPUS_TARGET_UI_MAX_LABELS 6u
 #define CANOPUS_TARGET_UI_MAX_IMAGES 2u
 #define CANOPUS_TARGET_UI_MAX_PROGRESS 4u
+/* A module page draws the rounded cards it groups rows under as sections that
+ * carry only a background; the Manager's own pages use sections as captions. */
+#define CANOPUS_TARGET_UI_MAX_CARDS 4u
 #define CANOPUS_TARGET_MODULE_FLAG_SIGNATURE_OK (1u << 0)
 #define CANOPUS_TARGET_ROW_STATUS 1u
 #define CANOPUS_TARGET_ROW_ACTION 2u
@@ -333,6 +347,31 @@ struct module_launcher_entry {
 };
 
 static struct module_launcher_entry *module_launchers[CANOPUS_LAUNCHER_ENTRIES];
+#elif defined(CANOPUS_MGR_APPINFO_N66)
+/* Band 9 (n66) launcher entries. The n66 app_install links the descriptor
+ * pointer itself into the registry instead of copying it (0x0c45967e..0x0c45968c),
+ * so the whole entry must stay heap-resident for the lifetime of the app; a
+ * stack descriptor would be published and then dangle. See
+ * targets/xiaomi-band-9-3.1.35/evidence/EVID-BAND9-N66-LAUNCHER-001.json. */
+enum module_launcher_state {
+    MODULE_LAUNCHER_QUEUED,
+    MODULE_LAUNCHER_INSTALLED,
+    MODULE_LAUNCHER_READY,
+    MODULE_LAUNCHER_FAILED,
+};
+
+struct module_launcher_entry {
+    struct firmware_app_descriptor app;
+    struct firmware_page_descriptor pages[CANOPUS_UI_ENTRY_PAGES_MAX];
+    uint32_t page_count;
+    char package[sizeof("com.canopus.module.") + CANOPUS_INSTALL_MODULE_ID_SIZE];
+    char label[CANOPUS_LAUNCHER_LABEL_MAX];
+    char icon[CANOPUS_LAUNCHER_ICON_MAX];
+    uint32_t slot;
+    enum module_launcher_state state;
+};
+
+static struct module_launcher_entry *module_launchers[CANOPUS_LAUNCHER_ENTRIES];
 #endif
 
 struct canopus_target_ui_binding {
@@ -370,6 +409,12 @@ struct canopus_target_ui_backend {
     void *custom_root;
 #ifdef CANOPUS_MGR_HAS_MODULE_UI
     char header_title[CANOPUS_UI_TEXT_MAX];
+#ifdef CANOPUS_MGR_TITLE_PLAIN
+    /* TITLE_PLAIN builds the page title as a plain container whose only child is
+     * a label, so a later title change updates that label directly: this target
+     * has no FW_LV_PAGE_TITLE_SET_TEXT. */
+    void *header_title_label;
+#endif
 #ifdef CANOPUS_MGR_TITLE_USER_DATA
     void *header_titles[2];
     struct canopus_target_ui_binding header_binding;
@@ -390,6 +435,7 @@ struct canopus_target_ui_backend {
     uint8_t row_switch_on[CANOPUS_TARGET_UI_MAX_ROWS]; /* firmware switch: the state it was last given */
     void *labels[CANOPUS_TARGET_UI_MAX_LABELS];
     void *images[CANOPUS_TARGET_UI_MAX_IMAGES];
+    void *cards[CANOPUS_TARGET_UI_MAX_CARDS];
     void *progress[CANOPUS_TARGET_UI_MAX_PROGRESS];
     uint32_t image_resources[CANOPUS_TARGET_UI_MAX_IMAGES];
     int32_t progress_minimum[CANOPUS_TARGET_UI_MAX_PROGRESS];
@@ -492,11 +538,11 @@ _Static_assert(sizeof(struct firmware_app_descriptor) == 44,
 #endif
 
 static const char package_name[] = "com.canopus.manager";
-static const char page_name_overview[] = "main";
-static const char page_name_modules[] = "modules";
-static const char page_name_detail[] = "module_detail";
-static const char page_name_module_ui[] = "module_ui";
-static const char page_name_device_info[] = "device_info";
+static const char page_name_overview[] = "Canopus";
+static const char page_name_modules[] = "模块";
+static const char page_name_detail[] = "模块";
+static const char page_name_module_ui[] = "模块";
+static const char page_name_device_info[] = "设备";
 static const char display_name[] = "Canopus 管理器";
 /* The installer's Run step stages the Manager icon here; the launcher loads
  * image sources from the same VFS the stock /resource/app/<app>/launcher.bin
@@ -1027,13 +1073,123 @@ static void (*const target_row_events[CANOPUS_TARGET_UI_MAX_ROWS])(void *) = {
 
 #undef CANOPUS_TARGET_ROW_CALLBACK
 
+/* Module pages need per-size text. lvx_font_create(family, size, weight)
+ * returns an LVGL font handle for any pixel size (it falls back to the default
+ * face for unknown families), so sizes are created once and cached. The upper
+ * bound has to cover authored module titles: Corona's narrow layout asks for
+ * 30 and 32 px, which the original 24 ceiling silently dropped. */
+#define CANOPUS_FONT_CACHE_MIN 6
+#define CANOPUS_FONT_CACHE_MAX 40
+static void *target_font_cache[CANOPUS_FONT_CACHE_MAX + 1];
+
+static void *target_module_font(int16_t size)
+{
+    typedef void *(*font_create_fn)(const char *, int16_t, int16_t);
+    font_create_fn font_create = (font_create_fn)(uintptr_t)FW_LVX_FONT_CREATE;
+    if (size < CANOPUS_FONT_CACHE_MIN || size > CANOPUS_FONT_CACHE_MAX) {
+        return NULL;
+    }
+    if (target_font_cache[size] == NULL) {
+        target_font_cache[size] = font_create("MiSans-Regular", size, 0);
+    }
+    return target_font_cache[size];
+}
+
+/* Module-page scroll bookkeeping. No target in this tree has a recovered
+ * scrollable widget for the v8 module surface, and a module that declares
+ * virtual content lays its own rows out absolutely from its offset, so the
+ * backend is not the thing that moves pixels: it records the metrics the module
+ * published and clamps the offset the caller asks for. CAP_SCROLL and
+ * CAP_VIRTUAL_CONTENT therefore describe a real contract (query/scroll-to on a
+ * scroll node) without pretending LVGL scrolls a container that does not exist.
+ * A drag gesture is only possible once the module forwards one; the offset it
+ * passes back is applied by the module itself on the next render. */
+#define TARGET_SCROLL_SLOTS 4u
+struct target_scroll_state {
+    uint32_t key;
+    int32_t y;
+    int32_t viewport;
+    int32_t content;
+};
+static struct target_scroll_state target_scroll[TARGET_SCROLL_SLOTS];
+
+static void target_scroll_record(canopus_ui_node_id key, int32_t y,
+                                 int32_t viewport, int32_t content)
+{
+    struct target_scroll_state *slot = NULL;
+    uint32_t i;
+    for (i = 0u; i < TARGET_SCROLL_SLOTS; i++) {
+        if (target_scroll[i].key == key) {
+            slot = &target_scroll[i];
+            break;
+        }
+    }
+    if (slot == NULL) {
+        for (i = 0u; i < TARGET_SCROLL_SLOTS; i++) {
+            if (target_scroll[i].key == 0u) {
+                slot = &target_scroll[i];
+                break;
+            }
+        }
+    }
+    if (slot == NULL) return;
+    slot->key = key;
+    slot->y = y > 0 ? y : 0;
+    slot->viewport = viewport > 0 ? viewport : 0;
+    slot->content = content > 0 ? content : 0;
+}
+
+static struct target_scroll_state *target_scroll_find(canopus_ui_node_id key)
+{
+    uint32_t i;
+    for (i = 0u; i < TARGET_SCROLL_SLOTS; i++) {
+        if (target_scroll[i].key == key) return &target_scroll[i];
+    }
+    return NULL;
+}
+
+static int32_t target_control(void *cookie, uint32_t generation,
+                              canopus_ui_node_id key, uint32_t op,
+                              int32_t a, int32_t b, void *out)
+{
+    struct canopus_target_ui_backend *backend =
+        (struct canopus_target_ui_backend *)cookie;
+    struct target_scroll_state *slot;
+    if (backend == NULL || key == 0u) return CANOPUS_UI_ERR_ARGUMENT;
+    if (backend->rendered_generation != generation) return CANOPUS_UI_ERR_STALE;
+    slot = target_scroll_find(key);
+    if (slot == NULL) return CANOPUS_UI_ERR_STALE;
+    if (op == CANOPUS_UI_CONTROL_SCROLL_QUERY) {
+        struct canopus_ui_scroll_metrics_v1 *metrics =
+            (struct canopus_ui_scroll_metrics_v1 *)out;
+        if (metrics == NULL || a != 0 || b != 0) return CANOPUS_UI_ERR_ARGUMENT;
+        metrics->y = slot->y;
+        metrics->viewport_height = slot->viewport;
+        metrics->content_height = slot->content;
+        return CANOPUS_UI_OK;
+    }
+    if (op == CANOPUS_UI_CONTROL_SCROLL_TO) {
+        int32_t maximum = slot->content - slot->viewport;
+        if (out != NULL || b != 0 || a < 0) return CANOPUS_UI_ERR_ARGUMENT;
+        if (maximum < 0) maximum = 0;
+        slot->y = a > maximum ? maximum : a;
+        return CANOPUS_UI_OK;
+    }
+    return CANOPUS_UI_ERR_UNSUPPORTED;
+}
+
 static uint8_t target_row_kind(uint16_t node_type)
 {
     if (node_type == CANOPUS_UI_NODE_SWITCH_ROW) {
         return CANOPUS_TARGET_ROW_SWITCH;
     }
+    /* CHECKBOX and RADIO_ROW are selectable rows: they need the same tappable
+     * card geometry as an action row, and the checked state rides in
+     * CANOPUS_UI_NODE_FLAG_CHECKED, which target_apply_row_style reads. */
     if (node_type == CANOPUS_UI_NODE_BUTTON ||
-        node_type == CANOPUS_UI_NODE_ACTION_ROW) {
+        node_type == CANOPUS_UI_NODE_ACTION_ROW ||
+        node_type == CANOPUS_UI_NODE_CHECKBOX ||
+        node_type == CANOPUS_UI_NODE_RADIO_ROW) {
         return CANOPUS_TARGET_ROW_ACTION;
     }
     return CANOPUS_TARGET_ROW_STATUS;
@@ -1091,6 +1247,10 @@ static int target_find_row(struct canopus_target_ui_backend *backend,
  * flag is set. */
 #define CANOPUS_TARGET_FLAG_CLICKABLE UINT32_C(0x02)
 #define CANOPUS_TARGET_FLAG_HIDDEN UINT32_C(0x01)
+/* LVGL v8 obj_flag_t. The firmware clears 0x10 on containers it wants fixed
+ * (four call sites in this image, e.g. 0x0C2D2B66 and 0x0C4502B4), which
+ * identifies it as LV_OBJ_FLAG_SCROLLABLE; 0x05 is HIDDEN|CLICKABLE. */
+#define CANOPUS_TARGET_FLAG_SCROLLABLE UINT32_C(0x10)
 
 static void target_set_flag(void *object, uint32_t flag, uint32_t on)
 {
@@ -1856,10 +2016,12 @@ static int32_t target_ui_apply(
     uint32_t visible_rows = 0u;
     uint32_t visible_labels = 0u;
     uint32_t visible_images = 0u;
+    uint32_t visible_cards = 0u;
     uint32_t visible_progress = 0u;
     uint32_t used_mask = 0u;
     uint32_t label_used = 0u;
     uint32_t image_used = 0u;
+    uint32_t card_used = 0u;
     uint32_t progress_used = 0u;
     void *previous = NULL;
     void *first = NULL;
@@ -1919,6 +2081,16 @@ static int32_t target_ui_apply(
             continue;
         }
         if (type == CANOPUS_UI_NODE_SECTION) {
+            /* A module page draws its own cards: an empty section that carries a
+             * background and an authored box is the rounded panel a group of
+             * rows sits in, so it owns an object of its own. */
+            if (backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI &&
+                (snapshot->visuals[i].flags &
+                 CANOPUS_UI_VISUAL_FLAG_BACKGROUND_RGB) != 0u &&
+                snapshot->layouts[i].width > 0 &&
+                snapshot->layouts[i].height > 0) {
+                visible_cards++;
+            }
             continue;
         }
         if (type == CANOPUS_UI_NODE_IMAGE) {
@@ -1929,10 +2101,34 @@ static int32_t target_ui_apply(
             visible_progress++;
             continue;
         }
+        /* LIST and SCROLL are grouping containers: this firmware has no
+         * recovered scrollable list widget, so their children are laid out
+         * absolutely against the content root like every other module node.
+         * DIALOG is handled earlier by target_find_dialog. A node that declares
+         * virtual content also publishes the metrics control() answers with. */
+        if (type == CANOPUS_UI_NODE_LIST || type == CANOPUS_UI_NODE_SCROLL ||
+            type == CANOPUS_UI_NODE_DIALOG) {
+            if (type != CANOPUS_UI_NODE_DIALOG &&
+                (snapshot->visuals[i].flags &
+                 CANOPUS_UI_VISUAL_FLAG_VIRTUAL_CONTENT) != 0u) {
+                target_scroll_record(snapshot->nodes[i].key,
+                                     snapshot->visuals[i].scroll_y,
+                                     snapshot->layouts[i].height,
+                                     (int32_t)snapshot->visuals[i].content_height);
+            }
+            continue;
+        }
+        /* DIVIDER and SPACER carry no object of their own; they only affect
+         * geometry the module already encodes in the margins. */
+        if (type == CANOPUS_UI_NODE_DIVIDER || type == CANOPUS_UI_NODE_SPACER) {
+            continue;
+        }
         if (type != CANOPUS_UI_NODE_STATUS_ROW &&
             type != CANOPUS_UI_NODE_BUTTON &&
             type != CANOPUS_UI_NODE_ACTION_ROW &&
-            type != CANOPUS_UI_NODE_SWITCH_ROW) {
+            type != CANOPUS_UI_NODE_SWITCH_ROW &&
+            type != CANOPUS_UI_NODE_CHECKBOX &&
+            type != CANOPUS_UI_NODE_RADIO_ROW) {
             return -1;
         }
         visible_rows++;
@@ -1940,6 +2136,7 @@ static int32_t target_ui_apply(
     if (visible_labels > CANOPUS_TARGET_UI_MAX_LABELS ||
         visible_rows > CANOPUS_TARGET_UI_MAX_ROWS ||
         visible_images > CANOPUS_TARGET_UI_MAX_IMAGES ||
+        visible_cards > CANOPUS_TARGET_UI_MAX_CARDS ||
         visible_progress > CANOPUS_TARGET_UI_MAX_PROGRESS) {
         return -1;
     }
@@ -1974,7 +2171,13 @@ static int32_t target_ui_apply(
         void *object;
         int32_t gap = 4;
 
-        primary = snapshot->strings + node->primary_off;
+        /* A node with no primary string still has an offset, and offset 0 is the
+         * first interned string -- the page title. Taking the pointer without
+         * checking the length drew "Corona" as the label of every button and
+         * caption the module left empty. */
+        primary = node->primary_len != 0u
+                      ? snapshot->strings + node->primary_off
+                      : "";
 #if defined(CANOPUS_MGR_HAS_MODULE_UI) && defined(CANOPUS_MGR_TITLE_USER_DATA)
         if (node->type == CANOPUS_UI_NODE_NAVIGATION_PAGE &&
             backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI) {
@@ -2004,6 +2207,9 @@ static int32_t target_ui_apply(
                 if (header != NULL) {
                     void *title_label =
                         manager_label_create(header, CANOPUS_LABEL_TITLE);
+#ifdef CANOPUS_MGR_HAS_MODULE_UI
+                    backend->header_title_label = title_label;
+#endif
                     diag_mark('T', title_label != NULL ? '2' : '3');
                     target_unpadded(header);
                     target_transparent(header);
@@ -2079,10 +2285,17 @@ static int32_t target_ui_apply(
                     void *body = object_create(backend->root, 0);
                     if (body == NULL) return -1;
                     target_unpadded(body);
-                    /* The same 32 px bottom safe area as the Band 10 Pro and Band 11
-                     * hosts: the last row scrolls clear of the rounded screen edge. */
+                    /* Upstream's 32 px bottom safe area: the last row scrolls
+                     * clear of the rounded screen edge. */
                     target_style(body, CANOPUS_STYLE_PAD_BOTTOM, CANOPUS_UI_CONTENT_PAD_BOTTOM);
-                    target_transparent(body);
+                    /* The page owns its surface. With a transparent body the
+                     * panel kept whatever the launcher had drawn there, so a
+                     * photo watch face showed through every gap between the
+                     * module's own nodes. */
+                    target_style(body, CANOPUS_STYLE_BG_COLOR,
+                                 target_color(CANOPUS_UI_COLOR_SURFACE));
+                    target_style(body, CANOPUS_STYLE_BG_OPA, 255u);
+                    target_style(body, CANOPUS_STYLE_RADIUS, 0u);
                     set_size(body, CANOPUS_MGR_SCREEN_WIDTH,
                              CANOPUS_SUP_DISPLAY_HEIGHT - CANOPUS_MGR_CONTENT_TOP);
                     align_to(body, backend->root, CANOPUS_TARGET_ALIGN_TOP_MID,
@@ -2096,9 +2309,22 @@ static int32_t target_ui_apply(
                 if (canopus_strcmp(backend->header_title, title) != 0) {
                     canopus_memcpy(backend->header_title, title, length);
                     backend->header_title[length] = '\0';
+#if defined(CANOPUS_MGR_TITLE_PLAIN)
+                    /* The plain header owns its label, so a module's title goes
+                     * through the ordinary label setter. */
+                    if (backend->header_title_label != NULL)
+                        set_label_text(backend->header_title_label,
+                                       backend->header_title);
+#elif defined(FW_LV_PAGE_TITLE_SET_TEXT)
                     ((void (*)(void *, const char *))(uintptr_t)FW_LV_PAGE_TITLE_SET_TEXT)(
                         backend->page_title, backend->header_title);
+#endif
                 }
+                /* The module surface does keep the native vertical drag: it is
+                 * the only scroll source this firmware has for it. The horizontal
+                 * pan that came with it was the module's own content exceeding
+                 * the panel width, so the fix belongs in that content, not in a
+                 * flag that also removes the scroll the user needs. */
                 target_set_flag(backend->content_root, UINT32_C(0x10), 1u);
                 target_set_hidden(backend->content_root, 0u);
                 continue;
@@ -2113,8 +2339,54 @@ static int32_t target_ui_apply(
         }
 #ifdef CANOPUS_MGR_HAS_MODULE_UI
         if (node->type == CANOPUS_UI_NODE_NAVIGATION_HEADER) continue;
+        /* A module page's captionless section that carries a background and an
+         * authored box is the rounded card a group of rows sits in -- Corona's
+         * status panel. Without this the module's whole card was dropped and its
+         * text floated on the page background. */
+        if (node->type == CANOPUS_UI_NODE_SECTION &&
+            backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI &&
+            (snapshot->visuals[i].flags &
+             CANOPUS_UI_VISUAL_FLAG_BACKGROUND_RGB) != 0u &&
+            snapshot->layouts[i].width > 0 && snapshot->layouts[i].height > 0) {
+            const struct canopus_ui_layout_v1 *card_layout =
+                &snapshot->layouts[i];
+            object = backend->cards[card_used];
+            if (object == NULL) {
+                object = object_create(backend->content_root, 0);
+                if (object == NULL) {
+                    return -1;
+                }
+                target_unpadded(object);
+                backend->cards[card_used] = object;
+            }
+            set_size(object, card_layout->width, card_layout->height);
+            target_style(object, CANOPUS_STYLE_BG_COLOR,
+                         target_rgb_to_native(
+                             snapshot->visuals[i].background_rgb));
+            target_style(object, CANOPUS_STYLE_BG_OPA, 255u);
+            target_style(object, CANOPUS_STYLE_RADIUS,
+                         snapshot->styles[i].corner_radius >= 0
+                             ? (uint32_t)snapshot->styles[i].corner_radius
+                             : CANOPUS_UI_CARD_RADIUS);
+            target_set_hidden(object, 0u);
+            align_to(object, backend->content_root,
+                     CANOPUS_TARGET_ALIGN_TOP_LEFT, card_layout->margin_left,
+                     card_layout->margin_top);
+            card_used++;
+            continue;
+        }
 #endif
         if (node->type == CANOPUS_UI_NODE_SECTION && node->primary_len == 0u) {
+            continue;
+        }
+        /* Grouping and decoration nodes own no object here: LIST/SCROLL have no
+         * recovered scrollable widget, and DIVIDER/SPACER only affect geometry
+         * the module already encodes in the margins. DIALOG was handled above. */
+        if (node->type == CANOPUS_UI_NODE_LIST ||
+            node->type == CANOPUS_UI_NODE_SCROLL ||
+            node->type == CANOPUS_UI_NODE_DIALOG ||
+            node->type == CANOPUS_UI_NODE_DIVIDER ||
+            node->type == CANOPUS_UI_NODE_SPACER) {
             continue;
         }
         if (node->type == CANOPUS_UI_NODE_TEXT ||
@@ -2137,7 +2409,30 @@ static int32_t target_ui_apply(
                 backend->labels[label_used] = object;
                 backend->label_count++;
             }
-            target_apply_font(object, role);
+            /* Module pages draw UI text, not prose: the body role is ~20 px and
+             * overflows a 14 px design, so every module label uses the small
+             * role. Manager pages keep the role the row kind implies.
+             *
+             * An explicit visual->font_px wins over layout.gap. The runtime only
+             * lets a caller set it when CAP_FONT is declared, and module pages
+             * author a size per label (titles 30/32, subtitles 17..26). */
+            uint16_t font_px = snapshot->visuals[i].font_px;
+            if (backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI) {
+                void *font = target_module_font(font_px != 0u
+                    ? (int16_t)font_px : snapshot->layouts[i].gap);
+                if (font != NULL) {
+#ifdef CANOPUS_MGR_TEXT_FONT_PROP
+                    target_style(object, CANOPUS_MGR_TEXT_FONT_PROP,
+                                 (uint32_t)(uintptr_t)font);
+#else
+                    target_apply_font(object, CANOPUS_LABEL_SMALL);
+#endif
+                } else {
+                    target_apply_font(object, CANOPUS_LABEL_SMALL);
+                }
+            } else {
+                target_apply_font(object, role);
+            }
             {
                 const struct canopus_ui_style_v1 *st = &snapshot->styles[i];
                 uint32_t default_fg = node->type == CANOPUS_UI_NODE_TEXT
@@ -2148,15 +2443,37 @@ static int32_t target_ui_apply(
                 target_style(object, CANOPUS_STYLE_TEXT_COLOR,
                              target_resolve_fg(st, &snapshot->visuals[i], default_fg));
             }
+            /* An authored size also changes the wrap width and the line height;
+             * reusing the role constants would clip the glyphs or overflow the
+             * box. */
+            int32_t wrap_font = font_px != 0u
+                ? (int32_t)font_px
+                : (role == CANOPUS_LABEL_BODY ? CANOPUS_UI_FONT_BODY
+                                              : CANOPUS_UI_FONT_SMALL);
+            int32_t line_h = font_px != 0u ? (int32_t)font_px + 6 : line;
             lines = ui_wrap(primary, node->primary_len,
-                            CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH,
-                                             role == CANOPUS_LABEL_BODY
-                                                 ? CANOPUS_UI_FONT_BODY
-                                                 : CANOPUS_UI_FONT_SMALL),
+                            CANOPUS_UI_UNITS(CANOPUS_UI_TEXT_WIDTH, wrap_font),
                             role == CANOPUS_LABEL_BODY ? 4u : CANOPUS_UI_STRING_CAPACITY);
             set_label_text(object, ui_text);
-            set_size(object, CANOPUS_UI_TEXT_WIDTH, (int32_t)(lines * line));
+            set_size(object, CANOPUS_UI_TEXT_WIDTH, (int32_t)(lines * line_h));
             target_set_hidden(object, 0u);
+            if (backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI) {
+                /* Module pages position every node from the authored layout:
+                 * width/height come from the node and x/y ride in the margins. */
+                const struct canopus_ui_layout_v1 *tl = &snapshot->layouts[i];
+                if (tl->width > 0) {
+                    set_size(object, tl->width, (int32_t)(lines * line_h));
+                }
+                align_to(object, backend->content_root,
+                         CANOPUS_TARGET_ALIGN_TOP_LEFT, tl->margin_left,
+                         tl->margin_top);
+                if (first == NULL) {
+                    first = object;
+                }
+                previous = object;
+                label_used++;
+                continue;
+            }
             if (previous == NULL) {
                 align_to(object, backend->content_root,
                          CANOPUS_TARGET_ALIGN_TOP_MID, 0, 0);
@@ -2194,6 +2511,17 @@ static int32_t target_ui_apply(
             backend->image_resources[image_used] = resource;
             set_size(object, layout->width, layout->height);
             target_set_hidden(object, 0u);
+            if (backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI) {
+                align_to(object, backend->content_root,
+                         CANOPUS_TARGET_ALIGN_TOP_LEFT, layout->margin_left,
+                         layout->margin_top);
+                if (first == NULL) {
+                    first = object;
+                }
+                previous = object;
+                image_used++;
+                continue;
+            }
             if (previous == NULL) {
                 align_to(object, backend->content_root,
                          CANOPUS_TARGET_ALIGN_TOP_MID, 0, 0);
@@ -2235,6 +2563,17 @@ static int32_t target_ui_apply(
             }
             set_size(object, layout->width, layout->height);
             target_set_hidden(object, 0u);
+            if (backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI) {
+                align_to(object, backend->content_root,
+                         CANOPUS_TARGET_ALIGN_TOP_LEFT, layout->margin_left,
+                         layout->margin_top);
+                if (first == NULL) {
+                    first = object;
+                }
+                previous = object;
+                progress_used++;
+                continue;
+            }
             if (previous == NULL) {
                 align_to(object, backend->content_root,
                          CANOPUS_TARGET_ALIGN_TOP_MID, 0, 0);
@@ -2247,6 +2586,74 @@ static int32_t target_ui_apply(
             progress_used++;
             continue;
         }
+        /* Module pages render BUTTON as a real control instead of a stock
+         * card row: one centred label inside a rounded, clickable object whose
+         * size comes from the module's node_set_layout. Manager pages keep the
+         * row path untouched (their hit-testing depends on it). The row slot is
+         * still allocated so target_row_events[slot] dispatches the same way. */
+        if (node->type == CANOPUS_UI_NODE_BUTTON &&
+            backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI) {
+            const struct canopus_ui_layout_v1 *blayout = &snapshot->layouts[i];
+            int32_t bw = blayout->width > 0 ? blayout->width : 44;
+            int32_t bh = blayout->height > 0 ? blayout->height : 30;
+            slot = target_find_row(backend, snapshot, CANOPUS_TARGET_ROW_ACTION,
+                                   node->key, used_mask);
+            if (slot < 0) {
+                return -1;
+            }
+            object = backend->rows[slot];
+            if (object == NULL) {
+                void *button_label;
+                object = object_create(backend->content_root, 0);
+                if (object == NULL) {
+                    return -1;
+                }
+                backend->rows[slot] = object;
+                button_label = manager_label_create(object, CANOPUS_LABEL_BODY);
+                if (button_label == NULL) {
+                    return -1;
+                }
+                target_unpadded(object);
+                target_style(object, CANOPUS_STYLE_RADIUS, (uint32_t)(bh / 2));
+                target_set_flag(object, CANOPUS_TARGET_FLAG_CLICKABLE, 1u);
+                add_event(object, target_row_events[slot],
+                          CANOPUS_TARGET_EVENT_ALL, NULL);
+                target_style(button_label, CANOPUS_STYLE_TEXT_ALIGN,
+                             CANOPUS_UI_ALIGN_CENTER);
+                set_label_text(button_label, primary);
+                align_to(button_label, object, CANOPUS_TARGET_ALIGN_TOP_MID, 0,
+                         (bh - CANOPUS_UI_LINE_BODY) / 2);
+            }
+            set_size(object, bw, bh);
+            target_set_hidden(object, 0u);
+            /* A button with no label is a pure hit target: Corona's card-wide
+             * reload area and the reload-image wrapper both use one. Painting
+             * the theme default background turned it into an opaque pill that
+             * covered the card text and the reload art. Keep it clickable but
+             * invisible; a labelled button keeps the filled look. Set every
+             * render because a reused slot may switch between the two. */
+            target_style(object, CANOPUS_STYLE_BG_OPA,
+                         node->primary_len == 0u ? 0u : 255u);
+            /* The portable layout struct carries no x/y, so module pages use
+             * margin_left/margin_top as absolute coordinates relative to the
+             * content root. Without this every control stacks vertically and a
+             * row of transport buttons becomes a column. */
+            align_to(object, backend->content_root, CANOPUS_TARGET_ALIGN_TOP_LEFT,
+                     blayout->margin_left, blayout->margin_top);
+            if (first == NULL) {
+                first = object;
+            }
+            previous = object;
+            /* target_dispatch_row reads this binding; a module-page BUTTON
+             * allocated a row slot but never wrote it, so every click on it
+             * saw event_id == 0 and was dropped (Corona's card-wide reload
+             * area and its reload button both did nothing). */
+            backend->bindings[slot] = (struct canopus_target_ui_binding){
+                snapshot->generation, node->key, node->event_id};
+            used_mask |= (uint32_t)(1u << slot);
+            continue;
+        }
+
         kind = target_row_kind(node->type);
         slot = target_find_row(backend, snapshot, kind, node->key,
                                used_mask);
@@ -2422,7 +2829,21 @@ static int32_t target_ui_apply(
 #endif
         target_set_hidden(object, 0u);
         diag_mark('A', '0');
-        if (previous == NULL) {
+        if (backend->page_index == CANOPUS_TARGET_PAGE_MODULE_UI &&
+            snapshot->layouts[i].margin_top != 0) {
+            /* A module that gives a row a vertical position means it: the home
+             * page puts its two cards at authored offsets the flow cannot
+             * predict, because the nodes above them are absolutely placed. A
+             * virtual list leaves margin_top at 0 and keeps flowing, which is
+             * what its window arithmetic assumes. */
+            align_to(object, backend->content_root,
+                     CANOPUS_TARGET_ALIGN_TOP_LEFT,
+                     snapshot->layouts[i].margin_left,
+                     snapshot->layouts[i].margin_top);
+            if (first == NULL) {
+                first = object;
+            }
+        } else if (previous == NULL) {
             int32_t origin_y = 0;
 #ifdef FW_UI_OBJECT_GET_SCROLL_Y
             /* align_to(parent) includes its scroll offset. Keep the first
@@ -2458,6 +2879,9 @@ static int32_t target_ui_apply(
     }
     for (i = (uint16_t)image_used; i < CANOPUS_TARGET_UI_MAX_IMAGES; i++) {
         if (backend->images[i] != NULL) target_set_hidden(backend->images[i], 1u);
+    }
+    for (i = (uint16_t)card_used; i < CANOPUS_TARGET_UI_MAX_CARDS; i++) {
+        if (backend->cards[i] != NULL) target_set_hidden(backend->cards[i], 1u);
     }
     for (i = (uint16_t)progress_used; i < CANOPUS_TARGET_UI_MAX_PROGRESS; i++) {
         if (backend->progress[i] != NULL) target_set_hidden(backend->progress[i], 1u);
@@ -2508,6 +2932,34 @@ static const struct canopus_ui_backend_v1 target_ui_backend_api = {
         CANOPUS_UI_CAP_NAVIGATION_HEADER | CANOPUS_UI_CAP_TEXT_FLOW,
     target_ui_apply,
     0,
+};
+
+/* Module pages additionally get layout, values, images and progress. The
+ * capability mask is read once per tree, so granting them globally would also
+ * change the Manager's own pages: with CAP_LAYOUT on, their rows take a
+ * different geometry than the one the input layer hit-tests, which made every
+ * enable/disable/remove tap miss. Only module_page_create binds this one.
+ *
+ * CAP_FONT is real here: target_module_font() builds a font at the requested
+ * pixel size and target_ui_apply prefers visual->font_px over the layout gap.
+ * CAP_IMAGE_FIT_CONTAIN is bounded by the firmware: no target in this tree has
+ * a recovered zoom or scale setter for the v8 image widget, so a source is
+ * never resampled. The backend honours the authored box, which is exact when
+ * the asset already matches it and clips (rather than shrinks) when it does
+ * not. Declaring the cap lets a module author a box instead of a bitmap size;
+ * it does not promise resampling. */
+static const struct canopus_ui_backend_v1 module_ui_backend_api = {
+    sizeof(struct canopus_ui_backend_v1),
+    CANOPUS_UI_ABI_MAJOR,
+    CANOPUS_UI_ABI_MINOR,
+    CANOPUS_UI_CAP_NAVIGATION_HEADER | CANOPUS_UI_CAP_LAYOUT |
+        CANOPUS_UI_CAP_VALUES | CANOPUS_UI_CAP_IMAGE | CANOPUS_UI_CAP_PROGRESS |
+        CANOPUS_UI_CAP_STYLE | CANOPUS_UI_CAP_EXTENDED_COMPONENTS |
+        CANOPUS_UI_CAP_VISUAL | CANOPUS_UI_CAP_FONT |
+        CANOPUS_UI_CAP_IMAGE_FIT_CONTAIN | CANOPUS_UI_CAP_SCROLL |
+        CANOPUS_UI_CAP_VIRTUAL_CONTENT,
+    target_ui_apply,
+    target_control,
 };
 
 static struct canopus_target_page_context *context_for_native(
@@ -2768,6 +3220,14 @@ static int module_page_system_back(struct firmware_page_descriptor *page,
     /* Zero keeps the stock exit transition */
 #if defined(CANOPUS_MGR_APPINFO_1028)
     if (payload == NULL || payload[8] != 0x48u || payload[9] != 0u ||
+#elif defined(CANOPUS_MGR_APPINFO_N66)
+    /* n66's system-back handler is sub_C45E80C: it calls this descriptor slot
+     * (+0x64) with (page, event + 4), then compares the byte at event + 0x0C
+     * (payload[8]) with 0x36 before it builds the page-out animation. Only
+     * that completion phase may invoke the module's on_back; an earlier phase
+     * must return 0 untouched, otherwise the gate never passes (no exit
+     * animation) and the return gesture is consumed too early. */
+    if (payload == NULL || payload[8] != 0x36u ||
 #else
     if (payload == NULL || payload[8] != 0x36u ||
 #endif
@@ -2808,7 +3268,7 @@ static int module_page_create(struct canopus_target_page_context *context,
     if (module_top != context) module_page_pause(module_top);
 #endif
     module_ui_slot = slot;
-    if (canopus_ui_context_init(&context->native.ui, &target_ui_backend_api,
+    if (canopus_ui_context_init(&context->native.ui, &module_ui_backend_api,
                                 &context->backend, module_page_event, context) !=
         CANOPUS_UI_OK) {
         return -1;
@@ -3522,7 +3982,7 @@ int canopus_manager_native_install(void)
 
 int canopus_manager_target_module_page_route(uint32_t slot, uint32_t route)
 {
-#ifdef CANOPUS_MGR_HAS_LAUNCHER_PUBLISH
+#ifdef CANOPUS_MGR_HAS_MODULE_UI
     struct canopus_ui_entry_v1 entry;
     const struct canopus_context_v1 *ctx;
     if (module_top == NULL || module_ui_slot != slot ||
@@ -3541,7 +4001,7 @@ int canopus_manager_target_module_page_route(uint32_t slot, uint32_t route)
 #endif
 }
 
-#ifdef CANOPUS_MGR_HAS_LAUNCHER_PUBLISH
+#if defined(CANOPUS_MGR_HAS_LAUNCHER_PUBLISH) || defined(CANOPUS_MGR_APPINFO_N66)
 #define MODULE_LAUNCHER_LABEL(n) \
     static const char *module_launcher_label_##n(void) { return module_launchers[n]->label; }
 MODULE_LAUNCHER_LABEL(0)
@@ -3573,7 +4033,12 @@ static void launcher_copy(char *to, uint32_t capacity, const char *from)
     }
     to[i] = '\0';
 }
+#endif
 
+/* The show_app interception below is o66-only: it patches FW_APP_SHOW_SLOT and,
+ * when present, the activity dispatch table. Band 9 (n66) has neither, so there
+ * is nothing to intercept and the n66 launcher_step never calls it. */
+#ifdef CANOPUS_MGR_APPINFO_1028
 /* 3.1.28 navigator calls show_app through this RAM dispatch slot. The
  * stock handler treats every app ID > 0x5c as a QuickApp while a QuickApp
  * controller exists. Managed native pages use page_goto directly. */
@@ -3630,7 +4095,9 @@ static int module_dispatch_install(void)
     __atomic_store_n(slot, module_show_app, __ATOMIC_RELEASE);
     return 0;
 }
+#endif
 
+/* Needed by both launcher ABIs; the o66 block above no longer defines it. */
 static int module_launcher_failed(struct module_launcher_entry *entry, int rc)
 {
     entry->state = MODULE_LAUNCHER_FAILED;
@@ -3638,12 +4105,11 @@ static int module_launcher_failed(struct module_launcher_entry *entry, int rc)
         CANOPUS_SUP_NATIVE_APP_FAILED;
     return rc;
 }
-#endif
 
 int canopus_manager_target_app_publish(uint32_t slot,
                                        const struct canopus_app_entry_v1 *definition)
 {
-#ifdef CANOPUS_MGR_HAS_LAUNCHER_PUBLISH
+#if defined(CANOPUS_MGR_HAS_LAUNCHER_PUBLISH) && defined(CANOPUS_MGR_APPINFO_1028)
     static const char prefix[] = "com.canopus.module.";
     struct canopus_supervisor_v1 *sup = canopus_supervisor_get();
     struct canopus_ui_entry_v1 ui;
@@ -3685,6 +4151,84 @@ int canopus_manager_target_app_publish(uint32_t slot,
     entry->state = MODULE_LAUNCHER_QUEUED;
     module_launchers[i] = entry;
     return 0;
+#elif defined(CANOPUS_MGR_APPINFO_N66)
+    /* Band 9 (n66). Same queueing shape as the o66 path, but the entry is
+     * heap-resident because n66's app_install links the descriptor pointer into
+     * the registry instead of copying it. hidden_flags bit 1 shows the entry in
+     * the app list (launcher_load_app_info reads +0x28); bit 0 must stay clear.
+     * The metadata callback is at +0x14 on n66, not +0x1c. */
+    static const char prefix[] = "com.canopus.module.";
+    struct canopus_supervisor_v1 *sup = canopus_supervisor_get();
+    struct canopus_ui_entry_v1 ui;
+    struct module_launcher_entry *entry;
+    uint32_t i;
+
+    if (slot >= CANOPUS_SUP_MODULE_SLOTS || sup->modules[slot].native_app_id == 0u)
+        return CANOPUS_SVC_ERR_ARGUMENT;
+    /* Band 9 also carries modules that bring their own firmware page
+     * descriptors (page_count >= 1). They need no ui->set_entry: the page
+     * callbacks come from the module and the module builds the view itself on
+     * the root the firmware hands to on_create. */
+    if (definition->page_count > CANOPUS_UI_ENTRY_PAGES_MAX)
+        return CANOPUS_SVC_ERR_UNSUPPORTED;
+    canopus_memset(&ui, 0, sizeof(ui));
+    if (definition->page_count == 0u &&
+        canopus_supervisor_ui_entry(sup, slot, &ui) != 0)
+        return CANOPUS_SVC_ERR_UNSUPPORTED;
+
+    for (i = 0u; i < CANOPUS_LAUNCHER_ENTRIES && module_launchers[i] != NULL; i++) {}
+    if (i == CANOPUS_LAUNCHER_ENTRIES || sup->platform->heap_alloc == NULL)
+        return CANOPUS_SVC_ERR_NOMEM;
+    entry = sup->platform->heap_alloc(sup->platform_cookie, sizeof(*entry));
+    if (entry == NULL) return CANOPUS_SVC_ERR_NOMEM;
+    canopus_memset(entry, 0, sizeof(*entry));
+    canopus_memcpy(entry->package, prefix, sizeof(prefix) - 1u);
+    launcher_copy(entry->package + sizeof(prefix) - 1u,
+                  sizeof(entry->package) - sizeof(prefix) + 1u,
+                  (const char *)sup->modules[slot].module_id);
+    launcher_copy(entry->label, sizeof(entry->label), definition->label);
+    if (definition->icon != NULL)
+        launcher_copy(entry->icon, sizeof(entry->icon), definition->icon);
+    entry->app.package_name = entry->package;
+    /* launcher_load_app_info returns 0 when launcher_icon_resource is NULL, so
+     * fall back to the Manager's own icon resource. */
+    entry->app.launcher_icon_resource = entry->icon[0] != '\0' ? entry->icon : launcher_icon;
+    entry->app.app_id = sup->modules[slot].native_app_id;
+    entry->app.launcher_metadata_callback = module_launcher_labels[i];
+    entry->app.hidden_flags = 0x02u;
+    entry->page_count = ui.page_count ? ui.page_count : 1u;
+    if (definition->page_count != 0u) {
+        /* Native pages: copy the module's descriptors into the heap-resident
+         * entry. n66's app_install links the page pointers into the registry
+         * instead of copying them, so the descriptor itself must live as long
+         * as the app; only the module's page_name/callbacks have to stay put,
+         * and the module guarantees that (static storage). */
+        for (uint32_t route = 0u; route < definition->page_count; ++route) {
+            const struct firmware_page_descriptor *source =
+                (const struct firmware_page_descriptor *)definition->pages[route];
+            if (source == NULL || source->on_create == NULL) {
+                if (sup->platform->heap_release != NULL)
+                    sup->platform->heap_release(sup->platform_cookie, entry);
+                return CANOPUS_SVC_ERR_UNSUPPORTED;
+            }
+            canopus_memcpy(&entry->pages[route], source,
+                           sizeof(entry->pages[route]));
+            entry->pages[route].app_id = entry->app.app_id;
+            entry->pages[route].page_id = (uint16_t)route;
+            /* Same cache policy as a module page: keep the view on push so the
+             * module's own LVGL objects are not destroyed under it. */
+            entry->pages[route].cache_policy = 6u;
+        }
+        entry->page_count = definition->page_count;
+    } else {
+        if (entry->page_count > CANOPUS_UI_ENTRY_PAGES_MAX) return CANOPUS_SVC_ERR_NOMEM;
+        for (uint32_t route = 0u; route < entry->page_count; ++route)
+            target_descriptor_init(&entry->pages[route], page_name_module_ui, (uint16_t)route, entry->app.app_id);
+    }
+    entry->slot = slot;
+    entry->state = MODULE_LAUNCHER_QUEUED;
+    module_launchers[i] = entry;
+    return 0;
 #else
     (void)slot;
     (void)definition;
@@ -3694,7 +4238,7 @@ int canopus_manager_target_app_publish(uint32_t slot,
 
 int canopus_manager_target_launcher_step(void)
 {
-#ifdef CANOPUS_MGR_HAS_LAUNCHER_PUBLISH
+#if defined(CANOPUS_MGR_HAS_LAUNCHER_PUBLISH) && defined(CANOPUS_MGR_APPINFO_1028)
     typedef int (*install_fn)(const struct firmware_app_descriptor *,
                               struct firmware_page_descriptor *const *, uint32_t);
     uint32_t i;
@@ -3727,6 +4271,49 @@ int canopus_manager_target_launcher_step(void)
         if (canopus_manager_target_record.identity_result != 0)
             return module_launcher_failed(entry, CANOPUS_SVC_ERR_STATE);
         if (module_dispatch_install() != 0)
+            return module_launcher_failed(entry, CANOPUS_SVC_ERR_STATE);
+        rc = target_launcher_publish(target_app_lookup(entry->app.app_id));
+        if (rc == -103) return 1; /* wait for the launcher to open */
+        if (rc < 0) return module_launcher_failed(entry, CANOPUS_SVC_ERR_IO);
+        entry->state = MODULE_LAUNCHER_READY;
+        canopus_supervisor_get()->modules[entry->slot].native_app_status =
+            CANOPUS_SUP_NATIVE_APP_READY;
+        return 1;
+    }
+#elif defined(CANOPUS_MGR_APPINFO_N66)
+    /* Band 9 (n66). The same two turns, minus module_dispatch_install: FW_APP_SHOW
+     * and its RAM dispatch slot are o66-only and Band 9 has no equivalent, so
+     * there is no show_app interception to install. This is the shape the Manager
+     * itself uses on n66 (canopus_manager_native_install): app_install, confirm
+     * through app_lookup, then target_launcher_publish. */
+    typedef int (*install_fn)(const struct firmware_app_descriptor *,
+                              struct firmware_page_descriptor *const *, uint32_t);
+    uint32_t i;
+
+    for (i = 0u; i < CANOPUS_LAUNCHER_ENTRIES; i++) {
+        struct module_launcher_entry *entry = module_launchers[i];
+        struct firmware_page_descriptor *pages[CANOPUS_UI_ENTRY_PAGES_MAX];
+        const struct firmware_app_descriptor *installed;
+        if (entry == NULL || entry->state != MODULE_LAUNCHER_QUEUED) continue;
+        if (canopus_manager_target_record.identity_result != 0)
+            return module_launcher_failed(entry, CANOPUS_SVC_ERR_STATE);
+        if (target_app_lookup(entry->app.app_id) != NULL)
+            return module_launcher_failed(entry, CANOPUS_SVC_ERR_EXIST);
+        for (uint32_t route = 0u; route < entry->page_count; ++route) pages[route] = &entry->pages[route];
+        (void)((install_fn)(uintptr_t)FW_APP_INSTALL)(&entry->app, pages, entry->page_count);
+        installed = target_app_lookup(entry->app.app_id);
+        if (installed == NULL || installed->package_name == NULL ||
+            strings_differ(installed->package_name, entry->package) != 0)
+            return module_launcher_failed(entry, CANOPUS_SVC_ERR_IO);
+        entry->state = MODULE_LAUNCHER_INSTALLED;
+        return 1;
+    }
+
+    for (i = 0u; i < CANOPUS_LAUNCHER_ENTRIES; i++) {
+        struct module_launcher_entry *entry = module_launchers[i];
+        int rc;
+        if (entry == NULL || entry->state != MODULE_LAUNCHER_INSTALLED) continue;
+        if (canopus_manager_target_record.identity_result != 0)
             return module_launcher_failed(entry, CANOPUS_SVC_ERR_STATE);
         rc = target_launcher_publish(target_app_lookup(entry->app.app_id));
         if (rc == -103) return 1; /* wait for the launcher to open */
@@ -3816,13 +4403,15 @@ int canopus_manager_native_open(void)
     {
         typedef void *(*lookup_fn)(uint32_t);
         lookup_fn lookup = (lookup_fn)(uintptr_t)FW_PAGE_LOOKUP;
+        /* Canopus opens straight into the module list: the overview page is no
+         * longer the landing screen. */
         static const uint32_t shapes[4] = {
             ((uint32_t)CANOPUS_MANAGER_TARGET_APP_ID << 16) |
-                (uint32_t)CANOPUS_TARGET_PAGE_OVERVIEW,
+                (uint32_t)CANOPUS_TARGET_PAGE_MODULES,
             ((uint32_t)CANOPUS_MANAGER_TARGET_APP_ID << 8) |
-                (uint32_t)CANOPUS_TARGET_PAGE_OVERVIEW,
-            (uint32_t)CANOPUS_TARGET_PAGE_OVERVIEW,
-            ((uint32_t)CANOPUS_TARGET_PAGE_OVERVIEW << 16) |
+                (uint32_t)CANOPUS_TARGET_PAGE_MODULES,
+            (uint32_t)CANOPUS_TARGET_PAGE_MODULES,
+            ((uint32_t)CANOPUS_TARGET_PAGE_MODULES << 16) |
                 (uint32_t)CANOPUS_MANAGER_TARGET_APP_ID};
         uint32_t i;
         uint8_t hit = 0xFFu;
@@ -3837,6 +4426,6 @@ int canopus_manager_native_open(void)
         }
     }
 #endif
-    return page_goto(target_page_key(CANOPUS_TARGET_PAGE_OVERVIEW), 0u, 0u, 0u) < 0
+    return page_goto(target_page_key(CANOPUS_TARGET_PAGE_MODULES), 0u, 0u, 0u) < 0
                ? -1 : 0;
 }

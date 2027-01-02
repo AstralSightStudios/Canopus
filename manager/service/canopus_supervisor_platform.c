@@ -1373,9 +1373,16 @@ static int sup_launcher_step(void *cookie)
 #define SUP_LAUNCHER_STEP sup_launcher_step
 #endif
 
+/* Band 9 (n66) has its own launcher ABI in the v8 backend, so the bootstrap
+ * product does publish native apps. The o66 CANOPUS_MGR_APPINFO_1028 layout
+ * must NOT be selected there: it would move the metadata callback to +0x1c and
+ * the hidden flag to +0x3c, both of which n66 reads from +0x14 and +0x28.
+ * CANOPUS_MGR_HAS_LAUNCHER_PUBLISH cannot stand in for this: that switch selects
+ * the o66 item-list publish path, whose FW_LAUNCHER_ITEM_LIST /
+ * FW_LAUNCHER_APP_INSTANCE symbols do not exist on Band 9. */
 #if defined(CANOPUS_SUP_HEADLESS) || \
     (defined(CANOPUS_SUP_BAND9_BOOTSTRAP) && !defined(CANOPUS_MGR_APPINFO_1028) && \
-     !defined(CANOPUS_MGR_HAS_LAUNCHER_PUBLISH))
+     !defined(CANOPUS_MGR_APPINFO_N66))
 #define SUP_APP_PUBLISH 0
 #define SUP_NATIVE_APP_ID_IN_USE 0
 #else
