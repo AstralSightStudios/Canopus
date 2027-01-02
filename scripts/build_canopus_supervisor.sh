@@ -204,8 +204,6 @@ for s in \
     case "$PROD_FAMILY" in
         xiaomi-band-10|xiaomi-band-9-pro|xiaomi-band-10-pro|xiaomi-band-11) SOURCE_FLAGS="-Oz" ;;
     esac
-    # Band 9: the n66 animation-classifier wrapper pushed this backend 192 B over the file budget.
-    [ "$s" != manager/target/lvgl_v8/canopus_manager_target_lvgl_v8.c ] || [ "$PROD_FAMILY" != xiaomi-band-9 ] || SOURCE_FLAGS="-Oz"
     $CC $TARGET_FLAGS $SOURCE_FLAGS $INC -c "$ROOT/$s" -o "$OUT/${base%.c}.o"
 done
 

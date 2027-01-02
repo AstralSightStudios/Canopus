@@ -538,11 +538,11 @@ _Static_assert(sizeof(struct firmware_app_descriptor) == 44,
 #endif
 
 static const char package_name[] = "com.canopus.manager";
-static const char page_name_overview[] = "Canopus";
-static const char page_name_modules[] = "模块";
-static const char page_name_detail[] = "模块";
-static const char page_name_module_ui[] = "模块";
-static const char page_name_device_info[] = "设备";
+static const char page_name_overview[] = "main";
+static const char page_name_modules[] = "modules";
+static const char page_name_detail[] = "module_detail";
+static const char page_name_module_ui[] = "module_ui";
+static const char page_name_device_info[] = "device_info";
 static const char display_name[] = "Canopus 管理器";
 /* The installer's Run step stages the Manager icon here; the launcher loads
  * image sources from the same VFS the stock /resource/app/<app>/launcher.bin
@@ -2952,12 +2952,17 @@ static const struct canopus_ui_backend_v1 module_ui_backend_api = {
     sizeof(struct canopus_ui_backend_v1),
     CANOPUS_UI_ABI_MAJOR,
     CANOPUS_UI_ABI_MINOR,
+#if defined(CANOPUS_MGR_APPINFO_N66)
     CANOPUS_UI_CAP_NAVIGATION_HEADER | CANOPUS_UI_CAP_LAYOUT |
         CANOPUS_UI_CAP_VALUES | CANOPUS_UI_CAP_IMAGE | CANOPUS_UI_CAP_PROGRESS |
         CANOPUS_UI_CAP_STYLE | CANOPUS_UI_CAP_EXTENDED_COMPONENTS |
         CANOPUS_UI_CAP_VISUAL | CANOPUS_UI_CAP_FONT |
         CANOPUS_UI_CAP_IMAGE_FIT_CONTAIN | CANOPUS_UI_CAP_SCROLL |
         CANOPUS_UI_CAP_VIRTUAL_CONTENT,
+#else
+    CANOPUS_UI_CAP_EXTENDED_COMPONENTS | CANOPUS_UI_CAP_STYLE |
+        CANOPUS_UI_CAP_NAVIGATION_HEADER | CANOPUS_UI_CAP_TEXT_FLOW,
+#endif
     target_ui_apply,
     target_control,
 };

@@ -79,12 +79,10 @@ pub unsafe fn nuttx_ioctl(fd: i32, command: u32, argument: usize) -> i32 {
     )
 }
 pub unsafe fn get_errno() -> i32 {
-    let location: *mut i32 = unsafe {
-        call!(
-            CANOPUS_FW_ERRNO_LOCATION_CALLABLE,
-            unsafe extern "C" fn() -> *mut i32
-        )
-    };
+    let location: *mut i32 = call!(
+        CANOPUS_FW_ERRNO_LOCATION_CALLABLE,
+        unsafe extern "C" fn() -> *mut i32
+    );
     unsafe { location.read() }
 }
 pub unsafe fn canopus_fw_clock_gettime(clock: u32, time: *mut stock_timespec_t) -> i32 {

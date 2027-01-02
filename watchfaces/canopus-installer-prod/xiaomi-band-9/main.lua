@@ -10,7 +10,6 @@
 local lvgl = require("lvgl")
 
 local TARGET_ID = "xiaomi-band-9-3.1.35"
--- Runtime token this build binds to (3.1.35 OTA still reports 3.1.32).
 local EXPECTED_VERSION = "3.1.35"
 local VERSION_LABEL = "v0.3.35-1"
 -- Diagnostic only: set true in a test package to run without touch input.
