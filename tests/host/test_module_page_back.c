@@ -31,9 +31,20 @@ static uint32_t fixture_goto_mode, fixture_pending_goto;
 
 /* The target allocates one UI context per page on the stack while that page is
  * top; the fixture hands out the one backing store for it. */
+#ifdef CANOPUS_P65_LOW_RAM
+static struct canopus_manager_native_v1 fixture_manager;
+static uint32_t manager_fail, manager_allocated, manager_released;
+#endif
 static void *fixture_alloc(void *cookie, uint32_t size)
 {
     (void)cookie;
+#ifdef CANOPUS_P65_LOW_RAM
+    if (size == sizeof(fixture_manager)) {
+        if (manager_fail) return NULL;
+        manager_allocated++;
+        return &fixture_manager;
+    }
+#endif
     if (fixture_routes) {
         if (size == sizeof(fixture_ui_storage) && fixture_ui_count < 16u)
             return &fixture_route_uis[fixture_ui_count++];
@@ -51,6 +62,9 @@ static void *fixture_alloc(void *cookie, uint32_t size)
 static void fixture_free(void *cookie, void *ptr)
 {
     (void)cookie;
+#ifdef CANOPUS_P65_LOW_RAM
+    if (ptr == &fixture_manager) { manager_released++; return; }
+#endif
     if (fixture_routes) {
         uint32_t i;
         for (i=0u;i<fixture_ui_count;i++) if (ptr == &fixture_route_uis[i]) {
@@ -387,7 +401,26 @@ uint32_t test_manager_open(uint32_t fail)
     manager_model.modules[0].slot=3u;
     launcher_entries[0]->state=CANOPUS_TARGET_LAUNCHER_INSTALLED;
     (void)fail;
-    return (uint32_t)target_route(NULL,&source->native,CANOPUS_MANAGER_ROUTE_MODULE_UI);
+#ifdef CANOPUS_P65_LOW_RAM
+    if (manager_native_acquire(source)) return 1;
+#endif
+    return (uint32_t)target_route(NULL,manager_native(source),CANOPUS_MANAGER_ROUTE_MODULE_UI);
 }
 uint32_t test_manager_interactive(void)
 { return manager_pages[CANOPUS_TARGET_PAGE_DETAIL].view.interactive; }
+
+#ifdef CANOPUS_P65_LOW_RAM
+uint32_t test_lazy_manager(void)
+{
+    struct canopus_target_page_context *p = &manager_pages[0];
+    manager_fail = 1;
+    if (!manager_native_acquire(p) || manager_native(p)) return 1;
+    manager_fail = 0;
+    if (manager_native_acquire(p) || manager_native_acquire(p) || manager_allocated != 1) return 2;
+    if (context_for_native(manager_native(p)) != p) return 3;
+    manager_native_release(p);
+    manager_native_release(p);
+    if (manager_native(p) || manager_released != 1) return 4;
+    return sizeof(fixture_manager);
+}
+#endif

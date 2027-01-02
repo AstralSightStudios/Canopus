@@ -108,9 +108,17 @@ struct sup_loaded_module {
     /* Set when the image lives in the scratch domain and is executed through
      * an instruction-side alias rather than an MPU-leased executable heap. */
     uint32_t aliased;
+#ifdef CANOPUS_P65_LOW_RAM
+    uint32_t slot;
+#endif
 };
 
+#ifdef CANOPUS_P65_LOW_RAM
+/* A slot without an image needs no constructor tables or MPU bookkeeping. */
+static struct sup_loaded_module *s_loaded_modules[CANOPUS_SUP_MODULE_SLOTS];
+#else
 static struct sup_loaded_module s_loaded_modules[CANOPUS_SUP_MODULE_SLOTS];
+#endif
 
 #ifdef CANOPUS_SUP_BAND11_BOOTSTRAP
 /* Inline hooks on Band 11. A module image in Umem runs at its PSRAM alias and
@@ -855,7 +863,11 @@ static void sup_loader_release(void *cookie, void *allocation, uint32_t size)
 {
     struct sup_loaded_module *loaded = cookie;
     struct canopus_supervisor_v1 *sup = canopus_supervisor_get();
+#ifdef CANOPUS_P65_LOW_RAM
+    uint32_t slot = loaded->slot;
+#else
     uint32_t slot = (uint32_t)(loaded - s_loaded_modules);
+#endif
     (void)size;
     canopus_supervisor_release_services(sup, slot);
     sup->modules[slot].descriptor = 0;
@@ -1013,14 +1025,22 @@ static int sup_read_artifact(const char *path, uint32_t size, uint8_t **out)
 static int sup_load_custom(const char *path, uint32_t artifact_size,
                            uint32_t index)
 {
+#ifdef CANOPUS_P65_LOW_RAM
+    struct sup_loaded_module *loaded = s_loaded_modules[index];
+#else
     struct sup_loaded_module *loaded = &s_loaded_modules[index];
+#endif
     struct canopus_elf_loader_ops ops;
     uint8_t *elf;
     void *scratch;
     uint32_t sections;
     int rc;
 
+#ifdef CANOPUS_P65_LOW_RAM
+    if (loaded != NULL) return CANOPUS_ELF_LOAD_INVALID;
+#else
     if (loaded->image.allocation != 0) return CANOPUS_ELF_LOAD_INVALID;
+#endif
     if (sup_read_artifact(path, artifact_size, &elf) != 0) {
         return CANOPUS_ELF_LOAD_NOMEM;
     }
@@ -1031,7 +1051,19 @@ static int sup_load_custom(const char *path, uint32_t artifact_size,
         canopus_fw_mm_free_scratch(elf);
         return CANOPUS_ELF_LOAD_NOMEM;
     }
+#ifdef CANOPUS_P65_LOW_RAM
+    loaded = canopus_fw_mm_memalign_scratch(8u, sizeof(*loaded));
+    if (loaded == NULL) {
+        canopus_fw_mm_free_scratch(scratch);
+        canopus_fw_mm_free_scratch(elf);
+        return CANOPUS_ELF_LOAD_NOMEM;
+    }
+#endif
     canopus_memset(loaded, 0, sizeof(*loaded));
+#ifdef CANOPUS_P65_LOW_RAM
+    loaded->slot = index;
+    s_loaded_modules[index] = loaded;
+#endif
     ops.cookie = loaded;
     ops.allocate = sup_loader_allocate;
     ops.release = sup_loader_release;
@@ -1041,19 +1073,36 @@ static int sup_load_custom(const char *path, uint32_t artifact_size,
                             sections);
     canopus_fw_mm_free_scratch(scratch);
     canopus_fw_mm_free_scratch(elf);
+#ifdef CANOPUS_P65_LOW_RAM
+    if (rc != 0) {
+        s_loaded_modules[index] = NULL;
+        canopus_fw_mm_free_scratch(loaded);
+    }
+#endif
     return rc;
 }
 static void sup_unload_custom(uint32_t index)
 {
+#ifdef CANOPUS_P65_LOW_RAM
+    struct sup_loaded_module *loaded = s_loaded_modules[index];
+#else
     struct sup_loaded_module *loaded = &s_loaded_modules[index];
+#endif
     struct canopus_elf_loader_ops ops;
 
+#ifdef CANOPUS_P65_LOW_RAM
+    if (loaded == NULL) return;
+#endif
     ops.cookie = loaded;
     ops.allocate = sup_loader_allocate;
     ops.release = sup_loader_release;
     ops.finalize = sup_loader_finalize;
     ops.invoke = sup_loader_invoke;
     canopus_elf32_unload(&ops, &loaded->image);
+#ifdef CANOPUS_P65_LOW_RAM
+    s_loaded_modules[index] = NULL;
+    canopus_fw_mm_free_scratch(loaded);
+#endif
 }
 #endif
 

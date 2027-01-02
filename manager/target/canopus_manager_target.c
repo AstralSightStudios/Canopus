@@ -182,7 +182,12 @@ struct firmware_notification_message {
 #endif /* CANOPUS_MGR_BAND11 */
 struct canopus_target_page_context {
     struct canopus_ui_host_view view; /* must stay first: hooks cast to the context */
+#ifdef CANOPUS_P65_LOW_RAM
+    /* Keep event cookies stable. Only the page's semantic trees are lazy. */
+    struct canopus_manager_native_v1 *native;
+#else
     struct canopus_manager_native_v1 native;
+#endif
     uint8_t page_index;
     uint8_t counted; /* included in manager_active_pages */
 };
@@ -544,6 +549,35 @@ static int target_refresh_model(void)
     return 0;
 }
 
+static struct canopus_manager_native_v1 *manager_native(struct canopus_target_page_context *context)
+{
+#ifdef CANOPUS_P65_LOW_RAM
+    return context->native;
+#else
+    return &context->native;
+#endif
+}
+
+#ifdef CANOPUS_P65_LOW_RAM
+static int manager_native_acquire(struct canopus_target_page_context *context)
+{
+    struct canopus_supervisor_v1 *sup = canopus_supervisor_get();
+    if (context->native != NULL) return 0;
+    if (sup == NULL || sup->platform == NULL || sup->platform->heap_alloc == NULL ||
+        sup->platform->heap_release == NULL) return -1;
+    context->native = sup->platform->heap_alloc(sup->platform_cookie, sizeof(*context->native));
+    return context->native != NULL ? 0 : -1;
+}
+
+static void manager_native_release(struct canopus_target_page_context *context)
+{
+    struct canopus_supervisor_v1 *sup = canopus_supervisor_get();
+    void *storage = context->native;
+    context->native = NULL;
+    if (storage != NULL) sup->platform->heap_release(sup->platform_cookie, storage);
+}
+#endif
+
 static struct canopus_target_page_context *context_for_native(
     struct canopus_manager_native_v1 *native)
 {
@@ -553,7 +587,7 @@ static struct canopus_target_page_context *context_for_native(
         return NULL;
     }
     for (i = 0; i < CANOPUS_TARGET_MANAGER_PAGES; i++) {
-        if (&manager_pages[i].native == native) {
+        if (manager_native(&manager_pages[i]) == native) {
             return &manager_pages[i];
         }
     }
@@ -866,16 +900,30 @@ static int manager_page_on_create(struct canopus_target_page *page,
     if (context->page_index == CANOPUS_TARGET_PAGE_DETAIL) {
         manager_pending_detail = 0u;
     }
-    rc = canopus_manager_native_init(&context->native, &manager_model,
+#ifdef CANOPUS_P65_LOW_RAM
+    if (manager_native_acquire(context) != 0) {
+        canopus_ui_host_detach(&context->view);
+        if (!manager_active_pages && manager_session_ready) {
+            (void)canopus_client_close(&manager_client);
+            manager_client.fd = -1;
+            manager_session_ready = 0u;
+        }
+        return -1;
+    }
+#endif
+    rc = canopus_manager_native_init(manager_native(context), &manager_model,
                                      &canopus_ui_host_backend, &context->view);
     if (rc != CANOPUS_UI_OK) {
         if (!manager_active_pages) canopus_i18n_release(&canopus_supervisor_get()->catalog_io);
         canopus_ui_host_detach(&context->view);
+#ifdef CANOPUS_P65_LOW_RAM
+        manager_native_release(context);
+#endif
         return -1;
     }
-    canopus_ui_host_bind(&context->view, &context->native.ui);
-    canopus_manager_native_set_router(&context->native, target_route, NULL);
-    canopus_manager_native_set_refresh(&context->native, target_refresh,
+    canopus_ui_host_bind(&context->view, &manager_native(context)->ui);
+    canopus_manager_native_set_router(manager_native(context), target_route, NULL);
+    canopus_manager_native_set_refresh(manager_native(context), target_refresh,
                                        context);
     if (!context->counted) {
         context->counted = 1u;
@@ -890,14 +938,14 @@ static int manager_page_on_resume(struct canopus_target_page *page)
     struct canopus_target_page_context *context;
 
     context = context_for_page(page);
-    if (context == NULL || !context->view.active) {
+    if (context == NULL || !context->view.active || manager_native(context) == NULL) {
         return -1;
     }
     canopus_manager_target_record.resume_count += 1u;
     canopus_ui_host_set_interactive(&context->view, 1);
     if (manager_session_ready && target_refresh_model() == 0 &&
         target_select_page_view(context) == 0) {
-        (void)canopus_manager_native_render(&context->native);
+        (void)canopus_manager_native_render(manager_native(context));
     }
     return 0;
 }
@@ -908,9 +956,9 @@ void canopus_manager_native_refresh(void)
     if (!manager_session_ready) return;
     for (i = 0u; i < CANOPUS_TARGET_MANAGER_PAGES; i++) {
         struct canopus_target_page_context *context = &manager_pages[i];
-        if (!context->view.active || !context->view.interactive) continue;
+        if (!context->view.active || !context->view.interactive || manager_native(context) == NULL) continue;
         if (target_refresh_model() == 0 && target_select_page_view(context) == 0)
-            (void)canopus_manager_native_render(&context->native);
+            (void)canopus_manager_native_render(manager_native(context));
         return;
     }
 }
@@ -946,7 +994,11 @@ static int manager_page_on_destroy(struct canopus_target_page *page)
         }
     }
     canopus_ui_host_detach(&context->view);
+#ifdef CANOPUS_P65_LOW_RAM
+    manager_native_release(context);
+#else
     canopus_memset(&context->native, 0, sizeof(context->native));
+#endif
     if (manager_active_pages == 0u && manager_session_ready) {
         canopus_i18n_release(&canopus_supervisor_get()->catalog_io);
         if (manager_client.fd >= 0) {

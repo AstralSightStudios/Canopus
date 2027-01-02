@@ -72,9 +72,13 @@ class ModulePageBackTests(unittest.TestCase):
             out.mkdir()
             try:
                 source = wrapper + 'uint32_t test_manager_title_flags(uint32_t page) { return manager_title_flags(page); }\n'
+                exports = EXPORTS
+                if target == 'redmi-watch-6-3.100.043':
+                    source = '#define CANOPUS_P65_LOW_RAM 1\n' + source
+                    exports += ('test_lazy_manager',)
                 cls.images[target] = build_image(
                     out, target, [], cc, linker, helper.load_elf,
-                    wrapper_source=source, exports=EXPORTS, sources=sources)
+                    wrapper_source=source, exports=exports, sources=sources)
             except subprocess.CalledProcessError as exc:
                 raise RuntimeError(exc.stderr) from exc
 
@@ -132,6 +136,10 @@ class ModulePageBackTests(unittest.TestCase):
         if opened:
             self.assertEqual(self.call(u, "test_open"), 0)
         return u
+
+    def test_p65_lazy_manager(self):
+        u = self.machine('redmi-watch-6-3.100.043', opened=False)
+        self.assertGreater(self.call(u, 'test_lazy_manager'), 12000)
 
     def test_manager_title_buttons(self):
         # Overview, Modules, Detail (including confirmation), Device Info.

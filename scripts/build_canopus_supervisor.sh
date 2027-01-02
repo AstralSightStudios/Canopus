@@ -66,6 +66,10 @@ echo "[1/3] compile supervisor (Cortex-M33 Thumb soft-float)"
 # Backend selection follows the exact target configuration, not a user opt-in.
 python3 "$ROOT/scripts/generate_l2_probe_config.py" "$TARGET_ID" "$OUT/canopus_l2_probe_config.h"
 python3 "$ROOT/scripts/generate_boot_config.py" "$TARGET_ID" "$OUT/canopus_boot_config.h"
+if [ "$TARGET_ID" = redmi-watch-6-3.100.043 ]; then
+    CANOPUS_SUP_OPT=${CANOPUS_SUP_OPT:--Oz}
+    TARGET_DEFINES="$TARGET_DEFINES -DCANOPUS_P65_LOW_RAM=1"
+fi
 TARGET_FLAGS="--target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=soft \
   -ffreestanding -fno-common -fno-builtin -fno-jump-tables \
   -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables \
