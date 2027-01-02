@@ -34,6 +34,9 @@ ASSET_NAMES = tuple(name for name, _ in ASSET_SOURCES)
 VARIANTS = {
     "wide": CANVAS_SIZE,
     "narrow": (92, 97),
+    # Band 9 (192x490): the status card is 176 wide, so the art has to be
+    # resampled here — the firmware has no image scaler for v8 ARGB8888.
+    "band9": (56, 60),
 }
 
 
@@ -189,9 +192,27 @@ def encode_lvgl_v8_argb8888(width: int, height: int, rgba: bytes) -> bytes:
     return V8_HEADER.pack(header) + _rgba_to_bgra(rgba)
 
 
+
+def encode_lvgl_v8_rgb565_alpha(width: int, height: int, rgba: bytes) -> bytes:
+    """LVGL v8 TRUE_COLOR_ALPHA for the 3.1.35 GPU: u16 RGB565 + u8 alpha.
+
+    Mirrors convert_manager_icon.py --rgb565, which is what this target's
+    launcher icon goes through. Four-byte ARGB8888 is decoded with the wrong
+    stride here and renders as colour noise.
+    """
+    out = bytearray()
+    for i in range(0, len(rgba), 4):
+        red, green, blue, alpha = rgba[i:i + 4]
+        value = ((red >> 3) << 11) | ((green >> 2) << 5) | (blue >> 3)
+        out += struct.pack("<HB", value, alpha)
+    header = V8_TRUE_COLOR_ALPHA | (width << 10) | (height << 21)
+    return V8_HEADER.pack(header) + bytes(out)
+
+
 IMAGE_ENCODERS = {
     "v9": encode_lvgl_v9,
     "v8-argb8888": encode_lvgl_v8_argb8888,
+    "v8-rgb565-alpha": encode_lvgl_v8_rgb565_alpha,
 }
 
 

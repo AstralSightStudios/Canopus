@@ -922,7 +922,19 @@ function M.create(lvgl, opts)
     local xwide = width >= 400
     local wide = width >= 300
 
-    local layout = xwide and {
+    -- Band 9 / 9 NFC (192x490). Narrower than the shared narrow tier, whose
+    -- 204-wide card and 92x97 icon do not fit. The status art is generated at
+    -- exactly icon_w x icon_h (the firmware cannot scale v8 ARGB8888), so this
+    -- table and the `band9` asset variant must stay in step.
+    local layout = width < 204 and {
+        header_h = 56, header_x = 0, header_y = 4, header_font = 24,
+        card_w = 176, card_h = 104, card_gap_top = 8, card_gap_bottom = 10,
+        row_w = 176, row_h = 56, row_gap = 10, row_radius = 20, row_font = 22,
+        icon_w = 56, icon_h = 60, icon_x = 112, icon_y = 22,
+        text_col_w = 98, text_x = 10, title_font = 24, title_y = 12, sub_font = 15, sub_y = 58,
+        scroll_y = 64, scroll_h = 384, scroll_pad_x = 8, scroll_radius = 18, log_font = 12,
+        back_w = 160, back_h = 46, back_y = 440, back_font = 18,
+    } or (xwide and {
         header_h = 72, header_x = 45, header_mid = true, header_font = 32, clock_medium = false,
         card_w = 416, card_h = 120, card_gap_top = 0, card_gap_bottom = 8,
         row_w = 416, row_h = 84, row_gap = 8, row_radius = 32, row_font = 34,
@@ -946,7 +958,7 @@ function M.create(lvgl, opts)
         text_col_w = 134, text_x = 14, title_font = 30, title_y = 14, sub_font = 17, sub_y = 54,
         scroll_y = 74, scroll_h = 348, scroll_pad_x = 10, scroll_radius = 20, log_font = 14,
         back_w = 172, back_h = 58, back_y = 432, back_font = 20,
-    })
+    }))
 
     local card_w = layout.card_w
     local card_h = layout.card_h
@@ -993,6 +1005,7 @@ function M.create(lvgl, opts)
     end
 
     local clock_widgets = {}
+    local clock_arc_digits = {}
     local clock_hour, clock_min = nil, nil
     if type(os) == "table" and type(os.date) == "function" then
         local ok_d, now = pcall(os.date, "*t")
@@ -1013,6 +1026,9 @@ function M.create(lvgl, opts)
         local text = format_clock()
         for i = 1, #clock_widgets do
             clock_widgets[i]:set { text = text }
+        end
+        for i = 1, #clock_arc_digits do
+            clock_arc_digits[i]:set { text = text:sub(i, i) }
         end
     end
 
@@ -1065,13 +1081,31 @@ function M.create(lvgl, opts)
             clock_widgets[#clock_widgets + 1] = clock_obj
         else
             local text_align_center = (lvgl.TEXT_ALIGN and lvgl.TEXT_ALIGN.CENTER) or 2
-            if type(lvgl.CurvedLabel) == "function" then
+            if width < 204 then
+                -- Band 9: CurvedLabel 在这个固件上画不出正常字（设 text_font 花、
+                -- 不设全空）。改用 5 个普通 Label 沿弧线摆 HH:MM（中间高、两边低）。
+                local text0 = format_clock()
+                for i = 1, 5 do
+                    local d = i - 3
+                    local lbl = lvgl.Label(parent, {
+                        text_font = make_font(24, true),
+                        text = text0:sub(i, i),
+                        text_color = 0xffffff,
+                        align = { type = ALIGN.TOP_MID or 2,
+                                  x_ofs = d * 15,
+                                  y_ofs = 3 + math.floor((d * d + 1) / 2) },
+                    })
+                    clock_arc_digits[#clock_arc_digits + 1] = lbl
+                end
+                clock_obj = clock_arc_digits[#clock_arc_digits - 2]
+            elseif type(lvgl.CurvedLabel) == "function" then
+                -- 按 MiWatchLuaWatchfaces 的 CurvedLabelTest 样例：只给
+                -- align/bg_color/text_color/angle_start/angle_range/radius/text，
+                -- 不设 text_font（设了会把字形画花）——用控件默认字体。
                 clock_obj = lvgl.CurvedLabel(parent, {
                     radius = 84,
                     angle_start = 180,
                     angle_range = 180,
-                    text_align = text_align_center,
-                    text_font = make_font(24, true),
                     text_color = 0xffffff,
                     text = format_clock(),
                     align = { type = ALIGN.TOP_MID or 2, x_ofs = 0, y_ofs = 3 },
@@ -1084,6 +1118,7 @@ function M.create(lvgl, opts)
                     align = { type = ALIGN.TOP_MID or 2, x_ofs = 0, y_ofs = 3 },
                 })
             end
+            if width >= 204 then clock_widgets[#clock_widgets + 1] = clock_obj end
             clock_widgets[#clock_widgets + 1] = clock_obj
             title_label = lvgl.Label(parent, {
                 text_font = make_font(26, true),

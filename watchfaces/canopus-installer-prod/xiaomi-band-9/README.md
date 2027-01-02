@@ -1,5 +1,11 @@
 # Canopus Installer Prod — Xiaomi Band 9
 
+> **Zopus fork note (2026-11-21).** The active target in this tree is
+> `xiaomi-band-9-3.1.35`. Its AP image is byte-identical to 3.1.32
+> (SHA-256 `9c02dab4...3264`), so this loader profile and every address below
+> still apply; only the staged resource names and `TARGET_ID` change.
+> `main.lua` is generated from `main.lua.in` at build time.
+
 This production watchface is specific to Xiaomi Band 9 firmware `3.1.32` and its
 192×490 LuaLVGL v8 environment. It intentionally does not reuse the Band 10 Pro
 page or its stock `insmod` path.
